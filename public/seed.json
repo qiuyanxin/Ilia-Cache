@@ -47514,5 +47514,71 @@
     "sourcePageKind": "primary",
     "sourcePolicy": "bundled-source",
     "note": "用嵌套的圆逐层缩小市场范围"
+  },
+  {
+    "id": "site-kokonut-ui",
+    "name": "Kokonut UI",
+    "url": "https://kokonutui.com/",
+    "category": "组件",
+    "description": "100+ 开源 React 动效组件，以及 shadcn Registry、MCP 和安装提示词。 按实际需求找组件，再让编程 Agent 安装进项目。",
+    "gets": "源码、提示词、安装命令",
+    "cost": "部分免费",
+    "tags": [
+      "组件",
+      "React",
+      "动效",
+      "MCP",
+      "shadcn"
+    ],
+    "kind": "网站",
+    "sourceShort": "Kokonut UI",
+    "prompt": "",
+    "license": "核心组件 MIT；Pro 内容按原站许可",
+    "created": "2026-11-23",
+    "source": "https://kokonutui.com/"
+  },
+  {
+    "id": "site-smooth-ui",
+    "name": "SmoothUI",
+    "url": "https://smoothui.dev/",
+    "category": "组件",
+    "description": "React 动效组件、区块、页面模板、Registry 与可批量执行的安装命令。 先预览动效，再通过 Registry 或 MCP 使用。",
+    "gets": "源码、预览、安装命令、MCP",
+    "cost": "部分免费",
+    "tags": [
+      "组件",
+      "React",
+      "动效",
+      "MCP",
+      "shadcn"
+    ],
+    "kind": "网站",
+    "sourceShort": "SmoothUI",
+    "prompt": "",
+    "license": "使用前按原站 Registry 条目核对",
+    "created": "2026-11-23",
+    "source": "https://smoothui.dev/"
+  },
+  {
+    "id": "site-cult-ui",
+    "name": "Cult UI",
+    "url": "https://www.cult-ui.com/",
+    "category": "组件",
+    "description": "React 与 shadcn 交互组件，包含源码、示例、Registry 安装命令和 MCP 查询方式。",
+    "gets": "源码、预览、安装命令、MCP",
+    "cost": "免费组件",
+    "tags": [
+      "组件",
+      "React",
+      "交互",
+      "MCP",
+      "shadcn"
+    ],
+    "kind": "网站",
+    "sourceShort": "Cult UI",
+    "prompt": "",
+    "license": "使用前按具体组件与原站许可核对",
+    "created": "2026-11-23",
+    "source": "https://www.cult-ui.com/"
   }
 ]
