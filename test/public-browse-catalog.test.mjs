@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildPublicBrowseCatalog } from '../lib/public-browse-catalog.mjs';
 import { filterWebsites } from '../public/website-library-view.mjs';
+import { filterPageReferences } from '../public/page-library-view.mjs';
 
 async function publicJson(name) {
   return JSON.parse(await readFile(new URL(`../public/${name}.json`, import.meta.url), 'utf8'));
@@ -17,6 +18,7 @@ test('公开网站归并域名、保留具体链接和已审核的策展信息',
   const reactBits = websites.find(site => site.id === 'site:reactbits.dev');
   assert.equal(reactBits.title, 'React Bits');
   assert.ok(reactBits.links.some(link => link.url === 'https://reactbits.dev/tools/center-stage'));
+  assert.ok(filterWebsites(websites, { query: 'codice sorgente', category: 'Componenti UI' }).includes(reactBits));
   const motionPrompt = websites.find(site => site.id === 'site:showheyohtaki.github.io');
   assert.equal(motionPrompt.url, 'https://showheyohtaki.github.io/motion-prompt/');
   assert.equal(motionPrompt.finds, summaries[motionPrompt.domain].finds);
@@ -40,6 +42,8 @@ test('公开页面来自种子，保留具体出处与参考文案性质', async
   assert.equal(carousel.sourceAuthor, 'MotionSites');
   assert.ok(pages.every(row => !('prompt' in row) && !('preview' in row) && !('files' in row)));
   assert.ok(!pages.some(row => row.id === 'page-ms-ai-image-generator-ui'));
+  const matching = filterPageReferences(pages, { query: 'carosello', category: 'E-commerce e marchi' });
+  assert.ok(matching.includes(carousel));
 });
 
 test('网站和页面仅投影已发布字段，本机范围与私人字段不进入结果', () => {

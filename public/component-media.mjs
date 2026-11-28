@@ -1,8 +1,9 @@
+import { t } from './i18n.mjs';
 import { referenceMedia } from './component-workspace.mjs';
 import { renderDetailMediaStage } from './component-detail-preview.mjs';
 import { cardImage, cardPlaceholder, soundThumbnail } from './component-card.mjs';
 import { isMotionPromptRecord, motionPreviewForRecord } from './motion-prompt-preview/index.mjs';
-import { officialPreviewForRecord } from './official-component-previews.mjs';
+import { isBundledComponentPreview, officialPreviewForRecord } from './official-component-previews.mjs';
 import { componentReferencePoster } from './component-reference-posters.mjs';
 import { hasOriginalMotionBundle } from './component-taxonomy.mjs';
 
@@ -34,7 +35,7 @@ function catalogThumbnail(record) {
   const preview = record.catalogPreview;
   if (preview.kind === 'html') {
     if (preview.poster) return cardImage(preview.poster, record.name, preview.ratio);
-    return record.componentCategory === '音效' ? soundThumbnail('打开官方音效播放器') : cardPlaceholder('interaction');
+    return record.componentCategory === '音效' ? soundThumbnail(t('打开官方音效播放器')) : cardPlaceholder('interaction');
   }
   return referenceMedia(preview, record.name, { card: true }) ||
     cardPlaceholder(record.componentCategory === '音效' ? 'sound' : 'source');
@@ -55,7 +56,7 @@ function knownComponentThumbnail(record, motionAssetPrefix) {
   const motion = motionPreviewForRecord(record, { assetPrefix: motionAssetPrefix });
   if (motion) return cardImage(motion.poster, name, motion.ratio);
   if (isMotionPromptRecord(record)) return cardPlaceholder();
-  if (soundRecipe) return soundThumbnail('点击试听');
+  if (soundRecipe) return soundThumbnail(t('点击试听'));
   const video = previewVideo && referenceMedia({ kind: 'video', url: previewVideo, poster: previewPoster }, name, { card: true });
   if (video) return video;
   if (thumbnailFrame) {
@@ -78,6 +79,8 @@ export function componentMedia(record, { motionAssetPrefix, legacyPreviews, deta
   }
   const poster = componentReferencePoster(record.id);
   if (workbench && !detail && !record.referencePreview && !record.preview && !hasOriginalMotionBundle(record)) {
+    const approved = officialPreviewForRecord(record);
+    if (isBundledComponentPreview(approved?.url)) return iframeThumbnail(record.name, approved.url, 'allow-scripts', true);
     if (record.previewVideo) {
       const poster = record.previewPoster ? ` poster="${escape(record.previewPoster)}"` : '';
       return `<video class="component-video" muted loop playsinline preload="none"${poster} data-src="${escape(record.previewVideo)}" aria-label="${escape(record.name)} 动态预览"></video>`;
@@ -114,7 +117,7 @@ function recoverPreview(media) {
   }
   const fallback = document.createElement('span');
   fallback.className = 'component-source-preview component-preview-error';
-  fallback.textContent = '预览暂时无法加载';
+  fallback.textContent = t('预览暂时无法加载');
   media.replaceWith(fallback);
 }
 

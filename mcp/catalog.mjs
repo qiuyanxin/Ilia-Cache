@@ -4,15 +4,19 @@ import { searchCatalog, searchDocument, searchTerms } from '../lib/catalog-searc
 import { kinds, localOrigin } from './catalog-tool-utils.mjs';
 export { kinds, localOrigin, textPage } from './catalog-tool-utils.mjs';
 import { lstat, readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { groupSites, validPublicWebUrl } from '../public/catalog.mjs';
 import { loadBuiltinComponents } from '../public/builtin-components.mjs';
 import { allowsComponentSource, componentCategory, isComponentRecord, normalizeOriginalMotionRecord, sourceName, sourcePage } from '../public/component-taxonomy.mjs';
-import { compareComponentTitles, componentSearchFields, createSearchRanker, normalizeSearchText, prepareSearchQuery } from '../public/component-search.mjs';
+import { compareComponentTitles, componentSearchFields, createSearchRanker, prepareSearchQuery } from '../public/component-search.mjs';
+import { categoryMatches, localizedSearchText, searchableCategoryLabels } from '../public/search-language.mjs';
 import { isPageRecord } from '../public/page-taxonomy.mjs';
 import { localImageAttachment, localMediaAttachment } from '../public/reference-media-model.mjs';
 import { buildPublicCatalog, projectPublicComponentBundle } from '../lib/public-catalog.mjs';
+import { buildPublicBrowseCatalog } from '../lib/public-browse-catalog.mjs';
+import { buildPublicFontCatalog } from '../lib/public-font-catalog.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const defaultDataDir = fileURLToPath(new URL('../data/', import.meta.url));
@@ -116,7 +120,7 @@ function mergeStyle(previous, current) {
 }
 
 function rankLocal({ record, summary, publishedRecord }, query, category, source, searchBody) {
-  if (category && normalizeSearchText(summary.category) !== category) return -1;
+  if (!categoryMatches(summary.category, category)) return -1;
   const readBody = searchBody ? () => JSON.stringify(record) : undefined;
   if (summary.kind === 'component') {
     const label = publishedRecord?.sourceName || sourceName(record);
@@ -127,12 +131,13 @@ function rankLocal({ record, summary, publishedRecord }, query, category, source
         .filter(value => typeof value === 'string').join(' '),
     }), readBody || (() => record.prompt || publishedRecord?.prompt))(query);
   }
-  const metadata = [
-    summary.id, summary.description, summary.category, ...summary.tags, record.note,
+  const metadata = localizedSearchText(record,
+    summary.id, summary.description, ...searchableCategoryLabels(summary.category), ...summary.tags, record.note,
     record.url, record.primarySourceUrl, record.sourcePageUrl, record.source, record.english, record.title,
     record.sourceName, record.sourceShort, summary.sourceAuthor, summary.upstreamUrl,
-  ].filter(value => typeof value === 'string').join(' ');
-  return createSearchRanker({ title: [summary.title, record.originalName].join(' '), metadata }, readBody)(query);
+  );
+  const title = localizedSearchText({ title: summary.title }, summary.title, record.originalName);
+  return createSearchRanker({ title, metadata }, readBody)(query);
 }
 
 const sourceFilter = value => asText(value).normalize('NFKC').trim().toLowerCase();
@@ -271,8 +276,14 @@ export function createCatalog({
   async function find(kind, id) {
     const { rows } = await snapshot();
     const row = rows.find(row => row.summary.kind === kind && row.summary.id === id);
-    if (!row) throw new Error('没有找到对应资料。请先搜索并使用结果中的 kind 和 id。');
+    if (!row) throw new Error('not_found：没有找到对应资料。请先搜索并使用结果中的 kind 和 id。');
     return row;
+  }
+
+  async function checkRelease(releaseId) {
+    if (releaseId && releaseId !== `local-${(await publishedSnapshot()).version}`) {
+      throw new Error('release_changed：目录已更新，请重新搜索后再查看。');
+    }
   }
 
   async function componentFiles(record, publishedRecord) {
@@ -314,10 +325,9 @@ export function createCatalog({
     async search({ query, kind, category, source, offset, limit, searchBody, includeArchived = false }) {
       const { mode, rows } = await snapshot();
       const prepared = prepareSearchQuery(query);
-      const categoryKey = normalizeSearchText(category);
       const sourceKey = sourceFilter(source);
       const ranked = rows.filter(({ summary }) => (!kind || summary.kind === kind) && (includeArchived || !summary.archived))
-        .map(row => ({ row, score: rankLocal(row, prepared, categoryKey, sourceKey, searchBody) }))
+        .map(row => ({ row, score: rankLocal(row, prepared, category, sourceKey, searchBody) }))
         .filter(({ score }) => score >= 0)
         .sort((a, b) => b.score - a.score || (kind === 'component' ? compareComponentTitles(
           a.row.publishedRecord || a.row.record, b.row.publishedRecord || b.row.record,
@@ -375,7 +385,8 @@ export function createCatalog({
       }
       return searchCatalog({ version: 'local-' + published.version, candidates }, request);
     },
-    async record(kind, id, { includeLocalReference = false } = {}) {
+    async record(kind, id, { includeLocalReference = false, releaseId } = {}) {
+      await checkRelease(releaseId);
       if (kind === 'sound') kind = 'component';
       const { summary, record, publishedRecord, reference } = await find(kind, id);
       const files = kind === 'component' ? [...(await componentFiles(record, publishedRecord)).keys()] : [];
@@ -389,7 +400,8 @@ export function createCatalog({
       }
       return { summary, record, files };
     },
-    async file(id, name) {
+    async file(id, name, { releaseId } = {}) {
+      await checkRelease(releaseId);
       const { record, publishedRecord, summary } = await find('component', id);
       const files = await componentFiles(record, publishedRecord);
       if (files.has(name)) return files.get(name);
@@ -410,26 +422,49 @@ export function createCatalog({
   };
 }
 
+let publicResourcesRead;
+function publicResourcesSnapshot() {
+  return publicResourcesRead ??= Promise.all([
+    publishedSnapshot(), readPublicSeed(), readPublic('site-summaries.json'), readPublic('font-catalog.json'),
+  ]).then(([published, seed, summaries, fontCatalog]) => {
+    const { websites, pages } = buildPublicBrowseCatalog(seed, summaries);
+    const fonts = buildPublicFontCatalog(fontCatalog);
+    const resources = new Map();
+    function index(kind, records) {
+      for (const record of records) {
+        resources.set(kind + '\0' + record.id, { record, document: searchDocument({ ...record, kind }) });
+      }
+    }
+    index('component', published.components);
+    index('sound', published.components.filter(record => record.category === '音效'));
+    index('website', websites);
+    index('page', pages);
+    index('font', fonts);
+    const version = createHash('sha256').update(JSON.stringify([published.version, published.components, websites, pages, fonts]))
+      .digest('hex');
+    return { ...published, resources, version };
+  });
+}
+
 export function createPublicCatalog({ baseUrl = process.env.ILIACACHE_PUBLIC_BASE_URL } = {}) {
-  let indexed;
   return createPublishedCatalog({
     baseUrl,
-    snapshot: publishedSnapshot,
+    snapshot: publicResourcesSnapshot,
     async retrieve({ kind, category, terms, id }) {
-      const { version, components } = await publishedSnapshot();
-      indexed ??= components.map(record => searchDocument(record));
-      const candidates = indexed.filter(document => (!kind || document.kind === kind) &&
-        (!category || normalizeSearchText(document.category) === normalizeSearchText(category)) &&
+      const { version, resources } = await publicResourcesSnapshot();
+      const candidates = [...resources.values()].map(({ document }) => document).filter(document =>
+        (kind ? document.kind === kind : document.kind !== 'sound') &&
+        categoryMatches(document.category, category) &&
         (document.id === id || document.terms.some(term => terms.includes(term))));
       return { version, candidates };
     },
     async lookup(kind, id) {
-      const { version, byId } = await publishedSnapshot();
-      const record = kind === 'component' && byId.get(id);
-      return record ? { version, resource: { record } } : undefined;
+      const { version, resources } = await publicResourcesSnapshot();
+      const resource = resources.get(kind + '\0' + id);
+      return resource ? { version, resource } : undefined;
     },
     async readFile(_kind, id, name) {
-      const { version, byId } = await publishedSnapshot();
+      const { version, byId } = await publicResourcesSnapshot();
       const entry = byId.get(id);
       const bundle = await readLocal(publicDir, ['component-packages', entry.id + '.json']);
       const file = projectPublicComponentBundle(entry, bundle).files.find(file => file.name === name);

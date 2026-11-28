@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { installCardPreviews } from './component-media.mjs';
 import { appearsInComponentBrowse, browseComponentRecords, describeComponentBrowse } from './component-browse.mjs';
 import { componentBrowseCategory } from './component-categories.mjs';
@@ -35,10 +37,11 @@ function createDirectorySearch(records, readonly) {
 
 function card(record, { readonly, hasInCart, thumbnail, getCollection, mode }) {
   const accountCollection = getCollection?.(record);
+  const display = localizedRecord(record, currentLocale());
   return renderComponentCard({
-    id: record.id, title: record.name,
-    description: record.note || (/leibox.*image-compare/.test(record.url) ? '拖动分隔线比较两张图片，松开时边界自然回弹。' : record.description),
-    category: mode === 'components' ? componentBrowseCategory(record) : componentCategory(record), source: sourceName(record), sourceHref: sourcePage(record),
+    id: record.id, title: display.name,
+    description: display.note || (/leibox.*image-compare/.test(record.url) ? t('拖动分隔线比较两张图片，松开时边界自然回弹。') : display.description),
+    category: catalogLabel(mode === 'components' ? componentBrowseCategory(record) : componentCategory(record), currentLocale()), source: sourceName(record), sourceHref: sourcePage(record),
     sourceAuthor: record.primarySourceAuthor, indexed: indexedPolicies.has(record.sourcePolicy),
     media: thumbnail(record), interactivePreview: hasOriginalMotionBundle(record),
     previewHref: mode === 'sounds' && (!record.catalogPreview || ['none', 'external'].includes(record.catalogPreview.kind))
@@ -53,15 +56,15 @@ export function installComponentDirectory(sheet, options) {
   const soundDirectory = mode === 'sounds';
   const grouped = mode === 'components';
   const entity = soundDirectory ? '音效' : '组件';
-  const title = entity + '库';
+  const title = t(soundDirectory ? '音效库' : '组件库');
   const visibleCategories = mode === 'components' ? COMPONENT_CATEGORIES.filter(name => name !== '音效') : COMPONENT_CATEGORIES;
   sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${title}</h1></div>
     <div class="component-layout${soundDirectory ? ' sound-library-layout' : grouped ? ' grouped-component-layout' : ''}">${grouped ? '' :
-    `<nav class="component-categories" aria-label="组件分类"${soundDirectory ? ' hidden' : ''}><small>组件</small>
+    `<nav class="component-categories" aria-label="${t('组件分类')}"${soundDirectory ? ' hidden' : ''}><small>${t('组件')}</small>
     ${renderComponentFilterChoices('category', visibleCategories)}</nav>`}
-    <section><input id="component-search" aria-label="${soundDirectory ? '搜索音效' : '搜索组件'}" placeholder="${soundDirectory ? '搜索音效…' : '搜索组件、效果或提示词…'}">
+    <section><input id="component-search" aria-label="${t(soundDirectory ? '搜索音效' : '搜索组件')}" placeholder="${t(soundDirectory ? '搜索音效…' : '搜索组件、效果或提示词…')}">
     ${grouped ? '<div data-grouped-component-filters></div>' : ''}
-    <div class="component-source-filters" role="group" aria-label="来源"></div>
+    <div class="component-source-filters" role="group" aria-label="${t('来源')}"></div>
     ${renderComponentDirectoryStatus(describeComponentDirectoryResults(0, { entity }))}
     <div class="component-grid"></div></section></div>`;
 

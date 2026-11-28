@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
+import { DatabaseSync } from 'node:sqlite';
 import { backupLibrary, restoreLibraryBackup, verifyLibraryBackup } from '../lib/library-backup.mjs';
 import { importBrowserLibrary, migrateLibrary } from '../lib/library-migration.mjs';
-import { findStoredLibraryCandidates, readStoredLibrary, withLibraryWrite } from '../lib/library-sqlite.mjs';
+import { findStoredLibraryCandidates, libraryDatabasePath, readStoredLibrary, withLibraryWrite } from '../lib/library-sqlite.mjs';
 import { searchTerms } from '../lib/catalog-search.mjs';
 
 async function fixture(t) {
@@ -76,6 +77,26 @@ test('已有 SQLite 的旧原创记录升级分类及检索索引，保留同库
   assert.equal(findStoredLibraryCandidates(data, { id: old.id, source: '原创', category: '打字与滚动' }).length, 1);
   assert.equal(findStoredLibraryCandidates(data, { id: old.id, source: 'Ilia原创实现' }).length, 0);
   assert.equal((await migrateLibrary(data)).changed, false);
+});
+
+test('旧 SQLite 收藏可直接跨语言检索，下次正常写入安全升级投影', async t => {
+  const { data } = await fixture(t);
+  const record = { id: 'legacy-language', name: '布局图集', originalName: 'Città', componentCategory: '图集与轮播', kind: '案例' };
+  const state = { ...legacy, resources: [record] };
+  await withLibraryWrite(data, (_, save) => save(state));
+  const database = new DatabaseSync(libraryDatabasePath(data));
+  try {
+    database.exec("PRAGMA user_version = 1; UPDATE library_fts SET terms = 'città' WHERE terms LIKE '%citta%'");
+  } finally {
+    database.close();
+  }
+  const search = () => findStoredLibraryCandidates(data, {
+    terms: searchTerms('citta'), kind: 'component', category: '图集与轮播',
+  }).map(({ id }) => id);
+  assert.deepEqual(search(), [record.id]);
+  await withLibraryWrite(data, current => assert.deepEqual(current, state));
+  assert.deepEqual(search(), [record.id]);
+  assert.deepEqual(readStoredLibrary(data), state);
 });
 
 test('SQLite 写入互斥，失败的事务不留下状态或搜索索引', async t => {

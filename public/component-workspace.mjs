@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { officialPreviewForRecord } from './official-component-previews.mjs';
 import { cardImage, cardVideo } from './component-card.mjs';
 import { renderDetailMediaStage } from './component-detail-preview.mjs';
@@ -40,7 +41,7 @@ export function renderPreviewReferences(root, record, sourceUrl, preview = recor
   const featured = preview || official;
   const featuredMedia = referenceMedia(featured, record.name);
   root.innerHTML = renderComponentReferences({
-    source: source ? { href: source, label: (record.sourcePageKind === 'collection' ? '打开收录页' : '打开组件来源') + ' ↗' } : undefined,
+    source: source ? { href: source, label: (record.sourcePageKind === 'collection' ? t('打开收录页') : t('打开组件来源')) + ' ↗' } : undefined,
     author: record.primarySourceAuthor, license: record.license,
     media: featuredMedia ? renderDetailMediaStage(featuredMedia, featured) : '',
     citation: componentWebUrl(featured?.sourcePageUrl),

@@ -1,3 +1,6 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel } from './catalog-i18n.mjs';
+import { esc } from './favorite-button.mjs';
 import { FONT_GROUPS, mountFontLibrary } from './font-library-view.mjs';
 import { icon } from './icons.mjs';
 import { uploadFile } from './native-controls.mjs';
@@ -37,13 +40,13 @@ export function installFontLibrary(h) {
     onAdd: openAdd,
     showAdd: false,
     onDelete(font) {
-      if (!confirm(`删除字体 ${font.name}？`)) return false;
+      if (!confirm(`${t('删除字体')} ${font.name}？`)) return false;
       const state = getState();
       state.removedFontIds = [...new Set([...(state.removedFontIds || []), font.id])];
       save();
       h.nav();
       h.refreshFavorites?.();
-      toast('已删除字体');
+      toast(t('已删除字体'));
       return true;
     },
     onCollect(font) {
@@ -55,16 +58,16 @@ export function installFontLibrary(h) {
 
   function openAdd(dialog) {
     dialog.innerHTML = `<form id="font-add-form">
-      <div class="dialog-heading"><h2 id="font-add-title">添加字体</h2><button type="button" data-close aria-label="关闭">${icon('close')}</button></div>
-      <input name="name" required placeholder="字体名称" aria-label="字体名称">
-      <input name="source" placeholder="作者或来源简称" aria-label="作者或来源">
-      <input name="sourceUrl" type="url" placeholder="来源链接 https://" aria-label="来源链接">
-      <select name="language" aria-label="语言"><option>中文</option><option>英文</option></select>
-      <select name="category" aria-label="字体分类">${FONT_GROUPS.slice(3).map(group => `<option>${group}</option>`).join('')}</select>
-      <select name="commercial" aria-label="授权"><option>免费商用</option><option>免费非商用</option><option>版权见来源</option></select>
-      <input name="previewUrl" type="url" placeholder="Google Fonts CSS 链接（可选）" aria-label="字体 CSS 链接">
-      <label class="compact-file-control">${icon('upload')}<span>上传字体文件 WOFF2 / WOFF / TTF / OTF</span><input name="file" type="file" accept=".woff2,.woff,.ttf,.otf" hidden></label>
-      <button type="submit" class="primary full">保存字体</button>
+      <div class="dialog-heading"><h2 id="font-add-title">${t('添加字体')}</h2><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
+      <input name="name" required placeholder="${t('字体名称')}" aria-label="${t('字体名称')}">
+      <input name="source" placeholder="${t('作者或来源简称')}" aria-label="${t('作者或来源')}">
+      <input name="sourceUrl" type="url" placeholder="${t('来源链接 https://')}" aria-label="${t('来源链接')}">
+      <select name="language" aria-label="${t('语言')}"><option value="中文">${t('中文')}</option><option value="英文">${t('英文')}</option></select>
+      <select name="category" aria-label="${t('字体分类')}">${FONT_GROUPS.slice(3).map(group => `<option value="${esc(group)}">${esc(catalogLabel(group,currentLocale()))}</option>`).join('')}</select>
+      <select name="commercial" aria-label="${t('授权')}"><option value="免费商用">${t('免费商用')}</option><option value="免费非商用">${t('免费非商用')}</option><option value="版权见来源">${t('版权见来源')}</option></select>
+      <input name="previewUrl" type="url" placeholder="${t('Google Fonts CSS 链接（可选）')}" aria-label="${t('字体 CSS 链接')}">
+      <label class="compact-file-control">${icon('upload')}<span>${t('上传字体文件 WOFF2 / WOFF / TTF / OTF')}</span><input name="file" type="file" accept=".woff2,.woff,.ttf,.otf" hidden></label>
+      <button type="submit" class="primary full">${t('保存字体')}</button>
     </form>`;
     dialog.setAttribute('aria-labelledby', 'font-add-title');
     dialog.querySelector('form').onsubmit = async event => {
@@ -93,7 +96,7 @@ export function installFontLibrary(h) {
         h.nav();
         if (form.isConnected) dialog.close();
         view.refresh();
-        toast('已加入字体库');
+        toast(t('已加入字体库'));
       } catch (error) {
         toast(error.message || '字体上传失败');
       } finally {
@@ -111,7 +114,7 @@ export function installFontLibrary(h) {
       document.getElementById(id)?.setAttribute('hidden', '');
     }
     page.hidden = false;
-    document.querySelector('#breadcrumb').textContent = '字体库';
+    document.querySelector('#breadcrumb').textContent = t('字体库');
     view.refresh();
     h.nav();
   }

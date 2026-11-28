@@ -1,5 +1,8 @@
-import { compareComponentTitles, componentSearchFields, createSearchRanker, normalizeSearchText, prepareSearchQuery } from '../public/component-search.mjs';
+import { compareComponentTitles, componentSearchFields, createSearchRanker, prepareSearchQuery } from '../public/component-search.mjs';
+import { categoryMatches } from '../public/search-language.mjs';
+import { canonicalCatalogLabel } from '../public/catalog-i18n.mjs';
 import { searchCatalog, searchDocument, searchTerms } from '../lib/catalog-search.mjs';
+import { publicResourceLink } from '../lib/resource-handoff.mjs';
 
 const containsWebLink = /https?:\/\/|\bwww\.|(?:^|[\s("'\x60])\/\/[^\s.]+\./iu;
 const sourceFilter = value => typeof value === 'string' ? value.normalize('NFKC').trim().toLowerCase() : '';
@@ -79,10 +82,9 @@ export function createPublishedCatalog({ baseUrl, snapshot, retrieve, lookup, re
     async search({ query, kind, category, source, offset = 0, limit = 10 }) {
       const { components } = await snapshot();
       const prepared = prepareSearchQuery(query);
-      const categoryKey = normalizeSearchText(category);
       const sourceKey = sourceFilter(source);
       const ranked = !kind || kind === 'component' ? components
-        .filter(record => (!categoryKey || normalizeSearchText(record.category) === categoryKey) &&
+        .filter(record => categoryMatches(record.category, category) &&
           (!sourceKey || sourceFilter(record.sourceName) === sourceKey))
         .map(record => ({ record, score: rankPublished(record, prepared) }))
         .filter(row => row.score >= 0)
@@ -93,7 +95,7 @@ export function createPublishedCatalog({ baseUrl, snapshot, retrieve, lookup, re
     },
     async searchResources(request) {
       const { version, candidates } = await retrieve({
-        terms: searchTerms(request.intent), kind: request.kind, category: request.category,
+        terms: searchTerms(request.intent), kind: request.kind, category: canonicalCatalogLabel(request.category),
         source: request.source, id: request.intent, limit: 250,
       });
       return searchCatalog({ version, candidates }, request);
@@ -108,7 +110,11 @@ export function createPublishedCatalog({ baseUrl, snapshot, retrieve, lookup, re
       }
       const { document } = resource;
       const published = document || searchDocument({ ...record, kind });
-      const detailUrl = published.detailPath && siteUrl(published.detailPath);
+      const detail = published.detailPath && URL.canParse(published.detailPath, origin) && new URL(published.detailPath, origin);
+      const detailUrl = detail && detail.origin === origin && !detail.username && !detail.password ? detail.href : undefined;
+      const sourcePageUrl = publicResourceLink(record.sourcePageUrl || record.sourceUrl || record.url);
+      const pageUrl = kind === 'page' ? publicResourceLink(record.url) : undefined;
+      const collectionName = typeof record.collectionSource === 'string' ? record.collectionSource : record.collectionSource?.name;
       // Non-component records are rebuilt from the DB projection, never local data.
       const summary = {
         id, kind, source: 'public_catalog', archived: false, title: published.title,
@@ -120,7 +126,13 @@ export function createPublishedCatalog({ baseUrl, snapshot, retrieve, lookup, re
       return { summary, record: {
         id, kind, title: published.title, category: published.category, description: published.description,
         path: published.detailPath, sourcePolicy: published.sourcePolicy,
-        sourcePageUrl: record.sourcePageUrl || record.sourceUrl || record.url || undefined,
+        sourcePageUrl,
+        ...(['primary', 'collection', 'unresolved'].includes(record.sourcePageKind) ? { sourcePageKind: record.sourcePageKind } : {}),
+        ...(typeof record.sourceAuthor === 'string' ? { sourceAuthor: record.sourceAuthor } : {}),
+        ...(typeof collectionName === 'string' ? { collectionSource: collectionName } : {}),
+        ...(kind === 'website' && sourcePageUrl ? { url: sourcePageUrl } : {}),
+        ...(pageUrl ? { url: pageUrl } : {}),
+        ...(kind === 'font' && sourcePageUrl ? { sourceUrl: sourcePageUrl } : {}),
       }, files: [], evidence: published.evidence, releaseId: String(version) };
     },
     async file(id, name, { releaseId } = {}) {

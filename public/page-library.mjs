@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import {
   filterPageReferences, PAGE_CATEGORIES as CATEGORIES, pagePromptLabel as promptLabel,
   renderPageLibrary, renderPageReferenceCards, sizePageReferences,
@@ -61,7 +63,7 @@ export function installPageLibrary(h) {
   function preview(item) {
     const dashboard = dashboardPreviews[item.id];
     if (dashboard?.image) return `<img src="${esc(mediaUrl(item))}" alt="${esc(item.name)} 后台首页" loading="lazy">`;
-    if (dashboard) return '<span class="page-preview-unavailable">演示需要登录，暂无后台截图</span>';
+    if (dashboard) return `<span class="page-preview-unavailable">${t('演示需要登录，暂无后台截图')}</span>`;
     const localCover = item.media?.find(media => media.type === 'image' && localImageAttachment.test(media.url));
     if (localCover) return `<img src="${esc(localCover.url)}" alt="${esc(item.name)} 页面预览" loading="lazy">`;
     const html = h.cardMedia(item).replace(/<\/?a\b[^>]*>/g, '');
@@ -78,7 +80,7 @@ export function installPageLibrary(h) {
 
   function cardActions(item) {
     return favoriteButton('page', item, item.favorite) +
-      `<button class="card-action card-action--cart" data-project-ref="${esc(item.id)}" aria-label="加入项目 ${esc(item.name)}">${icon('plus')}</button>`;
+      `<button class="card-action card-action--cart" data-project-ref="${esc(item.id)}" aria-label="${esc(t('加入项目 {name}',{name:item.name}))}">${icon('plus')}</button>`;
   }
 
   function wireCards(host = page) {
@@ -143,23 +145,23 @@ export function installPageLibrary(h) {
     const originalUrl = demoUrl || webUrl(dashboardPreviews[id]?.site ?? item.url) || sourceUrl;
     const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : '';
     const sourceName = item.sourceShort || item.source || '来源';
-    const sourceLabel = item.primarySourceKind === 'repository' ? '查看源码' :
-      ['Framer', '21st.dev'].includes(sourceName) ? `${sourceName} 模板页` : `${sourceName} 来源页`;
+    const sourceLabel = item.primarySourceKind === 'repository' ? t('查看源码') :
+      ['Framer', '21st.dev'].includes(sourceName) ? t('{name} 模板页', { name: sourceName }) : t('{name} 来源页', { name: sourceName });
     const hasPrompt = Boolean(item.prompt?.trim());
     const archive = item.pageSourceArchive;
     const sourceFiles = Array.isArray(archive?.files) ? archive.files.filter(file => sourceAsset(file?.url)) : [];
-    dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(item.name)}</h2><button type="button" data-close aria-label="关闭">${icon('close')}</button></div>
-      <div class="component-detail-actions">${link(sourceUrl, sourceLabel)}${originalUrl !== sourceUrl ? link(originalUrl, demoUrl ? '打开演示站' : '打开原站') : ''}<button id="page-project" type="button">加入项目</button></div>
-      ${demoUrl ? '<div class="page-preview-controls"><button id="page-demo" class="outline" type="button" aria-pressed="false" aria-describedby="page-demo-hint">在线演示</button><span id="page-demo-hint" role="status"></span></div>' : ''}
+    dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(localizedRecord(item,currentLocale()).name)}</h2><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
+      <div class="component-detail-actions">${link(sourceUrl, sourceLabel)}${originalUrl !== sourceUrl ? link(originalUrl, t(demoUrl ? '打开演示站' : '打开原站')) : ''}<button id="page-project" type="button">${t('加入项目')}</button></div>
+      ${demoUrl ? `<div class="page-preview-controls"><button id="page-demo" class="outline" type="button" aria-pressed="false" aria-describedby="page-demo-hint">${t('在线演示')}</button><span id="page-demo-hint" role="status"></span></div>` : ''}
       <div class="page-detail-media"><div data-page-poster>${preview(item)}</div></div>
-      ${sourceAsset(archive?.url) ? `<details class="page-local-source"><summary>本机源码</summary>
-        <a href="${esc(archive.url)}" download="${esc(archive.name)}">下载完整源码 ZIP</a>
-        <span>${esc(item.license)} · ${esc(archive.fileCount)} 个文件</span>
-        ${sourceFiles.length ? `<div class="page-source-controls"><select aria-label="源码文件" data-anchored-select>${sourceFiles.map((file, index) => `<option value="${index}">${esc(file.name)}</option>`).join('')}</select><button type="button" class="outline" disabled>复制文件</button></div><pre></pre>` : ''}
+      ${sourceAsset(archive?.url) ? `<details class="page-local-source"><summary>${t('本机源码')}</summary>
+        <a href="${esc(archive.url)}" download="${esc(archive.name)}">${t('下载完整源码 ZIP')}</a>
+        <span>${esc(item.license)} · ${esc(t('{count} 个文件', { count: archive.fileCount }))}</span>
+        ${sourceFiles.length ? `<div class="page-source-controls"><select aria-label="${t('源码文件')}" data-anchored-select>${sourceFiles.map((file, index) => `<option value="${index}">${esc(file.name)}</option>`).join('')}</select><button type="button" class="outline" disabled>${t('复制文件')}</button></div><pre></pre>` : ''}
       </details>` : ''}
-      ${hasPrompt ? `<div class="page-prompt"><details><summary>${esc(promptLabel(item))}</summary><pre>${esc(item.prompt)}</pre></details><button id="page-copy" class="outline" type="button">复制提示词</button></div>` : ''}
-      <details class="page-detail-menu"><summary>更多</summary><div class="component-detail-actions"><button id="page-edit-prompt" type="button">${hasPrompt ? '编辑我的提示词' : '添加提示词'}</button><button id="page-delete" class="quiet" type="button">移除页面</button></div></details>
-      <div class="page-prompt-editor" hidden><label>我的提示词<textarea rows="8">${esc(item.prompt || '')}</textarea></label><div class="dialog-actions"><button id="page-cancel-prompt" class="quiet" type="button">取消</button><button id="page-save-prompt" class="primary" type="button">保存提示词</button></div></div>`;
+      ${hasPrompt ? `<div class="page-prompt"><details><summary>${esc(t(promptLabel(item)))}</summary><pre>${esc(item.prompt)}</pre></details><button id="page-copy" class="outline" type="button">${t('复制提示词')}</button></div>` : ''}
+      <details class="page-detail-menu"><summary>${t('更多')}</summary><div class="component-detail-actions"><button id="page-edit-prompt" type="button">${t(hasPrompt ? '编辑我的提示词' : '添加提示词')}</button><button id="page-delete" class="quiet" type="button">${t('移除页面')}</button></div></details>
+      <div class="page-prompt-editor" hidden><label>${t('我的提示词')}<textarea rows="8">${esc(item.prompt || '')}</textarea></label><div class="dialog-actions"><button id="page-cancel-prompt" class="quiet" type="button">${t('取消')}</button><button id="page-save-prompt" class="primary" type="button">${t('保存提示词')}</button></div></div>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     if (demoUrl) bindLivePreview(item.name, demoUrl);
     const localSource = dialog.querySelector('.page-local-source');
@@ -171,7 +173,7 @@ export function installPageLibrary(h) {
       async function readFile() {
         const current = ++request;
         copy.disabled = true;
-        code.textContent = '正在读取文件…';
+        code.textContent = t('正在读取文件…');
         try {
           const response = await fetch(sourceFiles[select.value].url);
           if (!response.ok) throw new Error('读取失败');
@@ -180,7 +182,7 @@ export function installPageLibrary(h) {
           code.textContent = content;
           copy.disabled = false;
         } catch {
-          if (current === request) code.textContent = '暂时无法读取该文件，请下载完整源码。';
+          if (current === request) code.textContent = t('暂时无法读取该文件，请下载完整源码。');
         }
       }
       localSource.ontoggle = () => { if (localSource.open && !request) readFile(); };
@@ -210,7 +212,7 @@ export function installPageLibrary(h) {
       h.save();
       render();
       openPage(id);
-      h.toast('提示词已保存');
+      h.toast(t('提示词已保存'));
     };
     if (hasPrompt) dialog.querySelector('#page-copy').onclick = () => h.copy(item.prompt);
     dialog.querySelector('#page-delete').onclick = () => {
@@ -220,7 +222,7 @@ export function installPageLibrary(h) {
       h.nav();
       render();
       dialog.close();
-      h.toast('页面已移除');
+      h.toast(t('页面已移除'));
     };
     dialog.querySelector('#page-project').onclick = () => h.projects?.addReference({
       id: `page:${item.id}`,
@@ -242,7 +244,7 @@ export function installPageLibrary(h) {
       if (frame) {
         frame.remove();
         poster.hidden = false;
-        button.textContent = '在线演示';
+        button.textContent = t('在线演示');
         button.setAttribute('aria-pressed', 'false');
         status.textContent = '';
         return;
@@ -250,24 +252,24 @@ export function installPageLibrary(h) {
       const request = new AbortController();
       embedRequest = request;
       button.disabled = true;
-      status.textContent = '正在检查演示地址…';
+      status.textContent = t('正在检查演示地址…');
       try {
         const response = await fetch('/api/embed-check?url=' + encodeURIComponent(url), { signal: request.signal });
         const result = await response.json();
         if (request.signal.aborted || !dialog.open || !button.isConnected) return;
         if (!response.ok || result.available === false || result.blocked) throw new Error('演示不可嵌入');
         const iframe = document.createElement('iframe');
-        iframe.title = name + ' 在线演示';
+        iframe.title = t('{name} 在线演示', { name });
         iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
         iframe.referrerPolicy = 'no-referrer';
         iframe.src = url;
         poster.after(iframe);
         poster.hidden = true;
-        button.textContent = '返回截图';
+        button.textContent = t('返回截图');
         button.setAttribute('aria-pressed', 'true');
-        status.textContent = result.available === null ? '若演示无法显示，可返回截图或打开演示站。' : '';
+        status.textContent = result.available === null ? t('若演示无法显示，可返回截图或打开演示站。') : '';
       } catch {
-        if (!request.signal.aborted && button.isConnected) status.textContent = '暂时无法嵌入，请打开演示站查看。';
+        if (!request.signal.aborted && button.isConnected) status.textContent = t('暂时无法嵌入，请打开演示站查看。');
       } finally {
         button.disabled = false;
       }
@@ -281,13 +283,13 @@ export function installPageLibrary(h) {
   });
 
   function addPage() {
-    dialog.innerHTML = `<form id="page-add-form"><div class="dialog-heading"><h2>添加页面</h2><button type="button" data-close aria-label="关闭">${icon('close')}</button></div>
-      <label>页面链接<input name="url" type="url" required placeholder="https://"></label>
-      <label>标题<input name="name" placeholder="可留空自动读取"></label>
-      <label>分类<select name="category">${CATEGORIES.slice(1).map((name) => `<option>${name}</option>`).join('')}</select></label>
-      <details><summary>添加提示词</summary><textarea name="prompt" rows="8" aria-label="提示词"></textarea></details>
-      <label class="compact-file-control">${icon('upload')}<span>选择图片、视频或源码</span><input name="files" type="file" multiple hidden></label>
-      <div class="dialog-actions"><button class="primary" type="submit">保存页面</button></div></form>`;
+    dialog.innerHTML = `<form id="page-add-form"><div class="dialog-heading"><h2>${t('添加页面')}</h2><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
+      <label>${t('页面链接')}<input name="url" type="url" required placeholder="https://"></label>
+      <label>${t('标题')}<input name="name" placeholder="${t('可留空自动读取')}"></label>
+      <label>${t('分类')}<select name="category">${CATEGORIES.slice(1).map((name) => `<option value="${esc(name)}">${esc(catalogLabel(name,currentLocale()))}</option>`).join('')}</select></label>
+      <details><summary>${t('添加提示词')}</summary><textarea name="prompt" rows="8" aria-label="${t('提示词')}"></textarea></details>
+      <label class="compact-file-control">${icon('upload')}<span>${t('选择图片、视频或源码')}</span><input name="files" type="file" multiple hidden></label>
+      <div class="dialog-actions"><button class="primary" type="submit">${t('保存页面')}</button></div></form>`;
     bindButtonPress(dialog.querySelector('button[type="submit"]'));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     dialog.querySelector('form').onsubmit = async (event) => {
@@ -296,7 +298,7 @@ export function installPageLibrary(h) {
       const values = new FormData(form);
       const url = values.get('url');
       if (h.getState().resources.some((item) => !item.archived && item.url === url)) {
-        h.toast('这个链接已经收藏');
+        h.toast(t('这个链接已经收藏'));
         return;
       }
       let metadata = {};
@@ -336,7 +338,7 @@ export function installPageLibrary(h) {
       h.nav();
       dialog.close();
       render();
-      h.toast('已加入页面库');
+      h.toast(t('已加入页面库'));
     };
     if (!dialog.open) dialog.showModal();
   }
@@ -347,7 +349,7 @@ export function installPageLibrary(h) {
       document.getElementById(id)?.setAttribute('hidden', '');
     }
     page.hidden = false;
-    document.querySelector('#breadcrumb').textContent = '页面库';
+    document.querySelector('#breadcrumb').textContent = t('页面库');
     render();
   }
 

@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import {
   bindComponentCategoryField, componentRequest, generatedPreview, openComponentForm, renderComponentCategoryField, renderLocalPreviewCandidates,
 } from './local-component-editor.mjs';
@@ -142,7 +143,7 @@ export function createLocalComponentActions(host, acknowledgeResource) {
         { name: 'manifest.json', content: JSON.stringify(manifest, null, 2) },
       ] }),
     });
-    if (!response.ok) return toast('下载失败，请重试');
+    if (!response.ok) return toast(t('下载失败，请重试'));
     const link = document.createElement('a');
     link.href = URL.createObjectURL(await response.blob());
     link.download = record.name.replace(/[^\w\u4e00-\u9fa5-]/g, '_') + '.zip';
@@ -152,13 +153,13 @@ export function createLocalComponentActions(host, acknowledgeResource) {
 
   function openLegacyEditor(dialog, record, onUpdated) {
     dialog.innerHTML = `<form>
-      <div class="dialog-heading"><h2 id="component-dialog-title">编辑组件</h2><button type="button" data-close aria-label="关闭">×</button></div>
-      <label>名称<input name="name" value="${escape(record.name)}" required></label>
+      <div class="dialog-heading"><h2 id="component-dialog-title">${t('编辑组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div>
+      <label>${t('名称')}<input name="name" value="${escape(record.name)}" required></label>
       ${renderComponentCategoryField(record)}
-      <label>用途与备注<textarea name="note">${escape(record.note || record.description)}</textarea></label>
-      <label>源码链接<input type="url" name="sourceUrl" value="${escape(record.sourceUrl || '')}"></label>
-      <div class="dialog-actions"><label class="compact-file-control">${icon('upload')}<span>追加源码文件</span><input name="files" type="file" multiple hidden accept=".html,.css,.js,.mjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
-      <button type="button" id="archive-component">${icon('trash')}移除组件</button><button type="submit" class="primary">保存修改</button></div>
+      <label>${t('用途与备注')}<textarea name="note">${escape(record.note || record.description)}</textarea></label>
+      <label>${t('源码链接')}<input type="url" name="sourceUrl" value="${escape(record.sourceUrl || '')}"></label>
+      <div class="dialog-actions"><label class="compact-file-control">${icon('upload')}<span>${t('追加源码文件')}</span><input name="files" type="file" multiple hidden accept=".html,.css,.js,.mjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
+      <button type="button" id="archive-component">${icon('trash')}${t('移除组件')}</button><button type="submit" class="primary">${t('保存修改')}</button></div>
     </form>`;
     bindComponentCategoryField(dialog.querySelector('form'));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
@@ -168,14 +169,14 @@ export function createLocalComponentActions(host, acknowledgeResource) {
       nav();
       host.refreshComponents();
       dialog.close();
-      toast('已移除，原始数据仍保留在备份中');
+      toast(t('已移除，原始数据仍保留在备份中'));
     };
     dialog.querySelector('form').onsubmit = async event => {
       event.preventDefault();
       const form = event.currentTarget;
       const values = new FormData(form);
       const uploads = [...form.elements.files.files];
-      if (uploads.some(file => file.size > 3 * 1024 * 1024)) return toast('单个文件请小于 3 MB');
+      if (uploads.some(file => file.size > 3 * 1024 * 1024)) return toast(t('单个文件请小于 3 MB'));
       const files = new Map((record.files || []).map(file => [file.name, file]));
       for (const file of uploads) files.set(file.name, { name: file.name, content: await file.text() });
       if (uploads.length) record.customFiles = true;
@@ -195,10 +196,10 @@ export function createLocalComponentActions(host, acknowledgeResource) {
     const canRead = !record.sourcePolicy && !record.componentRevision && sourceUrl(record);
     const actions = root.querySelector('.component-shared-actions');
     actions.insertAdjacentHTML('beforeend', `
-        <button id="fetch-source" ${canRead ? '' : 'hidden'}>读取原站源码与提示词</button>
-        <button id="component-edit">编辑信息</button>
-        <button id="mark-component-use">使用 ${record.usage?.length || 0} 次 ＋</button>
-        <button id="download-component">下载 ZIP</button>
+        <button id="fetch-source" ${canRead ? '' : 'hidden'}>${t('读取原站源码与提示词')}</button>
+        <button id="component-edit">${t('编辑信息')}</button>
+        <button id="mark-component-use">${t('使用 {count} 次', {count:record.usage?.length || 0})} ＋</button>
+        <button id="download-component">${t('下载 ZIP')}</button>
         `);
     const editButton = root.querySelector('#component-edit');
     const useButton = root.querySelector('#mark-component-use');
@@ -219,12 +220,12 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   }
 
   function mountPromptActions(dialog, copyButton, input, record) {
-    copyButton.insertAdjacentHTML('beforebegin', '<button id="save-component-prompt" class="primary">保存提示词</button> ');
-    copyButton.insertAdjacentHTML('afterend', ' <button id="learn-component-prompt">学习这段提示词</button>');
+    copyButton.insertAdjacentHTML('beforebegin', `<button id="save-component-prompt" class="primary">${t('保存提示词')}</button> `);
+    copyButton.insertAdjacentHTML('afterend', ` <button id="learn-component-prompt">${t('学习这段提示词')}</button>`);
     dialog.querySelector('#save-component-prompt').onclick = () => {
       record.prompt = input.value;
       save();
-      toast('提示词已保存到本机');
+      toast(t('提示词已保存到本机'));
     };
     dialog.querySelector('#learn-component-prompt').onclick = () => {
       record.prompt = input.value;

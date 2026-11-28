@@ -1,18 +1,23 @@
+import { categoryMatches, foldSearchText, italianSearchStopWords, localizedSearchText, normalizeItalianTerms,
+  searchableCategoryLabels } from './search-language.mjs';
+
 export const COMPONENT_CATEGORIES = [
   '按钮与输入', '菜单与导航', '图集与轮播', '卡片', '文字', '提示与状态', '拖拽与编辑',
   '页面与转场', '动效与镜头', '视觉风格', '图表与图解', '表面与质感', '背景与物体', '音效',
 ];
 
-const stopWords = new Set(['a', 'an', 'the', 'for', 'of', 'component', 'components', 'find', 'show', 'me', 'what', 'are', 'there']);
+const stopWords = new Set(['a', 'an', 'the', 'for', 'of', 'component', 'components', 'find', 'show', 'me', 'what', 'are', 'there',
+  ...italianSearchStopWords]);
 const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const text = value => typeof value === 'string' ? value : '';
-const join = values => values.filter(value => typeof value === 'string').join(' ');
+const localizedIndex = new WeakMap();
 
 export function normalizeSearchText(value) {
-  return text(value).normalize('NFKC').toLowerCase()
+  return normalizeItalianTerms(value)
     .replace(/全屏(?:幕)?|全窗口|\bfull[\s_-]*screen\b|\bfull[\s_-]*viewport\b/gu, ' fullscreen ')
     .replace(/图像|影像|图片|照片|\b(?:images?|photos?|pictures?)\b/gu, ' image ')
     .replace(/轮播|幻灯片|\b(?:carousels?|slideshows?)\b/gu, ' carousel ')
+    .replace(/对比|\bcompar(?:e|ison)\b/gu, ' comparison ')
     .replace(/[\p{P}\p{S}]+/gu, ' ').replace(/\s+/gu, ' ').trim();
 }
 
@@ -20,22 +25,37 @@ export function prepareSearchQuery(query) {
   const raw = text(query).normalize('NFKC').trim().toLowerCase();
   const keywords = raw.replace(/(?:都有哪些|帮我找一下|帮我找|请问|有没有|有哪些|有什么|组件|控件|的)/gu, ' ');
   const terms = [...new Set(normalizeSearchText(keywords).split(' ').filter(term => term && !stopWords.has(term)))];
-  return { raw, terms };
+  return { raw, folded: foldSearchText(raw), terms };
+}
+
+export function matchesLocalizedSearch(query, record, fields) {
+  if (!query.raw) return true;
+  const content = localizedSearchText(record, ...fields);
+  let indexed = localizedIndex.get(record);
+  if (indexed?.content !== content) {
+    indexed = { content, folded: foldSearchText(content) };
+    localizedIndex.set(record, indexed);
+  }
+  if (indexed.folded.includes(query.folded)) return true;
+  if (!query.terms.length) return false;
+  indexed.normalized ??= normalizeSearchText(content);
+  return query.terms.every(term => indexed.normalized.includes(term));
 }
 
 /** Adapt browser rows and the published MCP projection to the same searchable fields. */
 export function componentSearchFields(record, { category, source, url, localMetadata } = {}) {
   const tags = Array.isArray(record.tags) ? record.tags : [];
   const collection = typeof record.collectionSource === 'string' ? record.collectionSource : record.collectionSource?.name;
+  const name = record.name || record.title;
   return {
     id: text(record.id).normalize('NFKC').toLowerCase(),
-    title: join([record.name || record.title, record.originalName]),
-    metadata: join([
-      record.id, record.description, category ?? record.componentCategory ?? record.category,
+    title: localizedSearchText({ name }, name, record.originalName),
+    metadata: localizedSearchText(record,
+      record.id, record.description, ...searchableCategoryLabels(category ?? record.componentCategory ?? record.category),
       ...tags, record.primarySourceAuthor || record.sourceAuthor,
       source ?? record.sourceShort ?? record.sourceName, collection,
       url ?? record.sourcePageUrl ?? record.url, localMetadata,
-    ]),
+    ),
   };
 }
 
@@ -88,7 +108,7 @@ export function createComponentSearch(records, {
   const browseEntries = [...entries].sort((a, b) => compareComponentSources(a.facets.source || '', b.facets.source || ''));
   return ({ category = '', source = '', query = '' } = {}) => {
     const search = prepareSearchQuery(query);
-    const matching = (search.raw ? entries : browseEntries).filter(({ facets }) => (!category || facets.category === category) &&
+    const matching = (search.raw ? entries : browseEntries).filter(({ facets }) => categoryMatches(facets.category, category) &&
       (!source || facets.source === source));
     if (!search.raw) return matching.map(({ record }) => record);
     return matching.map(entry => {

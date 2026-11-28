@@ -81,11 +81,17 @@ const localDemoFrames = new Map([
   ['builtin-roll-links', 'https://designbookmark.com/motion#db-roll-links', 560, 520],
   ['builtin-copy-button', 'https://designbookmark.com/motion#db-copy-button', 760, 320],
   ['builtin-command-button', 'https://designbookmark.com/motion#db-command-button', 880, 320],
-  ['builtin-stack-panel', 'https://kokonutui.com/docs/navigation/stack-panel', 880, 456],
   ['builtin-file-drop', 'https://designbookmark.com/motion#db-file-drop', 840, 540],
   ['builtin-spring-dropdown', 'https://designbookmark.com/motion#db-spring-dropdown', 840, 320],
   ['builtin-spinning-counter', 'https://transitions.dev/detail.html?t=spinning-counter', 840, 402],
 ].map(([id, source, width, height]) => [id, { source, ratio: width / height }]));
+
+const stackPanelSource = 'https://kokonutui.com/docs/navigation/stack-panel';
+const stackPanelPreview = '/component-public-previews/kokonut-stack-panel.html';
+
+export function isBundledComponentPreview(url) {
+  return url === stackPanelPreview;
+}
 
 const benchoCovers = new Map([
   ['4cbfeca4-e4db-402e-8b1f-a1aa0aa96012', 'image-compare'],
@@ -122,8 +128,17 @@ export function officialPreviewForRecord(record) {
     return { kind: 'html', url: soundSource || soundLab };
   }
 
+  const legacyStackPanel = !sourceName && record.builtinNative === 'stack-panel';
+  if (record.id === 'builtin-stack-panel' && source === stackPanelSource &&
+      (sourceName === 'Kokonut UI' || legacyStackPanel)) {
+    return {
+      kind: 'html', url: stackPanelPreview,
+      poster: '/component-public-previews/kokonut-stack-panel.webp', ratio: 880 / 456,
+    };
+  }
+
   const localDemo = localDemoFrames.get(record.id);
-  if (localDemo?.source === source) {
+  if (localDemo && localDemo.source === source) {
     return { kind: 'image', url: '/component-public-previews/' + record.id + '.webp', ratio: localDemo.ratio };
   }
 

@@ -4,6 +4,7 @@ import { selectComponentRecords } from '../public/component-directory.mjs';
 import { planDirectoryCards, splitComponentLanes } from '../public/component-lanes.mjs';
 import { createComponentSearch, createSearchRanker, prepareSearchQuery } from '../public/component-search.mjs';
 import { componentFilterQuery, readComponentFilters } from '../public/component-directory-url.mjs';
+import { browseComponentRecords } from '../public/component-browse.mjs';
 
 test('服务端首屏取完整目录的每列开头，且每种分列最多显示 24 张卡片', () => {
   const items = Array.from({ length: 850 }, (_, index) => index);
@@ -58,7 +59,7 @@ test('提示词页显示原文，复制给 Agent 时生成组件使用说明', a
     new URL('../public/component-workspace-ui.mjs', import.meta.url), 'utf8'));
   assert.match(source, /renderComponentPrompt\(\{value:promptDraft\?\?r\.prompt/);
   assert.match(source, /copy\(handoff\(\{\.\.\.r,prompt:input\.value\}\),event\.currentTarget\)/);
-  assert.match(source, /copyButton\.textContent='复制给 Agent'/);
+  assert.match(source, /copyButton\.textContent=t\(/);
   assert.doesNotMatch(source, /打开原组件并复制源码 ↗/);
   assert.match(source, /fetch\('\/api\/embed-check\?url='/);
   assert.match(source, /result\.available&&result\.blocked===false/);
@@ -115,4 +116,18 @@ test('公开目录链接可往返保留多项筛选、特殊字符及原有查�
     category: '', source: '', query: 'demo',
   });
   assert.equal(componentFilterQuery({}, suffix), '?focus=search&tracking=link');
+});
+
+test('本机组件工作区在同一个目录中匹配中文、英文、意大利语和混合查询', () => {
+  const records = [
+    { id: 'full-gallery', name: '全屏图片轮播', componentCategory: '图集与轮播' },
+    { id: 'small-gallery', name: '图片轮播', componentCategory: '图集与轮播' },
+  ];
+  for (const query of ['全屏图片轮播', 'fullscreen image carousel', 'carosello di immagini a schermo intero',
+    '全屏 carosello immagini']) {
+    assert.deepEqual(browseComponentRecords(records, { query }).map(record => record.id), ['full-gallery']);
+    assert.deepEqual(selectComponentRecords(records, { query }).map(record => record.id), ['full-gallery']);
+  }
+  const select = createComponentSearch([{ id: 'name', name: 'Città — interazione' }]);
+  assert.deepEqual(select({ query: 'CITTA' }).map(record => record.id), ['name']);
 });

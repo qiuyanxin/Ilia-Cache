@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { favoriteButton } from './favorite-button.mjs';
 import { icon } from './icons.mjs';
 import { bindButtonPress } from './springs.mjs';
@@ -104,17 +105,17 @@ export function installLocalSiteCollections(h) {
     site.members.forEach(record => { record.favorite = true; });
     save();
     nav();
-    toast(`${site.name} 已加入精选`);
+    toast(`${site.name} ${t('已加入精选')}`);
   });
 
   function editSite(site) {
     dialog.innerHTML = `<form>
-      <div class="dialog-heading"><h2>修改网站</h2><button type="button" data-close>×</button></div>
-      <label>网站名称<input name="name" required value="${escape(site.name)}"></label>
-      <label>网站域名 / 首页<input name="url" type="url" required value="${escape(site.url)}"></label>
-      <label>能找到什么<textarea name="finds">${escape(site.finds || site.description)}</textarea></label>
-      <label>有什么用<textarea name="use">${escape(site.use || '')}</textarea></label>
-      <div class="dialog-actions"><button type="button" data-site-delete>${icon('trash')}移除网站</button><button class="primary">保存修改</button></div>
+      <div class="dialog-heading"><h2>${t('修改网站')}</h2><button type="button" data-close>×</button></div>
+      <label>${t('网站名称')}<input name="name" required value="${escape(site.name)}"></label>
+      <label>${t('网站域名 / 首页')}<input name="url" type="url" required value="${escape(site.url)}"></label>
+      <label>${t('能找到什么')}<textarea name="finds">${escape(site.finds || site.description)}</textarea></label>
+      <label>${t('有什么用')}<textarea name="use">${escape(site.use || '')}</textarea></label>
+      <div class="dialog-actions"><button type="button" data-site-delete>${icon('trash')}${t('移除网站')}</button><button class="primary">${t('保存修改')}</button></div>
     </form>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     bindButtonPress(dialog.querySelector('button.primary'));
@@ -145,7 +146,7 @@ export function installLocalSiteCollections(h) {
       nav();
       render();
       dialog.close();
-      toast('网站信息已更新');
+      toast(t('网站信息已更新'));
     };
     dialog.showModal();
   }

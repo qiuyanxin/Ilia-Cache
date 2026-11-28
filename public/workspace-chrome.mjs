@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { decorateClearInputs } from "./input-clear.mjs";
 import { decorateDropdowns } from "./native-controls.mjs";
 import { spring, MOTION } from "./springs.mjs";
@@ -26,12 +27,13 @@ const standardNavIcons = {
  * and the capture dialog and shortcut. Search focuses the visible native input by default.
  */
 export function installWorkspaceChrome({
-  dockActions = [{ id: "search", icon: "search", label: "搜索" }],
+  dockActions = [{ id: "search", icon: "search", label: t('搜索') }],
   initialDockAction = dockActions[0]?.id,
-  initialBreadcrumb = "网站",
+  initialBreadcrumb = t('网站'),
   navIcons = {},
   setTheme,
   backupControls,
+  languageControl,
   openCapture,
   captureDialog,
   onMissingSearch,
@@ -45,7 +47,7 @@ export function installWorkspaceChrome({
   const toggle = document.createElement("button");
   toggle.id = "sidebar-collapse";
   toggle.innerHTML = icon("left");
-  toggle.setAttribute("aria-label", compact ? "展开导航" : "收起导航");
+  toggle.setAttribute("aria-label", compact ? t('展开导航') : t('收起导航'));
   toggle.setAttribute("aria-expanded", String(!compact));
   sidebar.prepend(toggle);
   const W = spring(compact ? 56 : 160, MOTION.sidebar, (x) => {
@@ -78,7 +80,7 @@ export function installWorkspaceChrome({
     sidebar.classList.toggle("is-compact", compact);
     W.set(compact ? 56 : 160);
     R.set(compact ? 1 : 0);
-    toggle.setAttribute("aria-label", compact ? "展开导航" : "收起导航");
+    toggle.setAttribute("aria-label", compact ? t('展开导航') : t('收起导航'));
     toggle.setAttribute("aria-expanded", String(!compact));
     localStorage.setItem("ilia-sidebar-compact", String(compact));
     animateLabels(!compact);
@@ -87,10 +89,10 @@ export function installWorkspaceChrome({
   const wordBox = $(".workspace-label");
   wordBox.className = "workspace-label word-roll";
   wordBox.innerHTML =
-    '<span>积累</span><button type="button" aria-label="积累灵感"><span class="word-slot"></span></button>';
+    `<span>${t('积累')}</span><button type="button" aria-label="${t('积累灵感')}"><span class="word-slot"></span></button>`;
   const slot = wordBox.querySelector(".word-slot"),
     wordButton = wordBox.querySelector("button"),
-    words = ["灵感", "审美", "方法"];
+    words = [t('灵感'), t('审美'), t('方法')];
   let wi = 0,
     wordTimer;
   const wordWidth = spring(
@@ -127,7 +129,7 @@ export function installWorkspaceChrome({
     }
     slot.append(row);
     wordWidth.set(row.offsetWidth);
-    wordButton.setAttribute("aria-label", "积累" + word);
+    wordButton.setAttribute("aria-label", t('积累{word}', { word }));
     wordTimer = setTimeout(() => rollWord(), 2400);
   }
   rollWord(true);
@@ -229,7 +231,7 @@ export function installWorkspaceChrome({
   const setDockPage = installWorkspaceDock($(".topbar"), {
     dockActions, initialDockAction, initialBreadcrumb, focusSearch, captureDialog,
   });
-  if (setTheme || backupControls) installSettings({ setTheme, backupControls });
+  if (setTheme || backupControls || languageControl) installSettings({ setTheme, backupControls, languageControl });
   document.addEventListener(
     "keydown",
     (e) => {
@@ -272,7 +274,7 @@ export function installWorkspaceChrome({
       if (
         b.dataset.copyUi ||
         b.hasAttribute("data-open-component") ||
-        !/^复制/.test(b.textContent.trim())
+        !/^(复制|Copy(?:\s|$)|Copia(?:\s|$))/.test(b.textContent.trim())
       )
         return;
       const label = b.textContent.trim();
@@ -284,7 +286,7 @@ export function installWorkspaceChrome({
         icon("copy") +
         '</span><span class="copy-success">' +
         icon("check") +
-        '</span></span><span class="copy-roll"><span><i></i><i>已复制</i></span></span>';
+        `</span></span><span class="copy-roll"><span><i></i><i>${t('已复制')}</i></span></span>`;
       b.querySelector(".copy-roll i").textContent = label;
       b.addEventListener("pointerdown", () => (activeCopy = b));
       b.addEventListener("click", () => (activeCopy = b));
@@ -348,7 +350,7 @@ export function installWorkspaceChrome({
       b.dataset.iconSet = "layout";
       b.innerHTML =
         icon(b.dataset.layout === "list" ? "list" : "grid") +
-        (b.dataset.layout === "list" ? "列表" : "卡片");
+        (b.dataset.layout === "list" ? t('列表') : t('卡片'));
     });
   }
   let scheduled = false;
@@ -372,14 +374,14 @@ export function installWorkspaceChrome({
   return { refresh, focusSearch, setDockPage };
 }
 
-function installSettings({ setTheme, backupControls }) {
+function installSettings({ setTheme, backupControls, languageControl }) {
   // Stack Panel: push/pop pages, a 0.3 parallax and the source 0.42/0.38 timings.
   const bottom = $(".sidebar-bottom");
   const { exportButton, importLabel } = backupControls || {};
   bottom.replaceChildren();
   const settings = document.createElement("button");
   settings.id = "stack-settings";
-  settings.innerHTML = icon("settings") + "<span>设置</span>";
+  settings.innerHTML = icon("settings") + `<span>${t('设置')}</span>`;
   bottom.append(settings);
   const stack = document.createElement("div");
   stack.id = "settings-stack";
@@ -417,35 +419,36 @@ function installSettings({ setTheme, backupControls }) {
     stack.querySelectorAll(".stack-content").forEach((el) => {
       if (el !== previous) el.remove();
     });
-    const title = { root: "设置", backup: "备份", theme: "外观" }[page];
+    const title = { root: t('设置'), backup: t('备份'), theme: t('外观') }[page];
     stackPage = page;
     const body = document.createElement("section");
     body.className = "stack-content";
     if (page === "root")
       body.innerHTML =
         (backupControls
-          ? '<button data-stack="backup">备份' + icon("right") + "</button>"
+          ? `<button data-stack="backup">${t('备份')}` + icon("right") + "</button>"
           : "") +
         (setTheme
-          ? '<button data-stack="theme">外观' + icon("right") + "</button>"
+          ? `<button data-stack="theme">${t('外观')}` + icon("right") + "</button>"
           : "");
+    if (page === "root" && languageControl) body.append(languageControl());
     if (page === "backup") {
-      exportButton.innerHTML = icon("download") + "<span>导出备份</span>";
-      importLabel.firstChild.textContent = "导入备份";
+      exportButton.innerHTML = icon("download") + `<span>${t('导出备份')}</span>`;
+      importLabel.firstChild.textContent = t('导入备份');
       body.append(exportButton, importLabel);
     }
     if (page === "theme")
       body.innerHTML =
-        '<button data-theme-choice="light">白色' +
+        `<button data-theme-choice="light">${t('白色')}` +
         icon("check") +
-        '</button><button data-theme-choice="dark">黑色' +
+        `</button><button data-theme-choice="dark">${t('黑色')}` +
         icon("check") +
         "</button>";
     if (!stack.querySelector(".stack-heading"))
       stack.innerHTML =
-        '<div class="stack-heading"><button id="stack-back" aria-label="返回">' +
+        `<div class="stack-heading"><button id="stack-back" aria-label="${t('返回')}">` +
         icon("left") +
-        '</button><h3></h3><button id="stack-close" aria-label="关闭设置">' +
+        `</button><h3></h3><button id="stack-close" aria-label="${t('关闭设置')}">` +
         icon("close") +
         '</button></div><div class="stack-body"></div>';
     const container = stack.querySelector(".stack-body");

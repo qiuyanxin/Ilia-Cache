@@ -1,4 +1,8 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { componentBrowseCategory } from './component-categories.mjs';
+import { componentUsagePath, formatComponentUsagePrompt, getComponentUsage } from './component-usage.mjs';
+import { designBookmarkCopyForRecord } from './designbookmark-copy.mjs';
 import { isMotionPromptRecord, motionPreviewForRecord } from './motion-prompt-preview/index.mjs';
 import { officialPreviewForRecord, transitionDemoForRecord } from './official-component-previews.mjs';
 import {
@@ -28,10 +32,10 @@ function originalMotionNotes(record, files) {
  const text=value=>esc(String(value??'').replaceAll(/<\/?strong>/g,''));
  const rows=entries=>entries.map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${text(value)}</dd></div>`).join('');
  return `<section class="component-motion-notes">
-  <h3>原理</h3><p>${text(pattern.principle)}</p>
-  <h3>参数</h3><dl>${rows(pattern.specs)}</dl>
-  <h3>三种用法</h3><dl>${rows([
-   ['短视频',pattern.uses.video],['落地页',pattern.uses.page],['UI 组件',pattern.uses.ui],
+  <h3>${t('原理')}</h3><p>${text(pattern.principle)}</p>
+  <h3>${t('参数')}</h3><dl>${rows(pattern.specs)}</dl>
+  <h3>${t('三种用法')}</h3><dl>${rows([
+   [t('短视频'),pattern.uses.video],[t('落地页'),pattern.uses.page],[t('UI 组件'),pattern.uses.ui],
   ])}</dl>
  </section>`;
 }
@@ -68,7 +72,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   document.querySelector('#library').hidden=true;
   document.querySelector('#learning').hidden=true;
   sheet.hidden=false;
-  document.querySelector('#breadcrumb').textContent=soundMode?'音效库':'组件库';
+  document.querySelector('#breadcrumb').textContent=soundMode?t('音效库'):t('组件库');
   directory.setSoundMode?.(soundMode);
   directory.refresh(h.readComponentFilters?.());
  }
@@ -167,26 +171,35 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
  }
  function renderDetail({preserveMedia=true}={}){
   const r=active,sourceUrl=componentWebUrl(sourcePage(r)),showSource=distributable(r);
-  const note = readonly ? r.description : r.note || r.description;
-  const hasLocalReference=Boolean(r.referencePreview||r.previewCandidates?.length);
+  const locale=currentLocale();
+  const display=localizedRecord(r,locale);
+  const usage=getComponentUsage(r.id,locale);
+  const usageHref=readonly?(usage&&h.componentUsageUrl?.(r.id,locale)):componentUsagePath(r.id,locale);
+  const note = readonly ? display.description : display.note || display.description;
+  const hasLocalReference=Boolean(r.referencePreview||r.previewCandidates?.length||r.componentRevision);
   const tabs=componentDetailTabs({references:readonly?Boolean(sourceUrl):hasLocalReference,source:showSource});
   if(!tabs.includes(tab))tab='预览';
   const chrome=renderComponentDetailChrome({
-   title:r.name,category:readonly?componentCategory(r):componentBrowseCategory(r),
+   title:display.name,category:catalogLabel(readonly?componentCategory(r):componentBrowseCategory(r),locale),
    description:readonly&&typeof note==='string'?note:undefined,
    author:readonly?undefined:r.primarySourceAuthor,license:readonly?undefined:r.license,
    headingId:'component-dialog-title',
-   source:sourceUrl?{href:sourceUrl,label:(readonly&&componentCategory(r)==='音效'?'打开音效来源':r.sourcePageKind==='collection'?'打开收录页':r.captureMethod==='registry'?'打开原组件':'打开组件来源')+' ↗'}:undefined,
+   source:sourceUrl?{href:sourceUrl,label:t(readonly&&componentCategory(r)==='音效'?'打开音效来源':r.sourcePageKind==='collection'?'打开收录页':r.captureMethod==='registry'?'打开原组件':'打开组件来源')+' ↗'}:undefined,
+   usageHref,
   });
-  const install=r.captureMethod==='registry'&&r.installCommand?`<div class="component-install-command"><code>${esc(r.installCommand)}</code><button type="button" data-copy-install>复制命令</button></div>`:'';
+  const install=r.captureMethod==='registry'&&r.installCommand?`<div class="component-install-command"><code>${esc(r.installCommand)}</code><button type="button" data-copy-install>${t('复制命令')}</button></div>`:'';
   if(preserveMedia)playback.remember();
   dialog.innerHTML=`${chrome}${install}
    <div class="component-detail-tabbar">
-    <div class="detail-tabs" role="tablist" aria-label="组件详情"></div>
-    <button type="button" class="component-detail-replay" data-replay-detail hidden>↻ 重播</button>
+    <div class="detail-tabs" role="tablist" aria-label="${t('组件详情')}"></div>
+    <button type="button" class="component-detail-replay" data-replay-detail hidden>↻ ${t('重播')}</button>
    </div><div id="component-detail-content" role="tabpanel" tabindex="0"></div>`;
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
   dialog.querySelector('[data-copy-install]')?.addEventListener('click',event=>copy(r.installCommand,event.currentTarget));
+  dialog.querySelector('#copy-agent')?.addEventListener('click',event=>copy(
+   formatComponentUsagePrompt(usage||{title:display.name,id:r.id,locale},new URL(usageHref,location.origin).href),
+   event.currentTarget,
+  ));
   refreshDownload=local?.mountManage(dialog.querySelector('.component-detail-actions'),r,{
    read:()=>readSource(active),
    edit:()=>active.componentRevision?workspaceForm(active):local.openLegacyEditor(dialog,active,renderDetail),
@@ -197,7 +210,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   const replay=dialog.querySelector('[data-replay-detail]');
   replay.onclick=()=>{
    const media=body.querySelector('video[src],audio[src]');
-   if(media){media.currentTime=0;media.play().catch(()=>toast('重播失败，请打开组件来源。'));return;}
+   if(media){media.currentTime=0;media.play().catch(()=>toast(t('component.preview.replay_error')));return;}
    const audio=body.querySelector('#play-sound');
    if(audio){audio.click();return;}
    motionPreview.reset();
@@ -219,16 +232,16 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
  }
  async function embedSourcePreview(body,r){
   const url=componentWebUrl(sourcePage(r));
-  if(!url||readonly){body.innerHTML='<div class="empty">当前没有可用预览。</div>';return;}
+  if(!url||readonly){body.innerHTML=`<div class="empty">${t('component.preview.unavailable')}</div>`;return;}
   const session=detailSession;
-  body.innerHTML='<p class="component-workspace-status" role="status">正在检查原网站是否允许嵌入…</p>';
+  body.innerHTML=`<p class="component-workspace-status" role="status">${t('component.preview.checking_embed')}</p>`;
   let result;
   try{result=await fetch('/api/embed-check?url='+encodeURIComponent(url)).then(response=>response.json());}
   catch{result={available:null,blocked:null};}
   if(detailSession!==session||active?.id!==r.id||tab!=='预览'||!dialog.open||!body.isConnected)return;
   if(result.available&&result.blocked===false){
-   body.innerHTML=`<iframe class="component-live" title="${esc(r.name)} 原网站预览" src="${esc(result.url||url)}" sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer"></iframe>`;
-  }else body.innerHTML='<div class="empty">原网站不允许嵌入，请使用上方的组件来源打开。</div>';
+   body.innerHTML=`<iframe class="component-live" title="${esc(r.name)} ${t('component.preview.original_site')}" src="${esc(result.url||url)}" sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer"></iframe>`;
+  }else body.innerHTML=`<div class="empty">${t('component.preview.embed_blocked')}</div>`;
   syncReplay(body);
  }
  function renderDetailPanel(body,r,{replay=false}={}){
@@ -250,13 +263,14 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
      body.innerHTML=markup?renderDetailMediaStage(markup,approved):componentMedia(r,{...mediaOptions,detail:true});
     }
     const url=componentWebUrl(sourcePage(r));
-    const label=r.sourcePageKind==='collection'?'打开收录页 ↗':'打开原组件 ↗';
+    const label=r.sourcePageKind==='collection'?t('打开收录页 ↗'):t('打开原组件 ↗');
     if(url)body.insertAdjacentHTML('beforeend',renderPreviewOrigin({href:url,label}));
     playback.restore(body);
     syncReplay(body);
     return;
    }
    const built=local?.generatedPreview(r),official=r.soundRecipe?null:officialPreviewForRecord(r),src=sourceDocument(r);
+   const copyPreview=local&&designBookmarkCopyForRecord(r)?.previewPath;
    let reference=r.referencePreview;
    let referenceMarkup=referenceMedia(reference,r.name,{loop:true,autoplay:playback.canAutoplay(reference?.url)});
    if(!referenceMarkup){
@@ -271,10 +285,13 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    const video={kind:'video',url:r.previewVideo,poster:r.previewPoster};
    const videoMarkup=referenceMedia(video,r.name,{loop:true,autoplay:playback.canAutoplay(video.url)});
    const status=r.previewStatus?.message,motion=motionPreviewForRecord(r,{assetPrefix:motionAssetPrefix});
-   if(built)body.innerHTML=(r.preview.stale?`<p class="component-workspace-status">${esc(status||'当前展示上次成功生成的预览。')}</p>`:'')+built;
+   if(built)body.innerHTML=(r.preview.stale?`<p class="component-workspace-status">${esc(status||t('当前展示上次成功生成的预览。'))}</p>`:'')+built;
    else if(transition||nativePath||localLeiBox&&!r.referencePreview&&!r.previewVideo&&official?.kind!=='video'){
     const url=transition||nativePath||localLeiBox;
     body.innerHTML=`<iframe class="component-live" title="${esc(r.name)} 交互预览" src="${esc(url)}" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>`;
+   }
+   else if(copyPreview&&!r.referencePreview){
+    body.innerHTML=`<iframe class="component-live" title="${esc(r.name)} ${esc(t('交互预览'))}" src="${esc(copyPreview)}" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>`;
    }
    else if(referenceMarkup)body.innerHTML=renderDetailMediaStage(referenceMarkup,reference);
    else if(official?.kind==='html')body.innerHTML=renderOfficialFramePreview({title:r.name,url:official.url});
@@ -286,9 +303,9 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
     if(documentFile)appendSourceFrame(body,r,documentFile.content);
     else if(entry?.status==='loading'){
      body.setAttribute('data-awaiting-source-preview','');
-     body.innerHTML='<p class="component-workspace-status" role="status">正在加载交互预览…</p>';
+     body.innerHTML=`<p class="component-workspace-status" role="status">${t('正在加载交互预览…')}</p>`;
     }else{
-     body.innerHTML='<p class="component-workspace-status" role="status">预览暂时无法加载。<button type="button" data-retry-motion-preview>重试</button></p>';
+     body.innerHTML=`<p class="component-workspace-status" role="status">${t('预览暂时无法加载。')}<button type="button" data-retry-motion-preview>${t('重试')}</button></p>`;
      body.querySelector('[data-retry-motion-preview]').onclick=()=>{
       const pending=packages.load(r);
       renderDetailPanel(body,r);
@@ -300,7 +317,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    else if(isMotionPromptRecord(r)){
     if(!readonly&&r.customFiles&&src)appendSourceFrame(body,r,src);
     else if(status&&r.previewStatus.status!=='ready')body.innerHTML=`<p class="component-workspace-status" role="status">${esc(status)}</p>`;
-    else body.innerHTML='<div class="empty">请在组件原站查看这个条目的预览。</div>';
+    else body.innerHTML=`<div class="empty">${t('请在组件原站查看这个条目的预览。')}</div>`;
     if(!readonly&&r.customFiles&&!src)body.setAttribute('data-awaiting-source-preview','');
    }
    else if(r.captureMethod==='link'&&!r.thumbnailFrame&&!r.previewVideo&&!r.externalPreview&&!src){
@@ -309,8 +326,8 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    else if(status&&r.previewStatus.status!=='ready')body.innerHTML=`<p class="component-workspace-status" role="status">${esc(status)}</p>`;
    else if(r.thumbnailFrame)body.innerHTML=`<iframe class="component-live" title="${esc(r.name)}" src="${esc(r.thumbnailFrame)}" sandbox="${componentFramePermissions(r.thumbnailFrame)}"></iframe>`;
    else if(r.soundRecipe&&h.playRecipe){
-    body.innerHTML=thumbnail(r)+'<button class="primary" id="play-sound">试听音效</button>';
-    body.querySelector('#play-sound').onclick=()=>h.playRecipe(r.soundRecipe).catch(()=>toast('音效加载失败'));
+    body.innerHTML=thumbnail(r)+`<button class="primary" id="play-sound">${t('试听音效')}</button>`;
+    body.querySelector('#play-sound').onclick=()=>h.playRecipe(r.soundRecipe).catch(()=>toast(t('音效加载失败')));
    }
    else if(readonly&&componentCategory(r)==='音效'&&componentWebUrl(sourcePage(r)))body.innerHTML=renderSoundSourcePreview(componentWebUrl(sourcePage(r)));
    else if(videoMarkup)body.innerHTML=renderDetailMediaStage(videoMarkup,video);
@@ -365,10 +382,10 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   frame.srcdoc=src;body.append(frame);
  }
  function renderPrompt(body,r){
-  body.innerHTML=renderComponentPrompt({value:promptDraft??r.prompt,editable:!readonly,interactive:true,label:['LeiBox 复刻提示词','本机复刻任务'].includes(r.promptStatus)?r.promptStatus:undefined});
+  body.innerHTML=renderComponentPrompt({value:promptDraft??r.prompt,editable:!readonly,interactive:true,label:['LeiBox 复刻提示词','本机复刻任务'].includes(r.promptStatus)?t(r.promptStatus):undefined});
   const input=body.querySelector('textarea');
   const copyButton=body.querySelector('#copy-component-prompt');
-  copyButton.textContent='复制给 Agent';
+  copyButton.textContent=t('复制给 Agent');
   copyButton.onclick=event=>copy(handoff({...r,prompt:input.value}),event.currentTarget);
   if(!local)return;
   input.addEventListener('input',()=>{promptDraft=input.value;});

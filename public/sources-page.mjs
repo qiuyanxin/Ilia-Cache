@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import {icon} from './icons.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOURCES=[
@@ -17,10 +18,10 @@ const SOURCES=[
 ];
 // The caller counts matches from its own catalog. The source notes and actions are shared.
 export function renderSourcesPage(count) {
-  return `<div class="page-heading"><h1>来源说明</h1></div>
-    <section class="rights-note"><h2>仅供学习使用。</h2><p>第三方设计、代码与素材的权利归原权利人所有，使用须遵守其许可。</p><p>本站是个人学习与交互实验项目，不代表第三方作者或项目的背书。公开链接、免费提供或改写实现，都不等于获得复制、分发或商用权利。</p><p>代码许可不一定包含照片、插画、字体、商标与参考设计。对外发布前应替换为自有或已授权素材。</p></section>
-    <section class="source-list"><h2>组件与资源站</h2>${SOURCES.map(s=>`<article><div><h3>${esc(s.name)}</h3><p>${esc(s.type)} · ${count(s.match)} 项</p></div><p>${esc(s.note)}</p><div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">打开来源 ↗</a>${s.credit?`<a href="${esc(s.credit)}" target="_blank" rel="noopener noreferrer">导航图标由 Streamline 提供 ↗</a>`:''}${s.secondary?`<a href="${esc(s.secondary)}" target="_blank" rel="noopener noreferrer">Bookmarks ↗</a>`:''}</div></article>`).join('')}</section>
-    <section class="connection-list"><h2>工具连接</h2><article><div><h3>MotionSites MCP</h3><p>让 Agent 查找动效参考。</p></div><code>codex mcp add motionsites --url https://motionsites.ai/api/mcp</code><button data-copy-command="codex mcp add motionsites --url https://motionsites.ai/api/mcp">${icon('copy')}复制命令</button></article><article><div><h3>LeiBox Skill</h3><p>让 Agent 查找已收录组件的源码、许可与来源。</p></div><code>npx skills add https://leibox.pantoria.cn --skill leibox</code><button data-copy-command="npx skills add https://leibox.pantoria.cn --skill leibox">${icon('copy')}复制命令</button></article></section>`;
+  return `<div class="page-heading"><h1>${t('来源说明')}</h1></div>
+    <section class="rights-note"><h2>${t('仅供学习使用。')}</h2><p>${t('第三方设计、代码与素材的权利归原权利人所有，使用须遵守其许可。')}</p><p>${t('本站是个人学习与交互实验项目，不代表第三方作者或项目的背书。公开链接、免费提供或改写实现，都不等于获得复制、分发或商用权利。')}</p><p>${t('代码许可不一定包含照片、插画、字体、商标与参考设计。对外发布前应替换为自有或已授权素材。')}</p></section>
+    <section class="source-list"><h2>${t('组件与资源站')}</h2>${SOURCES.map(s=>`<article><div><h3>${esc(s.name)}</h3><p>${esc(t(s.type))} · ${t('{count} 项',{count:count(s.match)})}</p></div><p>${esc(t(s.note))}</p><div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${t('打开来源 ↗')}</a>${s.credit?`<a href="${esc(s.credit)}" target="_blank" rel="noopener noreferrer">${t('导航图标由 Streamline 提供 ↗')}</a>`:''}${s.secondary?`<a href="${esc(s.secondary)}" target="_blank" rel="noopener noreferrer">Bookmarks ↗</a>`:''}</div></article>`).join('')}</section>
+    <section class="connection-list"><h2>${t('工具连接')}</h2><article><div><h3>MotionSites MCP</h3><p>${t('让 Agent 查找动效参考。')}</p></div><code>codex mcp add motionsites --url https://motionsites.ai/api/mcp</code><button data-copy-command="codex mcp add motionsites --url https://motionsites.ai/api/mcp">${icon('copy')}${t('复制命令')}</button></article><article><div><h3>LeiBox Skill</h3><p>${t('让 Agent 查找已收录组件的源码、许可与来源。')}</p></div><code>npx skills add https://leibox.pantoria.cn --skill leibox</code><button data-copy-command="npx skills add https://leibox.pantoria.cn --skill leibox">${icon('copy')}${t('复制命令')}</button></article></section>`;
 }
 
 export function bindSourcesPage(page, copy) {
@@ -47,7 +48,7 @@ export function installSourcesPage(h) {
       document.getElementById(id)?.setAttribute('hidden', '');
     }
     page.hidden = false;
-    document.querySelector('#breadcrumb').textContent = '来源说明';
+    document.querySelector('#breadcrumb').textContent = t('来源说明');
     page.innerHTML = renderSourcesPage(count);
     bindSourcesPage(page, h.copy);
   }

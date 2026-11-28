@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { styleReferenceGroup, styleReferenceSubcategory } from './component-categories.mjs';
 import { esc } from './favorite-button.mjs';
 
@@ -17,10 +18,10 @@ export function referencesByStyle(styles, references) {
 }
 
 export function renderVisualReferenceTabs(active, styleCount, references, linkFor) {
-  return `<nav class="collection-chips style-library-tabs" aria-label="视觉参考分类">${VISUAL_REFERENCE_TABS.map(label => {
+  return `<nav class="collection-chips style-library-tabs" aria-label="${t('视觉参考分类')}">${VISUAL_REFERENCE_TABS.map(label => {
     const count = label === '设计风格' ? styleCount : references.filter(item => styleReferenceGroup(item) === label).length;
     const className = label === active ? 'active' : '';
-    const content = label + ' <small>' + count + '</small>';
+    const content = esc(t(label)) + ' <small>' + count + '</small>';
     return linkFor
       ? `<a href="${esc(linkFor(label))}" class="${className}"${className ? ' aria-current="page"' : ''}>${content}</a>`
       : `<button type="button" data-style-tab="${label}" class="${className}" aria-pressed="${label === active}">${content}</button>`;

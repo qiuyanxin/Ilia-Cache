@@ -1,5 +1,7 @@
 # Ilia Cache MCP
 
+**简体中文** · [English](./README.en.md) · [Italiano](./README.it.md)
+
 本机 MCP 可查个人组件库、项目与其他收藏，浏览器负责渲染交互预览。公开 MCP 可查同线上网站一致的公开组件、许可与预览。它使用独立入口，访问范围在启动时固定。
 
 ## 连接本机 MCP
@@ -75,6 +77,7 @@ HTTP 默认监听 `127.0.0.1:4319`。可选的 `ILIACACHE_MCP_HOST` 和 `ILIACAC
 | `ilia_cache_read_component_file` | 使用详情里的准确文件名读取已登记内容。公开模式只交付许可允许分发的源码。 |
 | `ilia_cache_list_guides` | 公开模式列出暗色开关、主题切换的说明页及实际示例链接。 |
 | `ilia_cache_get_component_handoff` | 返回交给开发 Agent 的 Ilia 详情、源码许可、可用文件与可返回的提示词。 |
+| `get_resource_handoff` | 按搜索得到的资源类型、ID 与所选动作返回 Schema 1.0 交接，包含获取路径、所需输入或受限原因。 |
 | `ilia_cache_add_preview_candidate` | 本机 MCP 启用写入后，可为已保存的组件提交具备来源证据的图片或视频。 |
 
 所有成功的工具结果同时返回结构化字段和 JSON 文本。用 `nextOffset` 继续读取下页。已发布组件的 `detailUrl` 和 `preview.url` 是同一个 Ilia 详情页，预览类型为 `website_url`。如果发布条目的原文提示词带上游链接，请从详情页面查看。许可允许时，也可明确请求阅读组件的 `PROMPT.md`、`ORIGIN.json` 等原文件。个人收藏仍可通过 `upstreamUrl` 核对补素材所需的具体来源。

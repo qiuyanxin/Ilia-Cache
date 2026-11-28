@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPublicPreviews } from './build-public-previews.mjs';
+import { buildKokonutStackPanelPreview, buildPublicPreviews } from './build-public-previews.mjs';
 
 const root = new URL('../', import.meta.url);
 const archiveManifest = new URL('references/designbookmark/react-previews.json', root);
@@ -33,3 +33,5 @@ if (hasArchive) {
   const output = await buildPublicPreviews();
   console.log('已生成公开 React 示例：' + relative(fileURLToPath(root), output));
 }
+const stackPanel = await buildKokonutStackPanelPreview();
+console.log('已生成 Stack Panel 预览 ' + relative(fileURLToPath(root), stackPanel));

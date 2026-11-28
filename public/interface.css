@@ -792,3 +792,19 @@ dialog .dialog-heading{margin-bottom:20px}.dialog-heading h2{font-size:var(--fon
 #collection-detail:has(#entry-original) .detail-assets :is(img, video) {
   max-height: min(30vh, 280px);
 }
+
+.workspace-language {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.65rem 0.5rem;
+  color: var(--ink);
+}
+.workspace-language select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}

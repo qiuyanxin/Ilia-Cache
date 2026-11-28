@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { COMPONENT_BROWSE_GROUPS, componentBrowseCategory, styleReferenceGroup } from './component-categories.mjs';
 import { hasOriginalMotionBundle, isLibraryComponent, isSoundEffect, sourceName, sourcePage } from './component-taxonomy.mjs';
 import { connectCollectionPreviews, pauseCollectionPreviews } from './component-media.mjs';
@@ -11,10 +13,11 @@ const ALL_SOURCES = '全部来源';
 const BATCH_SIZE = 36;
 
 function directoryCard(record, { hasInCart, thumbnail }) {
+  const display = localizedRecord(record, currentLocale());
   return renderComponentCard({
-    id: record.id, title: record.name, description: record.note ||
-      (/leibox.*image-compare/.test(record.url) ? '拖动分隔线比较两张图片，松开时边界自然回弹。' : record.description),
-    category: componentBrowseCategory(record), source: sourceName(record), sourceHref: sourcePage(record),
+    id: record.id, title: display.name, description: display.note ||
+      (/leibox.*image-compare/.test(record.url) ? t('拖动分隔线比较两张图片，松开时边界自然回弹。') : display.description),
+    category: catalogLabel(componentBrowseCategory(record), currentLocale()), source: sourceName(record), sourceHref: sourcePage(record),
     sourceAuthor: record.primarySourceAuthor, media: thumbnail(record), workbench: true,
     interactivePreview: hasOriginalMotionBundle(record),
     collection: {
@@ -38,7 +41,7 @@ export function installWorkbenchDirectory(sheet, options) {
     const record = getRecords().find(entry => entry.id === button.dataset.openComponent);
     if (!record) return;
     if (record.soundRecipe && button.classList.contains('component-thumb')) {
-      playRecipe(record.soundRecipe).catch(() => toast('音效加载失败'));
+      playRecipe(record.soundRecipe).catch(() => toast(t('音效加载失败')));
     } else onOpen(record.id);
   }
 
@@ -46,7 +49,7 @@ export function installWorkbenchDirectory(sheet, options) {
     grid.classList.remove('favorite-order-grid');
     grid.replaceChildren();
     if (!records.length) {
-      grid.innerHTML = '<div class="empty">这里还没有组件。</div>';
+      grid.innerHTML = `<div class="empty">${t('这里还没有组件。')}</div>`;
       return;
     }
     let shown = 0;
@@ -72,7 +75,7 @@ export function installWorkbenchDirectory(sheet, options) {
       if (shown >= records.length) {
         sentinel.remove();
         observer.disconnect();
-      } else sentinel.textContent = `已显示 ${shown} / ${records.length}`;
+      } else sentinel.textContent = t('已显示 {shown} / {total}', { shown, total: records.length });
     }
     append();
     if (sentinel.isConnected) observer.observe(sentinel);
@@ -97,11 +100,11 @@ export function installWorkbenchDirectory(sheet, options) {
     const facets = describeComponentBrowse(all, sourceName);
     const sources = [ALL_SOURCES, ...facets.sources];
     const previousGrid = sheet.querySelector('.component-grid');
-    sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${soundMode ? '音效库' : '组件库'}</h1></div>
+    sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${t(soundMode ? '音效库' : '组件库')}</h1></div>
       <div class="component-layout${soundMode ? ' sound-library-layout' : ''}"><section>
-      <input id="component-search" aria-label="${soundMode ? '搜索音效' : '搜索组件'}" placeholder="${soundMode ? '搜索音效…' : '搜索组件、效果或提示词…'}" value="${esc(query)}">
+      <input id="component-search" aria-label="${soundMode ? t('搜索音效') : t('搜索组件')}" placeholder="${soundMode ? t('搜索音效…') : t('搜索组件、效果或提示词…')}" value="${esc(query)}">
        ${soundMode ? '' : renderGroupedComponentFilters(facets, getFilters())}
-      <div class="component-source-filters">${sources.map(name => `<button type="button" data-source-filter="${esc(name)}" aria-pressed="${(source || ALL_SOURCES) === name}">${esc(name)}</button>`).join('')}</div>
+      <div class="component-source-filters">${sources.map(name => `<button type="button" data-source-filter="${esc(name)}" aria-pressed="${(source || ALL_SOURCES) === name}">${esc(t(name))}</button>`).join('')}</div>
       <div class="component-grid"></div></section></div>`;
     if (previousGrid) sheet.querySelector('.component-grid').replaceWith(previousGrid);
     renderResults();

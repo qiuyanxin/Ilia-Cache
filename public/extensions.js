@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { createLibrarySync } from './library-sync.mjs';
 import { loadBuiltinComponents } from './builtin-components.mjs';
 import { installComponentWorkspace } from './component-workspace-ui.mjs';
@@ -31,7 +32,7 @@ export function installExtensions(host) {
   host.sync = () => {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => sync.flush().catch(() => {
-      host.toast('浏览器已保存，本机文件同步失败。下次保存会重试。');
+      host.toast(t('浏览器已保存，本机文件同步失败。下次保存会重试。'));
     }), 350);
   };
   const local = createLocalComponentActions(host, sync.acknowledgeResource);

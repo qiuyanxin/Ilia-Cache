@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { styleReferenceGroup } from './component-categories.mjs';
 import { favoriteButton, esc } from './favorite-button.mjs';
 import { validPublicWebUrl } from './catalog.mjs';
@@ -20,7 +22,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
     const attribute = resource
       ? `data-project-add="${esc(item.id)}" data-favorite-project-resource`
       : `data-favorite-project="${esc(item.id)}" data-favorite-project-type="${type}"`;
-    const label = added ? '已在项目中，继续加入其他项目' : '加入项目';
+    const label = t(added ? '已在项目中，继续加入其他项目' : '加入项目');
     return `<button type="button" class="card-action card-action--cart" ${attribute} aria-label="${label} ${esc(item.name)}" aria-pressed="${Boolean(added)}" title="${label}">${icon(added ? 'check' : 'folder')}</button>`;
   }
 
@@ -32,6 +34,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
   }
 
   function card(item, type) {
+    const display = localizedRecord(item, currentLocale());
     const open = `data-favorite-open="${type}" data-favorite-id="${esc(item.id)}"`;
     const url = validPublicWebUrl(item.url);
     const domain = url ? new URL(url).hostname.replace(/^www\./, '') : '';
@@ -56,10 +59,10 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       </div>
       <div class="favorite-card-body">
         <div class="favorite-card-title">${type === 'website'
-          ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>`
-          : `<button type="button" ${open}>${esc(item.name)}</button>`}<span>${WORKBENCH_TYPES[favoriteType({ type })]}</span></div>
+          ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(display.name)}</a>`
+          : `<button type="button" ${open}>${esc(display.name)}</button>`}<span>${t(WORKBENCH_TYPES[favoriteType({ type })])}</span></div>
         ${source ? `<p>${esc(source)}</p>` : ''}
-        ${tag && tag !== WORKBENCH_TYPES[favoriteType({ type })] ? `<span class="favorite-card-tag">${esc(tag)}</span>` : ''}
+        ${tag && tag !== WORKBENCH_TYPES[favoriteType({ type })] ? `<span class="favorite-card-tag">${esc(catalogLabel(tag,currentLocale()))}</span>` : ''}
       </div>
     </article>`;
   }
@@ -76,10 +79,10 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       ...h.sites().filter(item => item.favorite).map(item => ({ item, type: 'website' })),
     ];
     const visible = filterByWorkbenchType(items, filter, favoriteType);
-    page.innerHTML = `<div class="page-heading"><h1>工作台</h1></div>
+    page.innerHTML = `<div class="page-heading"><h1>${t('工作台')}</h1></div>
       ${workbenchTabs('favorites')}
       ${workbenchTypeTabs(filter, items, favoriteType, 'data-favorite-filter')}
-      ${visible.length ? `<div class="favorites-grid">${visible.map(({ item, type }) => card(item, type)).join('')}</div>` : '<p class="empty">还没有收藏。点卡片上的爱心，就能在这里找到。</p>'}`;
+      ${visible.length ? `<div class="favorites-grid">${visible.map(({ item, type }) => card(item, type)).join('')}</div>` : `<p class="empty">${t('还没有收藏。点卡片上的爱心，就能在这里找到。')}</p>`}`;
     connectCollectionPreviews(page);
     page.querySelectorAll('[data-favorite-project]').forEach(button => {
       const type = button.dataset.favoriteProjectType;
@@ -125,7 +128,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       h.save();
     }
     if (typeof selected !== 'boolean') return;
-    const label = `${selected ? '取消收藏' : '收藏'} ${name}`;
+    const label = t(selected ? '取消收藏 {name}' : '收藏 {name}', { name });
     const focused = document.activeElement === button;
     if (type === 'page') pageLibrary.refreshOrder();
     else if (type === 'component' || type === 'sound') h.refreshComponents?.();
@@ -138,7 +141,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       heart.setAttribute('aria-label', label);
       heart.title = label;
     }
-    h.toast(selected ? '已收藏' : '已取消收藏');
+    h.toast(t(selected ? '已收藏' : '已取消收藏'));
     if (!page.hidden) {
       render();
       page.querySelector('[aria-pressed="true"][data-favorite-filter]')?.focus();
@@ -151,7 +154,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
     show() {
       document.querySelector('#library').hidden = true;
       document.querySelector('#learning').hidden = true;
-      document.querySelector('#breadcrumb').textContent = '工作台';
+      document.querySelector('#breadcrumb').textContent = t('工作台');
       page.hidden = false;
       render();
       fontLibrary.ready.then(() => { if (!page.hidden) render(); });
