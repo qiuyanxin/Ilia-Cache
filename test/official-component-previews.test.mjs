@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildPublicCatalog } from '../lib/public-catalog.mjs';
 import { officialPreviewForRecord, officialSourceForRecord } from '../public/official-component-previews.mjs';
+import { renderOfficialFramePreview } from '../public/component-detail-preview.mjs';
+import { componentMedia } from '../public/component-media.mjs';
 
 const seed = JSON.parse(await readFile(new URL('../public/seed.json', import.meta.url), 'utf8'));
 const byId = new Map(seed.map(row => [row.id, row]));
@@ -11,8 +13,8 @@ const catalog = new Map(buildPublicCatalog(seed).components.map(row => [row.id, 
 test('官方图片和独立预览帧在原始记录与公开目录使用相同的精确地址', () => {
   const approved = seed.filter(officialPreviewForRecord);
   const previews = approved.map(officialPreviewForRecord);
-  assert.equal(previews.filter(item => item.kind === 'image').length, 71);
-  assert.equal(previews.filter(item => item.kind === 'html').length, 206);
+  assert.equal(previews.filter(item => item.kind === 'image').length, 70);
+  assert.equal(previews.filter(item => item.kind === 'html').length, 207);
   assert.equal(previews.filter(item => item.kind === 'video').length, 14);
   assert.equal(new Set(previews.map(item => item.url)).size, previews.length);
   for (const row of approved) {
@@ -42,6 +44,24 @@ test('网址和组件记录必须吻合，沙箱中不可用的原站预览继�
   const siri = byId.get('designbookmark-siri-orb');
   assert.equal(officialPreviewForRecord(siri), null);
   assert.deepEqual(catalog.get(siri.id).preview, {kind: 'external', url: siri.sourcePageUrl});
+});
+
+test('Stack Panel 使用固定源码构建的沙箱预览并保留官方源码获取方式', () => {
+  const row = byId.get('builtin-stack-panel');
+  const projected = catalog.get(row.id);
+  const preview = projected.preview;
+  assert.deepEqual(preview, {
+    kind: 'html', url: '/component-public-previews/kokonut-stack-panel.html',
+    poster: '/component-public-previews/kokonut-stack-panel.webp', ratio: 880 / 456,
+  });
+  assert.equal(officialPreviewForRecord({ ...row, sourceShort: '其他来源' }), null);
+  assert.equal(officialPreviewForRecord({ ...row, sourcePageUrl: 'https://kokonutui.com/docs/navigation' }), null);
+  assert.deepEqual(officialPreviewForRecord({ id: row.id, url: row.url, builtinNative: 'stack-panel' }), preview);
+  assert.match(componentMedia(row, { workbench: true }), /sandbox="allow-scripts" data-src="\/component-public-previews\/kokonut-stack-panel\.html"/);
+  assert.match(renderOfficialFramePreview({ title: row.name, url: preview.url }), /<iframe .*sandbox="allow-scripts"/);
+  assert.match(renderOfficialFramePreview({ title: row.name, url: 'https://example.org' + preview.url }), /data-start-official-preview/);
+  assert.equal(projected.sourcePolicy, 'source-link-only');
+  assert.deepEqual(projected.files, []);
 });
 
 test('逐音色入口使用原站分享链接，音色在公开目录使用原站播放器', () => {

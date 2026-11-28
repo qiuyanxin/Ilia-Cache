@@ -13,6 +13,6 @@ test('审美、项目、灵感和收藏共用一个工作台导航入口', async
   assert.equal(nav.includes("'我的收藏'"), false);
   assert.match(app, /ACCUMULATION_VIEWS=new Set\(\['inbox','aesthetic','projects','accumulation','learn','favorites'\]\)/);
   assert.match(app, /\['inbox','◩','工作台'\]/);
-  assert.match(favorites, /<h1>工作台<\/h1>/);
-  assert.match(favorites, /data-accumulation-view="favorites" class="active">收藏<\/button>/);
+  assert.match(favorites, /<h1>\$\{t\('工作台'\)\}<\/h1>/);
+  assert.match(favorites, /data-accumulation-view="favorites" class="active">\$\{t\('收藏'\)\}<\/button>/);
 });

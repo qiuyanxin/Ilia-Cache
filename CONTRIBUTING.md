@@ -1,5 +1,7 @@
 # 参与 Ilia Cache
 
+**简体中文** · [English](./CONTRIBUTING.en.md) · [Italiano](./CONTRIBUTING.it.md)
+
 Ilia Cache 的开源仓库维护本机设计资料库、MCP 和公开目录的来源规则。欢迎改进录入、预览、搜索、数据兼容和使用文档。
 
 ## 从干净检出开始

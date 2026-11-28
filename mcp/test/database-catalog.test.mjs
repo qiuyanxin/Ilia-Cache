@@ -6,6 +6,7 @@ import test from 'node:test';
 import { withLibraryWrite } from '../../lib/library-sqlite.mjs';
 import { createCatalog, createPublicCatalog } from '../catalog.mjs';
 import { searchCatalog, searchDocument } from '../../lib/catalog-search.mjs';
+import { catalogLabel } from '../../public/catalog-i18n.mjs';
 
 test('本机 MCP 可通过 SQLite 索引直接查私人条目和已核验证据', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'ilia-database-mcp-'));
@@ -38,6 +39,30 @@ test('公开新搜索命中图像对比，缺少键盘核验时只作为待核�
     /source_restricted/);
   await assert.rejects(catalog.record('component', 'motion-prompt-087', { releaseId: 'stale' }),
     /release_changed/);
+});
+
+test('公开 MCP 的传统目录与新用途检索接受意大利语和意大利语分类', async () => {
+  const catalog = createPublicCatalog({ baseUrl: 'https://ilia.example.org' });
+  const category = catalogLabel('图集与轮播', 'it');
+  assert.notEqual(category, '图集与轮播');
+  const legacySearch = await catalog.search({ query: 'carosello circolare di immagini', kind: 'component', category });
+  assert.ok(legacySearch.items.some(item => item.id === 'reactbits-circular-carousel'));
+  const results = await catalog.searchResources({ intent: 'carosello circolare di immagini', kind: 'component', category });
+  assert.ok(results.eligible.some(item => item.id === 'reactbits-circular-carousel'));
+});
+
+test('长需求保留组件名称信号，三语用户能找到设置面板和逐字入场', async () => {
+  const catalog = createPublicCatalog({ baseUrl: 'https://ilia.example.org' });
+  const cases = [
+    ['builtin-stack-panel', '做一个两层设置面板，首页有外观，点进去后能用返回按钮或 Escape 返回，焦点回到入口。请从 Ilia Cache 找组件接入项目。'],
+    ['builtin-stack-panel', 'Find a stacked settings panel, with an Appearance subpage and Escape to go back and restore focus.'],
+    ['reactbits-split-text', '给首页标题做滚入视窗才开始的逐字入场动效，动画完成时触发回调。请从 Ilia Cache 找组件接入项目。'],
+    ['reactbits-split-text', 'Trova un componente per animare il titolo lettera per lettera quando entra nella vista durante lo scorrimento.'],
+  ];
+  for (const [id, intent] of cases) {
+    const { eligible } = await catalog.searchResources({ intent, kind: 'component', limit: 5 });
+    assert.ok(eligible.some(result => result.id === id), `${id}: ${intent}`);
+  }
 });
 
 test('搜索排序分开对待明确不满足、缺证据和已核验', () => {

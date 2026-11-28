@@ -1,5 +1,7 @@
 # Ilia Design Language
 
+**简体中文** · [English](./DESIGN.en.md) · [Italiano](./DESIGN.it.md)
+
 这份规范约束网站本身的界面，不覆盖收藏进来的第三方组件。新页面先复用这些令牌和组件，不再单独发明尺寸。
 
 ## 1. 设计原则

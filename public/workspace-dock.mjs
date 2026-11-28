@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { icon } from "./icons.mjs";
 import { spring, MOTION } from "./springs.mjs";
 import { isWorkspaceSearchControl } from "./workspace-search.mjs";
@@ -10,7 +11,7 @@ export function installWorkspaceDock(header, {
   const staticDock = header.querySelector(".action-dock");
   const dock = staticDock || document.createElement("nav");
   dock.className = "action-dock";
-  dock.setAttribute("aria-label", "快捷操作");
+  dock.setAttribute("aria-label", t('快捷操作'));
   const dockHighlight = document.createElement("span");
   dockHighlight.className = "dock-highlight";
   dock.prepend(dockHighlight);

@@ -1,3 +1,4 @@
+import { createWorkspaceLanguageControl, t } from './i18n.mjs';
 import { installFavorites } from "./favorites.mjs";
 import { installProjects } from "./projects.mjs";
 import { installCollectionPages } from "./collection-pages.mjs";
@@ -81,18 +82,18 @@ export function installInterface(h, styleSeed) {
   const openCapture = () => collections.openCapture();
   const { refresh } = installWorkspaceChrome({
     dockActions: [
-      { id: "search", icon: "search", label: "搜索" },
-      { id: "capture", icon: "plus", label: "随手收集", onSelect: openCapture },
+      { id: "search", icon: "search", label: t('搜索') },
+      { id: "capture", icon: "plus", label: t('随手收集'), onSelect: openCapture },
       {
         id: "learn",
         icon: "book",
-        label: "学习",
+        label: t('学习'),
         onSelect: () => h.switchView("accumulation"),
       },
       {
         id: "components",
         icon: "grid",
-        label: "组件库",
+        label: t('组件库'),
         onSelect: () => h.switchView("components"),
       },
     ],
@@ -100,6 +101,7 @@ export function installInterface(h, styleSeed) {
     openCapture,
     captureDialog: collections.captureDialog,
     setTheme: (theme) => h.setTheme(theme),
+    languageControl: createWorkspaceLanguageControl,
     backupControls: {
       exportButton: document.querySelector("#export"),
       importLabel: document.querySelector(".import-button"),

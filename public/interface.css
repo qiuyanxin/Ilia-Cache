@@ -667,3 +667,19 @@ dialog .dialog-heading{margin-bottom:20px}.dialog-heading h2{font-size:var(--fon
 .style-library-tabs a{display:inline-flex;align-items:center;gap:6px;flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:12px;text-decoration:none}
 .style-library-tabs a.active{background:var(--raised)}
 #collection-pages .gf-key--more{visibility:hidden}
+
+.workspace-language {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.65rem 0.5rem;
+  color: var(--ink);
+}
+.workspace-language select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}

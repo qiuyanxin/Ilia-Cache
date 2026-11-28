@@ -1,5 +1,7 @@
 # Ilia Cache MCP 规范与边界
 
+**简体中文** · [English](./MCP_SPEC.en.md) · [Italiano](./MCP_SPEC.it.md)
+
 本文件定义 Ilia Cache 对外 MCP 的稳定契约。它描述允许返回什么，不代表项目已经实现了全部工具。
 
 ## 目标
@@ -22,7 +24,7 @@ MCP 用来让 Agent 查找组件、理解用途、取得提示词，并在许可
 
 ### `ilia_cache_search_components`
 
-按中文名、英文原名、分类、说明、作者、来源、标签、提示词或 ID 搜索。搜索词可以分开输入，多个词需同时匹配。支持「图片轮播」和 `image carousel` 等中英文同义查询。`category` 和 `source` 可同时筛选，其中 `source` 使用组件目录展示的完整来源名称。
+搜索按名称、分类、说明、作者、来源、标签、提示词或 ID 匹配。关键词和 `category` 接受中文、英文和意大利语，例如「图片轮播」、`image carousel`、`carosello di immagini`。同一次搜索可混用三种语言。`source` 使用组件目录的完整来源名。结果沿用目录记录的名称、ID 和详情链接。公开 MCP 仍只检索获准发布的目录，正文与文件按原有许可读取。
 
 输入：
 
@@ -49,9 +51,19 @@ MCP 用来让 Agent 查找组件、理解用途、取得提示词，并在许可
 
 返回给编码 Agent 的 Ilia 详情 URL、适配信息、可用文件和许可。需要原版提示词、预览或来源时先查看 Ilia 详情。只有 `bundled-source` 可以交付源码。
 
+已核对接入方式的组件会额外返回 `usage`。其中包含官方来源、获取方式、使用条件、接入和验证步骤、短指令，以及完整的 `usage.markdown`。可传 `locale` 选择 `zh-CN`、`en` 或 `it`。本机应用提供 `usage.markdownPath` 对应的 Markdown，本机 MCP 可同时返回 `usage.markdownUrl`。公开 MCP 可直接使用响应中附带的 Markdown。文件读取继续遵循组件的 `sourcePolicy`。
+
+### `get_resource_handoff`
+
+从搜索结果传入 `kind` 和 `id`，再选一个 `action`。首版支持组件和音效。`integrate` 接入原实现，`reuse` 获取经授权的原文件，`generate` 请求生成配方，`reference` 查看参考。可用 `target` 指定框架、语言、样式和版本，用 `locale` 选择中英意，用 `releaseId` 维持搜索与交接的目录版本一致。
+
+`ready` 给出可执行步骤、文件入口和验收方法。`needs_input` 列出所需输入。`blocked` 说明具体原因，并可提供参考动作。已有项目实测时才返回 `verification.evidence`。本机 Markdown 提供同一套交接信息。源码仍由文件读取工具按许可返回。 [交接字段与 JSON Schema](./docs/Ilia-资源交接格式方案.md)
+
+对已核实的原站 Copy code，`integrate` 和 `reuse` 返回该按钮实际使用的官方文本地址。本机工作台可在隔离框打开源站代码。通过 `read_resource_file` 读取 Ilia 目录文件时，继续按目录的源码政策检查。
+
 ### 按用途分步读取
 
-1. `search_resources` 接受一句简短用途，也支持类型、分类、来源、偏好和硬条件。默认返回最多 5 条短卡。硬条件缺证据或确定不满足时，条目只会出现在 `nearMatches`。
+1. `search_resources` 接受一句简短的中文、英文或意大利语用途，也支持类型、分类、来源、偏好和硬条件。默认返回最多 5 条短卡。硬条件缺证据或确定不满足时，条目只会出现在 `nearMatches`。
 2. `get_resource` 根据候选的 `kind` 与 `id` 返回公开详情和文件清单。在线调用可带搜索返回的 `releaseId`，版本改变时先重新搜索。
 3. `read_resource_file` 根据 ID 和明确文件名分页读取。每次请求都核验许可，源码与作者署名一起返回。
 

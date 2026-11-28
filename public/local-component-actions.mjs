@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import {
   componentRequest, generatedPreview, openComponentForm, renderLocalPreviewCandidates,
 } from './local-component-editor.mjs';
@@ -105,12 +106,12 @@ export function createLocalComponentActions(host, acknowledgeResource) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ files: [
         ...files,
-        { name: 'PROMPT.md', content: record.prompt || '尚无提示词' },
+        { name: 'PROMPT.md', content: record.prompt || t('尚无提示词') },
         { name: 'README.md', content: `# ${record.name}\n\n来源：${record.url}\n\n原站许可与依赖请查阅来源页面。\n\n${record.sourceNotice || ''}` },
         { name: 'manifest.json', content: JSON.stringify(manifest, null, 2) },
       ] }),
     });
-    if (!response.ok) return toast('下载失败，请重试');
+    if (!response.ok) return toast(t('下载失败，请重试'));
     const link = document.createElement('a');
     link.href = URL.createObjectURL(await response.blob());
     link.download = record.name.replace(/[^\w\u4e00-\u9fa5-]/g, '_') + '.zip';
@@ -121,14 +122,14 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   function openLegacyEditor(dialog, record, onUpdated) {
     const selectedCategory = componentCategory(record);
     dialog.innerHTML = `<form>
-      <div class="dialog-heading"><h2 id="component-dialog-title">编辑组件</h2><button type="button" data-close aria-label="关闭">×</button></div>
-      <label>名称<input name="name" value="${escape(record.name)}" required></label>
-      <label>分类<select name="category">${COMPONENT_CATEGORIES.map(category =>
+      <div class="dialog-heading"><h2 id="component-dialog-title">${t('编辑组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div>
+      <label>${t('名称')}<input name="name" value="${escape(record.name)}" required></label>
+      <label>${t('分类')}<select name="category">${COMPONENT_CATEGORIES.map(category =>
         `<option${selectedCategory === category ? ' selected' : ''}>${escape(category)}</option>`).join('')}</select></label>
-      <label>用途与备注<textarea name="note">${escape(record.note || record.description)}</textarea></label>
-      <label>源码链接<input type="url" name="sourceUrl" value="${escape(record.sourceUrl || '')}"></label>
-      <label class="compact-file-control">${icon('upload')}<span>追加源码文件</span><input name="files" type="file" multiple hidden accept=".html,.css,.js,.mjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
-      <button class="primary">保存修改</button> <button type="button" id="archive-component">移除组件</button>
+      <label>${t('用途与备注')}<textarea name="note">${escape(record.note || record.description)}</textarea></label>
+      <label>${t('源码链接')}<input type="url" name="sourceUrl" value="${escape(record.sourceUrl || '')}"></label>
+      <label class="compact-file-control">${icon('upload')}<span>${t('追加源码文件')}</span><input name="files" type="file" multiple hidden accept=".html,.css,.js,.mjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
+      <button class="primary">${t('保存修改')}</button> <button type="button" id="archive-component">${t('移除组件')}</button>
     </form>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     dialog.querySelector('#archive-component').onclick = () => {
@@ -137,14 +138,14 @@ export function createLocalComponentActions(host, acknowledgeResource) {
       nav();
       host.refreshComponents();
       dialog.close();
-      toast('已移除，原始数据仍保留在备份中');
+      toast(t('已移除，原始数据仍保留在备份中'));
     };
     dialog.querySelector('form').onsubmit = async event => {
       event.preventDefault();
       const form = event.currentTarget;
       const values = new FormData(form);
       const uploads = [...form.elements.files.files];
-      if (uploads.some(file => file.size > 3 * 1024 * 1024)) return toast('单个文件请小于 3 MB');
+      if (uploads.some(file => file.size > 3 * 1024 * 1024)) return toast(t('单个文件请小于 3 MB'));
       const files = new Map((record.files || []).map(file => [file.name, file]));
       for (const file of uploads) files.set(file.name, { name: file.name, content: await file.text() });
       if (uploads.length) record.customFiles = true;
@@ -163,11 +164,11 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   function mountManage(root, record, { read, edit, getFiles, canDownload }) {
     const canRead = !record.sourcePolicy && !record.componentRevision && sourceUrl(record);
     root.querySelector("#copy-agent").insertAdjacentHTML('beforebegin', `
-        <button id="fetch-source" ${canRead ? '' : 'hidden'}>读取原站源码与提示词</button>
-        <button id="component-edit">编辑信息</button>
+        <button id="fetch-source" ${canRead ? '' : 'hidden'}>${t('读取原站源码与提示词')}</button>
+        <button id="component-edit">${t('编辑信息')}</button>
         <button id="mark-component-use">使用 ${record.usage?.length || 0} 次 ＋</button>
         `);
-    root.querySelector("#copy-agent").insertAdjacentHTML('afterend', '<button id="download-component">下载 ZIP</button>');
+    root.querySelector("#copy-agent").insertAdjacentHTML('afterend', `<button id="download-component">${t('下载 ZIP')}</button>`);
     const editButton = root.querySelector('#component-edit');
     const useButton = root.querySelector('#mark-component-use');
     const download = root.querySelector('#download-component');
@@ -187,12 +188,12 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   }
 
   function mountPromptActions(dialog, copyButton, input, record) {
-    copyButton.insertAdjacentHTML('beforebegin', '<button id="save-component-prompt" class="primary">保存提示词</button> ');
-    copyButton.insertAdjacentHTML('afterend', ' <button id="learn-component-prompt">学习这段提示词</button>');
+    copyButton.insertAdjacentHTML('beforebegin', `<button id="save-component-prompt" class="primary">${t('保存提示词')}</button> `);
+    copyButton.insertAdjacentHTML('afterend', ` <button id="learn-component-prompt">${t('学习这段提示词')}</button>`);
     dialog.querySelector('#save-component-prompt').onclick = () => {
       record.prompt = input.value;
       save();
-      toast('提示词已保存到本机');
+      toast(t('提示词已保存到本机'));
     };
     dialog.querySelector('#learn-component-prompt').onclick = () => {
       record.prompt = input.value;

@@ -1,4 +1,6 @@
-import { compareComponentTitles, componentSearchFields, createSearchRanker, normalizeSearchText, prepareSearchQuery } from '../public/component-search.mjs';
+import { compareComponentTitles, componentSearchFields, createSearchRanker, prepareSearchQuery } from '../public/component-search.mjs';
+import { categoryMatches } from '../public/search-language.mjs';
+import { canonicalCatalogLabel } from '../public/catalog-i18n.mjs';
 import { searchCatalog, searchDocument, searchTerms } from '../lib/catalog-search.mjs';
 
 const containsWebLink = /https?:\/\/|\bwww\.|(?:^|[\s("'\x60])\/\/[^\s.]+\./iu;
@@ -79,10 +81,9 @@ export function createPublishedCatalog({ baseUrl, snapshot, retrieve, lookup, re
     async search({ query, kind, category, source, offset = 0, limit = 10 }) {
       const { components } = await snapshot();
       const prepared = prepareSearchQuery(query);
-      const categoryKey = normalizeSearchText(category);
       const sourceKey = sourceFilter(source);
       const ranked = !kind || kind === 'component' ? components
-        .filter(record => (!categoryKey || normalizeSearchText(record.category) === categoryKey) &&
+        .filter(record => categoryMatches(record.category, category) &&
           (!sourceKey || sourceFilter(record.sourceName) === sourceKey))
         .map(record => ({ record, score: rankPublished(record, prepared) }))
         .filter(row => row.score >= 0)
@@ -93,7 +94,7 @@ export function createPublishedCatalog({ baseUrl, snapshot, retrieve, lookup, re
     },
     async searchResources(request) {
       const { version, candidates } = await retrieve({
-        terms: searchTerms(request.intent), kind: request.kind, category: request.category,
+        terms: searchTerms(request.intent), kind: request.kind, category: canonicalCatalogLabel(request.category),
         source: request.source, id: request.intent, limit: 250,
       });
       return searchCatalog({ version, candidates }, request);

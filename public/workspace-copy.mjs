@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 function legacyCopy(text, trigger) {
   const field = document.createElement('textarea');
   field.className = 'workspace-copy-probe';
@@ -22,10 +23,10 @@ function offerManualCopy(text, trigger) {
   dialog.className = 'workspace-copy-dialog';
   dialog.setAttribute('aria-labelledby', 'workspace-copy-title');
   dialog.setAttribute('aria-describedby', 'workspace-copy-instructions');
-  dialog.innerHTML = `<h2 id="workspace-copy-title">复制内容</h2>
-    <p id="workspace-copy-instructions">浏览器未能自动复制。请复制已选中的文本。</p>
-    <textarea class="command-field" rows="12" readonly aria-label="待复制文本" autofocus></textarea>
-    <form method="dialog"><button type="submit">关闭</button></form>`;
+  dialog.innerHTML = `<h2 id="workspace-copy-title">${t('复制内容')}</h2>
+    <p id="workspace-copy-instructions">${t('浏览器未能自动复制。请复制已选中的文本。')}</p>
+    <textarea class="command-field" rows="12" readonly aria-label="${t('待复制文本')}" autofocus></textarea>
+    <form method="dialog"><button type="submit">${t('关闭')}</button></form>`;
   const field = dialog.querySelector('textarea');
   field.value = text;
   dialog.addEventListener('close', () => {
@@ -54,7 +55,7 @@ export function createWorkspaceCopy(toast) {
     if (attempt !== latestAttempt) return;
     if (copied) {
       document.dispatchEvent(new CustomEvent('ilia:copied'));
-      toast('已复制');
+      toast(t('已复制'));
     } else {
       offerManualCopy(text, trigger);
     }

@@ -48,7 +48,42 @@ test('公开 Streamable HTTP 使用无会话传输，只提供公开目录和实
   });
   assert.equal(handoff.structuredContent.summary.detailUrl, 'https://ilia.example.com/components/motion-prompt-059');
   assert.equal(handoff.structuredContent.prompt, undefined);
+  assert.equal(handoff.structuredContent.usage, undefined);
   assert.doesNotMatch(JSON.stringify(handoff.structuredContent), /showheyohtaki\.github\.io/);
+
+  const panel = await client.callTool({
+    name: 'ilia_cache_get_component_handoff',
+    arguments: { id: 'builtin-stack-panel', locale: 'it' },
+  });
+  assert.equal(Boolean(panel.isError), false, JSON.stringify(panel.content));
+  assert.deepEqual(JSON.parse(panel.content[0].text), panel.structuredContent);
+  const { summary, usage } = panel.structuredContent;
+  assert.equal(summary.detailUrl, 'https://ilia.example.com/components/builtin-stack-panel');
+  assert.equal(summary.upstreamUrl, null);
+  assert.equal(panel.structuredContent.sourcePolicy, 'source-link-only');
+  assert.deepEqual(panel.structuredContent.files, []);
+  assert.equal(usage.locale, 'it');
+  assert.equal(usage.sourceUrl, 'https://kokonutui.com/docs/navigation/stack-panel');
+  assert.equal(usage.documentationUrl, 'https://kokonutui.com/docs/navigation/stack-panel.md');
+  assert.equal(usage.artifactUrl, 'https://kokonutui.com/r/stack-panel.json');
+  assert.equal(usage.license, 'MIT');
+  assert.match(usage.licenseUrl, /dd1237fd589d7e91629cb3abb67670d37e232e04\/LICENSE$/);
+  assert.match(usage.version, /dd1237fd589d7e91629cb3abb67670d37e232e04/);
+  assert.equal(usage.markdownPath, '/component-usage/builtin-stack-panel.md?lang=it');
+  assert.equal(usage.markdownUrl, undefined);
+  assert.match(usage.markdown, /shadcn@4\.23\.1 add/);
+  assert.match(usage.markdown, /@\/lib\/utils/);
+  assert.ok(usage.verify.length);
+  assert.match(usage.prompt, /Stack Panel/);
+  assert.doesNotMatch(usage.prompt, /ilia\.example\.com/);
+
+  const restricted = await client.callTool({
+    name: 'ilia_cache_read_component_file',
+    arguments: { id: 'builtin-stack-panel', name: 'stack-panel.tsx' },
+  });
+  assert.equal(restricted.isError, true);
+  assert.match(restricted.content[0].text, /source_restricted/);
+
   const invalid = await fetch(url, { method: 'POST', headers: { origin: 'https://irrelevant.example.org' } });
   assert.equal(invalid.status, 403);
 });

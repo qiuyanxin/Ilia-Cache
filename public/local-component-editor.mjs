@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel } from './catalog-i18n.mjs';
 import { componentWebUrl, referenceMedia } from './component-workspace.mjs';
 import { renderDetailMediaStage } from './component-detail-preview.mjs';
 
@@ -31,22 +33,22 @@ export function referenceHandoff(record, source = record.sourcePageUrl || record
 export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh, select, copy }) {
   const source = componentWebUrl(sourceUrl);
   const candidates = Array.isArray(record.previewCandidates) ? record.previewCandidates : [];
-  root.insertAdjacentHTML('beforeend', `<section class="component-reference-tools" aria-label="本机素材候选">
-      <h3>本机素材候选</h3>
-      ${source ? `<div class="component-reference-actions"><button type="button" data-find-reference>复制给 Agent 的查找任务</button><button type="button" data-refresh-references>刷新候选</button></div>` : ''}
+  root.insertAdjacentHTML('beforeend', `<section class="component-reference-tools" aria-label="${t('本机素材候选')}">
+      <h3>${t('本机素材候选')}</h3>
+      ${source ? `<div class="component-reference-actions"><button type="button" data-find-reference>${t('复制给 Agent 的查找任务')}</button><button type="button" data-refresh-references>${t('刷新候选')}</button></div>` : ''}
       <p class="component-workspace-status" role="status"></p>
       ${candidates.length ? `<div class="component-reference-list">${candidates.map(candidate => {
         const citation = componentWebUrl(candidate.sourcePageUrl);
         const selected = candidate.id === record.referencePreview?.id;
-        return `<article class="component-reference-item"${selected ? ' tabindex="-1" data-current-reference aria-label="正在展示的预览候选"' : ''}>
+        return `<article class="component-reference-item"${selected ? ` tabindex="-1" data-current-reference aria-label="${t('正在展示的预览候选')}"` : ''}>
           ${renderDetailMediaStage(referenceMedia(candidate, candidate.label || record.name), candidate)}
-          <p>${escape(candidate.label || (candidate.kind === 'video' ? '演示视频' : '参考图片'))}</p>
+          <p>${escape(candidate.label || (candidate.kind === 'video' ? t('演示视频') : t('参考图片')))}</p>
           <div class="component-reference-actions">
-            ${citation ? `<a href="${escape(citation)}" target="_blank" rel="noopener noreferrer">素材出处 ↗</a>` : ''}
-            <button type="button" data-select-reference="${escape(candidate.id)}" ${selected ? 'disabled' : ''}>${selected ? '正在展示' : '用作预览'}</button>
+            ${citation ? `<a href="${escape(citation)}" target="_blank" rel="noopener noreferrer">${t('素材出处 ↗')}</a>` : ''}
+            <button type="button" data-select-reference="${escape(candidate.id)}" ${selected ? 'disabled' : ''}>${selected ? t('正在展示') : t('用作预览')}</button>
           </div>
         </article>`;
-      }).join('')}</div>` : `<div class="empty">${source ? '还没有参考素材。让 Agent 查看组件原页，再刷新这里。' : '添加组件来源链接后，即可交给 Agent 查找素材。'}</div>`}
+      }).join('')}</div>` : `<div class="empty">${source ? t('还没有参考素材。让 Agent 查看组件原页，再刷新这里。') : t('添加组件来源链接后，即可交给 Agent 查找素材。')}</div>`}
     </section>`);
   const status = root.querySelector('[role="status"]');
   let pending = false;
@@ -64,34 +66,34 @@ export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh,
     }
   }
   root.querySelector('[data-find-reference]')?.addEventListener('click', () => copy(referenceHandoff(record, source)));
-  root.querySelector('[data-refresh-references]')?.addEventListener('click', event => perform(event.currentTarget, refresh, '读取候选中…'));
-  root.querySelectorAll('[data-select-reference]').forEach(button => button.addEventListener('click', () => perform(button, () => select(button.dataset.selectReference), '保存所选预览…')));
+  root.querySelector('[data-refresh-references]')?.addEventListener('click', event => perform(event.currentTarget, refresh, t('读取候选中…')));
+  root.querySelectorAll('[data-select-reference]').forEach(button => button.addEventListener('click', () => perform(button, () => select(button.dataset.selectReference), t('保存所选预览…'))));
 }
 
 export function openComponentForm(dialog, { categories, category, record, onSaved }) {
   const editing = Boolean(record);
   dialog.innerHTML = `<div class="component-workspace-layout"><form id="component-add" class="component-workspace">
-    <div class="dialog-heading"><h2 id="component-dialog-title">${editing ? '编辑组件' : '添加组件'}</h2><button type="button" data-close aria-label="关闭">×</button></div>
-    <fieldset class="component-input-mode"><legend class="sr-only">添加方式</legend>
-      <label><input type="radio" name="mode" value="source" checked><span>粘贴代码</span></label>
-      <label><input type="radio" name="mode" value="link"><span>粘贴链接</span></label>
+    <div class="dialog-heading"><h2 id="component-dialog-title">${editing ? t('编辑组件') : t('添加组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div>
+    <fieldset class="component-input-mode"><legend class="sr-only">${t('添加方式')}</legend>
+      <label><input type="radio" name="mode" value="source" checked><span>${t('粘贴代码')}</span></label>
+      <label><input type="radio" name="mode" value="link"><span>${t('粘贴链接')}</span></label>
     </fieldset>
-    <label>组件名称<input name="name" maxlength="150" autocomplete="off" value="${escape(record?.name)}"></label>
-    <label>原网页链接<input name="url" type="url" placeholder="https://…" value="${escape(record?.url)}"></label>
-    <label>组件分类<select name="category">${categories.map(name => `<option${name === category ? ' selected' : ''}>${escape(name)}</option>`).join('')}</select></label>
+    <label>${t('组件名称')}<input name="name" maxlength="150" autocomplete="off" value="${escape(record?.name)}"></label>
+    <label>${t('原网页链接')}<input name="url" type="url" placeholder="https://…" value="${escape(record?.url)}"></label>
+    <label>${t('组件分类')}<select name="category">${categories.map(name => `<option value="${escape(name)}"${name === category ? ' selected' : ''}>${escape(catalogLabel(name,currentLocale()))}</option>`).join('')}</select></label>
     <div class="component-input-source">
-      <label>代码格式<select name="framework"><option value="">自动识别</option><option value="html" ${record?.framework === 'html' ? 'selected' : ''}>HTML / CSS / JavaScript</option><option value="react" ${record?.framework === 'react' ? 'selected' : ''}>React JSX / TSX</option></select></label>
-      <label>组件代码<textarea name="code" rows="8" spellcheck="false" placeholder="${editing ? '留空保留当前源码。' : '粘贴完整 HTML，或粘贴 React JSX / TSX 组件代码。'}"></textarea></label>
-      <label class="compact-file-control"><span>添加源码文件</span><input name="files" type="file" multiple accept=".html,.htm,.css,.js,.mjs,.cjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
+      <label>${t('代码格式')}<select name="framework"><option value="">${t('自动识别')}</option><option value="html" ${record?.framework === 'html' ? 'selected' : ''}>HTML / CSS / JavaScript</option><option value="react" ${record?.framework === 'react' ? 'selected' : ''}>React JSX / TSX</option></select></label>
+      <label>${t('组件代码')}<textarea name="code" rows="8" spellcheck="false" placeholder="${editing ? t('留空保留当前源码。') : t('粘贴完整 HTML，或粘贴 React JSX / TSX 组件代码。')}"></textarea></label>
+      <label class="compact-file-control"><span>${t('添加源码文件')}</span><input name="files" type="file" multiple accept=".html,.htm,.css,.js,.mjs,.cjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
     </div>
-    <p data-link-help hidden>保存链接后，在「参考素材」把组件交给 Agent 查找图片或视频。</p>
-    <details class="component-input-meta"><summary>提示词与许可</summary>
-      <label>提示词原文<textarea name="prompt" rows="4">${escape(record?.prompt)}</textarea></label>
-      <label>源码许可<input name="license" autocomplete="off" value="${escape(record?.license)}" placeholder="例如 MIT，或留空待确认"></label>
+    <p data-link-help hidden>${t('保存链接后，在「参考素材」把组件交给 Agent 查找图片或视频。')}</p>
+    <details class="component-input-meta"><summary>${t('提示词与许可')}</summary>
+      <label>${t('提示词原文')}<textarea name="prompt" rows="4">${escape(record?.prompt)}</textarea></label>
+      <label>${t('源码许可')}<input name="license" autocomplete="off" value="${escape(record?.license)}" placeholder="${t('例如 MIT，或留空待确认')}"></label>
     </details>
-    <div class="component-reference-actions"><button type="button" data-preview-source>预览代码</button><button class="primary" type="submit">${editing ? '保存修改' : '保存组件'}</button></div>
+    <div class="component-reference-actions"><button type="button" data-preview-source>${t('预览代码')}</button><button class="primary" type="submit">${editing ? t('保存修改') : t('保存组件')}</button></div>
     <p class="component-workspace-status" role="status"></p>
-  </form><section class="component-workspace-result" data-preview-result aria-label="代码预览" hidden></section></div>`;
+  </form><section class="component-workspace-result" data-preview-result aria-label="${t('代码预览')}" hidden></section></div>`;
   const form = dialog.querySelector('form');
   const { name, url, code, framework, files } = form.elements;
   const submit = form.querySelector('[type="submit"]');
@@ -109,7 +111,7 @@ export function openComponentForm(dialog, { categories, category, record, onSave
     form.querySelector('[data-link-help]').hidden = !link;
     name.required = !link;
     url.required = link;
-    url.placeholder = link ? '粘贴具体组件的链接' : '可选，填写组件来源';
+    url.placeholder = link ? t('粘贴具体组件的链接') : t('可选，填写组件来源');
     invalidatePreview();
   };
   function invalidatePreview() {
@@ -146,7 +148,7 @@ export function openComponentForm(dialog, { categories, category, record, onSave
       const language = framework.value || (pasted.trim() ? (/^\s*</.test(pasted) ? 'html' : 'react') : undefined);
       let sources = await readSources(mode, pasted, language);
       if (mode === 'source' && !sources.length && (kind === 'preview' || !editing)) throw new Error('请粘贴或上传源码。');
-      status.textContent = kind === 'preview' ? '生成预览中…' : '保存中…';
+      status.textContent = kind === 'preview' ? t('生成预览中…') : t('保存中…');
       if (editing && sources?.length && record.filePackage) {
         const response = await fetch('/api/component-package?' + new URLSearchParams({ id: record.filePackage }));
         if (!response.ok) throw new Error('读取现有源码失败，本次修改还未提交。');

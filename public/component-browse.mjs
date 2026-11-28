@@ -1,5 +1,7 @@
 import { COMPONENT_BROWSE_GROUPS, componentBrowseCategory, styleReferenceGroup } from './component-categories.mjs';
-import { compareComponentTitles, createSearchRanker, componentSearchFields, prepareSearchQuery } from './component-search.mjs';
+import { compareComponentTitles, createSearchRanker, componentSearchFields, matchesLocalizedSearch,
+  prepareSearchQuery } from './component-search.mjs';
+import { categoryMatches, searchableCategoryLabels } from './search-language.mjs';
 
 const readPublishedSource = record => record.sourceShort || '';
 
@@ -41,18 +43,18 @@ export function browseComponentRecords(records, { query = '', category = '', sub
   { readSource = readPublishedSource, fuzzyFallback = false } = {}) {
   const group = Object.hasOwn(COMPONENT_BROWSE_GROUPS, category) ? COMPONENT_BROWSE_GROUPS[category] : undefined;
   const accepted = subcategory && group?.includes(subcategory) ? [subcategory] : group;
-  const keyword = query.toLowerCase();
+  const search = prepareSearchQuery(query);
   const available = records.filter(record => {
     const facet = componentBrowseCategory(record);
-    return (!accepted ? !category || record.componentCategory === category : accepted.includes(facet)) &&
+    return (!accepted ? categoryMatches(record.componentCategory, category) : accepted.includes(facet)) &&
       (!source || source === readSource(record));
   });
-  const matches = available.filter(record => !keyword || [
+  const matches = available.filter(record => matchesLocalizedSearch(search, record, [
     record.name, record.originalName, record.note, record.prompt, record.url,
-    record.primarySourceAuthor, readSource(record), componentBrowseCategory(record), category, ...(record.tags || []),
-  ].join(' ').toLowerCase().includes(keyword));
-  const search = fuzzyFallback && keyword && !matches.length ? prepareSearchQuery(query) : undefined;
-  const results = search?.terms.length ? available.filter(record => createSearchRanker(
+    record.primarySourceAuthor, readSource(record), ...searchableCategoryLabels(componentBrowseCategory(record)),
+    category, ...(record.tags || []),
+  ]));
+  const results = fuzzyFallback && search.terms.length && !matches.length ? available.filter(record => createSearchRanker(
     componentSearchFields(record, { source: readSource(record), category: componentBrowseCategory(record) }),
     () => record.prompt,
   )(search) >= 0) : matches;

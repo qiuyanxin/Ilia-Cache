@@ -1,5 +1,7 @@
+import { t } from './i18n.mjs';
 import { soundThumbnail } from './component-card.mjs';
 import { referenceAspectRatio } from './reference-media-model.mjs';
+import { isBundledComponentPreview } from './official-component-previews.mjs';
 
 const isSoundLabPreview = url => /^https:\/\/reactbits\.dev\/tools\/sound-lab(?:#sound=[a-z-]+)?$/.test(url);
 
@@ -11,21 +13,24 @@ export function renderMotionDetailPreview({ title, ratio, poster, url, pausedAt 
   const frame = src ? `<iframe data-motion-player class="component-live" title="${escape(title)} 交互预览" src="${escape(src)}" sandbox="allow-scripts"></iframe>` : '';
   return `<div class="component-motion-preview" style="--canvas-ratio:${ratio}"${frame ? ' data-motion-state="loading"' : ''}>
     ${frame}<div class="component-static-motion"><img data-preview-media src="${escape(poster)}" alt="${escape(title)}" referrerpolicy="no-referrer">
-    ${frame ? '<p class="component-motion-status" role="status" hidden>动效暂时无法加载，可打开组件来源。</p>' : ''}</div></div>`;
+    ${frame ? `<p class="component-motion-status" role="status" hidden>${t('动效暂时无法加载，可打开组件来源。')}</p>` : ''}</div></div>`;
 }
 
 export function renderSoundSourcePreview(url) {
-  return `<div class="component-static-preview"><a data-sound-source href="${escape(url)}" target="_blank" rel="noopener noreferrer">${soundThumbnail('在来源试听 ↗')}</a></div>`;
+  return `<div class="component-static-preview"><a data-sound-source href="${escape(url)}" target="_blank" rel="noopener noreferrer">${soundThumbnail(t('在来源试听 ↗'))}</a></div>`;
 }
 
 export function renderOfficialFramePreview({ title, url }) {
+  if (isBundledComponentPreview(url)) {
+    return `<iframe class="component-live" title="${escape(title)} ${escape(t('交互预览'))}" src="${escape(url)}" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>`;
+  }
   const link = `href="${escape(url)}" target="_blank" rel="noopener noreferrer"`;
   const isSound = isSoundLabPreview(url);
   return `<div class="component-live component-official-frame${isSound ? ' component-sound-frame' : ''}" data-preview-title="${escape(title)}">
     <div class="component-official-frame-canvas" tabindex="-1">
-      <a ${link} data-start-official-preview>${isSound ? '打开官方音效播放器' : '打开交互预览'}</a>
+      <a ${link} data-start-official-preview>${isSound ? t('打开官方音效播放器') : t('打开交互预览')}</a>
     </div>
-    <div class="component-official-frame-actions"><a ${link} data-open-official-preview>在新标签页打开预览 ↗</a></div>
+    <div class="component-official-frame-actions"><a ${link} data-open-official-preview>${t('在新标签页打开预览 ↗')}</a></div>
   </div>`;
 }
 

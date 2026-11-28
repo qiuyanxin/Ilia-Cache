@@ -1,14 +1,19 @@
 import { z } from 'zod';
+import handoffSchema from '../docs/ilia-resource-handoff.schema.json' with { type: 'json' };
 import { kinds, localOrigin, textPage } from './catalog-tool-utils.mjs';
 import { searchKinds } from '../lib/catalog-search.mjs';
+import { buildComponentHandoff } from '../lib/component-handoff.mjs';
 import { localImageAttachment, localMediaAttachment } from '../public/reference-media-model.mjs';
+import {
+  componentUsagePath, formatComponentUsagePrompt, getComponentUsage, renderComponentUsageMarkdown,
+} from '../public/component-usage.mjs';
 
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const kind = z.enum(kinds);
 const mode = z.enum(['public_seed', 'local_library', 'public_catalog']);
 const id = z.string().min(1).max(512).describe('从搜索结果原样复制的 ID');
 const query = z.string().trim().min(1).max(220).optional()
-  .describe('中英文关键词，例如「全屏 图像 轮播」或 fullscreen image carousel。省略可列出目录。');
+  .describe('支持中文、英文和意大利语，例如「全屏图片轮播」、fullscreen image carousel 或 carosello di immagini a schermo intero。省略可列出目录。');
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).default(0);
 const resultsInput = {
   offset, limit: z.number().int().min(1).max(30).default(10),
@@ -44,6 +49,54 @@ const summary = z.object({
 const pagination = { total: z.number().int(), nextOffset: z.number().int().nullable() };
 const resultSchema = { items: z.array(summary), mode, ...pagination };
 const textSchema = { text: z.string(), ...pagination };
+const usageLocale = z.enum(['zh-CN', 'en', 'it']);
+const handoffAction = z.enum(handoffSchema.$defs.action.enum);
+const handoffKey = z.string().max(80).regex(new RegExp(handoffSchema.$defs.key.pattern));
+const handoffTarget = z.object({
+  framework: handoffKey.optional(),
+  language: handoffKey.optional(),
+  styling: handoffKey.optional(),
+  version: z.string().trim().min(1).max(120).optional(),
+}).strict().refine(value => Object.keys(value).length > 0, '至少指定一项目标条件。').meta({ minProperties: 1 });
+const handoffOutput = z.object({
+  mediaType: z.string().max(120).regex(new RegExp(handoffSchema.$defs.mediaType.pattern)).optional(),
+  widthPx: z.number().int().positive().optional(),
+  heightPx: z.number().int().positive().optional(),
+  durationSeconds: z.number().positive().optional(),
+  aspectRatio: z.string().max(40).regex(/^[1-9][0-9]*:[1-9][0-9]*$/).optional(),
+}).strict().refine(value => Object.keys(value).length > 0, '至少指定一项输出条件。').meta({ minProperties: 1 });
+// The SDK advertises Draft 7. Retain that dialect and expose the shared protocol's fields and conditions.
+const handoffSchemaFields = { ...handoffSchema };
+delete handoffSchemaFields.$schema;
+const handoffResult = z.looseObject({
+  schemaVersion: z.literal(handoffSchema.properties.schemaVersion.const),
+  resource: z.looseObject({ id: z.string(), kind: z.enum(handoffSchema.$defs.resource.properties.kind.enum), title: z.string() }),
+  action: handoffAction,
+  status: z.enum(handoffSchema.properties.status.enum),
+}).meta(handoffSchemaFields);
+const componentUsageSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  locale: usageLocale,
+  method: z.string(),
+  sourceUrl: z.string(),
+  documentationUrl: z.string().optional(),
+  artifactUrl: z.string().optional(),
+  command: z.string().optional(),
+  prerequisites: z.array(z.string()),
+  steps: z.array(z.string()),
+  verify: z.array(z.string()),
+  files: z.array(z.string()).optional().describe('接入说明提及的文件。可通过 MCP 读取的文件以外层 files 为准。'),
+  example: z.string().optional(),
+  exampleLanguage: z.string().optional(),
+  license: z.string().optional().describe('已核实的上游许可。Ilia 的交付范围以外层 sourcePolicy 为准。'),
+  licenseUrl: z.string().optional(),
+  version: z.string().optional(),
+  markdownPath: z.string().describe('Ilia 本机工作台的接入说明路径。'),
+  markdownUrl: z.string().optional().describe('本机工作台运行时可打开的接入说明链接。'),
+  markdown: z.string(),
+  prompt: z.string().describe('可交给编码 Agent 的简短使用指令。'),
+});
 
 function publicError(error) {
   if (error.code) return '无法读取本机资料。请检查资料库目录、文件权限或备份。';
@@ -116,9 +169,9 @@ export function registerCatalogTools(server, {
   });
   registerTool('search_resources', {
     title: '按用途查找资源',
-    description: '传短用途和明确条件。返回少量候选。没有证据满足硬条件的条目在 nearMatches，随后用 get_resource 查看许可与详情。',
+    description: '传短用途和明确条件。返回少量候选。没有证据满足硬条件的条目在 nearMatches。用 get_resource 查看详情，用 get_resource_handoff 请求组件或音效的交接方式。',
     inputSchema: z.object({
-      intent: z.string().trim().min(1).max(220),
+      intent: z.string().trim().min(1).max(220).describe('支持中文、英文和意大利语的关键词或用途。'),
       kind: resourceKind.optional(),
       category: z.string().trim().min(1).max(100).optional(),
       source: z.string().trim().min(1).max(150).optional(),
@@ -132,7 +185,7 @@ export function registerCatalogTools(server, {
 
   registerTool('get_resource', {
     title: '查看选中资源的详情',
-    description: '从 search_resources 复制 kind 和 id，核对可用性、来源、许可和文件清单。',
+    description: '从 search_resources 复制 kind 和 id，核对可用性、来源、许可和文件清单。使用组件或音效时，调用 get_resource_handoff 获取当前动作的交接。',
     inputSchema: z.object({ kind: resourceKind, id, releaseId: z.string().max(128).optional() }).strict(),
     outputSchema: z.object({ files: z.array(z.string()), detailUrl: z.string().optional(), releaseId: z.string().optional() }).passthrough(),
     annotations,
@@ -145,6 +198,39 @@ export function registerCatalogTools(server, {
       ...(detail.evidence ? { evidence: detail.evidence } : {}),
       ...(detail.releaseId ? { releaseId: detail.releaseId } : {}),
     };
+  }));
+
+  registerTool('get_resource_handoff', {
+    title: '取得选中资源的交接方式',
+    description: '从 search_resources 复制 kind 和 id，选一个动作。当前支持组件和音效。返回可执行路径、需补充的信息或受限原因。文件读取继续遵守来源许可。',
+    inputSchema: z.object({
+      kind: z.enum(['component', 'sound']),
+      id,
+      action: handoffAction.describe('integrate 接入实现，reuse 使用原件，generate 按配方生成，reference 查看参考。'),
+      locale: usageLocale.default('zh-CN').describe('交接说明的语言。'),
+      target: handoffTarget.optional().describe('已知目标环境，如 framework: react、styling: tailwindcss。'),
+      output: handoffOutput.optional().describe('已知的媒体输出条件。'),
+      input: z.string().trim().min(1).max(2000).optional().describe('当前动作已有的输入说明。'),
+      releaseId: z.string().trim().min(1).max(128).optional().describe('从 search_resources 复制的目录版本。'),
+    }).strict(),
+    outputSchema: handoffResult,
+    annotations,
+  }, result(async ({ kind, id, action, locale, target, output, input, releaseId }) => {
+    const detail = await catalog.record('component', id, {
+      releaseId, includeLocalReference: scope === 'local' && action === 'reference',
+    });
+    const { record, summary, files } = detail;
+    const isAudio = [summary.category, record.category, record.componentCategory].includes('音效') || Boolean(record.soundRecipe);
+    if (summary.archived || (kind === 'sound' && !isAudio)) {
+      throw new Error('not_found：没有找到可交接的资源，请重新搜索。');
+    }
+    const markdownUrl = scope === 'local'
+      ? new URL(componentUsagePath(summary.id, locale, action), localOrigin(previewBaseUrl)).href
+      : undefined;
+    return buildComponentHandoff({
+      record, summary, files, action, kind, locale, target, output, input, scope, markdownUrl,
+      releaseId: detail.releaseId ?? releaseId,
+    });
   }));
 
   registerTool('read_resource_file', {
@@ -165,7 +251,7 @@ export function registerCatalogTools(server, {
     description: '按 ID、名称、用途、分类、作者、来源、标签和提示词搜索组件，返回组件 ID、说明和 Ilia 详情预览链接。多个搜索词须同时匹配。',
     inputSchema: {
       query,
-      category: z.string().trim().min(1).max(100).optional().describe('原分类名，例如「图集与轮播」'),
+      category: z.string().trim().min(1).max(100).optional().describe('目录分类名接受中文、英文和意大利语。'),
       source: z.string().trim().min(1).max(150).optional().describe('组件目录显示的完整来源名称，例如 Bencho 或 Motion Prompt'),
       ...resultsInput,
     },
@@ -247,20 +333,35 @@ export function registerCatalogTools(server, {
 
   registerTool('ilia_cache_get_component_handoff', {
     title: '取得组件实现参考',
-    description: '返回 Ilia 组件详情、预览、来源说明、许可、提示词和可读取文件清单，供目标项目的实现 Agent 核对与适配。',
-    inputSchema: { id, targetStack: z.string().trim().min(1).max(120).optional() },
+    description: '返回 Ilia 组件详情、预览、来源说明、许可、原始提示词和可读取文件清单。已核实的组件另带 usage，其中包含官方获取方式、依赖、用法和验证步骤。',
+    inputSchema: {
+      id, targetStack: z.string().trim().min(1).max(120).optional(),
+      locale: usageLocale.optional().describe('接入说明的语言，默认 zh-CN。'),
+    },
     outputSchema: {
       summary, files: z.array(z.string()), prompt: z.string().optional(), sourcePolicy: z.string(),
       license: z.string(), sourcePageKind: z.string(), targetStack: z.string().nullable(),
+      usage: componentUsageSchema.optional(),
     },
     annotations,
-  }, result(async ({ id, targetStack }) => {
+  }, result(async ({ id, targetStack, locale = 'zh-CN' }) => {
     const { summary, record, files } = await catalog.record('component', id, { includeLocalReference: true });
+    const guide = getComponentUsage(summary.id, locale);
+    let usage;
+    if (guide) {
+      const markdownPath = componentUsagePath(guide.id, guide.locale);
+      const markdownUrl = scope === 'local' ? new URL(markdownPath, localOrigin(previewBaseUrl)).href : undefined;
+      usage = {
+        ...guide, markdownPath, ...(markdownUrl && { markdownUrl }),
+        markdown: renderComponentUsageMarkdown(guide),
+        prompt: formatComponentUsagePrompt(guide, markdownUrl),
+      };
+    }
     return { summary, files, ...(typeof record.prompt === 'string' && record.prompt ? { prompt: record.prompt } : {}),
       sourcePolicy: typeof record.sourcePolicy === 'string' ? record.sourcePolicy : 'unknown',
       license: typeof record.license === 'string' ? record.license : 'unknown',
       sourcePageKind: typeof record.sourcePageKind === 'string' ? record.sourcePageKind : 'unknown',
-      targetStack: targetStack ?? null };
+      targetStack: targetStack ?? null, ...(usage && { usage }) };
   }));
 
   if (scope === 'public') {

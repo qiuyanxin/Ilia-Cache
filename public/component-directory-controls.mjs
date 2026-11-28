@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel } from './catalog-i18n.mjs';
 import { COMPONENT_BROWSE_GROUPS } from './component-categories.mjs';
 
 export const allComponentCategories = '浏览全部';
@@ -22,14 +24,14 @@ export function renderComponentFilterChoices(group, values, { selected = '', for
   const all = allLabel || (category ? allComponentCategories : allComponentSources);
   const attribute = group === 'subcategory' ? 'data-subcategory' : category ? 'data-cc' : 'data-source-filter';
   return ['', ...values].map(value => {
-    const label = escape(value || all);
+    const label = escape(value ? (category ? catalogLabel(value, currentLocale()) : value) : t(all));
     const active = selected === value;
     const count = category ? `<small>${escape(counts ? counts[value] ?? 0 : '')}</small>` : '';
     if (form) {
       return `<label class="component-filter-choice">
         <input type="radio" name="${group}" value="${escape(value)}" form="${escape(form)}" aria-label="${label}"${active ? ' checked' : ''}>${label}${count}</label>`;
     }
-    const key = allLabel ? escape(value) : label;
+    const key = escape(allLabel ? value : value || all);
     return `<button type="button" ${attribute}="${key}"${allLabel && active ? ' class="active"' : ''} aria-pressed="${active}">${label}${count}</button>`;
   }).join('');
 }
@@ -44,19 +46,19 @@ export function renderGroupedComponentFilters(facets, { category = '', subcatego
   const available = selectedGroup.filter(name => facets.subcategoryCounts[name] > 0);
   const children = selectedGroup.length > 1 && available.length ? renderComponentFilterChoices('subcategory', available, {
     selected: subcategory, form, counts: { ...facets.subcategoryCounts, '': facets.categoryCounts[category] || 0 },
-    allLabel: '全部' + category,
+    allLabel: t('全部{category}', { category: catalogLabel(category, currentLocale()) }),
   }) : '';
-  return `<nav class="component-categories component-main-categories" aria-label="组件分类">${primary}</nav>${
-    children ? `<nav class="component-categories component-subcategories" aria-label="${escape(category)}细分">${children}</nav>` : ''
+  return `<nav class="component-categories component-main-categories" aria-label="${t('组件分类')}">${primary}</nav>${
+    children ? `<nav class="component-categories component-subcategories" aria-label="${escape(t('{category}细分', { category: catalogLabel(category, currentLocale()) }))}">${children}</nav>` : ''
   }`;
 }
 
 export function describeComponentDirectoryResults(count, { query, category, source, entity = '组件' } = {}) {
   const filtered = Boolean(query?.trim() || category || source);
   if (!count) {
-    return { kind: 'empty', message: filtered ? `找不到符合条件的${entity}。` : `这里还没有${entity}。`, canClear: filtered };
+    return { kind: 'empty', message: filtered ? t('找不到符合条件的{item}。', { item: t(entity) }) : t('这里还没有{item}。', { item: t(entity) }), canClear: filtered };
   }
-  return filtered ? { kind: 'filtered', message: `找到 ${count} 个${entity}。`, canClear: true } :
+  return filtered ? { kind: 'filtered', message: t('找到 {count} 个{item}。', { count, item: t(entity) }), canClear: true } :
     { kind: 'all', message: '', canClear: false };
 }
 
@@ -64,8 +66,8 @@ export function describeComponentDirectoryResults(count, { query, category, sour
 export function renderComponentDirectoryStatus({ kind, message, canClear }, { clearHref } = {}) {
   const resetAttributes = `class="component-directory-reset" data-clear-directory${canClear ? '' : ' hidden'}`;
   const reset = clearHref
-    ? `<a ${resetAttributes} href="${escape(clearHref)}">清除筛选</a>`
-    : `<button type="button" ${resetAttributes}>清除筛选</button>`;
+    ? `<a ${resetAttributes} href="${escape(clearHref)}">${t('清除筛选')}</a>`
+    : `<button type="button" ${resetAttributes}>${t('清除筛选')}</button>`;
   return `<div class="component-directory-status${kind === 'empty' ? ' empty' : ''}" data-directory-status="${kind}"${kind === 'all' ? ' hidden' : ''}>
     <p role="status">${escape(message)}</p>${reset}</div>`;
 }

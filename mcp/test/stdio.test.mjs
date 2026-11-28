@@ -40,7 +40,7 @@ test('公开种子通过 stdio 暴露工具、资源和各类记录，组件搜�
   const { dir, client } = await setup(t);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name), [
-    'search_resources', 'get_resource', 'read_resource_file',
+    'search_resources', 'get_resource', 'get_resource_handoff', 'read_resource_file',
     'ilia_cache_search_components', 'ilia_cache_search_library',
     'ilia_cache_get_record', 'ilia_cache_read_component_file', 'ilia_cache_get_component_handoff',
   ]);
@@ -70,6 +70,20 @@ test('公开种子通过 stdio 暴露工具、资源和各类记录，组件搜�
   const file = await call(client, 'read_component_file', { id: 'builtin-swipe-deck', name: 'index.html' });
   assert.match(file.text, /--deck-drag:900 50/);
   await assert.rejects(readFile(path.join(dir, 'library.json')), { code: 'ENOENT' });
+});
+
+test('本机交接在使用说明中提供本机 Markdown 链接并保留原详情地址', async t => {
+  const { client } = await setup(t, { ILIACACHE_PUBLIC_BASE_URL: 'https://ilia.example.com' });
+  const handoff = await call(client, 'get_component_handoff', {
+    id: 'builtin-stack-panel', targetStack: 'React 19 with Tailwind 4',
+  });
+  assert.equal(handoff.targetStack, 'React 19 with Tailwind 4');
+  assert.equal(handoff.summary.detailUrl, 'https://ilia.example.com/components/builtin-stack-panel');
+  assert.equal(handoff.usage.locale, 'zh-CN');
+  assert.equal(handoff.usage.markdownPath, '/component-usage/builtin-stack-panel.md');
+  assert.equal(handoff.usage.markdownUrl, previewOrigin + handoff.usage.markdownPath);
+  assert.ok(handoff.usage.prompt.includes(handoff.usage.markdownUrl));
+  assert.match(handoff.usage.markdown, /Kokonut/);
 });
 
 test('读取个人库、匹配中英文全屏轮播并按原始 ID 打开详情、资源和源码', async t => {

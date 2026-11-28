@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import {
   filterPageReferences, PAGE_CATEGORIES as CATEGORIES, pagePromptLabel as promptLabel,
   renderPageLibrary, renderPageReferenceCards, sizePageReferences,
@@ -48,7 +50,7 @@ export function installPageLibrary(h) {
 
   function cardActions(item) {
     return favoriteButton('page', item, item.favorite) +
-      `<button class="card-action card-action--cart" data-project-ref="${esc(item.id)}" aria-label="加入待选 ${esc(item.name)}">${icon('plus')}</button>`;
+      `<button class="card-action card-action--cart" data-project-ref="${esc(item.id)}" aria-label="${esc(t('加入待选 {name}',{name:item.name}))}">${icon('plus')}</button>`;
   }
 
   function wireCards(host = page) {
@@ -103,11 +105,11 @@ export function installPageLibrary(h) {
   function openPage(id) {
     const item = h.getState().resources.find((entry) => entry.id === id);
     if (!item) return;
-    dialog.innerHTML = `<div class="dialog-heading"><div><small>${esc(item.sourceShort || item.source || '手动收藏')} · ${esc(promptLabel(item))}</small><h2>${esc(item.name)}</h2></div><button data-close aria-label="关闭">${icon('close')}</button></div>
+    dialog.innerHTML = `<div class="dialog-heading"><div><small>${esc(item.sourceShort || item.source || '手动收藏')} · ${esc(t(promptLabel(item)))}</small><h2>${esc(localizedRecord(item,currentLocale()).name)}</h2></div><button data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
       <div class="page-detail-media">${preview(item)}</div>
-      <div class="component-detail-actions"><a href="${esc(item.primarySourceUrl || item.url)}" target="_blank" rel="noopener noreferrer">打开动态来源 ↗</a><button id="page-project" type="button">加入项目</button></div>
-      <textarea rows="16" aria-label="${esc(promptLabel(item))}">${esc(item.prompt || '')}</textarea>
-      <div class="dialog-actions"><button id="page-delete" class="quiet" type="button">移除页面</button><div class="dialog-actions-group"><button id="page-copy" class="outline" type="button">复制提示词</button><button id="page-save-prompt" class="primary" type="button">保存提示词</button></div></div>`;
+      <div class="component-detail-actions"><a href="${esc(item.primarySourceUrl || item.url)}" target="_blank" rel="noopener noreferrer">${t('打开动态来源 ↗')}</a><button id="page-project" type="button">${t('加入项目')}</button></div>
+      <textarea rows="16" aria-label="${esc(t(promptLabel(item)))}">${esc(item.prompt || '')}</textarea>
+      <div class="dialog-actions"><button id="page-delete" class="quiet" type="button">${t('移除页面')}</button><div class="dialog-actions-group"><button id="page-copy" class="outline" type="button">${t('复制提示词')}</button><button id="page-save-prompt" class="primary" type="button">${t('保存提示词')}</button></div></div>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     const prompt = dialog.querySelector('textarea');
     bindButtonPress(dialog.querySelector('#page-save-prompt'));
@@ -118,7 +120,7 @@ export function installPageLibrary(h) {
       item.promptStatus = '我的提示词';
       h.save();
       render();
-      h.toast('提示词已保存');
+      h.toast(t('提示词已保存'));
     };
     dialog.querySelector('#page-copy').onclick = () => h.copy(prompt.value);
     dialog.querySelector('#page-delete').onclick = () => {
@@ -128,7 +130,7 @@ export function installPageLibrary(h) {
       h.nav();
       render();
       dialog.close();
-      h.toast('页面已移除');
+      h.toast(t('页面已移除'));
     };
     dialog.querySelector('#page-project').onclick = () => h.projects?.addReference({
       id: `page:${item.id}`,
@@ -142,13 +144,13 @@ export function installPageLibrary(h) {
   }
 
   function addPage() {
-    dialog.innerHTML = `<form id="page-add-form"><div class="dialog-heading"><h2>添加页面</h2><button type="button" data-close aria-label="关闭">${icon('close')}</button></div>
-      <label>页面链接<input name="url" type="url" required placeholder="https://"></label>
-      <label>标题<input name="name" placeholder="可留空自动读取"></label>
-      <label>分类<select name="category">${CATEGORIES.slice(1).map((name) => `<option>${name}</option>`).join('')}</select></label>
-      <label>提示词<textarea name="prompt" rows="8"></textarea></label>
-      <label class="compact-file-control">${icon('upload')}<span>选择图片、视频或源码</span><input name="files" type="file" multiple hidden></label>
-      <div class="dialog-actions"><button class="primary" type="submit">保存页面</button></div></form>`;
+    dialog.innerHTML = `<form id="page-add-form"><div class="dialog-heading"><h2>${t('添加页面')}</h2><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
+      <label>${t('页面链接')}<input name="url" type="url" required placeholder="https://"></label>
+      <label>${t('标题')}<input name="name" placeholder="${t('可留空自动读取')}"></label>
+      <label>${t('分类')}<select name="category">${CATEGORIES.slice(1).map((name) => `<option value="${esc(name)}">${esc(catalogLabel(name,currentLocale()))}</option>`).join('')}</select></label>
+      <label>${t('提示词')}<textarea name="prompt" rows="8"></textarea></label>
+      <label class="compact-file-control">${icon('upload')}<span>${t('选择图片、视频或源码')}</span><input name="files" type="file" multiple hidden></label>
+      <div class="dialog-actions"><button class="primary" type="submit">${t('保存页面')}</button></div></form>`;
     bindButtonPress(dialog.querySelector('button[type="submit"]'));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     dialog.querySelector('form').onsubmit = async (event) => {
@@ -157,7 +159,7 @@ export function installPageLibrary(h) {
       const values = new FormData(form);
       const url = values.get('url');
       if (h.getState().resources.some((item) => !item.archived && item.url === url)) {
-        h.toast('这个链接已经收藏');
+        h.toast(t('这个链接已经收藏'));
         return;
       }
       let metadata = {};
@@ -197,7 +199,7 @@ export function installPageLibrary(h) {
       h.nav();
       dialog.close();
       render();
-      h.toast('已加入页面库');
+      h.toast(t('已加入页面库'));
     };
     if (!dialog.open) dialog.showModal();
   }
@@ -208,7 +210,7 @@ export function installPageLibrary(h) {
       document.getElementById(id)?.setAttribute('hidden', '');
     }
     page.hidden = false;
-    document.querySelector('#breadcrumb').textContent = '页面库';
+    document.querySelector('#breadcrumb').textContent = t('页面库');
     render();
   }
 

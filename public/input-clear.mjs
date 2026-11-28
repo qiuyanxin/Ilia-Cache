@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 // Adapted from transitions.dev; original source and license retained in references/upstream.
 // One clear routine per .t-clear. Reads timing/geometry from the
 // CSS variables each call so live tweaks apply without a reload.
@@ -40,7 +41,7 @@ export function decorateClearInputs(){
  if(input.dataset.clearBound)return;input.dataset.clearBound='true';
  const wrap=document.createElement('span');wrap.className='t-clear';input.before(wrap);wrap.append(input);
  for(const name of ['mirror','placeholder','glow']){const el=document.createElement('span');el.className='t-clear-'+name;el.setAttribute('aria-hidden','true');wrap.append(el);}
- const clear=document.createElement('button');clear.className='t-clear-btn';clear.type='button';clear.setAttribute('aria-label','清空输入');clear.textContent='×';wrap.append(clear);
+ const clear=document.createElement('button');clear.className='t-clear-btn';clear.type='button';clear.setAttribute('aria-label',t('清空输入'));clear.textContent='×';wrap.append(clear);
  wrap.querySelector('.t-clear-placeholder').textContent=input.placeholder;
 
 

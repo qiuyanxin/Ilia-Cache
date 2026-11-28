@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { renderHomePage } from './home-page-view.mjs';
 
 export function installHomePage(h) {
@@ -20,7 +21,7 @@ export function installHomePage(h) {
       document.getElementById(id)?.setAttribute('hidden', '');
     }
     page.hidden = false;
-    document.querySelector('#breadcrumb').textContent = '首页';
+    document.querySelector('#breadcrumb').textContent = t('首页');
     render();
   }
 

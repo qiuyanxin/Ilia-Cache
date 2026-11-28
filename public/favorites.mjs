@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n.mjs';
+import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { styleReferenceGroup } from './component-categories.mjs';
 import { favoriteButton, esc } from './favorite-button.mjs';
 import { validPublicWebUrl } from './catalog.mjs';
@@ -20,6 +22,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
   let filter = 'all';
 
   function card(item, type) {
+    const display = localizedRecord(item, currentLocale());
     const open = `data-favorite-open="${type}" data-favorite-id="${esc(item.id)}"`;
     const url = validPublicWebUrl(item.url);
     const domain = url ? new URL(url).hostname.replace(/^www\./, '') : '';
@@ -43,10 +46,10 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       </div>
       <div class="favorite-card-body">
         <div class="favorite-card-title">${type === 'website'
-          ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>`
-          : `<button type="button" ${open}>${esc(item.name)}</button>`}<span>${TYPES[type]}</span></div>
+          ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(display.name)}</a>`
+          : `<button type="button" ${open}>${esc(display.name)}</button>`}<span>${t(TYPES[type])}</span></div>
         ${source ? `<p>${esc(source)}</p>` : ''}
-        ${tag && tag !== TYPES[type] ? `<span class="favorite-card-tag">${esc(tag)}</span>` : ''}
+        ${tag && tag !== TYPES[type] ? `<span class="favorite-card-tag">${esc(catalogLabel(tag,currentLocale()))}</span>` : ''}
       </div>
     </article>`;
   }
@@ -63,13 +66,13 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       ...h.sites().filter(item => item.favorite).map(item => ({ item, type: 'website' })),
     ];
     const visible = items.filter(({ type }) => filter === 'all' || filter === type);
-    page.innerHTML = `<div class="page-heading"><h1>工作台</h1></div>
-      <nav class="collection-chips accumulation-tabs" aria-label="工作台分类"><button data-accumulation-view="inbox">收件箱</button><button data-accumulation-view="projects">项目</button><button data-accumulation-view="aesthetic">审美采集</button><button data-accumulation-view="accumulation">灵感库</button><button data-accumulation-view="favorites" class="active">收藏</button></nav>
-      <div class="collection-chips" role="group" aria-label="收藏类型">${Object.entries({ all: '全部', ...TYPES }).map(([key, label]) => {
+    page.innerHTML = `<div class="page-heading"><h1>${t('工作台')}</h1></div>
+      <nav class="collection-chips accumulation-tabs" aria-label="${t('工作台分类')}"><button data-accumulation-view="inbox">${t('收件箱')}</button><button data-accumulation-view="projects">${t('项目')}</button><button data-accumulation-view="aesthetic">${t('审美采集')}</button><button data-accumulation-view="accumulation">${t('灵感库')}</button><button data-accumulation-view="favorites" class="active">${t('收藏')}</button></nav>
+      <div class="collection-chips" role="group" aria-label="${t('收藏类型')}">${Object.entries({ all: '全部', ...TYPES }).map(([key, label]) => {
         const count = key === 'all' ? items.length : items.filter(({ type }) => type === key).length;
-        return `<button type="button" data-favorite-filter="${key}" class="${filter === key ? 'active' : ''}" aria-pressed="${filter === key}">${label} <small>${count}</small></button>`;
+        return `<button type="button" data-favorite-filter="${key}" class="${filter === key ? 'active' : ''}" aria-pressed="${filter === key}">${t(label)} <small>${count}</small></button>`;
       }).join('')}</div>
-      ${visible.length ? `<div class="favorites-grid">${visible.map(({ item, type }) => card(item, type)).join('')}</div>` : '<p class="empty">还没有收藏。点卡片上的爱心，就能在这里找到。</p>'}`;
+      ${visible.length ? `<div class="favorites-grid">${visible.map(({ item, type }) => card(item, type)).join('')}</div>` : `<p class="empty">${t('还没有收藏。点卡片上的爱心，就能在这里找到。')}</p>`}`;
     connectCollectionPreviews(page);
   }
 
@@ -110,14 +113,14 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       h.save();
     }
     if (typeof selected !== 'boolean') return;
-    const label = `${selected ? '取消收藏' : '收藏'} ${name}`;
+    const label = t(selected ? '取消收藏 {name}' : '收藏 {name}', { name });
     for (const heart of document.querySelectorAll('[data-heart-type][data-heart-id]')) {
       if (heart.dataset.heartType !== type || heart.dataset.heartId !== id) continue;
       heart.setAttribute('aria-pressed', String(selected));
       heart.setAttribute('aria-label', label);
       heart.title = label;
     }
-    h.toast(selected ? '已收藏' : '已取消收藏');
+    h.toast(t(selected ? '已收藏' : '已取消收藏'));
     if (!page.hidden) {
       render();
       page.querySelector('[aria-pressed="true"][data-favorite-filter]')?.focus();
@@ -130,7 +133,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
     show() {
       document.querySelector('#library').hidden = true;
       document.querySelector('#learning').hidden = true;
-      document.querySelector('#breadcrumb').textContent = '工作台';
+      document.querySelector('#breadcrumb').textContent = t('工作台');
       page.hidden = false;
       render();
       fontLibrary.ready.then(() => { if (!page.hidden) render(); });
