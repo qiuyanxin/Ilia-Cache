@@ -50111,6 +50111,32 @@
     "note": "Streamline Free License 要求署名并链接到 Streamline；免费集不等同于开源集，不得将完整资源重新分发为可复用图标库。"
   },
   {
+    "id": "ilia-kash-card-pack",
+    "name": "卡什卡包",
+    "originalName": "Kash Card Pack",
+    "url": "https://github.com/qiuyanxin/Ilia-Cache/tree/main/public/motion/kash-card-pack",
+    "kind": "案例",
+    "caseType": "组件",
+    "category": "组件",
+    "componentCategory": "翻转与展开",
+    "description": "点击或横拖拆开镭射卡包，翻看抽出的三张卡。卡面支持指针倾斜和光泽变化。",
+    "tags": [
+      "卡片",
+      "拆包动效",
+      "拖拽",
+      "镭射"
+    ],
+    "thumbnailFrame": "/motion/kash-card-pack/preview.html",
+    "primarySourceAuthor": "Ilia",
+    "primarySourceKind": "original",
+    "primarySourceUrl": "https://github.com/qiuyanxin/Ilia-Cache/tree/main/public/motion/kash-card-pack",
+    "sourceShort": "原创",
+    "sourcePageUrl": "https://github.com/qiuyanxin/Ilia-Cache/tree/main/public/motion/kash-card-pack",
+    "sourcePageKind": "primary",
+    "sourcePolicy": "source-link-only",
+    "license": "Ilia 演示素材，第三方依赖许可见来源目录"
+  },
+  {
     "id": "ilia-holo-pack",
     "name": "光谱卡包",
     "originalName": "Holographic Card Pack",

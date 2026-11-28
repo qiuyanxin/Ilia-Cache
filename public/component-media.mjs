@@ -9,6 +9,12 @@ import { hasOriginalMotionBundle } from './component-taxonomy.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
+export function componentFramePermissions(url) {
+  return url.startsWith('/native-preview.html')
+    ? 'allow-scripts allow-same-origin'
+    : 'allow-scripts';
+}
+
 function iframeThumbnail(name, url, permissions = 'allow-scripts', deferred = false) {
   return `<iframe tabindex="-1" title="${escape(name)}" sandbox="${permissions}" ${deferred ? 'data-src' : 'src'}="${escape(url)}" loading="lazy"></iframe>`;
 }
@@ -53,9 +59,7 @@ function knownComponentThumbnail(record, motionAssetPrefix) {
   const video = previewVideo && referenceMedia({ kind: 'video', url: previewVideo, poster: previewPoster }, name, { card: true });
   if (video) return video;
   if (thumbnailFrame) {
-    const permissions = thumbnailFrame.startsWith('/native-preview.html')
-      ? 'allow-scripts allow-same-origin' : 'allow-scripts';
-    return iframeThumbnail(name, thumbnailFrame, permissions);
+    return iframeThumbnail(name, thumbnailFrame, componentFramePermissions(thumbnailFrame));
   }
   if (localPoster) return cardImage(localPoster, name);
   if (builtin || builtinNative) return iframeThumbnail(name, '/motion/' + (builtin || builtinNative) + '.html');
@@ -79,8 +83,7 @@ export function componentMedia(record, { motionAssetPrefix, legacyPreviews, deta
       return `<video class="component-video" muted loop playsinline preload="none"${poster} data-src="${escape(record.previewVideo)}" aria-label="${escape(record.name)} 动态预览"></video>`;
     }
     if (record.thumbnailFrame) {
-      const permissions = record.thumbnailFrame.startsWith('/native-preview.html') ? 'allow-scripts allow-same-origin' : 'allow-scripts';
-      return iframeThumbnail(record.name, record.thumbnailFrame, permissions, true);
+      return iframeThumbnail(record.name, record.thumbnailFrame, componentFramePermissions(record.thumbnailFrame), true);
     }
     if (record.localPoster) return cardImage(record.localPoster, record.name);
     if (record.builtin || record.builtinNative) {

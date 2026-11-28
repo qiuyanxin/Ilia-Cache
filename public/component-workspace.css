@@ -10,8 +10,11 @@
 .component-input-source { display: grid; gap: 10px; }
 .component-input-source textarea { font: 12px/1.65 ui-monospace, SFMono-Regular, monospace; }
 .component-input-source input[type="file"] { padding: 4px; min-height: auto; }
-.component-input-meta summary { cursor: pointer; }
-.component-input-meta[open] summary { margin-block-end: 10px; }
+.component-preview-action { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.component-preview-action span { color: var(--muted); font-size: 12px; }
+.component-input-meta { display: grid; gap: 12px; }
+.component-input-extra summary { cursor: pointer; }
+.component-input-extra[open] summary { margin-block-end: 10px; }
 .component-workspace-status { margin: 4px 0; color: var(--muted); overflow-wrap: anywhere; }
 .component-workspace-status:empty { display: none; }
 .component-reference-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -59,13 +62,9 @@
 }
 
 .component-workspace .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.component-workspace-result { min-width: 0; background: var(--hover); border: 1px solid var(--line); border-radius: 16px; }
+.component-workspace-result { min-width: 0; margin-top: 20px; background: var(--hover); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .component-workspace-result[hidden] { display: none; }
-@media (min-width: 761px) {
-  .component-workspace-layout:has(.component-workspace-result:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-}
 @media (max-width: 760px) {
-  .component-workspace-result { margin-top: 16px; }
   .component-layout { grid-template-columns: minmax(0, 1fr); }
   .component-layout > * { min-width: 0; }
   #component-dialog:has(.component-workspace) { width: calc(100vw - 24px); padding: 16px; overflow-x: hidden; }
@@ -256,12 +255,27 @@
   margin-top: 8px;
   line-height: 1.7;
 }
+.component-prompt > textarea { margin-top: 16px; }
 .component-prompt-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 8px;
   min-block-size: 42px;
 }
+.component-install-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--raised);
+}
+.component-install-command code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.component-install-command button { flex: none; }
 
 .component-detail-note {
   color: var(--muted);
