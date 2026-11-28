@@ -20,7 +20,26 @@ export function decorateDropdowns(root=document){root.querySelectorAll('select')
  if(!anchored&&place.top+lift+height>innerHeight-12)place.top=Math.max(12-lift,innerHeight-height-12-lift);H.set(height);Y.set(lift);C.set(1);O.set(1);popup.style.pointerEvents='auto';trigger.setAttribute('aria-expanded','true');hoverRow(Math.max(0,options.findIndex(o=>o.selected)),true);}
  trigger.onclick=()=>{TS.jump(.965);TS.set(1);open?close():show();};trigger.onkeydown=e=>{if(['ArrowDown','ArrowUp','Enter',' ','Escape','Home','End'].includes(e.key)){e.preventDefault();if(e.key==='Escape'){close();return;}if(!open){show();return;}if(e.key==='Enter'||e.key===' ')choose(hover);else hoverRow(e.key==='Home'?0:e.key==='End'?rows.length-1:hover+(e.key==='ArrowDown'?1:-1));}if(e.key==='Tab')close();};select.addEventListener('change',sync);new MutationObserver(sync).observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected','label']});document.addEventListener('pointerdown',e=>{if(open&&!wrap.contains(e.target)&&!popup.contains(e.target))close();});dropdowns.set(select,{sync,close});sync();});}
 export async function filesFromDataTransfer(transfer){
- const walk=entry=>new Promise(resolve=>{if(entry.isFile)entry.file(file=>resolve([file]),()=>resolve([]));else if(entry.isDirectory){const reader=entry.createReader(),all=[];const next=()=>reader.readEntries(async rows=>{if(!rows.length){resolve(all);return;}for(const row of rows)all.push(...await walk(row));next();},()=>resolve(all));next();}else resolve([]);});
+ const walk = entry => new Promise(resolve => {
+  if (entry.isFile) {
+   entry.file(file => {
+    const relativePath = entry.fullPath?.replace(/^\//, '');
+    if (!file.webkitRelativePath && relativePath?.includes('/')) {
+     Object.defineProperty(file, 'webkitRelativePath', { value: relativePath });
+    }
+    resolve([file]);
+   }, () => resolve([]));
+  } else if (entry.isDirectory) {
+   const reader = entry.createReader();
+   const all = [];
+   const next = () => reader.readEntries(async rows => {
+    if (!rows.length) { resolve(all); return; }
+    for (const row of rows) all.push(...await walk(row));
+    next();
+   }, () => resolve(all));
+   next();
+  } else resolve([]);
+ });
  const items=[...(transfer?.items||[])],entries=items.map(item=>item.webkitGetAsEntry?.()).filter(Boolean);if(!entries.length)return [...(transfer?.files||[])];const files=[];for(const entry of entries)files.push(...await walk(entry));return files;
 }
 export function mountFileDrop(host,input,onFiles){host.className='file-drop-zone';host.tabIndex=0;host.setAttribute('role','button');host.setAttribute('aria-label','选择文件或拖入文件');host.innerHTML='<div class="drop-core"><svg class="drop-ring" viewBox="0 0 72 72"><circle class="drop-track" cx="36" cy="36" r="33"/><circle class="drop-progress" cx="36" cy="36" r="33"/></svg><span class="drop-upload">'+icon('upload')+'</span><span class="drop-percent">0</span><span class="drop-ok">'+icon('check')+'</span></div><strong>拖入文件，或点击选择</strong><span class="drop-sub">图片、视频、提示词与源码</span><span class="drop-chip"></span>';const core=host.querySelector('.drop-core'),chip=host.querySelector('.drop-chip'),arc=host.querySelector('.drop-progress'),pct=host.querySelector('.drop-percent');const circumference=2*Math.PI*33;arc.style.strokeDasharray=circumference;arc.style.strokeDashoffset=circumference;const ZS=spring(1,[380,16],x=>host.style.transform=`scale(${x})`),ZH=spring(0,[300,26],x=>{host.style.setProperty('--drop-hover',Math.max(0,x));core.style.translate=`0 ${-5*x}px`;}),CS=spring(1,[420,14],x=>core.style.transform=`scale(${x})`),FX=spring(0,[90,15],x=>{host.dataset.dropX=x;chip.style.translate=`${x}px ${host.dataset.dropY||0}px`;}),FY=spring(0,[90,15],x=>{host.dataset.dropY=x;chip.style.translate=`${host.dataset.dropX||0}px ${x}px`;}),FS=spring(1,[520,34],x=>chip.style.scale=x),PO=spring(0,[420,30],x=>pct.style.opacity=x),G=spring(0,[260,21],x=>core.style.setProperty('--drop-done',Math.max(0,x))),K=spring(0,[200,26],x=>{host.querySelector('.drop-ok').style.opacity=Math.max(0,Math.min(1,x*4));host.querySelector('.drop-ok').style.scale=.4+.6*x;});

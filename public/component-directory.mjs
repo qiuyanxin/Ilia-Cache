@@ -55,7 +55,7 @@ export function installComponentDirectory(sheet, options) {
   const entity = soundDirectory ? '音效' : '组件';
   const title = entity + '库';
   const visibleCategories = mode === 'components' ? COMPONENT_CATEGORIES.filter(name => name !== '音效') : COMPONENT_CATEGORIES;
-  sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${title}</h1>${readonly || soundDirectory ? '' : `<button class="primary" id="add-component">${icon('plus')}添加组件</button>`}</div>
+  sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${title}</h1></div>
     <div class="component-layout${soundDirectory ? ' sound-library-layout' : grouped ? ' grouped-component-layout' : ''}">${grouped ? '' :
     `<nav class="component-categories" aria-label="组件分类"${soundDirectory ? ' hidden' : ''}><small>组件</small>
     ${renderComponentFilterChoices('category', visibleCategories)}</nav>`}

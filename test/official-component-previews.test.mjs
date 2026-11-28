@@ -11,7 +11,7 @@ const catalog = new Map(buildPublicCatalog(seed).components.map(row => [row.id, 
 test('官方图片和独立预览帧在原始记录与公开目录使用相同的精确地址', () => {
   const approved = seed.filter(officialPreviewForRecord);
   const previews = approved.map(officialPreviewForRecord);
-  assert.equal(previews.filter(item => item.kind === 'image').length, 71);
+  assert.equal(previews.filter(item => item.kind === 'image').length, 72);
   assert.equal(previews.filter(item => item.kind === 'html').length, 206);
   assert.equal(previews.filter(item => item.kind === 'video').length, 14);
   assert.equal(new Set(previews.map(item => item.url)).size, previews.length);
@@ -27,6 +27,20 @@ test('官方图片和独立预览帧在原始记录与公开目录使用相同�
   assert.deepEqual(catalog.get('designbookmark-exposure-slider').preview, {
     kind: 'html', url: 'https://smoothui.dev/preview/exposure-slider?embed=1',
   });
+});
+
+test('卡什卡包进入公开目录，工作台使用自包含交互预览', async () => {
+  const id = 'ilia-kash-card-pack';
+  const row = byId.get(id);
+  const { preview, sourcePolicy, files } = catalog.get(id);
+  assert.equal(row.thumbnailFrame, '/motion/kash-card-pack/preview.html');
+  assert.deepEqual(preview, {kind: 'image', url: '/component-public-previews/ilia-kash-card-pack.webp', ratio: 960 / 700});
+  assert.equal(sourcePolicy, 'source-link-only');
+  assert.deepEqual(files, []);
+  const html = await readFile(new URL('../public' + row.thumbnailFrame, import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /\/api\/assets\/|<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=/i);
+  const poster = await readFile(new URL('../public' + preview.url, import.meta.url));
+  assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
 });
 
 test('网址和组件记录必须吻合，沙箱中不可用的原站预览继续指向来源', () => {

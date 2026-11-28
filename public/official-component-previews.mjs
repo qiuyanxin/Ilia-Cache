@@ -73,6 +73,7 @@ function savedTransitionPoster(record, source, sourceName) {
 
 // Screenshots of the repository's own running adaptations. Original source stays linked.
 const localDemoFrames = new Map([
+  ['ilia-kash-card-pack', 'https://github.com/qiuyanxin/Ilia-Cache/tree/main/public/motion/kash-card-pack', 960, 700],
   ['builtin-pull-cord', 'https://designbookmark.com/motion#db-pull-cord', 640, 420],
   ['builtin-sidebar-collapse', 'https://designbookmark.com/motion#db-sidebar-collapse', 560, 716],
   ['builtin-bottom-bar', 'https://designbookmark.com/motion#db-bottom-bar', 666, 320],
