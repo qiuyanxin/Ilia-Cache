@@ -5,7 +5,7 @@ import {
   allowsComponentSource, canDistributeSource, componentCategory,
   hasOriginalMotionBundle, isComponentRecord as isComponent, sourcePage,
 } from './component-taxonomy.mjs';
-import {componentMedia,installDetailMediaPlayback,installPreviewRecovery} from './component-media.mjs';
+import {componentFramePermissions,componentMedia,installDetailMediaPlayback,installPreviewRecovery} from './component-media.mjs';
 import {installComponentDirectory} from './component-directory.mjs';
 import {installComponentDetailTabs} from './component-detail-tabs.mjs';
 import {componentDetailTabs} from './component-directory-url.mjs';
@@ -15,6 +15,7 @@ import {createComponentPackageCache} from './component-package-cache.mjs';
 import {mountComponentSourceFiles,renderComponentSourceContent,renderComponentSourcePanel} from './component-source-panel.mjs';
 import {installWorkspaceTheme} from './workspace-theme.mjs';
 import {componentWebUrl,referenceMedia,renderPreviewReferences} from './component-workspace.mjs';
+import {portableComponentPrompt} from './component-agent-prompt.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function originalMotionNotes(record, files) {
@@ -72,7 +73,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   directory.refresh(h.readComponentFilters?.());
  }
  const mediaOptions={motionAssetPrefix,legacyPreviews:local?.legacyPreviews, workbench: Boolean(local), fallbackMedia: h.cardMedia};
- function thumbnail(record){return componentMedia(record,mediaOptions);}
+ function thumbnail(record){return local?.generatedPreview(record,{card:true})||componentMedia(record,mediaOptions);}
  const directory=directoryInstaller(sheet,{
   getRecords:()=>getState().resources,
   readonly,thumbnail,toast,playRecipe:h.playRecipe,
@@ -109,11 +110,11 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    }
   }
  }
- function workspaceForm(record){
+ function workspaceForm(record,initialInput){
   motionPreview.clear();
   playback.remember();
   local.openComponentForm(dialog,{
-   record,category:directory.getCategory(),
+   record,initialInput,category:directory.getCategory(),
    onSaved:async(saved,formOpen)=>{
     local.adopt(saved);
     if(!formOpen)return;
@@ -122,7 +123,11 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    },
   });
  }
- function addComponent(){workspaceForm();}
+ function addComponent(){
+  if(h.openCapture)h.openCapture({expected:'component'});
+  else workspaceForm();
+ }
+ h.openComponentImporter=initialInput=>workspaceForm(undefined,initialInput);
  async function readSource(record){
   const session=detailSession;
   await local.readSource(dialog,record);
@@ -134,8 +139,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   const body=dialog.querySelector('#component-detail-content');
   if(detailSession!==session||!active||!dialog.open||!body||packages.read(active)!==entry)return;
   refreshDownload?.();
-  dialog.querySelector('#copy-agent').disabled=false;
-  if(tab==='源码'||(tab==='预览'&&body.hasAttribute('data-awaiting-source-preview')&&
+  if(tab==='提示词'||tab==='源码'||(tab==='预览'&&body.hasAttribute('data-awaiting-source-preview')&&
    (hasOriginalMotionBundle(active)||entry.files.some(file=>file.name.endsWith('.html')))))renderDetailPanel(body,active);
  }
  async function openComponent(id,{fetchSource=true,tab:initialTab='预览'}={}){
@@ -155,22 +159,16 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
  function handoff(r){
   const selected=r.referencePreview;
   const previewUrl=value=>value?.startsWith('/api/assets/')?new URL(value,location.origin).href:value;
-  const reference=selected?`\n\n参考${selected.kind==='video'?'视频':'图片'}：${previewUrl(selected.url)}\n素材出处：${selected.sourcePageUrl}${selected.poster?'\n视频封面：'+previewUrl(selected.poster):''}${selected.width&&selected.height?'\n素材尺寸：'+selected.width+' × '+selected.height:''}`:'';
-  let source=r.captureMethod==='link'&&!r.filePackage&&!r.files?.length
-   ?'\n\n请按已选参考素材和原页交互实现。若来源提供源码，先核对许可。'
-   :'\n\n源码获取：\n请从第一来源页面直接获取，不要由 Ilia Cache 或其 MCP 转发完整源码。';
-  if(distributable(r)){
-   const files=componentFiles(r);
-   source=files.length?`\n\n源码文件：\n${files.map(f=>`--- ${f.name} ---\n${f.content}`).join('\n\n')}`:
-    `\n\n${packages.read(r)?.status==='error'?'源码包加载失败，请在 Ilia 的源码标签重试。':'当前没有已收录的源码文件。'}`;
-  }
-  const author=r.primarySourceAuthor?`\n作者：${r.primarySourceAuthor}`:'';
-  return `请在当前项目中使用收藏的组件 ${r.name}。\n来源：${sourcePage(r)}${author}\n许可：${r.license||"待确认"}\n分类：${componentCategory(r)}\n查找 ID：${r.id}\n先读取已有项目，再按项目技术栈适配；保留动效参数，使用项目字体、颜色和圆角。\n\n提示词原文：\n${r.prompt||"原站尚未提供提示词。"}${reference}${source}`;
+  const reference=selected?{...selected,url:previewUrl(selected.url)}:undefined;
+  return portableComponentPrompt(r,{
+   sourceUrl:sourcePage(r),category:componentCategory(r),
+   files:distributable(r)?componentFiles(r):[],reference,
+  });
  }
  function renderDetail({preserveMedia=true}={}){
   const r=active,sourceUrl=componentWebUrl(sourcePage(r)),showSource=distributable(r);
   const note = readonly ? r.description : r.note || r.description;
-  const hasLocalReference=Boolean(r.referencePreview||r.previewCandidates?.length||r.componentRevision);
+  const hasLocalReference=Boolean(r.referencePreview||r.previewCandidates?.length);
   const tabs=componentDetailTabs({references:readonly?Boolean(sourceUrl):hasLocalReference,source:showSource});
   if(!tabs.includes(tab))tab='预览';
   const chrome=renderComponentDetailChrome({
@@ -178,18 +176,17 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    description:readonly&&typeof note==='string'?note:undefined,
    author:readonly?undefined:r.primarySourceAuthor,license:readonly?undefined:r.license,
    headingId:'component-dialog-title',
-   source:sourceUrl?{href:sourceUrl,label:(readonly&&componentCategory(r)==='音效'?'打开音效来源':r.sourcePageKind==='collection'?'打开收录页':'打开组件来源')+' ↗'}:undefined,
+   source:sourceUrl?{href:sourceUrl,label:(readonly&&componentCategory(r)==='音效'?'打开音效来源':r.sourcePageKind==='collection'?'打开收录页':r.captureMethod==='registry'?'打开原组件':'打开组件来源')+' ↗'}:undefined,
   });
+  const install=r.captureMethod==='registry'&&r.installCommand?`<div class="component-install-command"><code>${esc(r.installCommand)}</code><button type="button" data-copy-install>复制命令</button></div>`:'';
   if(preserveMedia)playback.remember();
-  dialog.innerHTML=`${chrome}
+  dialog.innerHTML=`${chrome}${install}
    <div class="component-detail-tabbar">
     <div class="detail-tabs" role="tablist" aria-label="组件详情"></div>
     <button type="button" class="component-detail-replay" data-replay-detail hidden>↻ 重播</button>
    </div><div id="component-detail-content" role="tabpanel" tabindex="0"></div>`;
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
-  const copyAgent=dialog.querySelector('#copy-agent');
-  copyAgent.disabled=showSource&&packages.read(r)?.status==='loading';
-  copyAgent.onclick=event=>copy(handoff(active),event.currentTarget);
+  dialog.querySelector('[data-copy-install]')?.addEventListener('click',event=>copy(r.installCommand,event.currentTarget));
   refreshDownload=local?.mountManage(dialog.querySelector('.component-detail-actions'),r,{
    read:()=>readSource(active),
    edit:()=>active.componentRevision?workspaceForm(active):local.openLegacyEditor(dialog,active,renderDetail),
@@ -219,6 +216,20 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   control.hidden=tab!=='预览';
   control.disabled=!body.querySelector('iframe,video[src],audio[src],[data-start-official-preview],#play-sound');
   control.title=control.disabled?'当前没有可重播的动效预览':'从头播放预览';
+ }
+ async function embedSourcePreview(body,r){
+  const url=componentWebUrl(sourcePage(r));
+  if(!url||readonly){body.innerHTML='<div class="empty">当前没有可用预览。</div>';return;}
+  const session=detailSession;
+  body.innerHTML='<p class="component-workspace-status" role="status">正在检查原网站是否允许嵌入…</p>';
+  let result;
+  try{result=await fetch('/api/embed-check?url='+encodeURIComponent(url)).then(response=>response.json());}
+  catch{result={available:null,blocked:null};}
+  if(detailSession!==session||active?.id!==r.id||tab!=='预览'||!dialog.open||!body.isConnected)return;
+  if(result.available&&result.blocked===false){
+   body.innerHTML=`<iframe class="component-live" title="${esc(r.name)} 原网站预览" src="${esc(result.url||url)}" sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer"></iframe>`;
+  }else body.innerHTML='<div class="empty">原网站不允许嵌入，请使用上方的组件来源打开。</div>';
+  syncReplay(body);
  }
  function renderDetailPanel(body,r,{replay=false}={}){
   motionPreview.clear();
@@ -293,11 +304,10 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
     if(!readonly&&r.customFiles&&!src)body.setAttribute('data-awaiting-source-preview','');
    }
    else if(r.captureMethod==='link'&&!r.thumbnailFrame&&!r.previewVideo&&!r.externalPreview&&!src){
-    body.innerHTML='<div class="empty">待补预览。<button type="button" data-open-references>查看参考素材</button></div>';
-    body.setAttribute('data-awaiting-source-preview','');
+    embedSourcePreview(body,r);
    }
    else if(status&&r.previewStatus.status!=='ready')body.innerHTML=`<p class="component-workspace-status" role="status">${esc(status)}</p>`;
-   else if(r.thumbnailFrame)body.innerHTML=`<iframe class="component-live" title="${esc(r.name)}" src="${esc(r.thumbnailFrame)}" sandbox="allow-scripts${r.thumbnailFrame.startsWith('/native-preview.html')?' allow-same-origin':''}"></iframe>`;
+   else if(r.thumbnailFrame)body.innerHTML=`<iframe class="component-live" title="${esc(r.name)}" src="${esc(r.thumbnailFrame)}" sandbox="${componentFramePermissions(r.thumbnailFrame)}"></iframe>`;
    else if(r.soundRecipe&&h.playRecipe){
     body.innerHTML=thumbnail(r)+'<button class="primary" id="play-sound">试听音效</button>';
     body.querySelector('#play-sound').onclick=()=>h.playRecipe(r.soundRecipe).catch(()=>toast('音效加载失败'));
@@ -307,8 +317,9 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    else if(r.externalPreview)body.innerHTML=`<iframe class="component-live" title="${esc(r.name)} 交互预览" src="${esc(r.externalPreview)}" sandbox="allow-scripts"></iframe>`;
    else if(src)appendSourceFrame(body,r,src);
    else{
-    body.innerHTML=componentMedia(r,{...mediaOptions,detail:true});
-    body.setAttribute('data-awaiting-source-preview','');
+    const media=componentMedia(r,{...mediaOptions,detail:true});
+    if(media)body.innerHTML=media;
+    else embedSourcePreview(body,r);
    }
    body.querySelector('[data-open-references]')?.addEventListener('click',()=>selectDetailTab('参考素材',{focus:true,notify:true}));
   }else if(tab==='参考素材'){
@@ -334,7 +345,6 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    if(status==='error'){
     sourceContent.querySelector('[data-retry-source]').onclick=()=>{
      const entry=packages.load(r);
-     dialog.querySelector('#copy-agent').disabled=true;
      renderDetailPanel(body,r);
      body.focus();
      refreshAfterPackage(entry,detailSession);
@@ -358,10 +368,10 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   body.innerHTML=renderComponentPrompt({value:promptDraft??r.prompt,editable:!readonly,interactive:true,label:['LeiBox 复刻提示词','本机复刻任务'].includes(r.promptStatus)?r.promptStatus:undefined});
   const input=body.querySelector('textarea');
   const copyButton=body.querySelector('#copy-component-prompt');
-  copyButton.onclick=event=>copy(input.value,event.currentTarget);
+  copyButton.textContent='复制给 Agent';
+  copyButton.onclick=event=>copy(handoff({...r,prompt:input.value}),event.currentTarget);
   if(!local)return;
   input.addEventListener('input',()=>{promptDraft=input.value;});
-  local.mountPromptActions(dialog,copyButton,input,r);
  }
  if(local){h.saveComponent=saveComponent;h.addComponent=addComponent;}
  h.componentMedia=thumbnail;
