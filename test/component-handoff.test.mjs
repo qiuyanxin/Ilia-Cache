@@ -79,15 +79,27 @@ test('licensed bundles use the exact entry and matching helper, and require attr
   const html = run('ilia-motion-folder', 'integrate');
   assert.equal(primary(html).fileName, 'index.html');
   assert.equal(primary(html).license, 'Ilia 原创授权');
-  assert.equal(run('motion-prompt-193', 'integrate').reason.code, 'unverified');
+  const artstyle = run('motion-prompt-193', 'integrate');
+  assert.equal(artstyle.status, 'ready');
+  assert.equal(primary(artstyle).fileName, 'motion-prompt-193.txt');
+  assert.match(artstyle.artifacts.find(({ id }) => id === 'shared-canvas-helper').url, /artstyle\.js$/);
+  assert.match(artstyle.artifacts.find(({ id }) => id === 'style-sample').url, /style-01\.webp$/);
+  assert.match(run('motion-prompt-200', 'integrate').artifacts.find(({ id }) => id === 'base-sketch').url,
+    /base-08\.webp$/);
+  assert.equal(run('motion-prompt-193', 'generate').reason.code, 'unsupported_action');
   assert.equal(run('motion-prompt-193', 'reuse').status, 'ready');
+  const markdown = run('motion-prompt-193', 'integrate', { scope: 'local',
+    markdownUrl: 'http://127.0.0.1:4317/component-usage/motion-prompt-193.md' });
+  assert.equal(markdown.artifacts.find(({ id }) => id === 'ilia-json-bundle').url,
+    'http://127.0.0.1:4317/component-packages/motion-prompt-193.json');
+  assert.equal(artstyle.artifacts.find(({ id }) => id === 'ilia-json-bundle'), undefined);
   assert.equal(run('ilia-motion-folder', 'reuse', { output: { mediaType: 'image/png' } }).reason.code, 'incompatible');
 });
 
 test('a reference remains available without treating a preview as source or reusable media', () => {
   const id = 'leibox-blister-dropdown';
   assert.equal(run(id, 'reference').status, 'ready');
-  assert.equal(run(id, 'integrate').reason.fallbackAction, 'reference');
+  assert.equal(run(id, 'integrate', { target: { framework: 'swiftui' } }).reason.fallbackAction, 'reference');
   assert.equal(run(id, 'reuse').reason.code, 'restricted');
   assert.equal(run(id, 'generate').reason.code, 'unsupported_action');
   const record = { id: 'private', name: 'A test record', description: 'An approved summary',
@@ -105,6 +117,40 @@ test('a reference remains available without treating a preview as source or reus
   assert.equal(local.artifacts.find(item => item.role === 'preview')?.url, privateSummary.referencePreview.url);
   const reuse = buildComponentHandoff({ record, summary: privateSummary, action: 'reuse', scope: 'local' });
   assert.doesNotMatch(JSON.stringify(reuse), /selected\.mp4/);
+});
+
+test('new source handoffs distinguish the reviewed implementation and original design', () => {
+  const id = 'leibox-blister-dropdown';
+  const variant = run(id, 'integrate', { locale: 'en', target: { framework: 'vue' } });
+  assert.equal(variant.status, 'ready');
+  assert.equal(variant.resource.source.primaryUrl, 'https://x.com/AdelineAstraOS/status/2119070206308094176');
+  assert.equal(primary(variant).url, 'https://leibox.pantoria.cn/ai/packages/blister-dropdown/vue.json');
+  assert.equal(primary(variant).mediaType, 'application/json');
+  assert.equal(primary(variant).license, undefined);
+  assert.equal(variant.verification.evidence, undefined);
+  assert.doesNotMatch(JSON.stringify(variant), /fileName/);
+  const wrongSource = { ...catalog.get(id), sourcePageUrl: 'https://example.com/other-project' };
+  assert.equal(run(id, 'integrate', { record: wrongSource }).reason.code, 'unverified');
+
+  const beam = run('leibox-border-beam', 'integrate');
+  assert.equal(beam.acquisition.packageName, 'border-beam');
+  assert.equal(beam.acquisition.packageVersion, '1.4.1');
+  const holo = run('ilia-holo-pack', 'integrate');
+  assert.match(primary(holo).url, /\/holo-pack\/index\.html$/);
+  assert.match(holo.verification.evidence, /Chrome/);
+  assert.deepEqual(holo.artifacts.filter(({ role }) => role === 'source').map(({ url }) => url.split('/').at(-1)),
+    ['index.html', 'pack.css', 'pack.js']);
+  const orbit = run('leibox-orbit-not-found', 'integrate', { target: { framework: 'react' } });
+  assert.equal(orbit.status, 'ready');
+  assert.match(primary(orbit).url, /\/tree\/[a-f0-9]{40}\/src\/components\/not-found-experiments$/);
+  assert.ok(orbit.artifacts.some(({ url }) => url?.endsWith('/demos/orbit-not-found')));
+  assert.equal(run('leibox-orbit-not-found', 'integrate', { target: { framework: 'vue' } }).reason.code, 'incompatible');
+  const composer = run('leibox-deep-agent-composer', 'integrate', { target: { framework: 'react', version: '19.3.1' } });
+  assert.match(primary(composer).url, /\/deep-agent-composer\/react\.json$/);
+  assert.match(composer.verification.evidence, /Chrome 158/);
+  const composerHtml = run('leibox-deep-agent-composer', 'integrate', { target: { framework: 'vanilla' } });
+  assert.match(primary(composerHtml).url, /\/deep-agent-composer\.html$/);
+  assert.equal(run('leibox-deep-agent-composer', 'reuse').reason.code, 'restricted');
 });
 
 test('official Copy code uses the direct source and keeps the file out of the Ilia MCP inventory', () => {
@@ -131,8 +177,9 @@ test('a published index with a placeholder detail origin can still hand off its 
   const result = run(id, 'reference', { summary: { id, detailUrl: 'http://127.0.0.1:4318/ilia-ui/example' } });
   assert.equal(result.status, 'ready');
   assert.equal(result.resource.detailUrl, undefined);
-  assert.equal(result.acquisition.method, 'inline');
-  assert.match(primary(result).text, /玻璃文件夹展开/);
+  assert.equal(result.acquisition.method, 'link');
+  assert.equal(primary(result).url, 'https://github.com/leishifu666/LeiBox');
+  assert.match(result.artifacts.find(({ id }) => id === 'catalog-description').text, /玻璃文件夹展开/);
 });
 
 test('component handoff maps sound entries to audio and uses file permissions from the reviewed record', () => {
