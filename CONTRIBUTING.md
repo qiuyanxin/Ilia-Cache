@@ -2,7 +2,7 @@
 
 **简体中文** · [English](./CONTRIBUTING.en.md) · [Italiano](./CONTRIBUTING.it.md)
 
-Ilia Cache 的开源仓库维护本机设计资料库、MCP 和公开目录的来源规则。欢迎改进录入、预览、搜索、数据兼容和使用文档。
+Ilia Cache 的开源仓库维护本机设计资料库和公开目录的来源规则。欢迎改进录入、预览、搜索、数据兼容和使用文档。
 
 ## 从干净检出开始
 
@@ -10,14 +10,13 @@ Ilia Cache 的开源仓库维护本机设计资料库、MCP 和公开目录的�
 
 ```sh
 npm ci
-npm --prefix mcp ci
 npm run verify
 npm start
 ```
 
 打开 [本机工作台](http://127.0.0.1:4317/)。手动测试迁移或删除流程时，把 `ILIA_DATA_DIR` 指向单独的测试目录。
 
-`npm run check` 自动检查仓库根目录、`lib/`、`public/`、`public/motion-prompt-preview/`、`scripts/`、`test/` 中直接存放的 JavaScript 文件。`npm run verify` 还会运行本机工作台和 MCP 的测试。
+`npm run check` 自动检查仓库根目录、`lib/`、`public/`、`public/motion-prompt-preview/`、`scripts/`、`test/` 中直接存放的 JavaScript 文件。`npm run verify` 还会运行本机工作台的测试。
 
 `npm run build:previews:public` 用仓库内的原始示例走一遍 JSX/TSX 构建流程。普通检出直接运行 `npm run build:previews` 也会使用此流程。维护者已经准备了历史预览清单时，该命令保留原来的归档构建行为。显式归档命令为 `npm run build:previews:archive`。
 
@@ -28,7 +27,7 @@ npm start
 | 组件分类、来源和源码权限 | `public/component-categories.mjs` 定义工作台的主类、子类和视觉参考。本机与公开目录通过 `public/component-taxonomy.mjs` 读取记录和源码权限 |
 | 首页区块 | `public/home-page-view.mjs` 负责标题、动效装饰和入口卡片。宿主提供统计与跳转地址，本机页在 `public/home-page.mjs` 接入 |
 | 组件录入与预览 | `component-records.mjs`、`preview-builder.mjs`、`public/local-component-editor.mjs` |
-| 本机参考图、视频和封面 | `component-records.mjs` 保存候选，`public/reference-media-model.mjs` 供浏览器、服务端和 MCP 共用附件格式及尺寸换算 |
+| 本机参考图、视频和封面 | `component-records.mjs` 保存候选，`public/reference-media-model.mjs` 供浏览器和本机服务端共用附件格式及尺寸换算 |
 | 共享组件浏览和详情 | `public/component-workspace-ui.mjs`、`public/component-media.mjs` |
 | 详情源码包的加载和缓存 | `public/component-package-cache.mjs` |
 | 源码页签与公开下载 | `public/component-source-panel.mjs` 共用文件清单、选中文件、代码阅读区和复制操作。切换文件从新文件开头阅读。网站在源码包加载和重试期间提供公开 JSON 下载，本机通过组件管理下载 ZIP |
@@ -45,7 +44,7 @@ npm start
 | 目录和服务端首屏共用的分列规则 | `public/component-lanes.mjs`。网站未筛选时显示每种宽度下排在各列开头的 24 张卡片 |
 | 组件卡片的预览和文字区域尺寸 | `public/component-workspace.css` 负责公开组件媒体预留区域，`public/interface.css` 负责工作台分列和卡片快捷操作。预览内容按原比例显示 |
 | 网站首屏与交互目录的卡片模板 | `public/component-card.mjs`。服务端使用已审核预览和普通链接，交互目录接入播放与详情按钮 |
-| 组件筛选与排序 | `public/component-search.mjs` 提供标题自然排序、检索字段和评分。网站与 MCP 使用该排序和检索逻辑，本机工作台按远端基准中的主类、子类和媒体加载优先级筛选 |
+| 组件筛选与排序 | `public/component-search.mjs` 提供标题自然排序、检索字段和评分。网站可复用该排序和检索逻辑，本机工作台按远端基准中的主类、子类和媒体加载优先级筛选 |
 | 目录筛选链接和恢复 | `public/component-directory-url.mjs`、`public/component-navigation.mjs`。网站的公开筛选使用 URL，本机使用浏览器历史状态。两版在输入法确认后更新结果，恢复输入值时由 `public/input-clear.mjs` 通知控件更新显示 |
 | 组件详情地址、页签与浏览器历史 | `public/component-navigation.mjs`、`public/component-directory-url.mjs`。两版用 `tab` 记录页签，切换沿用当前历史记录。关闭详情回到原筛选的目录。网站目录尚在加载时，先聚焦首屏的原卡片或搜索框，再沿用这处焦点 |
 | 公开组件路径与页面标题 | `public/component-document.mjs`。开源版、网站及公开目录生成器共用路径规则，网站首屏和站内导航共用标题与说明 |
@@ -62,9 +61,9 @@ npm start
 | 提示词页签 | `public/component-detail-chrome.mjs` 共用文本框和操作区，网站启动交互时保留选区和阅读位置。本机保存与学习操作由 `public/local-component-actions.mjs` 接入 |
 | 首屏主题与拉绳换肤 | `public/index.html` 的共享首屏脚本从本机读取主题，在目录加载前就能随其他标签页切换黑白。交互预览由 `public/workspace-theme.mjs` 和 `public/motion/pull-cord.html` 接收页面主题 |
 | 本机保存与索引 | `library-store.mjs`、`library-index.mjs` |
-| MCP 搜索、详情和文件读取 | `lib/catalog-search.mjs`、`mcp/catalog-tool-registry.mjs`、`mcp/catalog.mjs` |
+| 公开目录检索与组件交接 | `lib/catalog-search.mjs` 提供目录检索，`lib/component-handoff.mjs` 支持本机组件详情的 Markdown 交接 |
 | 本机 SQLite 与迁移 | `lib/library-sqlite.mjs`、`scripts/library-db.mjs` |
-| 网站和 MCP 使用的公开目录规则 | `lib/public-catalog.mjs`、`MCP_SPEC.md` |
+| 网站和在线 MCP 使用的公开目录规则 | `lib/public-catalog.mjs`、`MCP_SPEC.md` |
 
 组件目录、卡片及详情的产品基准是远端的 `4358902bc78e2ac4253bc756ee941fab06c9b9de`。改动界面时，在两种宽度核对受影响页面及操作，同时验证开启「减少动态效果」后的结果。涉及数据的改动请验证旧格式读取，并说明迁移后用户要看到什么。
 

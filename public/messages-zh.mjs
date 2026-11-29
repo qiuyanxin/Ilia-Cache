@@ -1,4 +1,10 @@
 export default {
+  "preview.add_candidate": "添加预览素材",
+  "preview.media_kind": "素材类型",
+  "preview.media_url": "媒体直达链接",
+  "preview.source_url": "素材出处页面",
+  "preview.empty_candidates": "还没有参考素材。可核对链接后手动添加。",
+  "preview.saving_candidate": "正在保存素材…",
   "capture.add_a_prompt": "添加提示词",
   "capture.add_a_prompt_a_source_note_or_why_you": "补充提示词、来源说明或收藏原因",
   "capture.add_a_url_component_command_code_text_or_files": "网址、组件命令、代码、文字或文件都可以",
@@ -650,7 +656,6 @@ export default {
   "resources.landing_page": "落地页",
   "resources.loading": "读取中",
   "resources.my_collection": "我的收藏",
-  "resources.no_reference_media_yet_ask_an_agent_to_open": "还没有参考素材。让 Agent 查看组件原页，再刷新这里。",
   "resources.no_supported_files_in_this_folder": "文件夹里没有可保存的支持文件",
   "resources.page_categories": "页面分类",
   "resources.page_template": "页面模板",

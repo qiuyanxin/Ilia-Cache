@@ -2,7 +2,7 @@
 
 Schema 1.0 · [JSON Schema](./ilia-resource-handoff.schema.json)
 
-Ilia 用同一份交接格式描述组件、网页、媒体、字体、风格和文字资料。**一个条目只有一个主类型，一次交接只处理一个动作，也只返回一个状态。** 选中的动作决定这次应提供哪些素材和步骤。网站可从相同数据生成中英意 Markdown 和一句话使用指令。
+Schema 1.0 定义组件、网页、媒体、字体、风格和文字资料共用的交接格式。**一个条目只有一个主类型，一次交接只处理一个动作，也只返回一个状态。** 选中的动作决定可交付的素材和步骤。以下类型和示例描述协议能表达的能力，客户端应以托管服务 `tools/list` 公布的工具为准。
 
 ## 当前素材如何归类
 
@@ -22,7 +22,7 @@ Ilia 用同一份交接格式描述组件、网页、媒体、字体、风格和
 | `note` | 独立的学习记录、文字笔记、待整理的原文或泛参考链接 | 交付已授权的原文或摘要和来源。学习笔记和私人随手记留在私有范围。 |
 | `file` | 格式暂未识别或不属于上述媒体类型的独立附件 | 给出可信文件类型和访问方式。能确认类型时优先用对应的 `image`、`video`、`audio` 或 `font`。 |
 
-旧 `asset` 按已核实媒体类型映射，未知时用 `file`。`lesson` 通常映射为 `note`。`capture` 和旧 `resource` 按正文、链接和附件中独立收录的内容映射。动画与镜头、摄影与画风属于工作台分组，按实际交付对象归入 `component`、`video`、`image` 或 `style`。Pinterest 收藏夹、项目、待选、收藏状态、站点摘要、设置和来源记录继续组织或补充素材。兼容旧 MCP 搜索类型和原始 ID，交接主类型只在这份新格式中使用。检索原记录需要其原有 `kind + id`。 [现有 MCP 规范](../MCP_SPEC.md) · [现有类型](../lib/catalog-search.mjs) · [本机目录](../mcp/catalog.mjs)
+旧 `asset` 按已核实媒体类型映射，未知时用 `file`。`lesson` 通常映射为 `note`。`capture` 和旧 `resource` 按正文、链接和附件中独立收录的内容映射。动画与镜头、摄影与画风属于工作台分组，按实际交付对象归入 `component`、`video`、`image` 或 `style`。Pinterest 收藏夹、项目、待选、收藏状态、站点摘要、设置和来源记录用于组织或补充素材。交接的主类型用于描述输出，检索原记录仍使用服务返回的 `kind` 与 `id`。托管 MCP 只读取该服务获准公开的资料。 [托管 MCP 使用规范](../MCP_SPEC.md)
 
 ## 字段规则
 
@@ -123,16 +123,8 @@ Stack Panel 在与目标项目匹配时走官方注册表。示例的 `evidence`
 }
 ```
 
-## MCP 接入与当前范围
+## 托管客户端如何使用
 
-`search_resources` 返回原目录的 `kind` 和 `id`。把两项原样交给 `get_resource_handoff`，再传所选 `action`。可选 `target` 和 `output` 沿用上表，`input` 可说明视觉主体，`locale` 选择说明语言，`releaseId` 从搜索结果复制。组件和音效保留原有交接方式、旧工具和本机 Markdown。配方原文使用条目已有语言。
+连接 `https://iliacache.org/api/mcp` 后先查 `tools/list`。当前托管工具清单还未公布 `get_resource_handoff`。客户端可用 `search_resources`、`get_resource` 和 `read_resource_file` 读取公开目录，组件还可调用 `ilia_cache_get_component_handoff`。 [连接指南](../MCP_SPEC.md)
 
-| 目录 | 当前可交接的路径 |
-| --- | --- |
-| 独立公开 MCP | 从已审核网站、页面、字体目录交付参考。奇绩字体提供官方 WOFF2 与许可。 |
-| 线上 MCP | 读取当前发布版中可查到的记录，沿用发布版的 `releaseId`，检查上游来源和文件权限。 |
-| 本机 MCP | 查看网站、页面、风格和字体参考。私人图片、视频、音频和其他附件通过本机入口打开，提示词与文字笔记可用内联参考。Ilia 自撰的风格配方需要主体后才能交付，第三方参考图保持在参考范围。 |
-
-项目、Pinterest 收藏夹、站点摘要和设置可由原工具继续读取。在交接工具中，组织记录返回 `blocked` 与 `unsupported_action`，请选择具体资源。只有已登记的路径与授权支持接入、原件复用或生成配方。上游 Prompt 和 Markdown 作为来源资料，`bundled-source` 等现有源码规则继续生效。 [当前许可规则](../LICENSE_REVIEW.md)
-
-MCP 把交接交给用户的 Agent 执行。 [标准参考](./资源交接协议标准参考.md)
+当服务公布 `get_resource_handoff` 时，传入搜索结果的 `kind`、`id`、`releaseId` 和所选 `action`。可选 `target` 和 `output` 沿用上表，`input` 可说明视觉主体，`locale` 选择说明语言。工具只有在已有许可与可执行路径时返回 `ready`。配方原文使用条目已有语言。用户的 Agent 在自己的目标项目中执行交接步骤。 [当前许可规则](../LICENSE_REVIEW.md) · [标准参考](./资源交接协议标准参考.md)

@@ -2,7 +2,7 @@
 
 [简体中文](./CONTRIBUTING.md) · **English** · [Italiano](./CONTRIBUTING.it.md)
 
-The Ilia Cache open-source repository maintains the local design library, the MCP server and the attribution rules for the public catalog. Contributions to capture, previews, search, data compatibility and documentation are welcome.
+The Ilia Cache open-source repository maintains the local design library and the attribution rules for the public catalog. Contributions to capture, previews, search, data compatibility and documentation are welcome.
 
 ## Start from a clean checkout
 
@@ -10,14 +10,13 @@ Use Node.js 22.16 or later. Run checks with the repository's public catalog and 
 
 ```sh
 npm ci
-npm --prefix mcp ci
 npm run verify
 npm start
 ```
 
 Open the [local workspace](http://127.0.0.1:4317/). When manually testing migration or deletion, set `ILIA_DATA_DIR` to a separate test directory.
 
-`npm run check` checks JavaScript files directly under the repository root, `lib/`, `public/`, `public/motion-prompt-preview/`, `scripts/` and `test/`. `npm run verify` also runs tests for the local workspace and MCP.
+`npm run check` checks JavaScript files directly under the repository root, `lib/`, `public/`, `public/motion-prompt-preview/`, `scripts/` and `test/`. `npm run verify` also runs tests for the local workspace.
 
 `npm run build:previews:public` runs the JSX/TSX build with original examples included in the repository. In a standard checkout, `npm run build:previews` uses the same process. If a maintainer has prepared the historical preview manifest, that command builds the archived previews. To request the archive build explicitly, use `npm run build:previews:archive`.
 
@@ -28,7 +27,7 @@ Open the [local workspace](http://127.0.0.1:4317/). When manually testing migrat
 | Component categories, sources and source-code permissions | `public/component-categories.mjs` defines top-level categories, subcategories and visual references. The local and public catalogs use `public/component-taxonomy.mjs` to read records and permissions. |
 | Home page sections | `public/home-page-view.mjs` renders the heading, decorative motion and entrance cards. The host supplies counts and URLs. The local entry point is `public/home-page.mjs`. |
 | Component capture and preview | `component-records.mjs`, `preview-builder.mjs`, `public/local-component-editor.mjs` |
-| Local reference images, videos and posters | `component-records.mjs` saves candidates. The browser, server and MCP share attachment formats and dimension conversion through `public/reference-media-model.mjs`. |
+| Local reference images, videos and posters | `component-records.mjs` saves candidates. The browser and local server share attachment formats and dimension conversion through `public/reference-media-model.mjs`. |
 | Shared component directory and details | `public/component-workspace-ui.mjs`, `public/component-media.mjs` |
 | Loading and caching source packages in details | `public/component-package-cache.mjs` |
 | Source tab and public downloads | `public/component-source-panel.mjs` shares the file list, selected file, code viewer and copy action. Switching files takes the reader to the start of the new file. The website offers a public JSON download during package loading and retries. The local component manager downloads ZIP files. |
@@ -45,7 +44,7 @@ Open the [local workspace](http://127.0.0.1:4317/). When manually testing migrat
 | Columns shared by the directory and the server render | `public/component-lanes.mjs`. The unfiltered website shows the 24 cards from the tops of the columns at each width. |
 | Preview and text sizing on component cards | `public/component-workspace.css` reserves space for public component media. `public/interface.css` handles workspace columns and card shortcuts. Previews retain their aspect ratios. |
 | Card templates for the website's initial render and interactive directory | `public/component-card.mjs`. The server uses reviewed previews and regular links. The interactive directory adds playback and details controls. |
-| Component filtering and sorting | `public/component-search.mjs` provides natural title sorting, search fields and scoring for the website and MCP. The local workspace filters by top-level categories, subcategories and media loading priorities from the reference implementation. |
+| Component filtering and sorting | `public/component-search.mjs` provides natural title sorting, search fields and scoring that the website can reuse. The local workspace filters by top-level categories, subcategories and media loading priorities from the reference implementation. |
 | Directory filter links and restoration | `public/component-directory-url.mjs`, `public/component-navigation.mjs`. The website stores public filters in URLs. The local workspace uses browser history state. Both update results after input method composition finishes. `public/input-clear.mjs` tells controls to update their display when values are restored. |
 | Component details URL, tabs and browser history | `public/component-navigation.mjs`, `public/component-directory-url.mjs`. Both versions use `tab` for the active tab and update the current history entry on tab changes. Closing details returns to the directory with its previous filters. While the website directory loads, focus the corresponding server-rendered card or search field and carry that focus forward. |
 | Public component routes and page titles | `public/component-document.mjs`. The open-source app, website and public catalog builder share path rules. The website uses the same titles and descriptions for its initial render and internal navigation. |
@@ -62,9 +61,9 @@ Open the [local workspace](http://127.0.0.1:4317/). When manually testing migrat
 | Prompt tab | `public/component-detail-chrome.mjs` shares the text area and controls. The website keeps text selection and reading position when it becomes interactive. Local saving and learning actions are wired in `public/local-component-actions.mjs`. |
 | Initial theme and pull cord | The shared initial-render script in `public/index.html` reads the local theme, allowing it to follow theme changes in other tabs before the directory loads. `public/workspace-theme.mjs` and `public/motion/pull-cord.html` pass the page theme to the interactive preview. |
 | Local storage and indexes | `library-store.mjs`, `library-index.mjs` |
-| MCP search, details and file reading | `lib/catalog-search.mjs`, `mcp/catalog-tool-registry.mjs`, `mcp/catalog.mjs` |
+| Public catalog search and component handoff | `lib/catalog-search.mjs` provides catalog search. `lib/component-handoff.mjs` supports the Markdown handoff in local component details. |
 | Local SQLite and migration | `lib/library-sqlite.mjs`, `scripts/library-db.mjs` |
-| Public catalog rules for the website and MCP | `lib/public-catalog.mjs`, [MCP spec](MCP_SPEC.en.md) |
+| Public catalog rules for the website and hosted MCP | `lib/public-catalog.mjs`, [MCP spec](MCP_SPEC.en.md) |
 
 The product baseline for the component directory, cards and details is the upstream commit `4358902bc78e2ac4253bc756ee941fab06c9b9de`. For UI changes, check the affected pages and actions at two viewport widths and with reduced motion enabled. For data changes, verify that older formats still load and explain what users see after migration.
 

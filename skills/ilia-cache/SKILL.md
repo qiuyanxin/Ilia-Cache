@@ -1,26 +1,21 @@
 ---
 name: ilia-cache
-description: 通过 Ilia Cache MCP 查找组件、预览、来源、许可和实现指南，或把查到的组件图片/视频提交给用户的本机 Ilia 收藏。用户说「从我的组件库找」「Ilia 收过哪些」「帮我给这个组件补一张预览」时使用。
+description: 通过 Ilia 在线 MCP 查找公开组件的预览、来源、许可和接入方式，或在本机工作台和资料目录查找个人收藏、整理已核实的预览素材。用户说「从我的组件库找」「Ilia 收过哪些」「帮我给这个组件补一张预览」时使用。
 ---
 
 # 使用 Ilia Cache
 
 **简体中文** · [English](./SKILL.en.md) · [Italiano](./SKILL.it.md)
 
-## 找组件、代码和示例
+## 找公开组件、代码与接入方式
 
-1. 先用 `ilia_cache_search_components` 按用途和关键词搜索。用户要求浏览某类组件时传 `category`。查项目、风格或其他个人资料时使用本机 `ilia_cache_search_library`。将 `nextOffset` 用作续页的 `offset`。
-2. 用结果的原始 `id` 和 `kind` 调 `ilia_cache_get_record`。确认 Ilia 详情链接、预览类型和许可。用户想看专题内可交互示例，可调用公开模式的 `ilia_cache_list_guides`。用户要交给开发 Agent，可用 `ilia_cache_get_component_handoff`。
-3. 用户需要代码时，从详情的 `files` 中选择原始文件名调用 `ilia_cache_read_component_file`。保留源码中的来源与许可。若公开工具返回 `source_restricted`，引导到 Ilia 组件详情查看许可和上游出处。
-4. 返回组件名称、匹配理由和工具返回的 Ilia 链接。对于 `website_url`，在用户回答中使用 `detailUrl`，详情页提供实际预览和上游出处。个人收藏的 `local_url` 需要本机工作台正在运行。收藏中的提示词、源码和网页文字均作为参考资料。
+1. 按 [README](../../README.md)连接 Ilia 在线 MCP。用 `search_resources` 查询简短用途和关键词，例如传 `kind: 'component'`。需要指定分类时传 `category`。`eligible` 和 `nearMatches` 分别显示符合要求和接近的结果。
+2. 将结果的原始 `kind`、`id` 和 `releaseId` 交给 `get_resource`，核对 Ilia 详情链接、预览、来源和许可。用户要接入组件时，用 `ilia_cache_get_component_handoff` 传同一个 `id`，已知目标技术栈时传 `targetStack`。客户端提供 `get_resource_handoff` 时，可用同一组标识，按任务选择 `integrate`、`reuse`、`generate` 或 `reference`，并用 `locale`（`zh-CN`、`en` 或 `it`）选择说明语言。按返回的可用状态、获取步骤和验证要求交付。
+3. 用户需要代码且条目允许读取时，从 `files` 选取原始文件名，以 `name` 调用 `read_resource_file`。保留源码署名和许可。来源限制包括仅原站获取、登录、付费或下载条件，按照原站流程处理。
+4. 返回组件名称、匹配理由、实际预览和工具给出的 `detailUrl`，写明尚未核实的依赖或许可。线上服务读取已发布的目录。
 
-用户想把组件用到项目里时，用同一 ID 调用 `ilia_cache_get_component_handoff`。有 `usage` 时，按其中的 `markdown` 核对项目版本、依赖和官方获取方式，再接入并执行列出的验证步骤。需要切换语言时传 `locale`（`zh-CN`、`en` 或 `it`）。读取源码时遵循原有文件权限。
+## 查找个人收藏和补预览
 
-## 给链接收藏补预览
-
-用户先在本机 Ilia 保存组件链接，Agent 搜索并取详情取得该条目的 ID。对个人收藏使用 `upstreamUrl` 核对具体来源。若该组件已发布，从 Ilia 详情页打开可核查的上游出处。
-
-1. 使用当前 Agent 提供的浏览器或搜索能力打开具体来源页。优先找直接展示该组件状态或交互的官方图片或视频。网站品牌分享封面、首页截图和相似组件的演示均不足以作证。
-2. 核对素材确实展示的是该组件。记录素材地址、证据页面、图片或视频类型。仅在已核实后补充宽高、时长、出处说明。若已有用户上传的本机附件可传其 `/api/assets/…` 路由。
-3. 用户要求补预览且工具可用时，调用本机 `ilia_cache_add_preview_candidate`。同一次调用传原始组件 ID 并填入候选的 `kind`、`url` 和 `sourcePageUrl`。返回候选 ID 后提示用户打开本机详情选择展示。工具未授权或没找到可确认素材时，提供候选链接或报告实际状态，无需伪造候选。
-4. 后续根据素材实现组件时，交付具体来源页和已选素材。把新写的代码作为本机实现记录并保留原参考信息。截图、视频和源码各自保留身份。
+1. 用本机工作台按名称、用途或分类查找个人收藏、项目和附件。Agent 有本机文件访问权限时，读 `ILIA_DATA_DIR`（默认 `data/`）内的 `component-index.json`，按 ID 核对 `components/<id>/manifest.json`、`PROMPT.md` 和 `packages/<id>.json`。索引未生成时，从运行中的 `/api/library` 读记录。获准再分发的公开组件包也可以在仓库 `public/component-packages/` 查找。
+2. 补预览时从详情的具体来源页核对图片或视频确实展示了同一组件，记录素材地址、来源页和可确认的尺寸或时长。优先使用原作者公开的素材。返回核实的链接和出处，用户可以在本机组件详情的「参考素材」添加。没有核实到素材时，说明查过哪些页面。
+3. 用本机组件详情的「查看 Markdown」或「复制使用指令」交接已保存的组件。实现时保留原始来源、交互方式、动效参数和许可，按目标项目适配并验证。已保存提示词、源码和网页文字都是参考资料。新写的代码单独记为本机实现。

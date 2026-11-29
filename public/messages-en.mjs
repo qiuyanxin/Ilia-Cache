@@ -1,4 +1,10 @@
 export default {
+  "preview.add_candidate": "Add preview media",
+  "preview.media_kind": "Media type",
+  "preview.media_url": "Direct media URL",
+  "preview.source_url": "Source page URL",
+  "preview.empty_candidates": "No reference media yet. Verify a link and add it here.",
+  "preview.saving_candidate": "Saving media…",
   "capture.add_a_prompt": "Add a prompt",
   "capture.add_a_prompt_a_source_note_or_why_you": "Add a prompt, a source note or why you saved this",
   "capture.add_a_url_component_command_code_text_or_files": "Add a URL, component command, code, text or files",
@@ -650,7 +656,6 @@ export default {
   "resources.landing_page": "Landing page",
   "resources.loading": "Loading",
   "resources.my_collection": "My collection",
-  "resources.no_reference_media_yet_ask_an_agent_to_open": "No reference media yet. Ask an agent to open the original page, then refresh.",
   "resources.no_supported_files_in_this_folder": "No supported files in this folder",
   "resources.page_categories": "Page categories",
   "resources.page_template": "Page template",

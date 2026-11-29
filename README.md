@@ -2,7 +2,7 @@
 
 **简体中文** · [English](./README.en.md) · [Italiano](./README.it.md)
 
-Ilia Cache 是一个在自己电脑上运行的设计资料库。你可以浏览 UI 组件、网页参考、字体和设计风格，保存喜欢的链接、提示词和实现文件，再按项目整理。连接 MCP 后，也可以直接在 Codex 等支持 MCP 的客户端里搜索这些收藏。
+Ilia Cache 是一个在自己电脑上运行的设计资料库。你可以浏览 UI 组件、网页参考、字体和设计风格，保存喜欢的链接、提示词和实现文件，再按项目整理。你也可以在 Codex 等客户端连接 Ilia 的在线 MCP，搜索已发布的组件。
 
 ## 启动工作台
 
@@ -26,34 +26,33 @@ npm start
 | 为一个项目积累参考 | 在组件或参考卡片上点击「加入项目」并选定项目。项目使用次数在组件实际集成并验证后记录。 |
 | 找配套的设计素材 | 从「页面库」「字体库」和「视觉参考 → 设计风格」浏览参考。个人上传素材和公开 Pinterest 收藏夹可在「工作台 → 采集」里整理。 |
 
-在侧栏的「设置 → 语言」切换简体中文、English 或 Italiano。切换后会重新载入当前页面，浏览器会记住选择。工作台和 MCP 可用三种语言检索。目录缺译时显示原文，原始提示词、作者和来源链接按收录记录显示。
+在侧栏的「设置 → 语言」切换简体中文、English 或 Italiano。切换后会重新载入当前页面，浏览器会记住选择。本机工作台和在线 MCP 都支持三种语言检索。目录缺译时显示原文，原始提示词、作者和来源链接按收录记录显示。
 
 ## 让 Agent 帮你找组件
 
-MCP 是 Agent 调用资料库搜索和读取工具的协议。使用 Codex CLI 时，在仓库根目录运行以下命令注册本机服务。
+在支持远程 MCP 的客户端添加 `https://iliacache.org/api/mcp`。使用 Codex CLI 时运行以下命令。
 
 ```sh
-npm ci --prefix mcp
-codex mcp add ilia-cache -- "$(command -v node)" "$PWD/mcp/server.mjs"
+codex mcp add ilia-cache --url https://iliacache.org/api/mcp
 ```
 
-连接后可以说「从我的组件库找一个适合图片对比的组件，给我预览、来源和使用许可。」工作台运行时，Agent 给出的私人收藏链接可直接打开。其他客户端的连接方式、公开 MCP 和预览候选配置见 [MCP 使用指南](./mcp/README.md)。
+连接后可以说「从 Ilia 的公开目录找一个图片对比组件，给我预览、来源和许可。」在线 MCP 读取已发布的目录。查找个人收藏、项目或附件时，打开本机工作台，或让有本机访问权限的 Agent 读取资料目录和索引。
 
 有接入说明的组件详情提供「复制使用指令」和「查看 Markdown」。例如在组件库打开 Kokonut UI 的 Stack Panel，就能把官方安装命令、依赖、最小用法和验证步骤交给编码 Agent。
 
 ## 备份与迁移
 
-默认资料目录是 `data/`，其中 `library.sqlite` 保存收藏、项目和笔记，附件、源码包及预览也保存在资料目录。可以设置 `ILIA_DATA_DIR` 指定另一套资料库，并在本机 Web 和本机 MCP 使用同一个目录。
+默认资料目录是 `data/`，其中 `library.sqlite` 保存收藏、项目和笔记，附件、源码包及预览也保存在资料目录。可以设置 `ILIA_DATA_DIR` 指定另一套资料库。
 
 在工作台的「设置」中导出 JSON，可交换收藏条目和文件引用。换电脑或恢复整库时，在仓库根目录执行 `node scripts/library-db.mjs backup /path/to/new-backup-dir`，再按 [数据迁移与恢复](./docs/本机数据迁移与恢复.md) 验证和恢复数据库及文件。
 
 ## 公开目录与许可
 
-本仓库提供本机工作台、MCP、973 条审核后的公开组件记录与允许再分发的组件包。「组件库 → 卡片 → 翻转与展开」可打开卡什卡包动效。个人收藏、上传素材、笔记及私人第三方源码归档保存在本机。
+本仓库提供本机工作台、973 条审核后的公开组件记录与允许再分发的组件包。「组件库 → 卡片 → 翻转与展开」可打开卡什卡包动效。个人收藏、上传素材、笔记及私人第三方源码归档保存在本机。
 
 | 组件的 `sourcePolicy` | 获取方式 |
 | --- | --- |
-| `bundled-source` | 从 Ilia 详情或 MCP 获取已登记的文件、署名和许可。 |
+| `bundled-source` | 从 Ilia 详情或在线 MCP 获取已登记的文件、署名和许可。 |
 | `official-source-only` | 从 Ilia 详情打开官方组件页，按原站流程获取。 |
 | `source-link-only` | 从 Ilia 详情查阅已知出处，再核对获取方式和许可。 |
 
@@ -61,6 +60,6 @@ codex mcp add ilia-cache -- "$(command -v node)" "$PWD/mcp/server.mjs"
 
 ## 参与开发
 
-安装本机应用与 MCP 的依赖后，运行 `npm run verify` 检查语法并执行测试。提交问题或改动时，附上工作台页面、复现步骤和预期结果。代码入口见 [贡献指南](./CONTRIBUTING.md)，用 Agent 处理收藏或修改仓库时可参考 [AGENTS.md](./AGENTS.md)。
+安装本机应用的依赖后，运行 `npm run verify` 检查语法并执行测试。提交问题或改动时，附上工作台页面、复现步骤和预期结果。代码入口见 [贡献指南](./CONTRIBUTING.md)，用 Agent 处理收藏或修改仓库时可参考 [AGENTS.md](./AGENTS.md)。
 
 另见 [设计说明](./DESIGN.md)。

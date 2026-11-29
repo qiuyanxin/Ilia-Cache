@@ -150,7 +150,7 @@ export function generatedPreview(record, { card = false, waiting = false } = {})
 
 export function referenceHandoff(record, source = record.sourcePageUrl || record.url) {
   const url = componentWebUrl(source);
-  return `请为我在本地 Ilia 中保存的组件「${record.name}」查找预览素材。\n组件 ID：${record.id}\n具体组件页面：${url}\n请核对该页的交互和素材，找出明确展示这个组件的图片或演示视频。优先使用原作者公开的素材。通过本地 Ilia MCP 提交素材候选，保留媒体链接、具体出处页面和一行说明。视频有对应封面时提供 poster，有可核对的尺寸时提供 width 和 height。我会在详情的「参考素材」里选择用于展示的候选。找不到时请说明检查了哪里。`;
+  return `请为组件「${record.name}」查找预览素材。\n具体组件页面：${url}\n请找出明确展示这个组件的图片或演示视频，优先使用原作者公开的素材。返回图片或视频类型、媒体直达链接和证明它对应此组件的出处页面。我会把核对后的链接添加到 Ilia 的「参考素材」。找不到时请说明检查了哪里。`;
 }
 
 export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh, select, copy }) {
@@ -159,6 +159,15 @@ export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh,
   root.insertAdjacentHTML('beforeend', `<section class="component-reference-tools" aria-label="${t('本机素材候选')}">
       <h3>${t('本机素材候选')}</h3>
       ${source ? `<div class="component-reference-actions"><button type="button" data-find-reference>${t('复制给 Agent 的查找任务')}</button><button type="button" data-refresh-references>${t('刷新候选')}</button></div>` : ''}
+      <details class="component-preview-candidate-form">
+        <summary>${t('preview.add_candidate')}</summary>
+        <form data-add-reference class="component-workspace">
+          <label>${t('preview.media_kind')}<select name="kind"><option value="image">${t('参考图片')}</option><option value="video">${t('演示视频')}</option></select></label>
+          <label>${t('preview.media_url')}<input name="url" type="url" required></label>
+          <label>${t('preview.source_url')}<input name="sourcePageUrl" type="url" required value="${escape(source)}"></label>
+          <div class="dialog-actions"><button type="submit" class="primary">${t('添加')}</button></div>
+        </form>
+      </details>
       <p class="component-workspace-status" role="status"></p>
       ${candidates.length ? `<div class="component-reference-list">${candidates.map(candidate => {
         const citation = componentWebUrl(candidate.sourcePageUrl);
@@ -171,7 +180,7 @@ export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh,
             <button type="button" data-select-reference="${escape(candidate.id)}" ${selected ? 'disabled' : ''}>${selected ? t('正在展示') : t('用作预览')}</button>
           </div>
         </article>`;
-      }).join('')}</div>` : `<div class="empty">${source ? t('还没有参考素材。让 Agent 查看组件原页，再刷新这里。') : t('添加组件来源链接后，即可交给 Agent 查找素材。')}</div>`}
+      }).join('')}</div>` : `<div class="empty">${source ? t('preview.empty_candidates') : t('添加组件来源链接后，即可交给 Agent 查找素材。')}</div>`}
     </section>`);
   const status = root.querySelector('[role="status"]');
   let pending = false;
@@ -190,6 +199,15 @@ export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh,
   }
   root.querySelector('[data-find-reference]')?.addEventListener('click', () => copy(referenceHandoff(record, source)));
   root.querySelector('[data-refresh-references]')?.addEventListener('click', event => perform(event.currentTarget, refresh, t('读取候选中…')));
+  root.querySelector('[data-add-reference]').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const candidate = Object.fromEntries(new FormData(form));
+    perform(form.querySelector('[type="submit"]'), async () => {
+      await componentRequest('addCandidate', { id: record.id, candidate });
+      await refresh();
+    }, t('preview.saving_candidate'));
+  });
   root.querySelectorAll('[data-select-reference]').forEach(button => button.addEventListener('click', () => perform(button, () => select(button.dataset.selectReference), t('保存所选预览…'))));
 }
 

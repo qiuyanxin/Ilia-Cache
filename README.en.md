@@ -2,7 +2,7 @@
 
 [简体中文](./README.md) · **English** · [Italiano](./README.it.md)
 
-Ilia Cache is a design library that runs on your computer. Browse UI components, web references, fonts, and design styles. Save links, prompts, and implementation files, then organize them by project. An MCP client such as Codex can also search your collection.
+Ilia Cache is a design library that runs on your computer. Browse UI components, web references, fonts, and design styles. Save links, prompts, and implementation files, then organize them by project. Connect an MCP client such as Codex to Ilia’s hosted service to search published components.
 
 ## Start the workspace
 
@@ -26,34 +26,33 @@ Open the [local workspace](http://127.0.0.1:4317/). On first launch, Ilia import
 | Gather references for a project | Use **Add to project** on a component or reference card and select a project. Record a use after integrating and verifying the component in your project. |
 | Find supporting design assets | Browse **Pages**, **Fonts**, and **Visual references → Design styles**. Organize personal uploads and public Pinterest boards under **Workspace → Capture**. |
 
-Choose **Settings → Language** in the sidebar to switch between simplified Chinese, English, and Italian. The current page reloads and the browser remembers your choice. Both the workspace and MCP accept searches in all three languages. Catalog fields without a translation display their original text. Prompts, authors, and source links are shown as recorded.
+Choose **Settings → Language** in the sidebar to switch between simplified Chinese, English, and Italian. The current page reloads and the browser remembers your choice. Both the local workspace and hosted MCP accept searches in all three languages. Catalog fields without a translation display their original text. Prompts, authors, and source links are shown as recorded.
 
 ## Find components with an agent
 
-MCP is a protocol that lets an agent search and read the library. If you use the Codex CLI, run these commands from the repository root to register the local server.
+Add `https://iliacache.org/api/mcp` to a client that supports remote MCP. For Codex CLI, run the following command.
 
 ```sh
-npm ci --prefix mcp
-codex mcp add ilia-cache -- "$(command -v node)" "$PWD/mcp/server.mjs"
+codex mcp add ilia-cache --url https://iliacache.org/api/mcp
 ```
 
-Try asking “Find an image comparison component in my library and give me its preview, source, and license.” Links to personal entries open while the local workspace is running. See the [MCP guide](./mcp/README.en.md) for other clients, the public MCP server, and preview candidates.
+Try asking “Find an image comparison component in Ilia’s public catalog and give me its preview, source, and license.” Hosted MCP reads the published catalog. To find personal collections, projects, or attachments, open the local workspace or ask an agent with local access to read your data directory and index.
 
 Component details with a verified integration guide offer actions to copy an agent instruction or view the Markdown. For example, open Kokonut UI’s Stack Panel to share its official installation command, requirements, minimal example, and verification steps with a coding agent.
 
 ## Back up or move your library
 
-The default data directory is `data/`. It contains `library.sqlite` for saved items, projects, and notes, plus the attachments, source packages, and previews. Set `ILIA_DATA_DIR` to use a different directory. Use the same path for your local web app and MCP server.
+The default data directory is `data/`. It contains `library.sqlite` for saved items, projects, and notes, plus the attachments, source packages, and previews. Set `ILIA_DATA_DIR` to use a different directory.
 
 Export JSON from **Settings** to exchange records and file references. To move the full library to another computer or restore it, run `node scripts/library-db.mjs backup /path/to/new-backup-dir` from the repository root, then follow the [backup and recovery guide](./docs/本机数据迁移与恢复.en.md).
 
 ## Public catalog and licenses
 
-This repository includes the local workspace, MCP, the reviewed public catalog, and component packages that can be redistributed. Personal collections, uploads, notes, and private third-party source archives are kept locally.
+This repository includes the local workspace, the reviewed public catalog, and component packages that can be redistributed. Personal collections, uploads, notes, and private third-party source archives are kept locally.
 
 | Component `sourcePolicy` | How to get the source |
 | --- | --- |
-| `bundled-source` | Get the registered files, attribution, and license from the Ilia detail view or MCP. |
+| `bundled-source` | Get the registered files, attribution, and license from the Ilia detail view or hosted MCP. |
 | `official-source-only` | Open the official component page from Ilia and follow the source site's process. |
 | `source-link-only` | Consult the known source from the Ilia detail view and check how it can be obtained and used. |
 
@@ -61,6 +60,6 @@ Use third-party designs, code, and media under their respective terms. See the [
 
 ## Contribute
 
-After installing the app and MCP dependencies, run `npm run verify` to check syntax and run tests. Include the workspace page, reproduction steps, and expected result when reporting an issue or proposing a change. See the [contribution guide](./CONTRIBUTING.en.md) for code entry points and the [agent guide](./AGENTS.en.md) for working with this repository or your collection through an agent.
+After installing the app dependencies, run `npm run verify` to check syntax and run tests. Include the workspace page, reproduction steps, and expected result when reporting an issue or proposing a change. See the [contribution guide](./CONTRIBUTING.en.md) for code entry points and the [agent guide](./AGENTS.en.md) for working with this repository or your collection through an agent.
 
 See also the [design notes](./DESIGN.en.md).

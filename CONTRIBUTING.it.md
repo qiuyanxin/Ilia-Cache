@@ -2,7 +2,7 @@
 
 [简体中文](./CONTRIBUTING.md) · [English](./CONTRIBUTING.en.md) · **Italiano**
 
-Il repository open source di Ilia Cache mantiene la libreria di design locale, il server MCP e le regole di attribuzione del catalogo pubblico. Sono benvenuti i contributi a raccolta, anteprime, ricerca, compatibilità dei dati e documentazione.
+Il repository open source di Ilia Cache mantiene la libreria di design locale e le regole di attribuzione del catalogo pubblico. Sono benvenuti i contributi a raccolta, anteprime, ricerca, compatibilità dei dati e documentazione.
 
 ## Iniziare da un clone pulito
 
@@ -10,14 +10,13 @@ Usa Node.js 22.16 o una versione successiva. Esegui le verifiche con il catalogo
 
 ```sh
 npm ci
-npm --prefix mcp ci
 npm run verify
 npm start
 ```
 
 Apri l’[area di lavoro locale](http://127.0.0.1:4317/). Per verificare manualmente la migrazione o l’eliminazione di dati, imposta `ILIA_DATA_DIR` su una directory di prova separata.
 
-`npm run check` controlla i file JavaScript presenti direttamente nella radice del repository, in `lib/`, `public/`, `public/motion-prompt-preview/`, `scripts/` e `test/`. `npm run verify` esegue anche i test dell’area di lavoro locale e di MCP.
+`npm run check` controlla i file JavaScript presenti direttamente nella radice del repository, in `lib/`, `public/`, `public/motion-prompt-preview/`, `scripts/` e `test/`. `npm run verify` esegue anche i test dell’area di lavoro locale.
 
 `npm run build:previews:public` esegue la build JSX/TSX con gli esempi originali inclusi nel repository. In un clone standard, `npm run build:previews` usa lo stesso procedimento. Se un manutentore ha preparato il manifesto delle anteprime storiche, il comando compila le anteprime archiviate. Per richiedere esplicitamente la build dell’archivio usa `npm run build:previews:archive`.
 
@@ -28,7 +27,7 @@ Apri l’[area di lavoro locale](http://127.0.0.1:4317/). Per verificare manualm
 | Categorie, fonti e permessi per il codice dei componenti | `public/component-categories.mjs` definisce le categorie principali, le sottocategorie e i riferimenti visivi. I cataloghi locale e pubblico usano `public/component-taxonomy.mjs` per leggere voci e permessi. |
 | Sezioni della home page | `public/home-page-view.mjs` mostra il titolo, gli effetti decorativi e le schede di accesso. L’app che ospita la pagina fornisce conteggi e URL. Il punto di ingresso locale è `public/home-page.mjs`. |
 | Raccolta e anteprima dei componenti | `component-records.mjs`, `preview-builder.mjs`, `public/local-component-editor.mjs` |
-| Immagini, video e copertine di riferimento locali | `component-records.mjs` salva le proposte. Browser, server e MCP condividono i formati degli allegati e la conversione delle dimensioni in `public/reference-media-model.mjs`. |
+| Immagini, video e copertine di riferimento locali | `component-records.mjs` salva le proposte. Il browser e il server locale condividono i formati degli allegati e la conversione delle dimensioni in `public/reference-media-model.mjs`. |
 | Catalogo e dettagli dei componenti condivisi | `public/component-workspace-ui.mjs`, `public/component-media.mjs` |
 | Caricamento e cache dei pacchetti sorgente nei dettagli | `public/component-package-cache.mjs` |
 | Scheda del codice sorgente e download pubblici | `public/component-source-panel.mjs` condivide l’elenco dei file, il file selezionato, il visualizzatore del codice e l’azione di copia. Cambiando file si apre l’inizio del nuovo file. Il sito offre un download JSON pubblico durante il caricamento del pacchetto e i tentativi successivi. Il gestore locale dei componenti scarica file ZIP. |
@@ -45,7 +44,7 @@ Apri l’[area di lavoro locale](http://127.0.0.1:4317/). Per verificare manualm
 | Colonne condivise tra catalogo e rendering sul server | `public/component-lanes.mjs`. In assenza di filtri, il sito mostra le 24 schede in cima alle colonne per ogni larghezza. |
 | Dimensioni di anteprima e testo nelle schede dei componenti | `public/component-workspace.css` riserva lo spazio per i materiali dei componenti pubblici. `public/interface.css` gestisce le colonne dell’area di lavoro e le azioni rapide. Le anteprime conservano le proporzioni originali. |
 | Modelli delle schede per il rendering iniziale del sito e il catalogo interattivo | `public/component-card.mjs`. Il server usa anteprime revisionate e collegamenti standard. Il catalogo interattivo aggiunge i controlli di riproduzione e di apertura dei dettagli. |
-| Filtri e ordinamento dei componenti | `public/component-search.mjs` fornisce al sito e a MCP ordinamento naturale dei titoli, campi di ricerca e punteggi. L’area di lavoro locale filtra in base a categorie principali, sottocategorie e priorità di caricamento dei materiali stabilite nell’implementazione di riferimento. |
+| Filtri e ordinamento dei componenti | `public/component-search.mjs` fornisce al sito un ordinamento naturale dei titoli, campi di ricerca e punteggi riutilizzabili. L’area di lavoro locale filtra in base a categorie principali, sottocategorie e priorità di caricamento dei materiali stabilite nell’implementazione di riferimento. |
 | Collegamenti dei filtri e ripristino del catalogo | `public/component-directory-url.mjs`, `public/component-navigation.mjs`. Il sito salva i filtri pubblici negli URL. L’area di lavoro locale usa lo stato della cronologia del browser. Entrambe aggiornano i risultati al termine della composizione del testo con il metodo di immissione. `public/input-clear.mjs` notifica ai controlli di aggiornarsi quando i valori vengono ripristinati. |
 | URL dei dettagli, schede e cronologia del browser | `public/component-navigation.mjs`, `public/component-directory-url.mjs`. Entrambe le versioni usano `tab` per la scheda attiva e aggiornano la voce corrente della cronologia al cambio di scheda. La chiusura dei dettagli riporta al catalogo con i filtri precedenti. Durante il caricamento del catalogo sul sito, assegna il focus alla scheda o al campo di ricerca iniziale, quindi mantienilo quando la pagina diventa interattiva. |
 | Percorsi dei componenti pubblici e titoli delle pagine | `public/component-document.mjs`. L’app open source, il sito e il generatore del catalogo pubblico condividono le regole dei percorsi. Il sito usa gli stessi titoli e le stesse descrizioni nel rendering iniziale e nella navigazione interna. |
@@ -62,9 +61,9 @@ Apri l’[area di lavoro locale](http://127.0.0.1:4317/). Per verificare manualm
 | Scheda dei prompt | `public/component-detail-chrome.mjs` condivide l’area di testo e i controlli. Quando il sito diventa interattivo mantiene la selezione e la posizione di lettura. `public/local-component-actions.mjs` collega le azioni locali di salvataggio e studio. |
 | Tema iniziale e cordicella | Lo script di rendering iniziale condiviso in `public/index.html` legge il tema locale. Può quindi seguire i cambiamenti del tema nelle altre schede prima che si carichi il catalogo. `public/workspace-theme.mjs` e `public/motion/pull-cord.html` trasmettono il tema della pagina all’anteprima interattiva. |
 | Salvataggio locale e indici | `library-store.mjs`, `library-index.mjs` |
-| Ricerca, dettagli e lettura dei file con MCP | `lib/catalog-search.mjs`, `mcp/catalog-tool-registry.mjs`, `mcp/catalog.mjs` |
+| Ricerca nel catalogo pubblico e passaggio di componenti | `lib/catalog-search.mjs` gestisce la ricerca nel catalogo. `lib/component-handoff.mjs` supporta il Markdown di passaggio nella scheda locale del componente. |
 | SQLite locale e migrazione | `lib/library-sqlite.mjs`, `scripts/library-db.mjs` |
-| Regole del catalogo pubblico per il sito e MCP | `lib/public-catalog.mjs`, [specifica MCP](MCP_SPEC.it.md) |
+| Regole del catalogo pubblico per il sito e MCP online | `lib/public-catalog.mjs`, [specifica MCP](MCP_SPEC.it.md) |
 
 Il riferimento di prodotto per catalogo, schede e dettagli dei componenti è il commit upstream `4358902bc78e2ac4253bc756ee941fab06c9b9de`. Per le modifiche all’interfaccia, verifica pagine e azioni interessate a due larghezze e con la preferenza di movimento ridotto attiva. Per le modifiche ai dati, verifica la lettura dei formati precedenti e spiega che cosa vedrà l’utente dopo la migrazione.
 

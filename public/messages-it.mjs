@@ -1,4 +1,10 @@
 export default {
+  "preview.add_candidate": "Aggiungi materiale di anteprima",
+  "preview.media_kind": "Tipo di contenuto",
+  "preview.media_url": "URL diretto del contenuto",
+  "preview.source_url": "URL della pagina di origine",
+  "preview.empty_candidates": "Nessun materiale di riferimento. Verifica un link e aggiungilo qui.",
+  "preview.saving_candidate": "Salvataggio del contenuto…",
   "capture.add_a_prompt": "Aggiungi un prompt",
   "capture.add_a_prompt_a_source_note_or_why_you": "Aggiungi un prompt, una nota sulla fonte o il motivo del salvataggio",
   "capture.add_a_url_component_command_code_text_or_files": "Aggiungi un indirizzo, un comando per un componente, codice, testo o file",
@@ -650,7 +656,6 @@ export default {
   "resources.landing_page": "Pagina di destinazione",
   "resources.loading": "Caricamento",
   "resources.my_collection": "La mia raccolta",
-  "resources.no_reference_media_yet_ask_an_agent_to_open": "Nessun materiale di riferimento. Chiedi a un agente di aprire la pagina originale, poi aggiorna.",
   "resources.no_supported_files_in_this_folder": "Nessun file supportato in questa cartella",
   "resources.page_categories": "Categorie delle pagine",
   "resources.page_template": "Modello di pagina",

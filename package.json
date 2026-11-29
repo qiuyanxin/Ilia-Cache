@@ -9,7 +9,7 @@
     "import:motionsites-pages": "node scripts/import-motionsites-pages.mjs",
     "import:motion-prompt": "node scripts/import-motion-prompt.mjs",
     "build:previews": "node scripts/build-previews.mjs",
-    "verify": "npm run check && npm test && npm --prefix mcp run check && npm --prefix mcp test",
+    "verify": "npm run check && npm test",
     "rebuild:index": "node scripts/rebuild-index.mjs",
     "build:previews:archive": "node scripts/build-react-previews.mjs && tailwindcss -i preview-src/preview.css -o public/react-previews.css --minify",
     "build:previews:public": "node scripts/build-public-previews.mjs"

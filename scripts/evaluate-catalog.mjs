@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
-import { createPublicCatalog } from '../mcp/catalog.mjs';
+import { buildPublicCatalog } from '../lib/public-catalog.mjs';
+import { searchCatalog, searchDocument } from '../lib/catalog-search.mjs';
+import { createComponentSearch } from '../public/component-search.mjs';
 
 const { tasks } = JSON.parse(await readFile(new URL('../test/fixtures/catalog-search-questions.json', import.meta.url), 'utf8'));
-const catalog = createPublicCatalog();
 
 export function evaluate(rows) {
   const positive = rows.filter(row => row.relevantIds.length);
@@ -45,12 +46,16 @@ export { apiCall, tasks };
 
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) {
   const endpoint = process.argv[2];
+  const seed = JSON.parse(await readFile(new URL('../public/seed.json', import.meta.url), 'utf8'));
+  const { components, version } = buildPublicCatalog(seed);
+  const previousSearch = createComponentSearch(components);
+  const candidates = components.map(searchDocument);
   const old = [];
   const lexical = [];
   const timings = [];
   const run = task => {
     const request = { intent: task.intent, kind: 'component', required: task.required, limit: 20 };
-    return endpoint ? apiCall(endpoint, 'search_resources', request) : catalog.searchResources(request);
+    return endpoint ? apiCall(endpoint, 'search_resources', request) : searchCatalog({ version, candidates }, request);
   };
   await run(tasks[0]);
   for (let i = 0; i < tasks.length; i += 10) {
@@ -64,8 +69,8 @@ if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').hre
     lexical.push(...batch);
   }
   for (const task of tasks) {
-    const result = await catalog.search({ kind: 'component', offset: 0, limit: 20, query: task.intent });
-    old.push({ ...task, ids: result.items.map(row => row.id) });
+    const matches = previousSearch({ query: task.intent }).slice(0, 20);
+    old.push({ ...task, ids: matches.map(row => row.id) });
   }
   timings.sort((a,b) => a - b);
   const exactCases = tasks.filter(task => task.group === 'exact-id').length;
