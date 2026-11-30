@@ -130,7 +130,7 @@ export function installWorkspaceChrome({
         label = b.querySelector("span:nth-child(2)");
       if (label) label.classList.add("nav-label");
       const first = b.querySelector("span:first-child");
-      if (first && !first.classList.contains("nav-label"))
+      if (first && !first.classList.contains("nav-label") && !(b instanceof HTMLAnchorElement))
         first.hidden = true;
       b.setAttribute(
         "aria-label",
