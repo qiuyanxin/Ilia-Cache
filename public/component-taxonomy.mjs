@@ -1,7 +1,7 @@
-import { officialSourceForRecord } from './official-component-previews.mjs';
+import { officialSourceForRecord, reviewedDisplayRecord } from './official-component-previews.mjs';
 import { registryComponentPage } from './registry-component.mjs';
 
-import { COMPONENT_CATEGORIES, componentCategory as browseOriginalCategory, styleReferenceGroup } from './component-categories.mjs';
+import { COMPONENT_CATEGORIES, componentCategory as browseOriginalCategory, resourceDirectory } from './component-categories.mjs';
 
 export { COMPONENT_CATEGORIES };
 
@@ -72,6 +72,7 @@ export function componentCategory(record) {
 }
 
 export function sourceName(record) {
+  record = reviewedDisplayRecord(record);
   if (record.sourceShort) return record.sourceShort;
   try {
     const host = new URL(record.url).hostname.replace(/^www\./, '');
@@ -82,6 +83,7 @@ export function sourceName(record) {
 }
 
 export function sourcePage(record) {
+  record = reviewedDisplayRecord(record);
   return officialSourceForRecord(record) || registryComponentPage(record.registryUrl, componentCategory(record)) ||
     record.sourcePageUrl || record.primarySourceUrl || record.sourceUrl || record.url;
 }
@@ -100,5 +102,9 @@ export function isSoundEffect(record) {
 }
 
 export function isLibraryComponent(record) {
-  return isComponentRecord(record) && !isSoundEffect(record) && !styleReferenceGroup(record);
+  return isComponentRecord(record) && resourceDirectory(record) === 'components';
+}
+
+export function isLibraryMotion(record) {
+  return isComponentRecord(record) && resourceDirectory(record) === 'motions';
 }

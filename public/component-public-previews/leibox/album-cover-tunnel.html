@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://leibox.pantoria.cn; style-src 'unsafe-inline' https://leibox.pantoria.cn; img-src data: blob: https://leibox.pantoria.cn; font-src data: https://leibox.pantoria.cn">
+<title>Album Cover Tunnel</title><link rel="stylesheet" href="https://leibox.pantoria.cn/assets/motion/29091a691188f1f33796dcec.css" integrity="sha384-WO7xyZAaDTdfOmumxaqdAM8HOBq5+hLZrJKwgf6AdnUvAihsTVAtorazSeAXvLkT" crossorigin="anonymous"></head>
+<body><div id="album-cover-tunnel"></div><script src="https://leibox.pantoria.cn/assets/motion/1717fc74b602d9f04c7069ad.js" integrity="sha384-qNWNSqz+SiSb9XBue4+aRcqFba+88Dyyk7YFlrWxTe+2hgJaQdS0LoUCKdX1gv2B" crossorigin="anonymous"></script>
+<script>// Translate only known interface strings in LeiBox's live renderer. Keep the
+// original component, its state and any text entered by the visitor intact.
+function localizePreview(labels) {
+  const observed = new WeakSet();
+  const attributes = ['aria-label', 'aria-description', 'title', 'placeholder', 'data-placeholder', 'alt'];
+  function translate(text) {
+    const value = text?.trim();
+    return value && Object.hasOwn(labels, value) ? text.replace(value, labels[value]) : text;
+  }
+  function visit(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.parentElement?.closest('script, style, textarea, [contenteditable="true"]')) return;
+      const value = translate(node.data);
+      if (node.data !== value) node.data = value;
+      return;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      for (const name of attributes) {
+        const previous = node.getAttribute(name);
+        const value = translate(previous);
+        if (value !== previous) node.setAttribute(name, value);
+      }
+      if (node.shadowRoot) watch(node.shadowRoot);
+    }
+    for (const child of node.childNodes) visit(child);
+  }
+  function watch(root) {
+    if (observed.has(root)) return;
+    observed.add(root);
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'childList') {
+          for (const child of record.addedNodes) visit(child);
+        } else visit(record.target);
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: attributes });
+    visit(root);
+  }
+  watch(document.body);
+}
+
+localizePreview({"滚轮 / 上下拖动：穿过封面隧道 · 悬停吸起 · 点击飞入中央 · 方向键切换 · 空格暂停":"Scroll or drag through the covers · Hover to lift · Click to select · Arrow keys to navigate · Space to pause","专辑封面隧道：滚轮或上下拖动穿行，点击选择，方向键切换，空格暂停":"Album cover tunnel. Scroll or drag to travel, click to select, use arrow keys to navigate and Space to pause.","封面图片加载失败，请检查图片地址":"Could not load a cover. Check its image URL.","当前环境不支持 WebGL2":"This browser does not support WebGL2.","专辑封面":"Album cover","封面":"Cover"});</script></body></html>

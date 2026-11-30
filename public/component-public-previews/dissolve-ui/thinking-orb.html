@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>thinking-orb</title><style>/* dissolve theme: tokens used by the dissolve components. Light by default, dark follows the system.
+   Change any value here and every dissolve component follows. */
+:root {
+  --dissolve-background: rgb(255 255 255);
+  --dissolve-surface: rgb(242 242 247);
+  --dissolve-surface-2: rgb(229 229 234);
+  --dissolve-foreground: rgb(28 28 30);
+  --dissolve-muted: rgb(142 142 147);
+  --dissolve-primary: rgb(28 28 30);
+  --dissolve-primary-foreground: rgb(255 255 255);
+  --dissolve-success: rgb(52 199 89);
+  --dissolve-danger: rgb(255 59 48);
+  --dissolve-danger-foreground: rgb(255 255 255);
+  --dissolve-accent: rgb(10 132 255);
+  --dissolve-border: rgb(60 60 67 / 0.12);
+  --dissolve-chart-1: rgb(255 55 135);
+  --dissolve-chart-2: rgb(124 92 255);
+  --dissolve-chart-3: rgb(255 196 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dissolve-background: rgb(0 0 0);
+    --dissolve-surface: rgb(28 28 30);
+    --dissolve-surface-2: rgb(44 44 46);
+    --dissolve-foreground: rgb(242 242 247);
+    --dissolve-muted: rgb(152 152 157);
+    --dissolve-primary: rgb(242 242 247);
+    --dissolve-primary-foreground: rgb(28 28 30);
+    --dissolve-success: rgb(48 209 88);
+    --dissolve-danger: rgb(255 69 58);
+    --dissolve-danger-foreground: rgb(255 255 255);
+    --dissolve-accent: rgb(10 132 255);
+    --dissolve-border: rgb(84 84 88 / 0.5);
+    --dissolve-chart-1: rgb(255 79 152);
+    --dissolve-chart-2: rgb(142 114 255);
+    --dissolve-chart-3: rgb(255 210 51);
+  }
+}
+
+@layer theme {
+  @theme inline {
+    --color-dissolve-background: var(--dissolve-background);
+    --color-dissolve-surface: var(--dissolve-surface);
+    --color-dissolve-surface-2: var(--dissolve-surface-2);
+    --color-dissolve-foreground: var(--dissolve-foreground);
+    --color-dissolve-muted: var(--dissolve-muted);
+    --color-dissolve-primary: var(--dissolve-primary);
+    --color-dissolve-primary-foreground: var(--dissolve-primary-foreground);
+    --color-dissolve-success: var(--dissolve-success);
+    --color-dissolve-danger: var(--dissolve-danger);
+    --color-dissolve-danger-foreground: var(--dissolve-danger-foreground);
+    --color-dissolve-accent: var(--dissolve-accent);
+    --color-dissolve-border: var(--dissolve-border);
+    --color-dissolve-chart-1: var(--dissolve-chart-1);
+    --color-dissolve-chart-2: var(--dissolve-chart-2);
+    --color-dissolve-chart-3: var(--dissolve-chart-3);
+  }
+}
+
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui;background:var(--dissolve-background,#fafafa)}</style></head><body><main></main><script>(()=>{var et=()=>typeof matchMedia<"u"&&matchMedia("(prefers-reduced-motion: reduce)").matches;function nt(t){typeof navigator>"u"||!navigator.userActivation?.hasBeenActive||navigator.vibrate?.(t)}function ft(t,s){if(typeof document>"u"||document.getElementById(t))return;let o=document.createElement("style");o.id=t,o.textContent=s,document.head.appendChild(o)}function Z(t,s,o){return getComputedStyle(t).getPropertyValue(`--dissolve-${s}`).trim()||o}function dt(t,s){let o=new MutationObserver(s);o.observe(document.documentElement,{attributes:!0,attributeFilter:["class","data-theme","style"]});let r=matchMedia("(prefers-color-scheme: dark)");r.addEventListener("change",s),t.onDispose(()=>{o.disconnect(),r.removeEventListener("change",s)})}var G=null;function pt(t){G??=Object.assign(document.createElement("canvas"),{width:1,height:1}).getContext("2d",{willReadFrequently:!0}),G.clearRect(0,0,1,1),G.fillStyle="#000",G.fillStyle=t,G.fillRect(0,0,1,1);let[s,o,r,e]=G.getImageData(0,0,1,1).data;return[s,o,r,e/255]}function bt(t,s){let o={...s},r=()=>{let c={...t};for(let[m,f]of Object.entries(o))f!==void 0&&(c[m]=f);return c},e={current:r(),update(c){o={...o,...c};let m=e.current;e.current=r();let f=e.current;return new Set([...Object.keys(m),...Object.keys(f)].filter(u=>m[u]!==f[u]))}};return e}function yt(t,s,o,r){let e=3*t,c=3*(o-t)-e,m=1-e-c,f=3*s,u=3*(r-s)-f,O=1-f-u,C=l=>((m*l+c)*l+e)*l,S=l=>(3*m*l+2*c)*l+e,E=l=>((O*l+u)*l+f)*l;return l=>{if(l<=0)return 0;if(l>=1)return 1;let d=l;for(let h=0;h<8;h++){let v=C(d)-l,w=S(d);if(Math.abs(v)<1e-6||Math.abs(w)<1e-6)break;d-=v/w}if(d<0||d>1||Math.abs(C(d)-l)>1e-4){let h=0,v=1;d=l;for(let w=0;w<40;w++)C(d)<l?h=d:v=d,d=(h+v)/2}return E(d)}}var j=yt(.32,.72,0,1),Vt=yt(.45,0,.2,1);var X=(t,s=0,o=1)=>t<s?s:t>o?o:t;function xt(){let t=new Set,s=new Set,o=[],r={alive:!0,wait:e=>new Promise(c=>{let m=setTimeout(()=>{t.delete(m),r.alive&&c()},e);t.add(m)}),track(e){return s.add(e),e.done.then(()=>s.delete(e)),e},onDispose(e){o.push(e)},dispose(){r.alive&&(r.alive=!1,t.forEach(clearTimeout),s.forEach(e=>e.cancel()),o.forEach(e=>e()))}};return r}function rt(t,s,o){let r=0,e={v:s,vel:0,set(c){r++,e.v=c,e.vel=0,o()},to(c,m,f=j,u=0){let O=++r,C=e.v;return new Promise(S=>{let E=performance.now()+u,l=E,d=h=>{if(O!==r)return S(!1);if(!t.alive)return;if(h<E)return void requestAnimationFrame(d);let v=m>0?Math.min(1,(h-E)/m):1,w=e.v;e.v=C+(c-C)*f(v);let I=(h-l)/1e3;e.vel=I>0?(e.v-w)/I:0,l=h,o(),v<1?requestAnimationFrame(d):(e.vel=0,S(!0))};requestAnimationFrame(d)})},spring(c,{stiffness:m=260,damping:f=31,mass:u=1,eps:O=.02}={}){let C=++r;return new Promise(S=>{let E=performance.now(),l=d=>{if(C!==r)return S(!1);if(!t.alive)return;let h=Math.min(.064,(d-E)/1e3);for(E=d;h>0;){let v=Math.min(.0020833333333333333,h);e.vel+=(-m*(e.v-c)-f*e.vel)/u*v,e.v+=e.vel*v,h-=v}if(Math.abs(e.v-c)<O&&Math.abs(e.vel)<O*10)return e.v=c,e.vel=0,o(),S(!0);o(),requestAnimationFrame(l)};requestAnimationFrame(l)})}};return e}function gt(t,s="",o=""){let r=document.createElement(t);return s&&(r.className=s),o&&(r.innerHTML=o),r}function Dt(t,s,o){let r=[],e={on:!0,shown:()=>e.on?Promise.resolve():new Promise(m=>r.push(m))},c=new IntersectionObserver(([m])=>{e.on=m.isIntersecting,e.on&&(r.forEach(f=>f()),r=[]),o?.(e.on)});return c.observe(s),t.onDispose(()=>c.disconnect()),e}function Mt(t,s,o,r=()=>!0){let e=0,c=u=>{e=0,t.alive&&(o(u),f.on&&r()&&(e=requestAnimationFrame(c)))},m=()=>{!e&&t.alive&&(e=requestAnimationFrame(c))},f=Dt(t,s,u=>u&&m());return m(),t.onDispose(()=>cancelAnimationFrame(e)),{kick:m}}var _=typeof window>"u"?1:Math.min(2,window.devicePixelRatio||1);var Nt=Math.PI*3;var It={state:"idle",size:64,dots:180,interactive:!1,haptics:!0},V=Math.PI*2,vt=Math.PI*(3-Math.sqrt(5)),kt=600,Bt=1.5,qt=900,ot=40,Pt=[.0021,-.0016,.0012],wt=[0,1.05,-1.05],At=[[-.52,.02],[-.16,.38],[.56,-.36]],Ht=`
+:where([data-dissolve="thinking-orb"]) { position: relative; display: block; flex: none; -webkit-tap-highlight-color: transparent; }
+:where(.dissolve-orb-canvas) { display: block; }
+`,Tt=(t,s,o)=>[t[0]+(s[0]-t[0])*o,t[1]+(s[1]-t[1])*o,t[2]+(s[2]-t[2])*o],at=t=>{let[s,o,r]=pt(t);return[s/255,o/255,r/255]};function Et(t,s={}){ft("dissolve-thinking-orb",Ht);let o=bt(It,s),r=()=>o.current,e=xt();t.dataset.dissolve="thinking-orb",t.setAttribute("role","img");let c=gt("canvas","dissolve-orb-canvas");t.append(c);let m=c.getContext("2d"),f=0,u=0,O=0,C=0,S=new Float32Array(0),E=new Float32Array(0),l=new Float32Array(0),d=new Float32Array(0),h=new Float32Array(0),v=new Float32Array(0),w=new Float32Array(0),I=new Float32Array(0),Y=new Float32Array(0),it=new Float32Array(4),q=null,P="idle",W=-1e9,z=0,U=0,st=performance.now(),Ct=performance.now(),J=rt(e,0,()=>{}),tt=rt(e,0,()=>{}),N=null;function lt(){f=r().size,O=f*.4,C=r().dotSize!=null?r().dotSize/2:Math.max(1.25,f*.0105),c.width=Math.round(f*_),c.height=Math.round(f*_),c.style.width=c.style.height=f+"px",t.style.width=t.style.height=f+"px"}function ct(){u=Math.max(1,Math.round(r().dots)),S=new Float32Array(u),E=new Float32Array(u),l=new Float32Array(u*3),d=new Float32Array(u*3);for(let n=0;n<u;n++){S[n]=Math.random(),E[n]=Math.random();let M=1-(n+.5)/u*2,y=Math.sqrt(1-M*M),b=n*vt;l[n*3]=Math.cos(b)*y,l[n*3+1]=M,l[n*3+2]=Math.sin(b)*y}let i=[],a=0;for(let n=0;n<2;n++){let M=At[n],y=At[n+1],b=Math.hypot(y[0]-M[0],y[1]-M[1]);i.push([M,y,b]),a+=b}for(let n=0;n<u;n++){let M=(n+.5)/u*a,y=0;for(;y<1&&M>i[y][2];)M-=i[y][2],y++;let[b,A,L]=i[y],g=M/L,p=-(A[1]-b[1])/L,x=(A[0]-b[0])/L,R=(S[n]-.5)*.11;d[n*3]=b[0]+(A[0]-b[0])*g+p*R,d[n*3+1]=b[1]+(A[1]-b[1])*g+x*R,d[n*3+2]=(E[n]-.5)*.5}h=new Float32Array(u*4),v=new Float32Array(u*4),w=new Float32Array(u*2),I=new Float32Array(u*2),Y=new Float32Array(u*2);for(let n=0;n<u;n++)h[n*4]=l[n*3],h[n*4+1]=l[n*3+1],h[n*4+2]=l[n*3+2],h[n*4+3]=1;v.set(h)}function Rt(i,a,n,M){let y,b,A,L=1;if(i==="thinking"){let g=a%3,p=(a/3|0)/(u/3)*V+n*Pt[g],x=Math.cos(p)*.95,R=Math.sin(p)*.95,F=-R*Math.sin(.45),H=R*Math.cos(.45),k=Math.cos(wt[g]),$=Math.sin(wt[g]);y=x*k-F*$,b=x*$+F*k,A=H}else if(i==="searching"){let g=.95*Math.sqrt((a+.5)/u),p=a*vt;y=Math.cos(p)*g,b=Math.sin(p)*g;let x=(n/1e3*V-p)%V;x<0&&(x+=V),L=.3+.7*Math.exp(-x*1.4),A=L*.6-.3}else if(i==="done")y=d[a*3],b=d[a*3+1],A=d[a*3+2];else{y=l[a*3],b=l[a*3+1],A=l[a*3+2];let g=.98+.02*Math.sin(n/2400*V);i==="listening"&&(g=(.84+U*.2)*(1+.06*U*Math.sin(b*5-n*.012))),y*=g,b*=g,A*=g}if(i!=="done"&&i!=="searching"&&i!=="thinking"){let g=n*4e-4,p=Math.cos(g),x=Math.sin(g),R=y*p+A*x,F=-y*x+A*p,H=Math.cos(.3),k=Math.sin(.3);y=R,A=b*k+F*H,b=b*H-F*k}M[0]=y,M[1]=b,M[2]=A,M[3]=L}function ut(i){if(!(i===P&&i!=="error"))if(v.set(h),P=i,W=performance.now(),J.to(i==="done"?1:0,600,j),i==="error"){tt.to(1,150,j);for(let a=0;a<u;a++)w[a*2]=(S[a]-.5)*.7,w[a*2+1]=-E[a]*.6;z=W+(et()?0:qt)}else tt.to(0,500,j)}function Ot(i){let a=r().level;return a==null?X(.3+.35*Math.sin(i*.0047)*Math.sin(i*.0013+1)+.3*Math.abs(Math.sin(i*.011))):X(typeof a=="number"?a:a.value)}function Lt(i){let a=Math.min(.05,(i-st)/1e3);st=i;let n=et(),M=n?0:i-Ct,y=n?150:kt,b=n?0:Bt;U+=(Ot(M)-U)*.15,P==="error"&&z&&i>=z&&(z=0,ut("idle")),q||(q={fg:at(r().color??Z(t,"foreground","rgb(28 28 30)")),ok:at(Z(t,"success","rgb(52 199 89)")),bad:at(Z(t,"danger","rgb(255 59 48)"))});let A=Tt(Tt(q.fg,q.ok,J.v),q.bad,tt.v);m.setTransform(_,0,0,_,0,0),m.clearRect(0,0,f,f),m.fillStyle=`rgb(${A.map(p=>Math.round(p*255)).join(",")})`;let L=P==="error"&&z,g=N&&!n&&r().interactive?N:null;for(let p=0;p<u;p++){let x=p*4;if(L)w[p*2+1]+=4.2*a,h[x]+=w[p*2]*a,h[x+1]+=w[p*2+1]*a,h[x+1]>1.05&&(h[x+1]=1.05,w[p*2+1]*=-.28,w[p*2]*=.7);else{Rt(P,p,M,it);let D=j(X((i-W-p*b)/y));for(let T=0;T<4;T++)h[x+T]=v[x+T]+(it[T]-v[x+T])*D}let R=f/2+h[x]*O,F=f/2+h[x+1]*O,H=0,k=0;if(g){let D=R-g.x,T=F-g.y,B=Math.hypot(D,T);B<ot&&B>.01&&(H=D/B*(ot-B)*.8,k=T/B*(ot-B)*.8)}for(let D=0;D<2;D++){let T=p*2+D,B=D?k:H;Y[T]+=(260*(B-I[T])-22*Y[T])*a,I[T]+=Y[T]*a}R+=I[p*2],F+=I[p*2+1];let $=X((h[x+2]+1)/2);m.globalAlpha=(.38+.62*$)*h[x+3],m.beginPath(),m.arc(R,F,C*(.8+.4*$),0,V),m.fill()}m.globalAlpha=1}let Ft=i=>{let a=c.getBoundingClientRect(),n=a.width/f||1;return{x:(i.clientX-a.left)/n,y:(i.clientY-a.top)/n}},K=i=>{N=Ft(i)},Q=()=>{N=null},mt=i=>{i.pointerType!=="mouse"&&(N=null)};t.addEventListener("pointermove",K),t.addEventListener("pointerdown",K),t.addEventListener("pointerleave",Q),t.addEventListener("pointerup",mt),t.addEventListener("pointercancel",Q);function ht(){t.setAttribute("aria-label",`Assistant ${r().state}`),t.style.touchAction=r().interactive?"pan-y":""}return dt(e,()=>{q=null}),lt(),ct(),ht(),P=r().state,P==="done"&&J.set(1),Mt(e,c,Lt),{update(i){let a=o.update(i);if(a.size){if((a.has("size")||a.has("dotSize"))&&lt(),a.has("dots")&&(ct(),W=-1e9),a.has("color")&&(q=null),a.has("state")){let n=r().state;r().haptics&&n==="done"&&nt(10),r().haptics&&n==="error"&&nt([20,60,20]),ut(n)}ht()}},destroy(){e.dispose(),t.removeEventListener("pointermove",K),t.removeEventListener("pointerdown",K),t.removeEventListener("pointerleave",Q),t.removeEventListener("pointerup",mt),t.removeEventListener("pointercancel",Q),c.remove(),delete t.dataset.dissolve,t.removeAttribute("role"),t.removeAttribute("aria-label");for(let i of["width","height","touch-action"])t.style.removeProperty(i)}}}var Gt=Et(document.querySelector("main"),{state:"thinking",size:96,interactive:!0}),St=["thinking","searching","done"],jt=0;document.onclick=()=>Gt.update({state:St[++jt%St.length]});})();
+</script><!-- https://registry.npmjs.org/dissolve-ui/-/dissolve-ui-0.0.6.tgz
+MIT License
+
+Copyright (c) 2026 Rayan Selmi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ --></body></html>

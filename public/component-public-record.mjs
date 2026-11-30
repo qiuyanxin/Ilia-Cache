@@ -1,5 +1,6 @@
 /** Convert an already approved catalog entry into the browser's readonly record. */
 export function publicBrowserRecord(entry, { sourceRevision } = {}) {
+  const reference = entry.referencePreview || (['image', 'video'].includes(entry.preview.kind) ? entry.preview : null);
   return {
     id: entry.id, name: entry.title, originalName: entry.originalName,
     description: entry.description, tags: entry.tags, componentCategory: entry.category,
@@ -8,10 +9,8 @@ export function publicBrowserRecord(entry, { sourceRevision } = {}) {
     primarySourceAuthor: entry.sourceAuthor, sourceShort: entry.sourceName,
     license: entry.license, sourcePolicy: entry.sourcePolicy, catalogPreview: entry.preview,
     ...(entry.collectionSource ? { collectionSource: { name: entry.collectionSource } } : {}),
-    ...(entry.preview.kind === 'video' ? { previewVideo: entry.preview.url, previewPoster: entry.preview.poster } : {}),
-    ...(entry.preview.kind === 'image' ? {
-      referencePreview: { kind: 'image', url: entry.preview.url, sourcePageUrl: entry.sourcePageUrl, ratio: entry.preview.ratio },
-    } : {}),
+    ...(reference ? { referencePreview: { ...reference, sourcePageUrl: entry.sourcePageUrl } } : {}),
+    ...(entry.upstreamUsage ? { upstreamUsage: entry.upstreamUsage } : {}),
     ...(entry.files.length ? { filePackage: entry.id, sourceFileNames: entry.files } : {}),
     ...(entry.files.length && sourceRevision ? { sourceRevision } : {}),
   };

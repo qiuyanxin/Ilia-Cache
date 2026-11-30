@@ -1,8 +1,15 @@
+import { buildDesignBookmarkPreview, buildPaperShadersPreview } from './build-upstream-component-previews.mjs';
+import { buildDesignBookmarkHtmlPreviews } from './build-designbookmark-previews.mjs';
 import { spawn } from 'node:child_process';
+import { buildHostedLeiboxPreviews, buildLeiboxPreviews } from './build-leibox-previews.mjs';
+import { buildWobblyButtonPreview } from './build-codepen-previews.mjs';
 import { access } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildKokonutStackPanelPreview, buildPublicPreviews } from './build-public-previews.mjs';
+import {
+  buildArgyleSwitchPreview, buildBenchoCardSwapPreview, buildBenchoImageAccordionPreview, buildBenchoImageComparePreview,
+  buildKokonutStackPanelPreview, buildMahozadThemePreview, buildMikeLiquidGlassPreview, buildPublicPreviews, buildSolarEclipsePreview,
+} from './build-public-previews.mjs';
 
 const root = new URL('../', import.meta.url);
 const archiveManifest = new URL('references/designbookmark/react-previews.json', root);
@@ -35,3 +42,27 @@ if (hasArchive) {
 }
 const stackPanel = await buildKokonutStackPanelPreview();
 console.log('已生成 Stack Panel 预览 ' + relative(fileURLToPath(root), stackPanel));
+const imageCompare = await buildBenchoImageComparePreview();
+console.log('已生成 Bencho Image Compare 预览 ' + relative(fileURLToPath(root), imageCompare));
+const imageAccordion = await buildBenchoImageAccordionPreview();
+console.log('已生成 Bencho Image Accordion 预览 ' + relative(fileURLToPath(root), imageAccordion));
+const cardSwap = await buildBenchoCardSwapPreview();
+console.log('已生成 Bencho Card Swap 预览 ' + relative(fileURLToPath(root), cardSwap));
+const liquidGlass = await buildMikeLiquidGlassPreview();
+console.log('已生成 Mike Bespalov 的 Liquid Glass 预览 ' + relative(fileURLToPath(root), liquidGlass));
+const wobblyButton = await buildWobblyButtonPreview();
+console.log('已生成 George Francis 的流体 SVG 按钮预览 ' + relative(fileURLToPath(root), wobblyButton));
+const solarEclipse = await buildSolarEclipsePreview();
+const mahozadTheme = await buildMahozadThemePreview();
+console.log('已生成 mahozad 主题开关预览 ' + relative(fileURLToPath(root), mahozadTheme));
+console.log('已生成 Zach Leatherman 的 Solar Eclipse Toggle 预览 ' + relative(fileURLToPath(root), solarEclipse));
+const argyleSwitch = await buildArgyleSwitchPreview();
+console.log('已生成 Adam Argyle 的可拖动开关预览 ' + relative(fileURLToPath(root), argyleSwitch));
+console.log('已生成 LeiBox 原包预览 ' + await buildLeiboxPreviews());
+console.log('已生成 LeiBox 原站运行时英文预览 ' + await buildHostedLeiboxPreviews());
+
+await buildPaperShadersPreview();
+console.log('已生成 Paper Mesh Gradient 的 WebGL 预览及 Apache-2.0 源码包');
+await buildDesignBookmarkPreview();
+console.log('已生成 DesignBookmark Command Button 源码包及键盘预览');
+console.log('已生成 DesignBookmark 官方 HTML 源码预览 ' + await buildDesignBookmarkHtmlPreviews());

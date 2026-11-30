@@ -1,5 +1,4 @@
 import { t } from './i18n.mjs';
-import { icon } from "./icons.mjs";
 import { spring, MOTION } from "./springs.mjs";
 import { isWorkspaceSearchControl } from "./workspace-search.mjs";
 
@@ -27,34 +26,14 @@ export function installWorkspaceDock(header, {
       button.type = "button";
       button.dataset.dock = action.id;
       button.setAttribute("aria-label", action.label);
-      button.innerHTML = icon(action.icon);
       const label = document.createElement("span");
       label.textContent = action.label;
       button.append(label);
       dock.append(button);
     }
-    const label = button.querySelector(":scope > span");
-    return { action, button, label };
+    button.querySelector(":scope > svg")?.remove();
+    return { action, button };
   });
-  for (const tab of tabs) {
-    const { button, label } = tab;
-    tab.full = label.scrollWidth + 8;
-    tab.width = spring(0, MOTION.barLabel, (x) => {
-      label.style.width = Math.max(0, x) + "px";
-      label.style.paddingLeft =
-        Math.max(0, Math.min(1, x / tab.full)) * 8 + "px";
-      label.style.opacity = Math.max(
-        0,
-        Math.min(1, (x / tab.full) * 1.4 - 0.4),
-      );
-    });
-    const glyph = button.querySelector("svg");
-    tab.pop = spring(
-      1,
-      MOTION.barIcon,
-      (x) => (glyph.style.transform = `scale(${x})`),
-    );
-  }
   const dockTab = (id) => tabs.find((tab) => tab.action.id === id);
   const initialTab = dockTab(initialDockAction) || tabs[0];
   let pageTab = initialTab;
@@ -93,18 +72,12 @@ export function installWorkspaceDock(header, {
       const selected = candidate === tab;
       if (candidate.button instanceof HTMLAnchorElement) candidate.button.dataset.selected = String(selected);
       else candidate.button.setAttribute("aria-pressed", String(selected));
-      const target = selected ? candidate.full : 0;
-      if (animate) candidate.width.set(target);
-      else candidate.width.jump(target);
     }
     if (!animate) {
       highlightPosition.jump(tab.button.offsetLeft);
       highlightWidth.jump(tab.button.offsetWidth);
       return;
     }
-    tab.pop.jump(0.72);
-    tab.pop.v = 6;
-    tab.pop.set(1);
     measureDock();
   }
   function syncDockSelection(animate = true) {

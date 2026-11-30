@@ -18,7 +18,7 @@ test('统一添加入口可接收网址、命令、代码、文字和文件', as
 });
 
 test('收件箱卡片使用组件库卡片缩放参数并尊重减少动态效果', async () => {
-  const css = await readFile(new URL('../public/interface.css', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../public/global.css', import.meta.url), 'utf8');
   assert.match(css, /--resize-dur:300ms/);
   assert.match(css, /--resize-ease:cubic-bezier\(\.22,1,\.36,1\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);

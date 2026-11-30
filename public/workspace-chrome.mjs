@@ -2,24 +2,11 @@ import { t } from './i18n.mjs';
 import { decorateClearInputs } from "./input-clear.mjs";
 import { decorateDropdowns } from "./native-controls.mjs";
 import { spring, MOTION } from "./springs.mjs";
-import { icon, NAV_ICONS } from "./icons.mjs";
 import { installWorkspaceDock } from "./workspace-dock.mjs";
 import { installWorkspaceSearch } from "./workspace-search.mjs";
 
 const $ = (selector) => document.querySelector(selector);
 
-const standardNavIcons = {
-  home: "home",
-  all: "web",
-  components: "grid",
-  pages: "web",
-  fonts: "text",
-  styles: "palette",
-  aesthetic: "image",
-  projects: "folder",
-  accumulation: "book",
-  sources: "link",
-};
 
 /**
  * Mount shared interactions once on a native workspace document.
@@ -30,7 +17,6 @@ export function installWorkspaceChrome({
   dockActions = [{ id: "search", icon: "search", label: t('搜索') }],
   initialDockAction = dockActions[0]?.id,
   initialBreadcrumb = t('网站'),
-  navIcons = {},
   setTheme,
   backupControls,
   languageControl,
@@ -38,15 +24,18 @@ export function installWorkspaceChrome({
   captureDialog,
   onMissingSearch,
 } = {}) {
-  let compact = localStorage.getItem("ilia-sidebar-compact") === "true",
-    activeCopy = null;
-  const navigationIcons = { ...standardNavIcons, ...NAV_ICONS, ...navIcons };
+  const smallScreen = matchMedia('(max-width: 699px)');
+  function storedSidebarState() {
+    try { return localStorage.getItem("ilia-sidebar-compact") === "true"; } catch { return false; }
+  }
+  let compact = smallScreen.matches || storedSidebarState();
+  let activeCopy = null;
   $(".brand-sub")?.remove();
   const sidebar = $(".sidebar");
   sidebar.classList.toggle("is-compact", compact);
   const toggle = document.createElement("button");
   toggle.id = "sidebar-collapse";
-  toggle.innerHTML = icon("left");
+  toggle.textContent = compact ? t('展开') : t('收起');
   toggle.setAttribute("aria-label", compact ? t('展开导航') : t('收起导航'));
   toggle.setAttribute("aria-expanded", String(!compact));
   sidebar.prepend(toggle);
@@ -54,12 +43,6 @@ export function installWorkspaceChrome({
     document.documentElement.style.setProperty("--side", x + "px");
     sidebar.style.width = x + "px";
   });
-  const R = spring(
-    compact ? 1 : 0,
-    [300, 22],
-    (x) =>
-      (toggle.querySelector("svg").style.transform = `rotate(${x * 180}deg)`),
-  );
   let labelSprings = [];
   function animateLabels(open) {
     labelSprings.forEach((s) => s.destroy());
@@ -75,65 +58,26 @@ export function installWorkspaceChrome({
       return s;
     });
   }
-  toggle.onclick = () => {
-    compact = !compact;
+  function setCompact(value) {
+    compact = value;
     sidebar.classList.toggle("is-compact", compact);
     W.set(compact ? 56 : 160);
-    R.set(compact ? 1 : 0);
-    toggle.setAttribute("aria-label", compact ? t('展开导航') : t('收起导航'));
+    toggle.textContent = smallScreen.matches ? t(compact ? 'menu.open_navigation' : 'menu.close_navigation') : t(compact ? '展开' : '收起');
+    toggle.setAttribute("aria-label", t(compact ? '展开导航' : '收起导航'));
     toggle.setAttribute("aria-expanded", String(!compact));
-    localStorage.setItem("ilia-sidebar-compact", String(compact));
+    if (!smallScreen.matches) {
+      try { localStorage.setItem("ilia-sidebar-compact", String(compact)); } catch {}
+    }
     animateLabels(!compact);
-  };
-  // Word Roll replaces the old workspace/LOCAL badge.
-  const wordBox = $(".workspace-label");
-  wordBox.className = "workspace-label word-roll";
-  wordBox.innerHTML =
-    `<span>${t('积累')}</span><button type="button" aria-label="${t('积累灵感')}"><span class="word-slot"></span></button>`;
-  const slot = wordBox.querySelector(".word-slot"),
-    wordButton = wordBox.querySelector("button"),
-    words = [t('灵感'), t('审美'), t('方法')];
-  let wi = 0,
-    wordTimer;
-  const wordWidth = spring(
-    30,
-    MOTION.wordWidth,
-    (x) => (slot.style.width = x + "px"),
-  );
-  function rollWord(first = false) {
-    clearTimeout(wordTimer);
-    const old = slot.querySelector(".word-live");
-    if (old) {
-      old.classList.remove("word-live");
-      [...old.children].forEach((l, i) => {
-        const s = spring(0, MOTION.wordLetter, (x) => {
-          l.style.transform = `translateY(${x * 105}%)`;
-          l.style.opacity = Math.max(0, 1 - Math.abs(x) * 0.9);
-        });
-        setTimeout(() => s.set(-1), i * 22);
-      });
-      setTimeout(() => old.remove(), 1000);
-    }
-    const word = words[wi++ % words.length],
-      row = document.createElement("span");
-    row.className = "rolling-word word-live";
-    for (const [i, ch] of [...word].entries()) {
-      const letter = document.createElement("span");
-      letter.textContent = ch;
-      row.append(letter);
-      const s = spring(first ? 0 : 1, MOTION.wordLetter, (x) => {
-        letter.style.transform = `translateY(${x * 105}%)`;
-        letter.style.opacity = Math.max(0, 1 - Math.abs(x) * 0.9);
-      });
-      if (!first) setTimeout(() => s.set(0), 60 + i * 28);
-    }
-    slot.append(row);
-    wordWidth.set(row.offsetWidth);
-    wordButton.setAttribute("aria-label", t('积累{word}', { word }));
-    wordTimer = setTimeout(() => rollWord(), 2400);
   }
-  rollWord(true);
-  // Sidebar highlight follows the selected row on its own spring.
+  toggle.onclick = () => setCompact(!compact);
+  smallScreen.addEventListener('change', () => setCompact(smallScreen.matches || storedSidebarState()));
+  sidebar.addEventListener('click', event => {
+    if (smallScreen.matches && !compact && event.target.closest('#navigation [data-view]')) setCompact(true);
+  });
+  if (smallScreen.matches) setCompact(true);
+  $(".workspace-label")?.remove();
+  // Move the highlight with the active navigation row.
   const highlight = document.createElement("span");
   highlight.className = "sidebar-highlight";
   $("#navigation").prepend(highlight);
@@ -187,7 +131,7 @@ export function installWorkspaceChrome({
       if (label) label.classList.add("nav-label");
       const first = b.querySelector("span:first-child");
       if (first && !first.classList.contains("nav-label"))
-        first.innerHTML = icon(navigationIcons[key] || "grid");
+        first.hidden = true;
       b.setAttribute(
         "aria-label",
         b.querySelector(".nav-label")?.dataset.text ||
@@ -272,9 +216,9 @@ export function installWorkspaceChrome({
   function decorateCopies() {
     document.querySelectorAll("button").forEach((b) => {
       if (
-        b.dataset.copyUi ||
+        b.dataset.copyUi || b.hasAttribute("data-copy-loaded") ||
         b.hasAttribute("data-open-component") ||
-        !/^(复制|Copy(?:\s|$)|Copia(?:\s|$))/.test(b.textContent.trim())
+        !/^(复制|Copy(?:\s|$))/.test(b.textContent.trim())
       )
         return;
       const label = b.textContent.trim();
@@ -282,11 +226,7 @@ export function installWorkspaceChrome({
       b.setAttribute("aria-label", label);
       b.classList.add("animated-copy");
       b.innerHTML =
-        '<span class="copy-icons"><span class="copy-original">' +
-        icon("copy") +
-        '</span><span class="copy-success">' +
-        icon("check") +
-        `</span></span><span class="copy-roll"><span><i></i><i>${t('已复制')}</i></span></span>`;
+        `<span class="copy-roll"><span><i></i><i>${t('已复制')}</i></span></span>`;
       b.querySelector(".copy-roll i").textContent = label;
       b.addEventListener("pointerdown", () => (activeCopy = b));
       b.addEventListener("click", () => (activeCopy = b));
@@ -294,8 +234,9 @@ export function installWorkspaceChrome({
   }
   function copyFeedback(button) {
     if (!button?.isConnected || !button.matches(".animated-copy")) return;
-    const roll = button.querySelector(".copy-roll"),
-      words = roll.firstChild,
+    const roll = button.querySelector(".copy-roll");
+    if (!roll) return;
+    const words = roll.firstChild,
       [a, b] = words.children,
       width = spring(
         a.scrollWidth,
@@ -306,53 +247,15 @@ export function installWorkspaceChrome({
         0,
         MOTION.copyRoll,
         (x) => (words.style.transform = `translateY(${-20 * x}px)`),
-      ),
-      i = spring(0, MOTION.copyIcon, (x) => {
-        const clamp = (v) => Math.max(0, Math.min(1, v)),
-          c = button.querySelector(".copy-original"),
-          ok = button.querySelector(".copy-success");
-        c.style.opacity = clamp(1 - x * 1.6);
-        c.style.transform = `scale(${1 - 0.5 * clamp(x)}) rotate(${-40 * clamp(x)}deg)`;
-        ok.style.opacity = clamp(x * 1.6 - 0.4);
-        ok.style.transform = `scale(${0.4 + 0.6 * x})`;
-      });
+      );
     r.set(1);
-    i.set(1);
     width.set(b.scrollWidth);
     setTimeout(() => {
       r.set(0);
-      i.set(0);
       width.set(a.scrollWidth);
     }, 1800);
   }
   document.addEventListener("ilia:copied", () => copyFeedback(activeCopy));
-  function iconButtons() {
-    document
-      .querySelectorAll(
-        "[data-site-add],[data-site-edit],[data-site-delete],.star,[data-remove-case],#close-editor,.dialog-heading>button",
-      )
-      .forEach((b) => {
-        const type = b.matches("[data-site-add]")
-          ? "plus"
-          : b.matches("[data-site-edit]")
-            ? "edit"
-            : b.matches("[data-site-delete],[data-remove-case]")
-              ? "trash"
-              : b.matches(".star")
-                ? "heart"
-                : "close";
-        if (b.dataset.iconSet === type) return;
-        b.dataset.iconSet = type;
-        b.innerHTML = icon(type);
-      });
-    document.querySelectorAll("[data-layout]").forEach((b) => {
-      if (b.dataset.iconSet) return;
-      b.dataset.iconSet = "layout";
-      b.innerHTML =
-        icon(b.dataset.layout === "list" ? "list" : "grid") +
-        (b.dataset.layout === "list" ? t('列表') : t('卡片'));
-    });
-  }
   let scheduled = false;
   function refresh() {
     if (scheduled) return;
@@ -363,7 +266,6 @@ export function installWorkspaceChrome({
       decorateClearInputs();
       decorateDropdowns();
       decorateCopies();
-      iconButtons();
     });
   }
   new MutationObserver(refresh).observe(document.body, {
@@ -381,7 +283,7 @@ function installSettings({ setTheme, backupControls, languageControl }) {
   bottom.replaceChildren();
   const settings = document.createElement("button");
   settings.id = "stack-settings";
-  settings.innerHTML = icon("settings") + `<span>${t('设置')}</span>`;
+  settings.innerHTML = `<span>${t('设置')}</span>`;
   bottom.append(settings);
   const stack = document.createElement("div");
   stack.id = "settings-stack";
@@ -426,30 +328,28 @@ function installSettings({ setTheme, backupControls, languageControl }) {
     if (page === "root")
       body.innerHTML =
         (backupControls
-          ? `<button data-stack="backup">${t('备份')}` + icon("right") + "</button>"
+          ? `<button data-stack="backup">${t('备份')}` + "</button>"
           : "") +
         (setTheme
-          ? `<button data-stack="theme">${t('外观')}` + icon("right") + "</button>"
+          ? `<button data-stack="theme">${t('外观')}` + "</button>"
           : "");
     if (page === "root" && languageControl) body.append(languageControl());
     if (page === "backup") {
-      exportButton.innerHTML = icon("download") + `<span>${t('导出备份')}</span>`;
+      exportButton.innerHTML = `<span>${t('导出备份')}</span>`;
       importLabel.firstChild.textContent = t('导入备份');
       body.append(exportButton, importLabel);
     }
     if (page === "theme")
       body.innerHTML =
         `<button data-theme-choice="light">${t('白色')}` +
-        icon("check") +
         `</button><button data-theme-choice="dark">${t('黑色')}` +
-        icon("check") +
         "</button>";
     if (!stack.querySelector(".stack-heading"))
       stack.innerHTML =
         `<div class="stack-heading"><button id="stack-back" aria-label="${t('返回')}">` +
-        icon("left") +
+        t('返回') +
         `</button><h3></h3><button id="stack-close" aria-label="${t('关闭设置')}">` +
-        icon("close") +
+        t('关闭') +
         '</button></div><div class="stack-body"></div>';
     const container = stack.querySelector(".stack-body");
     container.append(body);

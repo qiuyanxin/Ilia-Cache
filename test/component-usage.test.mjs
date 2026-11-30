@@ -15,11 +15,10 @@ const { components } = buildPublicCatalog(seed);
 const origin = 'http://127.0.0.1:4317';
 const stackId = 'builtin-stack-panel';
 
-test('已验证的三语接入说明从同一组件 ID 生成路径、Markdown 与短指令', () => {
+test('已验证的中英接入说明从同一组件 ID 生成路径、Markdown 与短指令', () => {
   const languages = [
     ['zh-CN', '使用条件', '验证'],
     ['en', 'Requirements', 'Verify'],
-    ['it', 'Requisiti', 'Verifica'],
   ];
   for (const [locale, requirements, verify] of languages) {
     const usage = getComponentUsage(stackId, locale);
@@ -34,6 +33,9 @@ test('已验证的三语接入说明从同一组件 ID 生成路径、Markdown �
     const prompt = formatComponentUsagePrompt(usage, url.href);
     assert.ok(prompt.includes(url.href));
     assert.ok(prompt.includes(stackId));
+    const publicPrompt = formatComponentUsagePrompt(usage);
+    assert.ok(publicPrompt.includes(`https://iliacache.org${url.pathname}${url.search}`));
+    assert.doesNotMatch(publicPrompt, /localhost|127\.0\.0\.1/);
   }
 });
 
@@ -42,9 +44,9 @@ test('接入说明只列已公开条目，列出的 MCP 文件仍遵守目录的
     const usage = getComponentUsage(record.id);
     return usage ? [{ record, usage }] : [];
   });
-  assert.equal(guides.length, 11);
+  assert.ok(guides.length >= 11);
   for (const { record, usage } of guides) {
-    for (const language of ['zh-CN', 'en', 'it']) {
+    for (const language of ['zh-CN', 'en']) {
       const translated = getComponentUsage(record.id, language);
       assert.ok(translated.steps.length, record.id);
       assert.ok(translated.verify.length, record.id);

@@ -5,7 +5,6 @@ import { favoriteButton, esc } from './favorite-button.mjs';
 import { validPublicWebUrl } from './catalog.mjs';
 import { isComponent, isSoundEffect, sourceName, componentCategory } from './extensions.js';
 import { connectCollectionPreviews } from './component-media.mjs';
-import { icon } from './icons.mjs';
 import { WORKBENCH_TYPES, filterByWorkbenchType, workbenchTabs, workbenchTypeTabs } from './workbench-taxonomy.mjs';
 
 const favoriteType = ({ type }) => type === 'style' ? 'visual' : type;
@@ -23,7 +22,7 @@ export function installFavorites(h, fontLibrary, pageLibrary) {
       ? `data-project-add="${esc(item.id)}" data-favorite-project-resource`
       : `data-favorite-project="${esc(item.id)}" data-favorite-project-type="${type}"`;
     const label = t(added ? '已在项目中，继续加入其他项目' : '加入项目');
-    return `<button type="button" class="card-action card-action--cart" ${attribute} aria-label="${label} ${esc(item.name)}" aria-pressed="${Boolean(added)}" title="${label}">${icon(added ? 'check' : 'folder')}</button>`;
+    return `<button type="button" class="card-action card-action--cart" ${attribute} aria-label="${label} ${esc(item.name)}" aria-pressed="${Boolean(added)}" title="${label}">${t(added ? '已加入' : '加入项目')}</button>`;
   }
 
   function projectReference(item, type) {

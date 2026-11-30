@@ -1,4 +1,7 @@
-import { isMotionPromptRecord } from './motion-prompt-preview/index.mjs';
+import { isMotionPromptRecord, motionPreviewForRecord } from './motion-prompt-preview/index.mjs';
+import { designBookmarkCopyForRecord } from './designbookmark-copy.mjs';
+import { verifiedComponentFrame } from './component-iframe-verified.mjs';
+import { isReviewedSourcePreview, reviewedSourcePreview } from './component-source-previews.mjs';
 
 // Dedicated upstream frames verified to render with sandbox="allow-scripts".
 const smoothPreviews = new Map([
@@ -9,8 +12,22 @@ const smoothPreviews = new Map([
   ['designbookmark-music-toggle', 'music-toggle'],
 ]);
 
+// Original sites that expose the actual demo in a top-level browser tab.
+const separateDemos = new Map([
+  ['interaction-research-coyote-goo', ['https://coyoteconcept.com/lab/goo', 'https://coyoteconcept.com/lab/goo']],
+  ['interaction-research-lightswind-theme', ['https://lightswind.com/components/toggle-theme', 'https://lightswind.com/components/toggle-theme']],
+  ['interaction-research-josh-theme-app', ['https://www.joshwcomeau.com/react/dark-mode/', 'https://www.joshwcomeau.com/react/dark-mode/']],
+  ['interaction-mahozad-theme', ['https://mahozad.ir/theme-switch/', 'https://mahozad.ir/theme-switch/']],
+]);
+export function originalDemoUrl(record, { workbench = false } = {}) {
+  const copy = designBookmarkCopyForRecord(record);
+  if (copy) return workbench ? undefined : copy.demoUrl;
+  const demo = separateDemos.get(record?.id);
+  const source = record?.sourcePageUrl || record?.url;
+  return demo && demo[0] === source ? demo[1] : undefined;
+}
+
 // Public selection IDs from the pinned Sound Lab Interface and Video catalogs.
-// The upstream share protocol uses a URL fragment with only the selected ID.
 const soundLab = 'https://reactbits.dev/tools/sound-lab';
 const soundIds = new Set(`
 pebble felt nib dew bead notch halo clasp unclasp check bloom crest shrug nudge chime
@@ -31,8 +48,10 @@ lift glow velvet cushion haze gust pass drift inhale exhale shimmer stardust rev
 `.trim().split(/\s+/));
 
 export function officialSourceForRecord(record) {
+  record = reviewedDisplayRecord(record);
   const transition = record && transitionDemoForRecord(record);
   if (transition) return transition;
+  if (isBenchoCardSwap(record)) return cardSwapSource;
   if (!record || (record.sourceShort || record.sourceName) !== 'React Bits') return null;
   const id = /^reactbits-sound-([a-z0-9-]+)$/.exec(record.id)?.[1];
   if (!soundIds.has(id)) return null;
@@ -88,15 +107,95 @@ const localDemoFrames = new Map([
 
 const stackPanelSource = 'https://kokonutui.com/docs/navigation/stack-panel';
 const stackPanelPreview = '/component-public-previews/kokonut-stack-panel.html';
+const imageCompareSource = 'https://bencho.dev/blocks/image-compare';
+const imageComparePreview = '/component-public-previews/bencho-image-compare.html';
+const imageAccordionPreview = '/component-public-previews/bencho-image-accordion.html';
+const cardSwapSource = 'https://bencho.dev/blocks/card-swap';
+const cardSwapPreview = '/component-public-previews/bencho-card-swap.html';
+
+const oldCardSwap = 'https://leibox.pantoria.cn/docs/animations/card-swap';
+const oldHolo = 'https://github.com/qiuyanxin/Ilia-Cache/tree/main/public/motion/holo-pack';
+const tactileButton = 'https://leibox.pantoria.cn/docs/animations/tactile-push-button';
+const oldCardSwapAuthor = 'User-provided React source';
+
+// Read-only corrections for exact entries from earlier public catalogs. Keep personal
+// edits and file-backed variants under their saved identity.
+export function reviewedDisplayRecord(record) {
+  if (!record || record.componentRevision || record.customFiles || record.filePackage ||
+      record.files?.length || record.sourceFiles?.length || record.sourceRevision || record.localSource ||
+      (record.sourceUrl && record.sourceUrl !== record.url)) return record;
+  if (record.id === 'leibox-card-swap' && record.url === oldCardSwap &&
+      (!record.sourcePageUrl || record.sourcePageUrl === oldCardSwap) && !record.primarySourceUrl &&
+      record.created === '2026-11-21T15:01:07.622Z' && record.sourceShort === oldCardSwapAuthor &&
+      record.primarySourceAuthor === oldCardSwapAuthor && record.collectionSource?.url === oldCardSwap &&
+      record.sourceDetail === 'https://leibox.pantoria.cn/ai/components/card-swap.json' &&
+      record.provenance?.implementation === 'User-provided CardSwap React snippet adapted to a shared DOM core with six native framework entries.' &&
+      record.provenance.provider === 'LeiBox' && record.provenance.kind === 'project-source' &&
+      record.license === 'No upstream author or code license was supplied. The bundled demonstration photos were generated for this adaptation.') {
+    return { ...record, sourceShort:'Bencho', primarySourceAuthor:'Lorenzo Cabra · Bencho', license:'MIT',
+      primarySourceUrl:cardSwapSource, sourcePageUrl:cardSwapSource, sourcePageKind:'primary' };
+  }
+  if (record.id === 'ilia-holo-pack' && record.url === oldHolo && record.primarySourceUrl === oldHolo &&
+      record.sourcePageUrl === oldHolo && record.sourceShort === '原创' && record.primarySourceAuthor === 'Ilia' &&
+      record.thumbnailFrame === '/motion/holo-pack/index.html' && record.created === '2026-11-25T21:30:16+08:00') {
+    return { ...record, sourceShort:'Holo', primarySourceAuthor:'Holo', primarySourceKind:'互动设计参考',
+      primarySourceUrl:'https://holo.yashb.xyz/', sourcePageUrl:'https://holo.yashb.xyz/' };
+  }
+  if (record.id === '6f95b3eb1f49' && record.url === tactileButton && !record.sourceShort &&
+      !record.sourcePageUrl && !record.primarySourceUrl && !record.primarySourceAuthor &&
+      record.previewDate === '2026-11-21' && record.source === 'LeiBox · 用户参考' && record.license === '待核实') {
+    return { ...record, sourceShort:'少荃', primarySourceAuthor:'少荃 (Douyin: 宝龙体育优品小铺)',
+      sourcePageUrl:tactileButton, sourcePageKind:'collection',
+      license:'Community submission by 少荃 (Douyin: 宝龙体育优品小铺). No separate license was supplied.' };
+  }
+  return record;
+}
+
+function isBenchoCardSwap(record) {
+  if (record?.id !== 'leibox-card-swap') return false;
+  const source = record.sourcePageUrl || record.url;
+  const sourceName = record.sourceShort || record.sourceName;
+  return sourceName === 'Bencho' && source === cardSwapSource;
+}
 
 export function isBundledComponentPreview(url) {
+  if (typeof url === 'string' && /^\/ilia-ui\/releases\/[a-f0-9]{64}\/motion\/kash-card-pack\/preview(?:\.en)?\.html$/.test(url)) return true;
+  if (url === imageComparePreview) return true;
+  if (url === imageAccordionPreview) return true;
+  if (url === cardSwapPreview) return true;
+  if (url === '/motion/kash-card-pack/preview.html') return true;
+  if (isReviewedSourcePreview(url)) return true;
   return url === stackPanelPreview;
 }
 
-const benchoCovers = new Map([
-  ['4cbfeca4-e4db-402e-8b1f-a1aa0aa96012', 'image-compare'],
-  ['leibox-image-accordion', 'image-accordion'],
-]);
+/** Shared catalog policy for playable previews. Reference images stay separate. */
+export function interactiveComponentPreview(record, options) {
+  record = reviewedDisplayRecord(record);
+  const motion = motionPreviewForRecord(record, options);
+  if (motion) return { kind: 'html', url: motion.url, ratio: motion.ratio };
+
+  const built = reviewedSourcePreview(record);
+  if (built) return { kind: 'html', url: built };
+
+  const official = officialPreviewForRecord(record);
+  if (official?.kind === 'html') return { kind: 'html', url: official.url, ...(official.ratio ? { ratio: official.ratio } : {}) };
+
+  const frame = verifiedComponentFrame(record);
+  if (frame) return { kind: 'html', url: frame };
+
+  const source = record?.sourcePageUrl || record?.url;
+  if (record?.id === 'ilia-kash-card-pack' && source === localDemoFrames.get(record.id).source) {
+    return { kind: 'html', url: '/motion/kash-card-pack/preview.html' };
+  }
+  return null;
+}
+
+// Older catalog snapshots opened DesignBookmark in a new tab or loaded the
+// workbench proxy. Use the reviewed on-disk files for these entries too.
+export function displayedComponentPreview(record, options) {
+  if (record.catalogPreview && !designBookmarkCopyForRecord(record)) return record.catalogPreview;
+  return interactiveComponentPreview(record, options);
+}
 
 const canvasDemos = new Set([
   'ascii-object', 'asciify', 'frost', 'glass', 'glass-object', 'glyph-rain',
@@ -121,6 +220,7 @@ const librariesPreviews = new Map([
 
 export function officialPreviewForRecord(record) {
   if (!record) return null;
+  record = reviewedDisplayRecord(record);
   const source = record.sourcePageUrl || record.url;
   const sourceName = record.sourceShort || record.sourceName;
   const soundSource = sourceName === 'React Bits' ? officialSourceForRecord(record) : null;
@@ -142,9 +242,16 @@ export function officialPreviewForRecord(record) {
     return { kind: 'image', url: '/component-public-previews/' + record.id + '.webp', ratio: localDemo.ratio };
   }
 
-  const block = benchoCovers.get(record.id);
-  if (block && sourceName === 'Bencho' && source === 'https://bencho.dev/blocks/' + block) {
-    return { kind: 'image', url: 'https://bencho.dev/covers/' + block + '.jpg' };
+  if (sourceName === 'Bencho' && record.id === '4cbfeca4-e4db-402e-8b1f-a1aa0aa96012' && source === imageCompareSource) {
+    return { kind: 'html', url: imageComparePreview };
+  }
+
+  if (sourceName === 'Bencho' && record.id === 'leibox-image-accordion' && source === 'https://bencho.dev/blocks/image-accordion') {
+    return { kind: 'html', url: imageAccordionPreview };
+  }
+
+  if (isBenchoCardSwap(record)) {
+    return { kind: 'html', url: cardSwapPreview };
   }
 
   const poster = savedTransitionPoster(record, source, sourceName);

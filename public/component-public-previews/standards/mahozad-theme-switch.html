@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Theme switch</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<!-- Mahdi Hosseinzadeh (mahozad) · https://github.com/mahozad/theme-switch/tree/248ff9d15ef98ecaeb59a51c81647f5322c37a56
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+ -->
+<style>:root {
+  --theme-switch-icon-color: #0ff;
+  --theme-switch-bg-color: #ff0;
+}
+
+[data-theme="dark"] {
+  --theme-switch-bg-color: blue;
+  background: #141620;
+}
+
+theme-switch {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--theme-switch-bg-color);
+  box-shadow: #0000002d 0 2px 4px;
+}
+</style><style>body{display:grid;place-items:center;min-height:100vh;margin:0}</style>
+<script>(function(localStorage){
+'use strict';
+
+/*
+* NOTE: Do not use this script as an ES6 module.
+*  ES6 modules are deferred and we don't want that because
+*  we want the user previous theme selection to be applied
+*  as soon as possible (before the page is rendered).
+* */
+
+/*
+* There are two types of modules mostly used in JavaScript.
+* One is created by Node.js and is used inside the Node environment
+* and has been available for a long time. It is called CommonJS.
+* Another is the standard native JavaScript modules introduced in ES6.
+*
+* The Node variant (CommonJS) uses `module.exports` (or simply `exports`) and
+* `require()` to export and import scripts, functions, variables, etc.
+* Browsers do not know about `exports` or `require` functions and throw error
+* because they are objects and functions created just in Node environment and set globally.
+* If you want to use this type of module in browsers, you should bundle the files
+* (merge all of them into a single JS file which eliminates the need for exports and require)
+* with tools like babel, webpack, rollup, etc.
+*
+* ES6 modules use `export` and `import` keywords for the same purpose.
+*
+* Example Node modules:
+*
+* my-calculator.js
+* const PI = 3.14;
+* function calculate() {}
+* modules.exports.calculate = calculate;
+* modules.exports.PI = PI;
+*
+* main.js
+* const calculator = require("my-calculator");
+* const perimeter = 2 * calculator.PI;
+* const result = calculator.calculate();
+*
+* Example ES6 modules:
+*
+* my-calculator.js
+* export const PI = 3.14;
+* export function calculate() {}
+*
+* main.js
+* import { calculate, PI } from "my-calculator.js";
+* const perimeter = 2 * PI;
+* const result = calculate();
+*
+* See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+* and https://stackoverflow.com/a/9901097/8583692
+* */
+
+/*
+* Minify the script either through command line with babel:
+* - babel main.js --source-maps --out-file result.min.js
+* or with babel-minify (also has an alias called minify) which is useful if
+* you don't already use babel (as a preset) or want to run minification standalone.
+* Note that it does not take into account babel.config.json settings.
+* - babel-minify (or minify) main.js --mangle --no-comments --out-file result.min.js`
+* Or automate it with IntelliJ file watcher
+* - babel
+*   + program: $ProjectFileDir$\node_modules\.bin\babel
+*   + arguments: $FilePathRelativeToProjectRoot$ --out-file $FileNameWithoutExtension$.min.js --source-maps
+*   Note that setting "sourceMaps": "true" in babel.config.json does not work because of
+*   this bug: https://github.com/babel/babel/issues/5261 ("sourceMaps": "inline" works, however)
+* - UglifyJS
+* - YUI compressor (seems to be deprecated and removed in newer versions of IntelliJ)
+*
+* Babel preset-env inserts a semicolon at the start of the minified file.
+* See why: https://stackoverflow.com/q/1873983/8583692
+* */
+
+// TODO: extract Jest configuration to a jest.config.js file
+// TODO: Add an attribute so the user can define key name stored in localstorage
+// TODO: Make the component customizable by adding custom attributes:
+//  See https://medium.com/technofunnel/creating-passing-data-to-html-custom-elements-using-attributes-bfd9aa759fd4
+
+// FIXME: If the switch is toggled too quickly, the switches in other open tabs may not update consistently.
+//  Steps to reproduce the bug:
+//  - Open two tabs
+//  - Set the theme of both tabs to "auto"
+//  - In one of the pages, click the switch three times in rapid succession so its new state is "auto" again
+//    The other tab should also show auto icon but it shows light icon.
+//  To resolve this, instead of listening for localstorage events, maybe we can pull the
+//  localstorage state for changes every 100 ms and update the switch if necessary.
+
+/*
+* NOTE: To avoid name collisions if another script declares variables or functions with the same name
+*  as ours (i.e. defining them in the global scope) and browsers complaining about identifiers
+*  being redeclared, we wrap all our code in a closure or IIFE (sort of creating a namespace for it).
+*  ES6 now supports block scope as well (simply wrapping the whole code in {}).
+*  I am now using the babel-plugin-iife-wrap plugin to wrap the whole result (minified)
+*  code in an IIFE.
+* For examples, see these libraries:
+*   - https://github.com/highlightjs/highlight.js/blob/main/src/highlight.js
+*   - https://github.com/jashkenas/underscore/blob/master/underscore.js
+* See
+*   - https://www.w3schools.com/js/js_scope.asp
+*   - https://github.com/jhnns/rewire/issues/136#issuecomment-380829197
+*   - https://stackoverflow.com/a/32750216/8583692
+*   - https://stackoverflow.com/q/8228281/8583692
+*   - https://stackoverflow.com/q/881515/8583692
+*   - https://stackoverflow.com/q/39388777/8583692
+*   - https://stackoverflow.com/a/47207686/8583692
+* We could also do something like these libraries:
+*   - https://github.com/juliangarnier/anime/blob/master/build.js
+*   - https://github.com/mrdoob/three.js/
+*   - https://github.com/moment/moment
+*   - https://github.com/floating-ui/floating-ui
+* */
+
+const ELEMENT_NAME = "theme-switch";
+const ICON_SIZE = 24 /* px */;
+const ICON_COLOR = "#000";
+const THEME_KEY = "theme";
+const THEME_AUTO = "auto";
+const THEME_DARK = "dark";
+const THEME_LIGHT = "light";
+const THEME_VALUES = [THEME_AUTO, THEME_DARK, THEME_LIGHT];
+const THEME_DEFAULT = THEME_LIGHT;
+const THEME_ATTRIBUTE = "data-theme";
+const COLOR_SCHEME_DARK = "(prefers-color-scheme: dark)";
+const CUSTOM_EVENT_NAME = "themeToggle";
+// circleRadius, raysOpacity, eclipseCenterX, letterOffset
+const ICON_INITIAL_STATE_FOR_AUTO = [10, 0, 33, 0];
+const ICON_INITIAL_STATE_FOR_DARK = [10, 0, 20, 1];
+const ICON_INITIAL_STATE_FOR_LIGHT = [5, 1, 33, 1];
+
+class ThemeSwitchElement extends HTMLElement {
+    shadowRoot;
+    static counter = 0; // See https://stackoverflow.com/a/43116254/8583692
+    identifier = ThemeSwitchElement.counter++;
+
+    constructor() {
+        super();
+        // See https://stackoverflow.com/q/2305654/8583692
+        this.shadowRoot = this.attachShadow({ mode: "open" });
+        this.shadowRoot.innerHTML = generateIcon(...getInitialStateForIcon());
+        // Add the click listener to the top-most parent (the custom element itself)
+        // so the padding etc. on the element be also clickable
+        this.shadowRoot.host.addEventListener("click", this.onClick);
+        // If another theme switch in page toggled, update my icon too
+        document.addEventListener(CUSTOM_EVENT_NAME, event => {
+            if (event.detail.originId !== this.identifier) {
+                this.adaptToTheme();
+            }
+        });
+        // If a theme switch in another page toggled, update my state too
+        // See https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event
+        window.addEventListener("storage", event => {
+            if (event.key === THEME_KEY) {
+                this.adaptToTheme();
+                updateTheme();
+            }
+        });
+        // Create some CSS to apply to the shadow DOM
+        // See https://css-tricks.com/styling-a-web-component/
+        const style = document.createElement("style");
+        style.textContent = generateStyle();
+        this.shadowRoot.append(style);
+    }
+
+    onClick() {
+        const oldTheme = getUserThemeSelection();
+        this.toggleTheme(oldTheme);
+        const newTheme = getUserThemeSelection();
+        const event = this.createEvent(oldTheme, newTheme);
+        this.dispatchEvent(event);
+    }
+
+    // See https://stackoverflow.com/a/53804106/8583692
+    createEvent(oldTheme, newTheme) {
+        return new CustomEvent(CUSTOM_EVENT_NAME, {
+            detail: {
+                originId: this.identifier,
+                oldState: oldTheme,
+                newState: newTheme
+            },
+            bubbles: true,
+            composed: true,
+            cancelable: false
+        });
+    }
+
+    // See https://stackoverflow.com/q/48316611
+    toggleTheme(currentTheme) {
+        if (currentTheme === THEME_AUTO) {
+            localStorage.setItem(THEME_KEY, THEME_LIGHT);
+            this.animateThemeButtonIconToLight();
+        } else if (currentTheme === THEME_DARK) {
+            localStorage.setItem(THEME_KEY, THEME_AUTO);
+            this.animateThemeButtonIconToAuto();
+        } else /* if (theme === THEME_LIGHT) */ {
+            localStorage.setItem(THEME_KEY, THEME_DARK);
+            this.animateThemeButtonIconToDark();
+        }
+        updateTheme();
+    }
+
+    adaptToTheme() {
+        const theme = getUserThemeSelection();
+        if (theme === THEME_AUTO) {
+            this.animateThemeButtonIconToAuto();
+        } else if (theme === THEME_DARK) {
+            this.animateThemeButtonIconToDark();
+        } else /* if (theme === THEME_LIGHT) */ {
+            this.animateThemeButtonIconToLight();
+        }
+    }
+
+    animateThemeButtonIconToLight() {
+        this.shadowRoot.getElementById("letter-anim-hide").beginElement();
+        this.shadowRoot.getElementById("core-anim-shrink").beginElement();
+        this.shadowRoot.getElementById("rays-anim-rotate").beginElement();
+        this.shadowRoot.getElementById("rays-anim-show").beginElement();
+    }
+
+    animateThemeButtonIconToAuto() {
+        this.shadowRoot.getElementById("eclipse-anim-go").beginElement();
+        this.shadowRoot.getElementById("letter-anim-show").beginElement();
+    }
+
+    animateThemeButtonIconToDark() {
+        this.shadowRoot.getElementById("rays-anim-hide").beginElement();
+        this.shadowRoot.getElementById("core-anim-enlarge").beginElement();
+        this.shadowRoot.getElementById("eclipse-anim-come").beginElement();
+    }
+}
+
+function generateIcon(circleRadius, raysOpacity, eclipseCenterX, letterOffset) {
+    return ` <button id="theme-switch"> <svg viewBox="0 0 24 24" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"> <defs> <mask id="mask"> <rect width="100%" height="100%" fill="#fff"/> <circle id="eclipse" r="10" cx="${eclipseCenterX}" cy="6"> <animate id="eclipse-anim-come" fill="freeze" attributeName="cx" to="20" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animate id="eclipse-anim-go" fill="freeze" attributeName="cx" to="33" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> </circle> <g id="letter" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${letterOffset}"> <path pathLength="1" d="m 8,16.5 4,-9 4,9"/> <path pathLength="1" d="M 8,16.5 9,14.5 h 6"/> <animate id="letter-anim-show" fill="freeze" attributeName="stroke-dashoffset" to="0" dur="400ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines=".67,.27,.55,.9"/> <animate id="letter-anim-hide" fill="freeze" attributeName="stroke-dashoffset" to="1" dur="15ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> </g> </mask> </defs> <g id="visible-content" mask="url(#mask)"> <g id="rays" opacity="${raysOpacity}" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"> <animate id="rays-anim-hide" fill="freeze" attributeName="opacity" to="0" dur="100ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animate id="rays-anim-show" fill="freeze" attributeName="opacity" to="1" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animateTransform id="rays-anim-rotate" attributeName="transform" attributeType="XML" type="rotate" from="-25 12 12" to="0 12 12" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <path d="m12 1v3"/> <path d="m23 12h-3"/> <path d="m19.778 4.2218-2.121 2.1213"/> <path d="m19.778 19.778-2.121-2.121"/> <path d="m4.222 19.778 2.121-2.121"/> <path d="m4.222 4.222 2.121 2.121"/> <path d="m4 12h-3"/> <path d="m12 20v3"/> </g> <circle id="circle" r="${circleRadius}" cx="12" cy="12"> <animate id="core-anim-enlarge" fill="freeze" attributeName="r" to="10" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animate id="core-anim-shrink" fill="freeze" attributeName="r" to="5" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> </circle> </g> </svg> </button> `;
+}
+
+function generateStyle() {
+    return `:host{display:flex;width:var(--dummy-variable,${ICON_SIZE}px);aspect-ratio:1/1;cursor:pointer}:host([hidden]){display:none}button{padding:0;border:none;background:0 0;display:flex;cursor:pointer}#circle{fill:var(--theme-switch-icon-color,${ICON_COLOR})}#rays{stroke:var(--theme-switch-icon-color,${ICON_COLOR})}`;
+}
+
+updateTheme();
+window.customElements.define(ELEMENT_NAME, ThemeSwitchElement);
+window
+    .matchMedia(COLOR_SCHEME_DARK)
+    .addEventListener("change", updateTheme);
+
+function updateTheme() {
+    let theme = getUserThemeSelection();
+    if (theme === THEME_AUTO) theme = getSystemTheme();
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
+}
+
+function getUserThemeSelection() {
+    const userSelection = localStorage.getItem(THEME_KEY);
+    return THEME_VALUES.includes(userSelection) ? userSelection : THEME_DEFAULT;
+}
+
+function getSystemTheme() {
+    const isDark = window.matchMedia(COLOR_SCHEME_DARK).matches;
+    return isDark ? THEME_DARK : THEME_LIGHT;
+}
+
+function getInitialStateForIcon() {
+    const theme = getUserThemeSelection();
+    if (theme === THEME_AUTO) {
+        return ICON_INITIAL_STATE_FOR_AUTO;
+    } else if (theme === THEME_DARK) {
+        return ICON_INITIAL_STATE_FOR_DARK;
+    } else /* if (theme === THEME_LIGHT) */ {
+        return ICON_INITIAL_STATE_FOR_LIGHT;
+    }
+}
+
+// Export for tests run by npm (no longer needed; kept for future reference)
+// See https://stackoverflow.com/q/63752210/8583692
+// and https://stackoverflow.com/a/54680602/8583692
+// and https://stackoverflow.com/q/43042889/8583692
+// and https://stackoverflow.com/a/1984728/8583692
+// if (typeof module !== "undefined") {
+//     module.exports = {
+//         updateTheme,
+//         toggleTheme,
+//         getSystemTheme,
+//         getInitialStateForIcon,
+//         animateThemeButtonIconToAuto,
+//         animateThemeButtonIconToDark,
+//         animateThemeButtonIconToLight
+//     };
+// }
+
+})({
+    values: new Map(),
+    getItem(key) { return this.values.get(key) ?? null; },
+    setItem(key, value) { this.values.set(key, String(value)); }
+  });</script></head><body><theme-switch></theme-switch><script>document.querySelector('theme-switch').shadowRoot.querySelector('button')
+  .setAttribute('aria-label', navigator.language.startsWith('zh') ? '切换主题' : 'Switch theme');</script></body></html>

@@ -66,7 +66,7 @@ export function filterWebsites(sites, { query = '', category = '', filter = '全
 }
 
 function previewAction(site) {
-  return `<div class="site-row-actions"><button type="button" data-web-preview="${escape(site.id)}" aria-label="预览网站 ${escape(websiteTitle(site))}" title="${t('预览网站')}">↗</button></div>`;
+  return `<div class="site-row-actions"><button type="button" data-web-preview="${escape(site.id)}" aria-label="${escape(t('预览网站') + ' · ' + websiteTitle(site))}">${t('预览网站')}</button></div>`;
 }
 
 export function canPreviewPublicWebsite(source, currentUrl) {
@@ -102,12 +102,12 @@ export function renderWebsiteCards(sites, { screenshot, actions = () => '' } = {
     return `<article class="website-card"><div class="favorite-surface"><a href="${url}" target="_blank" rel="noopener noreferrer">${preview}</a>${actions(site)}</div>
       <div><h3><a href="${url}" target="_blank" rel="noopener noreferrer">${escape(title)}</a></h3>
       <p>${escape(display.finds || display.description)}</p><span>${escape(catalogLabel(site.category,currentLocale()))}</span>
-      <button data-web-preview="${escape(site.id)}" type="button">${t('预览网站 ↗')}</button></div></article>`;
+      <button data-web-preview="${escape(site.id)}" type="button">${t('预览网站')}</button></div></article>`;
   }).join('')}</div>`;
 }
 
 export function renderWebsiteLayoutSwitch(layout) {
-  return `<div class="view-switch"><button type="button" data-layout="list" aria-pressed="${layout === 'list'}">${t('☷ 列表')}</button><button type="button" data-layout="deck" aria-pressed="${layout === 'deck'}">${t('▱ 卡片')}</button></div>`;
+  return `<div class="view-switch"><button type="button" data-layout="list" aria-pressed="${layout === 'list'}">${t('列表')}</button><button type="button" data-layout="deck" aria-pressed="${layout === 'deck'}">${t('卡片')}</button></div>`;
 }
 
 export function renderWebsiteInspector(site, { actions = () => '', canFrame = () => false } = {}) {

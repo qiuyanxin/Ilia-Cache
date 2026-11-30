@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:">
+<title>AiImageGeneration</title><style>html,body,main{margin:0;width:100%;height:100%}main{display:grid;align-content:center;overflow:hidden}</style></head>
+<body><main></main><script type="application/json" id="source-notices">{"implementation":"LeiBox component package","designAuthor":null,"designReference":null,"license":"Retain source notices and design-reference attribution; no blanket license is assigned by the catalog.","package":"https://leibox.pantoria.cn/ai/packages/ai-generating/vanilla.json","notice":"Complete source files from this project's existing framework package. Preserve included notices and reference attribution.","includedNotices":[]}</script><script>(()=>{var D=new Map;function k(h,o,$={}){let E={...$},w=!1,a=1,c=h.ownerDocument,s=c.defaultView,m=c.createElement("div");m.dataset.motionSurface="",m.style.cssText="display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;",h.appendChild(m);let M=m.attachShadow({mode:"open"}),W=c.createElement("style");W.textContent=":host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}"+o.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g,"$1.motion-body").replace(/:root\b/g,".motion-body").replace(/100(?:s|d|l)?vh/g,"var(--motion-height)").replace(/position\s*:\s*fixed/g,"position:absolute");let u=c.createElement("div");u.className="motion-frame";let O=c.createElement("div");O.className="motion-body",O.innerHTML=o.markup,u.appendChild(O),M.append(W,u);let F=new Set,T=new Set,I=!1,L=new Set,S=new Set,q=new Set,A=[];for(let e of o.css.matchAll(/@font-face\s*\{([^}]+)\}/g)){let t=e[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim(),n=e[1].match(/src:\s*(url\([^)]*\))/)?.[1];if(!t||!n)continue;let r=`${t}:${n}`,d=D.get(r);if(!d){let l=new FontFace(t,n,{weight:"100 900"});c.fonts.add(l),l.load().catch(()=>{}),d={face:l,users:0},D.set(r,d)}d.users++,A.push(()=>{let l=D.get(r);l&&--l.users===0&&(c.fonts.delete(l.face),D.delete(r))})}let G=[],g=[],b=(e,t,n,r)=>{e.addEventListener(t,n,r),g.push({target:e,type:t,listener:n,options:r})},z=e=>{if(w)return 0;if(c.hidden||I&&v())return T.add(e),0;let t=s.requestAnimationFrame(n=>{F.delete(t),I=!0,w||e(n)});return F.add(t),t},B=e=>{s.cancelAnimationFrame(e),F.delete(e)},y=(e,t)=>{let n=s.setTimeout(()=>{L.delete(n),w||e()},t);return L.add(n),n},f=(e,t)=>{let n=s.setInterval(()=>{w||e()},t);return S.add(n),n},j=e=>{s.clearTimeout(e),L.delete(e)},i=e=>{s.clearInterval(e),S.delete(e)},p=e=>e==="body"||e==="html"?O:M.querySelector(e),x=new Proxy(c,{get(e,t){if(t==="body"||t==="documentElement")return O;if(t==="activeElement")return M.activeElement;if(t==="getElementById")return r=>M.getElementById(r);if(t==="querySelector")return p;if(t==="querySelectorAll")return r=>M.querySelectorAll(r);if(t==="addEventListener")return(r,d,l)=>{r==="DOMContentLoaded"?G.push(d):b(c,r,d,l)};if(t==="removeEventListener")return c.removeEventListener.bind(c);let n=Reflect.get(e,t,e);return typeof n=="function"?n.bind(e):n}}),v=()=>E.reducedMotion??s.matchMedia("(prefers-reduced-motion: reduce)").matches,C=()=>{if(!c.hidden&&!v()){let e=[...T];T.clear(),e.forEach(z)}};b(c,"visibilitychange",C);let R=e=>{let t=s.matchMedia(e);return new Proxy(t,{get(n,r){if(r==="matches"&&e.includes("prefers-reduced-motion"))return v();if(r==="addEventListener")return(l,Q)=>b(t,l,Q);let d=Reflect.get(n,r,n);return typeof d=="function"?d.bind(n):d}})},H=new Proxy(s,{get(e,t){if(t==="document")return x;if(t==="innerWidth")return u.offsetWidth;if(t==="innerHeight")return o.height;if(t==="requestAnimationFrame")return z;if(t==="cancelAnimationFrame")return B;if(t==="setTimeout")return y;if(t==="clearTimeout")return j;if(t==="setInterval")return f;if(t==="clearInterval")return i;if(t==="matchMedia")return R;if(t==="addEventListener")return(r,d,l)=>b(s,r,d,l);let n=Reflect.get(e,t,e);return typeof n=="function"?n.bind(e):n}}),P=()=>{let e=m.clientWidth||o.width;a=o.responsive?1:Math.min(1,e/o.width);let t=E.height??o.height;m.style.setProperty("--motion-height",`${t}px`),u.style.width=`${o.responsive?e:Math.max(o.width,e)}px`,u.style.height=o.responsive?"auto":`${t}px`,u.style.minHeight=o.responsive?`${t}px`:"0",u.style.transform=`scale(${a})`,O.style.minHeight=`${t}px`,m.style.height=o.responsive?"auto":`${t*a}px`,m.dataset.reducedMotion=String(v())},N=new s.ResizeObserver(P);N.observe(m),P();let J=class extends s.ResizeObserver{constructor(e){super(e),q.add(this)}},K=class extends s.IntersectionObserver{constructor(e,t){super(e,t),q.add(this)}},Z={element:m,root:M,update(e){w||(E={...E,...e},P(),C())},destroy(){w||(w=!0,F.forEach(e=>s.cancelAnimationFrame(e)),L.forEach(e=>s.clearTimeout(e)),S.forEach(e=>s.clearInterval(e)),N.disconnect(),q.forEach(e=>e.disconnect()),g.forEach(({target:e,type:t,listener:n,options:r})=>e.removeEventListener(t,n,r)),A.reverse().forEach(e=>e()),M.querySelectorAll("dialog[open]").forEach(e=>e.close()),m.remove(),F.clear(),T.clear(),L.clear(),S.clear())}};return{...Z,controller:Z,body:O,frame:u,document:x,window:H,on:b,reduced:v,requestAnimationFrame:z,cancelAnimationFrame:B,setTimeout:y,clearTimeout:j,setInterval:f,clearInterval:i,ResizeObserver:J,IntersectionObserver:K,matchMedia:R,addCleanup(e){A.push(e)},ready(){G.splice(0).forEach(e=>{let t=new Event("DOMContentLoaded");typeof e=="function"?e.call(x,t):e.handleEvent(t)})},point(e){let t=u.getBoundingClientRect();return{x:(e.clientX-t.x)/a,y:(e.clientY-t.y)/a}},rect(e){let t=e.getBoundingClientRect(),n=u.getBoundingClientRect();return{x:(t.x-n.x)/a,y:(t.y-n.y)/a,left:(t.left-n.left)/a,top:(t.top-n.top)/a,right:(t.right-n.left)/a,bottom:(t.bottom-n.top)/a,width:t.width/a,height:t.height/a}}}}function X(h,o={}){let $=k(h,{markup:`
+    <div class="container">
+        <div class="title">AI is designing the poster</div>
+        <div class="card" id="interactive-card">
+            <div class="grid" id="dot-grid"></div>
+        </div>
+    </div>
+
+    
+`,css:`
+        :root {
+            --bg-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --surface-01: #f4f4f5;
+            
+            --dot-base: #e4e4e7; 
+            --dot-active-rgb: 152, 152, 152; 
+            --dot-base-rgb: 228, 228, 231;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .title {
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 400;
+            padding-left: 4px;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title::after {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background-color: var(--text-secondary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite opacity;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .card {
+            width: 420px;
+            height: 420px;
+            background-color: var(--surface-01);
+            border-radius: 24px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(20, 18px);
+            grid-template-rows: repeat(20, 18px);
+            place-items: center; 
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: var(--dot-base);
+            border-radius: 50%;
+            will-change: transform, background-color;
+            backface-visibility: hidden;
+            transform: translateZ(0) scale(0.333);
+        }
+    `,width:520,height:560,responsive:!1},o),{document:E,window:w,requestAnimationFrame:a,cancelAnimationFrame:c,setTimeout:s,clearTimeout:m,setInterval:M,clearInterval:W,ResizeObserver:u,IntersectionObserver:O,matchMedia:F}=$;return E.addEventListener("DOMContentLoaded",()=>{let T=E.getElementById("dot-grid"),I=20,L=20,S=[],q=110,A=.333,G=.65,g=[228,228,231],b=[152,152,152];for(let y=0;y<L*I;y++){let f=E.createElement("div");f.className="dot",T.appendChild(f),S.push({el:f,x:(y%I-I/2)*18,y:(Math.floor(y/I)-L/2)*18})}let z=[{rx:90,ry:70,sx:.7,sy:1.1,px:0,py:0,pulseSpeed:0},{rx:70,ry:95,sx:-1.2,sy:.8,px:2,py:1.5,pulseSpeed:.35}],B=y=>{let f=y*.0012,j=z.map(i=>{let p=i.pulseSpeed>0?(Math.sin(f*i.pulseSpeed)+1)/2:1;return{x:Math.sin(f*i.sx+i.px)*i.rx,y:Math.cos(f*i.sy+i.py)*i.ry,weight:p}});S.forEach(i=>{let p=0;if(j.forEach(x=>{let v=x.x-i.x,C=x.y-i.y,R=Math.sqrt(v*v+C*C);if(R<q){let H=1-R/q;H=Math.pow(H,1.4)*x.weight,p+=H}}),p=Math.min(1,p),p>.01){let x=A+(G-A)*p,v=Math.round(g[0]+(b[0]-g[0])*p),C=Math.round(g[1]+(b[1]-g[1])*p),R=Math.round(g[2]+(b[2]-g[2])*p);i.el.style.transform=`translateZ(0) scale(${x})`,i.el.style.backgroundColor=`rgb(${v}, ${C}, ${R})`}else i.el.style.transform=`translateZ(0) scale(${A})`,i.el.style.backgroundColor="var(--dot-base)"}),a(B)};a(B)}),$.ready(),$.controller}function Y(h,o={}){return X(h,o)}var U=Y(document.querySelector("main")),V=()=>{let h=U.root?.querySelector(".motion-frame"),o=h?.offsetWidth?h.getBoundingClientRect().width/h.offsetWidth:1;U.update?.({height:Math.round(innerHeight/(o||1))})};V();new ResizeObserver(V).observe(document.documentElement);})();
+</script></body></html>

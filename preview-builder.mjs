@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const dependencies = new Set([
   'react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client',
-  'motion', 'motion/react', 'lucide-react', 'clsx', 'tailwind-merge', 'class-variance-authority',
+  '@paper-design/shaders-react', 'motion', 'motion/react', 'lucide-react', 'clsx', 'tailwind-merge', 'class-variance-authority',
 ]);
 const loaders = { html: 'text', js: 'jsx', mjs: 'jsx', cjs: 'jsx', jsx: 'jsx', ts: 'ts', tsx: 'tsx', css: 'css', json: 'json' };
 const workDir = fileURLToPath(new URL('.', import.meta.url));

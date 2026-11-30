@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Pixel room focus switch</title>
+  <link rel="stylesheet" href="https://leibox.pantoria.cn/assets/motion/817d3f276b603d0822de769c.css" crossorigin="anonymous" integrity="sha384-MT9QiH08C765a90tS1zNQwNOe0egnXYlzna8CUC3xWHs934Dh+rPY6XKGq4548Ac">
+</head>
+<body>
+  <!-- The published LeiBox renderer stays on its original host. Design reference by Lattice Node. -->
+  <div class="stage"><focus-switch></focus-switch></div>
+  <script src="https://leibox.pantoria.cn/assets/motion/692843d67fe8e7840bbbe004.js" crossorigin="anonymous" integrity="sha384-ITbuTO4JFmqEesgxUNl56vq1ohXGjPOhuwi0jzIsX7FeMLcURmO8oC/BCMI6Weyy"></script>
+  <script>
+    const control = document.querySelector('focus-switch');
+    const button = control.querySelector('[role="switch"]');
+    const status = control.querySelector('[aria-live]');
+    if (button && status) {
+      button.setAttribute('aria-label', 'Focus mode');
+      const stages = new Map([
+        ['可以打扰', 'Available'], ['进入专注', 'Entering focus mode'], ['专注', 'Focusing'],
+        ['结束专注', 'Leaving focus mode'], ['休息', 'Taking a break'],
+      ]);
+      function translateStatus() {
+        const message = stages.get(status.textContent);
+        if (message) status.textContent = message;
+      }
+      translateStatus();
+      new MutationObserver(translateStatus).observe(status, { childList: true, characterData: true, subtree: true });
+    } else {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Retry focus switch preview';
+      retry.addEventListener('click', () => location.reload());
+      control.replaceWith(retry);
+    }
+  </script>
+</body>
+</html>

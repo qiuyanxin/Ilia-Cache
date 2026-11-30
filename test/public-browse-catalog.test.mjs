@@ -33,8 +33,8 @@ test('公开页面来自种子，保留具体出处与参考文案性质', async
   const { pages } = buildPublicBrowseCatalog(seed, summaries);
   assert.equal(pages.length, 331);
   assert.equal(pages.find(row => row.id === 'page-dashboard-open-tabler').sourcePageUrl, 'https://github.com/tabler/tabler');
-  assert.equal(pages.filter(row => row.promptKind === 'original').length, 3);
-  assert.equal(pages.filter(row => row.promptKind === 'implementation-task').length, 277);
+  assert.equal(pages.filter(row => row.promptKind === 'original').length, 0);
+  assert.equal(pages.filter(row => row.promptKind === 'implementation-task').length, 280);
   const carousel = pages.find(row => row.id === 'page-ms-outfit-carousel');
   assert.equal(carousel.title, 'Outfit Carousel');
   assert.equal(carousel.sourcePageUrl, 'https://motionsites.ai/?prompt=outfit-carousel');

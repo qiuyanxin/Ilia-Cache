@@ -1,0 +1,6 @@
+# Preserve upstream formatting in verbatim source files and generated previews.
+public/page-sources/*.txt whitespace=-blank-at-eol
+public/component-public-previews/catalog/*.html whitespace=-blank-at-eol
+scripts/preview-fixtures/designbookmark-html/sources/*.html -text -whitespace
+scripts/preview-fixtures/designbookmark-html/assets/* -text -whitespace
+public/component-public-previews/designbookmark/*.html -text -whitespace

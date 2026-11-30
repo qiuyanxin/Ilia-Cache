@@ -26,7 +26,7 @@ Apri l’[area di lavoro locale](http://127.0.0.1:4317/). Al primo avvio Ilia im
 | Raccogliere riferimenti per un progetto | Seleziona **Aggiungi al progetto** sulla scheda di un componente o di un riferimento e scegli il progetto. Registra l’utilizzo dopo aver integrato e verificato il componente nel progetto. |
 | Trovare materiali di design | Sfoglia **Pagine**, **Caratteri** e **Riferimenti visivi → Stili di design**. In **Area di lavoro → Raccolta** puoi organizzare i file caricati e le bacheche pubbliche di Pinterest. |
 
-Nella barra laterale, apri **Impostazioni → Lingua** per scegliere il cinese semplificato, l’inglese o l’italiano. La pagina si ricarica e il browser ricorda la scelta. Puoi cercare in tutte e tre le lingue sia nell’area di lavoro locale sia tramite MCP online. I campi del catalogo senza traduzione mostrano il testo originale. Prompt, autori e link alle fonti vengono visualizzati come registrati.
+Nella barra laterale, apri **Impostazioni → Lingua** per scegliere il cinese semplificato o l’inglese. La pagina si ricarica e il browser ricorda la scelta. Entrambe le lingue sono disponibili anche nel sito online. I campi del catalogo senza traduzione mostrano il testo originale. Prompt, autori e link alle fonti vengono visualizzati come registrati.
 
 ## Trovare componenti con un agente
 
@@ -62,4 +62,4 @@ Usa design, codice e materiali di terzi secondo le rispettive condizioni. Consul
 
 Dopo aver installato le dipendenze dell’app, esegui `npm run verify` per controllare la sintassi ed eseguire i test. Quando segnali un problema o proponi una modifica, indica la pagina, i passaggi per riprodurlo e il risultato atteso. La [guida alla contribuzione](./CONTRIBUTING.it.md) descrive i punti d’ingresso del codice. La [guida per gli agenti](./AGENTS.it.md) spiega come usare un agente per lavorare sul repository o sulla raccolta.
 
-Consulta anche le [note di design](./DESIGN.it.md).
+Per i caratteri, la spaziatura, le animazioni e la navigazione da tastiera, consulta le [note di design](./DESIGN.it.md).

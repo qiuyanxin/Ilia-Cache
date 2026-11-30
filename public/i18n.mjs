@@ -1,12 +1,11 @@
 import zh from './messages-zh.mjs';
 import en from './messages-en.mjs';
-import it from './messages-it.mjs';
 
-const messages = { 'zh-CN': zh, en, it };
+const messages = { 'zh-CN': zh, en };
 // Current UI callers can still pass a Chinese label while migrating to message IDs.
 const legacyKeys = new Map(Object.entries(zh).map(([key, label]) => [label, key]));
 
-export const locales = { 'zh-CN': '简体中文', en: 'English', it: 'Italiano' };
+export const locales = { 'zh-CN': '简体中文', en: 'English' };
 const storageKey = 'ilia-workspace-locale';
 
 export function resolveWorkspaceLocale(requested, saved) {
@@ -23,6 +22,11 @@ export function translate(locale, key, values = {}) {
   const text = id ? dictionary[id] ?? zh[id] : String(key ?? '');
   return text.replace(/\{(\w+)\}/g, (placeholder, name) =>
     Object.hasOwn(values, name) ? String(values[name]) : placeholder);
+}
+
+// Server renderers pass their request locale. Browser renderers inherit the document language.
+export function translator(locale = currentLocale()) {
+  return (key, values) => translate(locale === 'zh' ? 'zh-CN' : locale, key, values);
 }
 
 export function t(key, values) {

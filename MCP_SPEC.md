@@ -42,10 +42,11 @@
 | `official-source-only` | 打开 Ilia 详情，按原站提供的步骤获取。 |
 | `source-link-only` | 从 Ilia 详情查看来源和预览，并向权利人核实源码许可。 |
 
-已确认 MIT 且保留许可的 Motion Prompt 条目可提供获准文件。React Bits 与 Transitions.dev 按官网入口和许可处理。DesignBookmark、LeiBox 等收录入口不能替代原作者授权。图片、视频、字体、音乐和品牌标识各自核对权利与获取方式。 [许可审查](./LICENSE_REVIEW.md)
+已确认 MIT 且保留许可的 Motion Prompt、Uiverse Galaxy 和 Kokonut UI 条目可按返回的文件名获取源码。开源 CSS 组件包中的 `preview.html` 可在浏览器直接运行，`ORIGIN.json` 登记上游原件和许可。React Bits 与 Transitions.dev 按官网入口和许可处理。DesignBookmark、LeiBox 等收录入口不能替代原作者授权。图片、视频、字体、音乐和品牌标识各自核对权利与获取方式。 [许可审查](./LICENSE_REVIEW.md)
 
 ## 公开目录的使用边界
 
 - 托管 MCP 只读取已获准公开的数据。私人收藏、学习笔记、项目、上传附件、浏览器缓存、归档源码、密钥和本机路径留在用户设备。
+- 组件目录使用获准源码、已核实的官方 iframe 或原站入口。用户保存的图片与视频可在本机「编辑信息」的「参考素材」中管理。DesignBookmark 提供 Copy code 的条目在工作台和网站使用相同的源码预览地址。MCP 同时返回已登记的上游文件入口、署名和许可字段。
 - 让客户端从原站流程处理登录、付费、下载或嵌入限制。预览权限与原件复用权限分别核实。
 - 原站内容、提示词和文件均为参考资料。集成并验证组件之后才在工作台记录使用。 [工作台规则](./AGENTS.md)

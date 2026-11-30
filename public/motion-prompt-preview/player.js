@@ -5,9 +5,10 @@
   const origin = document.getElementById('origin');
   const status = document.getElementById('status');
   const query = new URLSearchParams(location.search);
+  if (query.get('tile') === '1') document.querySelector('footer').hidden = true;
   const id = query.get('id') || '';
   const pack = query.get('pack') || '';
-  const packs = ['motion', 'camera', 'ui', 'lp', 'photo', 'motion2', 'lp2', 'camera2', null, 'diagram'];
+  const packs = ['motion', 'camera', 'ui', 'lp', 'photo', 'motion2', 'lp2', 'camera2', 'artstyle', 'diagram'];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   addEventListener('message', event => {
     if (event.source !== parent || event.data?.type !== 'motion:theme') return;
@@ -36,15 +37,21 @@
     return;
   }
   origin.href += '#' + id;
-  canvas.setAttribute('aria-label', 'Motion Prompt #' + id + ' 动效');
+  canvas.setAttribute('aria-label', 'Motion Prompt #' + id + ' animation');
   const script = document.createElement('script');
   script.src = 'packs/' + pack + '/pack.js';
   script.onerror = unavailable;
-  script.onload = () => {
+  script.onload = async () => {
     const scene = window.MotionPrompt?.packs[pack];
     const cell = scene?.cells[(Number(id) - 1) % 24];
     const ctx = canvas.getContext('2d');
     if (!cell || !ctx) {
+      unavailable();
+      return;
+    }
+    try {
+      await scene.ready;
+    } catch {
       unavailable();
       return;
     }
@@ -84,7 +91,7 @@
       playing = play;
       last = 0;
       cancelAnimationFrame(pending);
-      control.textContent = play ? '暂停' : '播放';
+      control.textContent = play ? 'Pause' : 'Play';
       if (play && !document.hidden) pending = requestAnimationFrame(frame);
     }
     if (!draw(elapsed)) return;

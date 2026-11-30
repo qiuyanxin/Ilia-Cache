@@ -1,10 +1,8 @@
+import { motionPreviewForRecord } from './motion-prompt-preview/index.mjs';
 import { t } from './i18n.mjs';
-import { referenceMedia } from './component-workspace.mjs';
-import { renderDetailMediaStage } from './component-detail-preview.mjs';
-import { cardImage, cardPlaceholder, soundThumbnail } from './component-card.mjs';
-import { isMotionPromptRecord, motionPreviewForRecord } from './motion-prompt-preview/index.mjs';
-import { isBundledComponentPreview, officialPreviewForRecord } from './official-component-previews.mjs';
-import { componentReferencePoster } from './component-reference-posters.mjs';
+import { isVerifiedComponentFrame } from './component-iframe-verified.mjs';
+import { cardPlaceholder, documentPreviewThumbnail, soundThumbnail } from './component-card.mjs';
+import { displayedComponentPreview, isBundledComponentPreview, originalDemoUrl } from './official-component-previews.mjs';
 import { hasOriginalMotionBundle } from './component-taxonomy.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
@@ -24,82 +22,31 @@ function staticPreview(markup) {
   return `<div class="component-static-preview">${markup}</div>`;
 }
 
-function renderLegacyComponentMedia(previews, title, detail) {
-  const markup = previews?.map(preview => referenceMedia(preview, title, { card: !detail, savedImage: true })).join('');
-  if (!markup || !detail) return markup || '';
-  return previews[0].kind === 'video' ? renderDetailMediaStage(markup, previews[0])
-    : staticPreview(markup);
-}
-
-function catalogThumbnail(record) {
-  const preview = record.catalogPreview;
-  if (preview.kind === 'html') {
-    if (preview.poster) return cardImage(preview.poster, record.name, preview.ratio);
-    return record.componentCategory === '音效' ? soundThumbnail(t('打开官方音效播放器')) : cardPlaceholder('interaction');
-  }
-  return referenceMedia(preview, record.name, { card: true }) ||
-    cardPlaceholder(record.componentCategory === '音效' ? 'sound' : 'source');
-}
-
-function knownComponentThumbnail(record, motionAssetPrefix) {
-  const { name, referencePreview, preview, soundRecipe, previewVideo, previewPoster,
-    thumbnailFrame, localPoster, builtin, builtinNative } = record;
+export function componentMedia(record, { motionAssetPrefix, detail = false, workbench = false } = {}) {
+  if (record.soundRecipe) return soundThumbnail(t('点击试听'));
   if (hasOriginalMotionBundle(record)) {
-    return `<span data-card-original-motion="${escape(record.id)}"><span class="component-code-card" role="status">正在加载动效…</span></span>`;
+    return `<span data-card-original-motion="${escape(record.id)}"><span class="component-code-card" role="status">${t('正在加载动效…')}</span></span>`;
   }
-  const reference = referenceMedia(referencePreview, name, { card: true });
-  if (reference) return reference;
-  if (preview?.kind === 'html') return cardPlaceholder('interaction');
-  const official = soundRecipe ? null : officialPreviewForRecord(record);
-  if (official?.kind === 'image') return referenceMedia(official, name, { card: true });
-  if (official?.kind === 'html') return cardPlaceholder('interaction');
-  const motion = motionPreviewForRecord(record, { assetPrefix: motionAssetPrefix });
-  if (motion) return cardImage(motion.poster, name, motion.ratio);
-  if (isMotionPromptRecord(record)) return cardPlaceholder();
-  if (soundRecipe) return soundThumbnail(t('点击试听'));
-  const video = previewVideo && referenceMedia({ kind: 'video', url: previewVideo, poster: previewPoster }, name, { card: true });
-  if (video) return video;
-  if (thumbnailFrame) {
-    return iframeThumbnail(name, thumbnailFrame, componentFramePermissions(thumbnailFrame));
-  }
-  if (localPoster) return cardImage(localPoster, name);
-  if (builtin || builtinNative) return iframeThumbnail(name, '/motion/' + (builtin || builtinNative) + '.html');
-  if (record.componentCategory === '音效') return cardPlaceholder('sound');
-  return '';
-}
 
-export function componentMedia(record, { motionAssetPrefix, legacyPreviews, detail = false, workbench = false, fallbackMedia } = {}) {
-  if (record.catalogPreview && !hasOriginalMotionBundle(record)) {
-    const markup = catalogThumbnail(record);
-    return detail ? staticPreview(markup) : markup;
+  const approved = displayedComponentPreview(record, { assetPrefix: motionAssetPrefix });
+  const motion = motionPreviewForRecord(record, { assetPrefix: motionAssetPrefix });
+  const native = workbench && (record.thumbnailFrame || ((record.builtin || record.builtinNative) &&
+    '/motion/' + (record.builtin || record.builtinNative) + '.html'));
+  let thumbnail;
+  if (!detail && motion) {
+    thumbnail = iframeThumbnail(record.name, motion.url + '&tile=1', 'allow-scripts', workbench);
+  } else if (!detail && isBundledComponentPreview(approved?.url)) {
+    thumbnail = iframeThumbnail(record.name, approved.url, 'allow-scripts', workbench);
+  } else if (!detail && approved?.kind === 'html' && isVerifiedComponentFrame(approved.url)) {
+    thumbnail = documentPreviewThumbnail(approved.url, iframeThumbnail(record.name, approved.url, 'allow-scripts allow-same-origin', workbench));
+  } else if (workbench && !detail && !approved && native) {
+    thumbnail = iframeThumbnail(record.name, native, componentFramePermissions(native), true);
+  } else if (record.componentCategory === '音效') {
+    thumbnail = cardPlaceholder('sound');
+  } else {
+    const link = originalDemoUrl(record, { workbench });
+    thumbnail = cardPlaceholder(approved?.kind === 'html' || record.preview?.kind === 'html' || native ? 'interaction' : link ? 'demo' : 'unavailable');
   }
-  const animation = workbench && !detail && motionPromptThumbnail(record);
-  if (animation) {
-    return `<iframe class="motion-prompt-thumb" tabindex="-1" title="${escape(record.name)}" sandbox="allow-scripts" data-src="${animation}" loading="lazy"></iframe>`;
-  }
-  const poster = componentReferencePoster(record.id);
-  if (workbench && !detail && !record.referencePreview && !record.preview && !hasOriginalMotionBundle(record)) {
-    const approved = officialPreviewForRecord(record);
-    if (isBundledComponentPreview(approved?.url)) return iframeThumbnail(record.name, approved.url, 'allow-scripts', true);
-    if (record.previewVideo) {
-      const poster = record.previewPoster ? ` poster="${escape(record.previewPoster)}"` : '';
-      return `<video class="component-video" muted loop playsinline preload="none"${poster} data-src="${escape(record.previewVideo)}" aria-label="${escape(record.name)} 动态预览"></video>`;
-    }
-    if (record.thumbnailFrame) {
-      return iframeThumbnail(record.name, record.thumbnailFrame, componentFramePermissions(record.thumbnailFrame), true);
-    }
-    if (record.localPoster) return cardImage(record.localPoster, record.name);
-    if (record.builtin || record.builtinNative) {
-      return iframeThumbnail(record.name, '/motion/' + (record.builtin || record.builtinNative) + '.html', 'allow-scripts', true);
-    }
-    if (!poster && !record.soundRecipe && fallbackMedia) return fallbackMedia(record).replace(/<\/?a\b[^>]*>/g, '');
-  }
-  const known = knownComponentThumbnail(record, motionAssetPrefix);
-  if (!known) {
-    const legacy = renderLegacyComponentMedia(legacyPreviews?.(record), record.name, detail);
-    if (legacy) return legacy;
-  }
-  const thumbnail = known || (poster && cardImage(poster.url, `${record.name} · ${poster.label}`)) || cardPlaceholder();
   return detail ? staticPreview(thumbnail) : thumbnail;
 }
 
@@ -392,10 +339,7 @@ export function connectCollectionPreviews(root, loadOriginalMotion) {
   refreshDeferredWorkbenchMedia(root);
 }
 
-function motionPromptThumbnail(resource){
-  const match=/^motion-prompt-(\d{3})$/.exec(resource.id);
-  return match ? `/motion-prompt/thumbnail.html#${match[1]}` : '';
-}
+
 export { componentLoadRank } from './component-browse.mjs';
 
 let motionPreviewListenerBound = false;

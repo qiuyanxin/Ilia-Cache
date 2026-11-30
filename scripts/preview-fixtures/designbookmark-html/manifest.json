@@ -1,0 +1,273 @@
+{
+  "author": "DesignBookmark",
+  "instructionsUrl": "https://designbookmark.com/motion",
+  "termsUrl": "https://designbookmark.com/terms",
+  "components": {
+    "bottom-bar": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-bottom-bar.txt",
+      "sha256": "a600440dc4579856fd0f68cf508a5793816136392917e3ecd0615f025774617c"
+    },
+    "checkbox-list": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-checkbox-list.txt",
+      "sha256": "09a7e572821091328e28b3add4b451727ba0e27d66e4d2b6f6fa5a415c393b9d"
+    },
+    "command-palette": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-command-palette.txt",
+      "sha256": "a168f15f427e00ba4c0329817ad33f3e6f2d0b2f3acbc1fb6349abb7bc659af4"
+    },
+    "cookie-bite": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-cookie-bite.txt",
+      "sha256": "c8d3403dacab3474337fefcc419239b3590f4c91428bea06050dd3a90ff44055"
+    },
+    "copy-button": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-copy-button.txt",
+      "sha256": "ce19ef9477e7b24c4625de407613ebfb4b41c697bfd5b44731ad302b7b597649"
+    },
+    "dynamic-menu": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-dynamic-menu.txt",
+      "sha256": "dd0367ceba26da15f89eed69796536aaf40376a61394b6a2c1594a82dad6e6eb"
+    },
+    "expand-card": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-expand-card.txt",
+      "sha256": "7ae0ab62fb0461c5345eee7dd9e8fc060c77641205cd9e6d316b11b1ca006714"
+    },
+    "fan-cards": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-fan-cards.txt",
+      "sha256": "bf3e9316b90a85787f1b65874e5127e90c0d9f4fad1879957f646bfe8065008d"
+    },
+    "file-drop": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-file-drop.txt",
+      "sha256": "e5cad472f53e7c053d3d586f82498d04cf1d410c381a086a0e377a9e3c050bbb"
+    },
+    "focus-mode": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-focus-mode.txt",
+      "sha256": "00996952e483074608bc3e9a3cc8ef3110c850a2664755fcdfaa8c2388a33fbd"
+    },
+    "ghost-suggestion": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-ghost-suggestion.txt",
+      "sha256": "8862e6ad3a7c2389ecf419a863470e1641dda66e4d8a148c2c6f2a1fb45fa8c3"
+    },
+    "glass-lens": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-glass-lens.txt",
+      "sha256": "0754192133c435723a6883687840816f3cdd49627b42b56cbc4b0b217cdbab41"
+    },
+    "goo-menu": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-goo-menu.txt",
+      "sha256": "9aef496b334c0d981488056b58430b270bfbc7ab60d28a92d98766e0b69f6629"
+    },
+    "goo-morph": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-goo-morph.txt",
+      "sha256": "e9acc8ca5245cdb2baf4bd33ac9be491c3bb0bcc3398b4e22231668722168023"
+    },
+    "goo-thinking": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-goo-thinking.txt",
+      "sha256": "212427b2c16caa9245e2274fef52a79f3b0ce3db8588aeb795bbdebd241aad2e"
+    },
+    "hold-button": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-hold-button.txt",
+      "sha256": "ee963d3fb34e03b983ff8cf5da3bdf3d578e9e94e7799dde5261361cc4b29210"
+    },
+    "invite-people": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-invite-people.txt",
+      "sha256": "2f04d27af8d718b5c3f1d9a8f811b27eb1c08c6065ed53cfaefa8c86c4ffcc26"
+    },
+    "jelly-slider": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-jelly-slider.txt",
+      "sha256": "75d630aa6f6cedad725e79ff30243832aa369692f92e7a3366e5b5d06c3a3f48"
+    },
+    "letter-limit": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-letter-limit.txt",
+      "sha256": "806c5b79b942cc42f3e3f1d019e9f84bbeb5557f2af4062cc45be40c17f7fdc3"
+    },
+    "like-burst": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-like-burst.txt",
+      "sha256": "c3a8712428bdd8d0caf37c074f2f659161f744a25f818f30063ee8104dec21c5"
+    },
+    "loading-success": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-loading-success.txt",
+      "sha256": "a7984b6e0c87dcd46b3169989de7063ca65d795c818017f4ea7837b4bcb4e4ff"
+    },
+    "magnetic-button": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-magnetic-button.txt",
+      "sha256": "a14a3554aff55629ae0adb5bf2bff5971b81ddd1c710219daba58ce5ce8ce07d"
+    },
+    "mention-picker": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-mention-picker.txt",
+      "sha256": "8adbe8a74308d71a4655ce4822b00920b81c2403476136afcd77d85fc68fe748"
+    },
+    "morph-island": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-morph-island.txt",
+      "sha256": "352bc71a3dd1321b7a5b173bf994961ec4dbecb2182f7a1dca3409264a5e4459"
+    },
+    "morph-tooltip": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-morph-tooltip.txt",
+      "sha256": "04830340b112e1dbb4bd1817abb42a6dea16e32781919e220927386242831805"
+    },
+    "number-stepper": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-number-stepper.txt",
+      "sha256": "37412f991895ec40b7ac3ead31b001797e0e1176e48454754b31775e30c48501"
+    },
+    "otp-code": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-otp-code.txt",
+      "sha256": "8e2e92ba764cffc96fca91b1387f4e8466b373ffb772ddda254f8e6fe0331af3"
+    },
+    "pagination-dots": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-pagination-dots.txt",
+      "sha256": "5e4f1aa7c6c1a0213fe9791cce9b3894e3fe5dfcdeffcb0ebee68f18b5d4be5c"
+    },
+    "parallax-ticket": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-parallax-ticket.txt",
+      "sha256": "ad9140b96f9648b34ec95c709d4083e080df16e425c7720e2094265d2174ff89"
+    },
+    "password-strength": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-password-strength.txt",
+      "sha256": "cb100fb20e6a54c427cc039b8f82a244b366166b9391153fa364ef529fc1bd5b"
+    },
+    "plan-switch": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-plan-switch.txt",
+      "sha256": "ae43bdfa5078461aff42ca9d5a4ea430d6d47319167b390170513fb244926575"
+    },
+    "profile-card": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-profile-card.txt",
+      "sha256": "9e5b446e991a887a24f2e62ad0f8dea2377b18bb95cceccf78b83dc4f561b390"
+    },
+    "prompt-box": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-prompt-box.txt",
+      "sha256": "f5a1fa637d4ef79aa2d09c85a3f16aad1f25c1a121afbf3201973e46a09e2806"
+    },
+    "pull-cord": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-pull-cord.txt",
+      "sha256": "0a2c0dd7712d127eb17ac234f229c219c1ed7f343511d9bb762cbe219b7c3210"
+    },
+    "pull-refresh": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-pull-refresh.txt",
+      "sha256": "b89f1b1e84949f371d4546edbbdd920da656e6cb65f60a278a527d0cc62bb71b"
+    },
+    "range-slider": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-range-slider.txt",
+      "sha256": "4131e470041363db04860cdd8abe98de79c2c9a7b1f651adef22f530efc94dce"
+    },
+    "read-along": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-read-along.txt",
+      "sha256": "703fa505de27429d80f07aafb86c8f51ccae29b0128708e5dfadb1829f5a4eff"
+    },
+    "roll-links": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-roll-links.txt",
+      "sha256": "a64267db55ae7b142e91163e812ba19b360ee1b8e494716101d53cd33d76ae6d"
+    },
+    "rubber-dock": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-rubber-dock.txt",
+      "sha256": "787886417ddcd4c34b9cf4a52bcf761fb92788f368c61cec7715a5563aa69eaf"
+    },
+    "scramble-text": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-scramble-text.txt",
+      "sha256": "0798f195478a7ec08afd7244d4b6909e37d119672c3c9f904b6927275980b51a"
+    },
+    "segmented-control": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-segmented-control.txt",
+      "sha256": "64f3aebcfc788f18c195cd41bdf0c45e432679fc7f38b56f00d58ee909be904a"
+    },
+    "sidebar-collapse": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-sidebar-collapse.txt",
+      "sha256": "37f2f30111aca91840c6a72c70ef4259b15e88ee446ab51ebcaf0eec293731fe"
+    },
+    "spring-dropdown": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-spring-dropdown.txt",
+      "sha256": "aa5290dd09f7b09d1a0dd596e53083786ed5383b2ac85f7ea0145f522a0fd66a"
+    },
+    "springy-input": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-springy-input.txt",
+      "sha256": "82815663c10c9107e921b435105d4feb016d05f5769bfa6b2d640ec8c4da50a8"
+    },
+    "star-rating": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-star-rating.txt",
+      "sha256": "2830c3b63835a9985ecbb9d5f26809e8692d7129334aa0f6e24a69a9417a2c6e"
+    },
+    "stat-card": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-stat-card.txt",
+      "sha256": "2ff35630af1b5108b882218decd3fd67f17152d7b438020586ef56acdc7f9363"
+    },
+    "step-progress": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-step-progress.txt",
+      "sha256": "1db6d134068c4a08ec8c460aaecd48fffebba435040b768b110568b516f59cc3"
+    },
+    "storage-meter": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-storage-meter.txt",
+      "sha256": "a3160ed9f2cdea86911b40c4d51372a6ba103d58dca01feeb86443f60587b9a0"
+    },
+    "streaming-reply": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-streaming-reply.txt",
+      "sha256": "2644e2755b85ddf6bc5c81da7e54188c8160c3dc1defec8603466b0578a2b2d4"
+    },
+    "swipe-deck": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-swipe-deck.txt",
+      "sha256": "afa167073f28efae70928a0fba34487ae9559e789beb8953176a74cabd71578f"
+    },
+    "tab-pill": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-tab-pill.txt",
+      "sha256": "01be2bde29713f626de972c321ed4091beabe515a0434ce94f22ecadb5a6f4fb"
+    },
+    "tag-input": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-tag-input.txt",
+      "sha256": "ffe474e6485a6a59e9746837081e5855bcd3de518aeb434c417950d8b6fc5888"
+    },
+    "toggle-switch": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-toggle-switch.txt",
+      "sha256": "bf8201a009dd9df76d63361376a8de6b650b099288acfcd85fea7e27bc53c238"
+    },
+    "weight-wave": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-weight-wave.txt",
+      "sha256": "b4aebc8ac1896e1d6b07d7c0dedb317f26c37a4af0dd743b1c5e49eb0b5485f9"
+    },
+    "word-roll": {
+      "copyUrl": "https://designbookmark.com/motion-src/code/db-word-roll.txt",
+      "sha256": "d4518df7e9e7a9eda00f8d52ca2d724d3fd4304d4e27c8fa6b1451eee21b3cef"
+    }
+  },
+  "assets": {
+    "GeistMono-OFL.txt": {
+      "url": "https://api.github.com/repos/google/fonts/contents/ofl/geistmono/OFL.txt?ref=5026800714d07231937d92eb4cceabf06e05d74e",
+      "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f"
+    },
+    "GeistMono.woff2": {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmhHkjko.woff2",
+      "sha256": "5f3d6ad60f29d6cb708414ec6887163d63bf197377ef5417d2483ff31ace6c3b"
+    },
+    "Inter-OFL.txt": {
+      "url": "https://api.github.com/repos/google/fonts/contents/ofl/inter/OFL.txt?ref=5026800714d07231937d92eb4cceabf06e05d74e",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    "Inter.woff2": {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "sha256": "c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4"
+    },
+    "hills-1.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-1.webp",
+      "sha256": "9f759ba99db9210ad743c9e42875e469d62ef264044909274cece0b5db7886fc"
+    },
+    "hills-3.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-3.webp",
+      "sha256": "18c19a352c7de51350b4ed7741fb347eba9a748e310491edc45750cb3c6c8c61"
+    },
+    "hills-5.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-5.webp",
+      "sha256": "f70a4436cca2bdc1c78233dc05144734cd2bad831fcbdf7b79e34dad90e1cb0b"
+    },
+    "hills-6.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-6.webp",
+      "sha256": "6725323c0db6bd99fbb70320c74c06b89102abd9ec9113409d8bc89992c9e9fd"
+    },
+    "hills-7.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-7.webp",
+      "sha256": "5da3342911bab8dd8544af21139ba254baecd38bb1ffe6dfbc0d5e3a024935f9"
+    },
+    "hills-8.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-8.webp",
+      "sha256": "fcac3cdf79fa2b2dee25b16c69c2bb0599e3bff5b88d485104d2e490ee034386"
+    },
+    "hills-9.webp": {
+      "url": "https://designbookmark.com/motion-src/shared/img/hills-9.webp",
+      "sha256": "f17c5d2c64ded74f1e0f430d7a6a2025eb66ccd14c41c2e7110083eba9ef84b0"
+    }
+  }
+}

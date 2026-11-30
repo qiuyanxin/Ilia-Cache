@@ -203,7 +203,7 @@ MotionPrompt.pack('diagram', function () {
     if (s > 0.01) {
       k.save(); k.translate(cx, cy); k.scale(s, s);
       k.fillStyle = C.blue; rr(k, -50, -22, 100, 44, 22); k.fill();
-      txt(k, 'テーマ', 0, 1, `700 19px ${FONT}`, '#FFFFFF', 'center', 'middle');
+      txt(k, 'Topic', 0, 1, `700 19px ${FONT}`, '#FFFFFF', 'center', 'middle');
       k.restore();
     }
     k.globalAlpha = 1;
@@ -311,7 +311,7 @@ MotionPrompt.pack('diagram', function () {
     if (hs > 0.01) {
       k.save(); k.translate(hx, y); k.scale(hs, hs);
       k.fillStyle = C.blue; rr(k, -38, -28, 92, 56, 12); k.fill();
-      txt(k, '結果', 8, 1, `700 20px ${FONT}`, '#FFFFFF', 'center', 'middle');
+      txt(k, 'Result', 8, 1, `700 20px ${FONT}`, '#FFFFFF', 'center', 'middle');
       k.restore();
     }
     // big bones: root on the spine at bx, tip up-left / down-left
@@ -594,7 +594,7 @@ MotionPrompt.pack('diagram', function () {
     if (pc > 0) {
       const v = Math.round(30 * pc);
       txt(k, `${v}%`, 164, 112, `800 46px ${FONT}`, C.blue, 'right', 'middle');
-      txt(k, '10人中3人', 164, 148, `600 16px ${FONT}`, C.sub, 'right', 'middle');
+      txt(k, '3 in 10', 164, 148, `600 16px ${FONT}`, C.sub, 'right', 'middle');
     }
     seg(k, xs - 22, foot + 6, xs + (n - 1) * sp + 18, foot + 6, C.g3, 2);
     k.restore();
@@ -695,7 +695,7 @@ MotionPrompt.pack('diagram', function () {
       k.beginPath(); k.moveTo(xa, y); k.lineTo(tip, y); k.stroke();
       if (pl > 0.97) arrowTo(k, xb + 6, y, 1, 0, 11, C.mark);
     }
-    const XS = [78, 166, 254, 342, 430], LB = ['4月', '6月', '8月', '10月', '12月'];
+    const XS = [78, 166, 254, 342, 430], LB = ['Apr', 'Jun', 'Aug', 'Oct', 'Dec'];
     XS.forEach((x, i) => {
       const t0 = 0.4 + 1.6 * tipT(i, XS, xa, xb);
       const pd = P(u, t0, t0 + 0.25); if (pd <= 0) return;
@@ -864,7 +864,7 @@ MotionPrompt.pack('diagram', function () {
   function swimlane(k, w, h, u) {
     bg(k, w, h);
     const f = fade(u), X0 = 22, X1 = 517, HW = 62, Y0 = 13, LH = 60, NL = 3;
-    const NAMES = ['顧客', '営業', '制作'];
+    const NAMES = ['Client', 'Sales', 'Studio'];
     // skeleton: lanes
     for (let i = 0; i < NL; i++) {
       const y = Y0 + i * LH;

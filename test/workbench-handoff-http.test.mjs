@@ -73,6 +73,11 @@ test('本机 Markdown 和浏览器素材候选使用工作台 API', { timeout: 2
   });
   await started;
 
+  const legacyPreview = await fetch(origin + '/api/designbookmark-preview/builtin-bottom-bar', { redirect: 'manual' });
+  assert.equal(legacyPreview.status, 302);
+  assert.equal(legacyPreview.headers.get('location'), '/component-public-previews/designbookmark/bottom-bar.html');
+  assert.equal((await fetch(origin + '/api/designbookmark-preview/builtin-stack-panel')).status, 404);
+
   const route = '/component-usage/';
   const guidePath = route + 'builtin-stack-panel.md?lang=en';
   const guide = await fetch(origin + guidePath);

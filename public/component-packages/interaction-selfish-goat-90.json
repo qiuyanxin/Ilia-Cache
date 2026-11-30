@@ -1,0 +1,17 @@
+{
+  "id": "interaction-selfish-goat-90",
+  "files": [
+    {
+      "name": "TanimMahbub_selfish-goat-90.html",
+      "content": "<button class=\"button\">Button</button>\n\n<style>\n/* From Uiverse.io by TanimMahbub  - Tags: simple, button, shadow, retro, click, click effect, box-shadow */\n.button {\n  /* typography */\n  font-size: 22px;\n  font-weight: 600;\n  font-family: monospace;\n  text-transform: uppercase;\n  letter-spacing: 1px;\n\n  /* ui */\n  border: none;\n  cursor: pointer;\n  display: inline-block;\n  padding: 12px 35px;\n  border-radius: 8px;\n  background: #f6781e;\n  color: #fff;\n  box-shadow: 0 0 0 3px #2f2e41, 0 6px 0 #2f2e41;\n  transition: all 0.1s ease, background 0.3s ease;\n}\n\n/* ux */\n.button:hover,\n.button:focus {\n  background: #df6108;\n}\n\n.button:active {\n  box-shadow: 0 0 0 3px #2f2e41, 0 4px 0 #2f2e41;\n  transform: translateY(2px);\n}\n\n</style>\n    "
+    },
+    {
+      "name": "LICENSE",
+      "content": "MIT License\n\nCopyright (c) 2023 Uiverse.io\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "name": "ORIGIN.json",
+      "content": "{\n  \"author\": \"TanimMahbub\",\n  \"sourcePageUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/TanimMahbub_selfish-goat-90.html\",\n  \"commit\": \"adbd2adde0a299a3956ea288fb444ec01891ca41\",\n  \"path\": \"Buttons/TanimMahbub_selfish-goat-90.html\",\n  \"license\": \"MIT\",\n  \"licenseUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/LICENSE\"\n}\n"
+    }
+  ]
+}

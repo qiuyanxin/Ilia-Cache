@@ -1,0 +1,23 @@
+{
+  "name": "ilia-catalog-preview-dependencies",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@fontsource-variable/nunito": "5.3.0",
+    "@georgedoescode/generative-utils": "1.0.0",
+    "@georgedoescode/vector2d": "1.0.1",
+    "@mui/material": "7.3.6",
+    "@radix-ui/react-switch": "1.2.6",
+    "animejs": "4.2.2",
+    "debounce": "1.2.1",
+    "gsap": "3.13.0",
+    "next-themes": "0.4.6",
+    "radix-ui": "1.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "svg.js": "2.7.1"
+  }
+}

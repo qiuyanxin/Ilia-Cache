@@ -1,9 +1,27 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<script>
+const root = document.documentElement;
+if (new URLSearchParams(location.search).has('tile')) root.dataset.preview = 'tile';
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.data?.type !== 'motion:theme') return;
+  const { theme } = event.data;
+  if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+});
+</script>
+<style>
+:root[data-preview="tile"], :root[data-preview="tile"] body { background: transparent; }
+[data-preview="tile"] body { overflow: hidden; }
+[data-preview="tile"] main { padding: 0; display: grid; place-items: center; }
+[data-preview="tile"] :is(.heading, #cover-status, .cover-actions) { display: none; }
+[data-preview="tile"] .experience { width: 100%; }
+[data-preview="tile"] .experience .package { width: min(40vw, 52svh, 130px); }
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>卡什盲盒 · 玻璃镭射卡包</title>
+<title>Kash Card Pack</title>
 <style>
 * { box-sizing: border-box; }
 :root { color: #252320; font-family: "PingFang SC", system-ui, sans-serif; background: #f7f3ec; }
@@ -585,43 +603,43 @@ addEventListener("DOMContentLoaded", () => {
   var cards = [
     {
       "id": "photo",
-      "name": "\u6444\u5F71\u5E08\u5C0F\u9E7F",
+      "name": "Photographer Kash",
       "number": "01",
       "url": kashPortrait
     },
     {
       "id": "paint",
-      "name": "\u753B\u5BB6\u5C0F\u9E7F",
+      "name": "Painter Kash",
       "number": "02",
       "url": kashPortrait
     },
     {
       "id": "code",
-      "name": "\u4EE3\u7801\u5C0F\u9E7F",
+      "name": "Coder Kash",
       "number": "03",
       "url": kashPortrait
     },
     {
       "id": "director",
-      "name": "\u5BFC\u6F14\u5C0F\u9E7F",
+      "name": "Director Kash",
       "number": "04",
       "url": kashPortrait
     },
     {
       "id": "ballet",
-      "name": "\u82AD\u857E\u5C0F\u9E7F",
+      "name": "Ballet Kash",
       "number": "05",
       "url": kashPortrait
     },
     {
       "id": "sleep",
-      "name": "\u84DD\u6761\u7EB9\u7761\u8863\u5C0F\u9E7F",
+      "name": "Sleepy Kash",
       "number": "06",
       "url": kashPortrait
     },
     {
       "id": "angel",
-      "name": "\u5929\u4F7F\u5C0F\u9E7F",
+      "name": "Angel Kash",
       "number": "07",
       "url": kashPortrait
     }
@@ -629,9 +647,9 @@ addEventListener("DOMContentLoaded", () => {
 
   // public/motion/kash-card-pack/builds/kash-series/r07/expressions.js
   var covers = [
-    { label: "\u7425\u73C0\u659C\u7EB9", url: kashPortrait + "#amber" },
-    { label: "\u661F\u70B9\u94F6\u84DD", url: kashPortrait + "#blue" },
-    { label: "\u8393\u7C89\u5706\u7EB9", url: kashPortrait + "#pink" }
+    { label: "Amber Stripes", url: kashPortrait + "#amber" },
+    { label: "Silver Blue Stars", url: kashPortrait + "#blue" },
+    { label: "Berry Pink Dots", url: kashPortrait + "#pink" }
   ];
 
   // public/springs.mjs
@@ -684,33 +702,33 @@ addEventListener("DOMContentLoaded", () => {
 
   // public/motion/kash-card-pack/builds/kash-series/r04/names.js
   var cardNames = {
-    photo: "\u5494\u5693",
-    paint: "\u6CE2\u70B9\u70B9",
-    code: "\u7801\u4E0A\u597D",
-    director: "\u5361\u4E00\u6761",
-    ballet: "\u8E2E\u8E2E",
-    sleep: "\u518D\u772F\u4E94\u5206",
-    angel: "\u5929\u964D\u5C0F\u95EA"
+    photo: "Snap",
+    paint: "Dot",
+    code: "Patch",
+    director: "Take One",
+    ballet: "Tiptoe",
+    sleep: "Five More",
+    angel: "Little Spark"
   };
 
   // public/motion/kash-card-pack/builds/kash-series/complete/kash-card.js
   var lines = {
-    photo: "\u522B\u52A8\uFF01\u521A\u624D\u90A3\u5F20\u6700\u597D\u770B\uFF01",
-    paint: "\u8FD9\u4E2A\u70B9\u662F\u6545\u610F\u753B\u6B6A\u7684\uFF5E",
-    code: "\u9A6C\u4E0A\u597D\u3002\u771F\u7684\uFF0C\u8FD9\u6B21\u4FDD\u5B58\u4E86\uFF01",
-    director: "\u5F88\u597D\uFF0C\u6211\u4EEC\u518D\u6765\u4E00\u6761\uFF01",
-    ballet: "\u5618\uFF0C\u811A\u5C16\u5148\u5230\uFF5E",
-    sleep: "\u7B49\u6211\u4E94\u5206\u949F\u3002\u4E0A\u4E2A\u4E94\u5206\u949F\u4E0D\u7B97\uFF5E",
-    angel: "\u53EE\u3002\u4ECA\u5929\u7684\u597D\u8FD0\u7838\u5230\u4F60\u5566\uFF01"
+    photo: "Hold still! That last shot was the best!",
+    paint: "I made that dot crooked on purpose.",
+    code: "Almost done. Really, I saved it this time!",
+    director: "Great. Let’s do one more take!",
+    ballet: "Shh. Toes first.",
+    sleep: "Give me five minutes. The last five don’t count.",
+    angel: "Ding! Here’s a little luck for today."
   };
   var messages = {
-    photo: ["\u4ECA\u5929\u6709\u6CA1\u6709\u4EC0\u4E48\u8BA9\u4F60\u591A\u770B\u4E86\u4E00\u773C\uFF1F", "\u5C31\u4ECE\u5B83\u5F00\u59CB\u5427\u3002"],
-    paint: ["\u5148\u753B\u4E00\u4E2A\u70B9\u3002", "\u753B\u6B6A\u4E86\u4E5F\u597D\uFF0C", "\u8BF4\u4E0D\u5B9A\u5B83\u60F3\u53D8\u6210\u522B\u7684\u4E1C\u897F\u3002"],
-    code: ["\u628A\u4F60\u8111\u5B50\u91CC\u90A3\u4E2A\u300C\u8981\u662F\u80FD\u2026\u2026\u300D", "\u5148\u505A\u51FA\u4E00\u70B9\u70B9\u3002", "\u80FD\u52A8\u4E00\u4E0B\u5C31\u5F88\u4E86\u4E0D\u8D77\uFF01"],
-    director: ["\u5982\u679C\u4ECA\u5929\u53EA\u62CD\u4E00\u4E2A\u955C\u5934\uFF0C", "\u4F60\u6700\u60F3\u8BA9\u522B\u4EBA\u770B\u89C1\u4EC0\u4E48\uFF1F"],
-    ballet: ["\u8BD5\u7740\u7ED9\u4F5C\u54C1\u7559\u4E00\u62CD\u7A7A\u767D\u3002", "\u4F60\u559C\u6B22\u7684\u90A3\u4E2A\u7EC6\u8282\uFF0C", "\u5C31\u6709\u65F6\u95F4\u88AB\u770B\u89C1\u4E86\u3002"],
-    sleep: ["\u4ECA\u5929\u53EA\u505A\u4E94\u5206\u949F\u4E5F\u884C\u3002", "\u6253\u5F00\u6587\u4EF6\uFF0C", "\u7ED9\u660E\u5929\u7684\u81EA\u5DF1\u7559\u4E2A\u5F00\u5934\uFF5E"],
-    angel: ["\u4ECA\u5929\u6211\u628A\u597D\u8FD0\u585E\u8FDB\u4F60\u53E3\u888B\u4E86\u3002", "\u53BB\u8BD5\u90A3\u4E2A\u4F60\u4E00\u76F4\u5077\u5077\u60F3\u505A\u7684\u70B9\u5B50\u5427\uFF01"]
+    photo: ["What made you look twice today? ", "Start there."],
+    paint: ["Draw a dot. ", "A crooked one is fine. ", "Maybe it wants to become something else."],
+    code: ["Take that “what if” idea ", "and make a tiny version. ", "Getting it to move is already a win!"],
+    director: ["If you could shoot only one scene today, ", "what would you want people to see?"],
+    ballet: ["Try leaving one beat of silence. ", "It gives your favorite detail ", "a moment to be seen."],
+    sleep: ["Five minutes is enough today. ", "Open the file ", "and leave yourself a start for tomorrow."],
+    angel: ["I tucked a little luck into your pocket today. ", "Go try the idea you’ve been saving!"]
   };
   var template = document.createElement("template");
   template.innerHTML = `
@@ -761,7 +779,7 @@ addEventListener("DOMContentLoaded", () => {
     }));
     function showBack(flipped) {
       card.setAttribute("aria-pressed", String(flipped));
-      card.setAttribute("aria-label", flipped ? name + "\uFF1A" + messages[sample.id].join("") + " \u70B9\u51FB\u7FFB\u56DE\u6B63\u9762" : name + "\uFF0C\u7FFB\u770B\u5361\u80CC");
+      card.setAttribute("aria-label", flipped ? name + ": " + messages[sample.id].join("") + " Flip to front" : name + ", flip to back");
       front.setAttribute("aria-hidden", String(flipped));
       back.setAttribute("aria-hidden", String(!flipped));
     }
@@ -1457,7 +1475,7 @@ addEventListener("DOMContentLoaded", () => {
     if (!muted) unlockSound();
     muteSound(muted);
     sound.setAttribute("aria-pressed", String(!muted));
-    sound.textContent = muted ? "\u58F0\u97F3\u5DF2\u5173" : "\u58F0\u97F3\u5DF2\u5F00";
+    sound.textContent = muted ? "Sound off" : "Sound on";
   });
   var tear = bindTear(wrapper2, canvas, {
     start() {
@@ -1605,8 +1623,8 @@ addEventListener("DOMContentLoaded", () => {
     packageSection.hidden = true;
     drawn.classList.remove("is-flying");
     drawn.inert = false;
-    const names = picks.map((card) => card.querySelector("strong").textContent).join("\u3001");
-    status.textContent = picks.includes(angel) ? "\u62BD\u5230\u9690\u85CF\u6B3E\uFF1A" + names : "\u672C\u6B21\u62BD\u5230\uFF1A" + names;
+    const names = picks.map((card) => card.querySelector("strong").textContent).join(", ");
+    status.textContent = picks.includes(angel) ? "Rare card found: " + names : "You drew: " + names;
     result.hidden = false;
     phase = "landed";
     if (focusWasOnPack) again.focus({ preventScroll: true });
@@ -1856,12 +1874,12 @@ SOFTWARE.
 <main>
   <header class="heading">
     <h1 lang="en">Cache</h1>
-    <p>抽一张主题小“卡”</p>
-    <button id="toggle-sound" type="button" aria-pressed="true">声音已开</button>
+    <p>Draw a themed card</p>
+    <button id="toggle-sound" type="button" aria-pressed="true">Sound on</button>
   </header>
   <div class="experience">
-    <section class="package" aria-label="卡包">
-      <button class="wrapper" type="button" aria-label="点击或横拖，撕开卡包封口">
+    <section class="package" aria-label="Card pack">
+      <button class="wrapper" type="button" aria-label="Click or drag sideways to tear open the pack">
         <span class="wrap-face wrap-front" aria-hidden="true">
           <span class="seam top tear-strip"></span>
           <span class="wrap-title" lang="en">Cache</span>
@@ -1870,19 +1888,19 @@ SOFTWARE.
           <span class="seam bottom"></span>
         </span>
       </button>
-      <p id="cover-status">点击或横拖封口</p>
+      <p id="cover-status">Click or drag to open</p>
       <div class="cover-actions">
-        <button id="next-cover" type="button">换个封面</button>
+        <button id="next-cover" type="button">Change cover</button>
       </div>
     </section>
-    <section class="samples" hidden aria-label="七张卡牌素材"></section>
+    <section class="samples" hidden aria-label="Seven collectible cards"></section>
     <canvas class="ribbon-canvas" aria-hidden="true"></canvas>
-    <section class="drawn" aria-label="本次抽到的卡片" hidden></section>
+    <section class="drawn" aria-label="Cards you drew" hidden></section>
   </div>
   <footer class="result" hidden>
     <p id="draw-status" class="visually-hidden" role="status"></p>
 
-    <button id="open-again" type="button">再拆一包</button>
+    <button id="open-again" type="button">Open another pack</button>
   </footer>
 </main>
 </body>

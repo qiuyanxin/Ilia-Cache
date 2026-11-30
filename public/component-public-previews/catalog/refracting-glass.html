@@ -1,0 +1,246 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>refracting-glass</title><style>html,body{margin:0;min-height:100%;font:16px system-ui}body{min-height:100svh;display:grid;place-content:center}body{background:repeating-linear-gradient(35deg,#ddd7f7 0 22px,#c8deef 22px 48px,#dbabd3 48px 73px)}button{font:inherit;padding:22px 48px;border:none;border-radius:30px;background:transparent}/* Liquid glass layers. All backdrop-filter values are set inline from
+   liquid-glass.ts; tune the look with the custom properties below.
+
+   --lg-s           size factor for shadow and edge widths (1 = 60px pill)
+   --lg-shadow      shadow colour            --lg-shadow-o   its opacity
+   --lg-caustic     caustic colour           --lg-caustic-o  its opacity
+   --lg-underlay    white veil over the glass (0..1)
+   --lg-tint        base colour of the glass
+   --lg-glint-exp / --lg-glint-sat   lit caps
+   --lg-rim-exp   / --lg-rim-sat     unlit edge
+   --lg-spec        additive edge reflection
+   --lg-dark        0 = over light, 1 = over dark backgrounds. Set it in
+                    one step: changing it on every frame repaints the glass
+                    on every frame, which flickers in Chromium on a real
+                    display. To animate the switch, crossfade two covers
+                    (addCover in liquid-glass.ts).
+
+   No isolation, filter, opacity, mask or will-change on the host or any of
+   its ancestors: each of those makes a backdrop root and the glass then
+   refracts only itself instead of the page. Same for overflow: hidden, which
+   cuts off the reflection overhang. */
+
+/* Zero specificity: any position or custom property the page sets on the
+   host wins. Everything that differs between the light and the dark tuning
+   is a mix by --lg-dark. */
+:where(.lg-host, .lg-cover) {
+  --lg-r: 30px;
+  --lg-dark: 0;
+  --lg-spec: calc(0.13 + 0.25 * var(--lg-dark));
+  --lg-glint-exp: calc(1.35 + 0.1 * var(--lg-dark));
+  --lg-glint-sat: calc(3.1 - 1.1 * var(--lg-dark));
+  --lg-rim-exp: calc(0.84 + 0.41 * var(--lg-dark));
+  --lg-rim-sat: calc(2.2 - 0.9 * var(--lg-dark));
+  /* A dark shadow only muddies the glass over dark content, and the veil
+     drops to a trace; the additive parts carry it there. */
+  --lg-underlay: calc(0.14 - 0.11 * var(--lg-dark));
+  --lg-shadow-o: calc(0.35 * (1 - var(--lg-dark)));
+  --lg-caustic-o: calc(0.7 * (1 - var(--lg-dark)));
+}
+
+:where(.lg-host) {
+  position: relative;
+}
+
+/* Veil and edge light, laid over the host by liquid-glass.ts. */
+.lg-cover {
+  pointer-events: none;
+}
+
+.lg-host[data-lg-dark] + .lg-cover {
+  --lg-dark: 1;
+}
+
+/* The shadow: a blurred copy of the outline, not the fill, and an element
+   instead of box-shadow so it sits BEHIND the glass and gets refracted. */
+.lg-host::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: calc(7px * var(--lg-s, 1)) solid var(--lg-shadow, oklch(0.24 0.05 236.8));
+  transform: translateY(calc(26px * var(--lg-s, 1))) scaleX(0.93);
+  filter: blur(calc(17px * var(--lg-s, 1)));
+  opacity: var(--lg-shadow-o, 0.35);
+}
+
+/* Content of the host sits above every glass layer. */
+.lg-host > :where(:not(.lg-layer, .lg-defs)) {
+  position: relative;
+  z-index: 2;
+}
+
+.lg-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* A near-invisible fill as page content right under the glass, positioned
+   by liquid-glass.ts; refresh() toggles its alpha between 1/255 and 2/255 so
+   Chromium sees a change under the glass and redraws it. Alpha, not opacity:
+   opacity 1 vs < 1 also toggles a stacking context. */
+.lg-tick {
+  pointer-events: none;
+  background: rgb(128 128 128 / 0.004);
+}
+
+.lg-tick[data-tick] {
+  background: rgb(128 128 128 / 0.008);
+}
+
+/* Must not be display: none, or Chromium does not resolve the filters. */
+.lg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* No border-radius, transform or will-change: the mask cuts the shape, and a
+   compositor layer here would become the backdrop of the layers above it. */
+.lg-reflect {
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* Light bundled under the lens. Blur outside, angular mask inside: filter
+   runs before mask, so the other way round the blur would be cut sharp. */
+.lg-caustic {
+  transform: translateY(calc(12px * var(--lg-s, 1))) scale(0.86);
+  filter: blur(calc(10px * var(--lg-s, 1)));
+}
+
+.lg-caustic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-sizing: border-box;
+  border: calc(9px * var(--lg-s, 1)) solid var(--lg-caustic, #fff);
+  opacity: var(--lg-caustic-o, 0.7);
+  mask-image:
+    radial-gradient(70% 120% at 78% 0%, rgb(0 0 0 / 0.58) 0%, rgb(0 0 0 / 0.42) 35%, rgb(0 0 0 / 0.18) 62%, transparent 85%),
+    radial-gradient(70% 120% at 22% 100%, rgb(0 0 0 / 0.58) 0%, rgb(0 0 0 / 0.42) 35%, rgb(0 0 0 / 0.18) 62%, transparent 85%),
+    linear-gradient(rgb(0 0 0 / 0.4) 0 0);
+  mask-composite: add, add;
+}
+
+/* The pane: the only layer that displaces. */
+.lg-pane {
+  transform: translateZ(0);
+  background-image: linear-gradient(var(--lg-tint, transparent), var(--lg-tint, transparent));
+}
+
+/* Edge layers: a ring that softens inwards, built from four side gradients
+   and four corner gradients (add), then cut by an angular gradient
+   (intersect) that picks which part of the edge this layer owns. */
+.lg-edge {
+  z-index: 1;
+  transform: translateZ(0);
+  --w: calc(var(--lg-rim-w, 0.7px) * var(--lg-s, 1));
+  --d: calc(var(--lg-rim-fade, 2px) * var(--lg-s, 1));
+  --r: var(--lg-r);
+  mask-image:
+    var(--lg-arc),
+    linear-gradient(to bottom, #000 var(--w), transparent var(--d)),
+    linear-gradient(to top, #000 var(--w), transparent var(--d)),
+    linear-gradient(to right, #000 var(--w), transparent var(--d)),
+    linear-gradient(to left, #000 var(--w), transparent var(--d)),
+    radial-gradient(circle var(--r) at 100% 100%, transparent calc(var(--r) - var(--d)), #000 calc(var(--r) - var(--w))),
+    radial-gradient(circle var(--r) at 0 100%, transparent calc(var(--r) - var(--d)), #000 calc(var(--r) - var(--w))),
+    radial-gradient(circle var(--r) at 100% 0, transparent calc(var(--r) - var(--d)), #000 calc(var(--r) - var(--w))),
+    radial-gradient(circle var(--r) at 0 0, transparent calc(var(--r) - var(--d)), #000 calc(var(--r) - var(--w)));
+  /* Sides cover only the straight runs and corners only their quarter, so
+     they meet at the tangent instead of overlapping into a kink. */
+  mask-size:
+    auto,
+    calc(100% - 2 * var(--r)) 100%,
+    calc(100% - 2 * var(--r)) 100%,
+    100% calc(100% - 2 * var(--r)),
+    100% calc(100% - 2 * var(--r)),
+    var(--r) var(--r), var(--r) var(--r), var(--r) var(--r), var(--r) var(--r);
+  mask-position:
+    0 0,
+    var(--r) 0,
+    var(--r) 100%,
+    0 var(--r),
+    100% var(--r),
+    0 0, 100% 0, 0 100%, 100% 100%;
+  mask-repeat: no-repeat;
+  /* Nine values for nine layers -- a shorter list repeats cyclically. */
+  mask-composite: intersect, add, add, add, add, add, add, add, add;
+}
+
+/* Once the size has settled the ring comes from one image (ringMask in
+   liquid-glass.ts): the tiles above meet at fractional pixels, where both
+   are antialiased and their coverage no longer adds up to one, which shows
+   as a hairline across the rim at every tile boundary. */
+.lg-edge[data-ring] {
+  mask-image: var(--lg-arc), var(--lg-ring);
+  mask-size: auto, 100% 100%;
+  mask-position: 0 0, 0 0;
+  mask-composite: intersect, add;
+}
+
+/* The fold: brightens and saturates the whole folding band, not just the
+   thin rim, so the folded image reads as the same material. */
+.lg-fold {
+  --lg-arc: linear-gradient(#000 0 0);
+  --w: 0px;
+  --d: calc(var(--lg-r) * var(--lg-fold-k, 0.39));
+}
+
+.lg-glint {
+  --lg-arc: var(--lg-arc-glint);
+}
+
+.lg-rim {
+  --lg-arc: var(--lg-arc-rim);
+}
+
+/* Additive reflection of the light source, so the edge survives on black.
+   No mix-blend-mode: it would turn the host into a backdrop root. */
+.lg-spec {
+  background: rgb(255 255 255 / var(--lg-spec, 0.13));
+  --lg-arc: var(--lg-arc-glint);
+}
+
+/* Above the finished glass (it lives in the cover), so the edge filters do
+   not see it. */
+.lg-underlay {
+  z-index: 1;
+  background-color: rgb(255 255 255 / var(--lg-underlay, 0.14));
+}
+
+/* Shortcut for a host that always sits over dark content. */
+.lg-host[data-lg-dark] {
+  --lg-dark: 1;
+}
+</style><body><button type="button">Glass</button><script>(()=>{var tt=["tl","tr","br","bl","top","right","bottom","left"],vt=["tl","tr","br","bl"],zt=["top","right","bottom","left"];var Kt=t=>Math.max(0,Math.min(255,Math.round(t))),pn=(()=>{let t=new Uint32Array(256);for(let e=0;e<256;e++){let n=e;for(let r=0;r<8;r++)n=n&1?3988292384^n>>>1:n>>>1;t[e]=n>>>0}return t})(),bn=t=>{let e=-1;for(let n=0;n<t.length;n++)e=pn[(e^t[n])&255]^e>>>8;return~e>>>0},te=(t,e)=>{let n=new Uint8Array(12+e.length),r=new DataView(n.buffer);r.setUint32(0,e.length);for(let s=0;s<4;s++)n[4+s]=t.charCodeAt(s);return n.set(e,8),r.setUint32(8+e.length,bn(n.subarray(4,8+e.length))),n};function ce(t,e,n,r){let s=t*n,a=new Uint8Array((s+1)*e);for(let y=0;y<e;y++)a.set(r.subarray(y*s,(y+1)*s),y*(s+1)+1);let i=a.length,m=Math.max(1,Math.ceil(i/65535)),d=new Uint8Array(2+m*5+i+4);d.set([120,1]);let l=2;for(let y=0;y<m;y++){let C=a.subarray(y*65535,Math.min(i,(y+1)*65535)),O=C.length;d.set([y===m-1?1:0,O&255,O>>>8,~O&255,~O>>>8&255],l),d.set(C,l+5),l+=5+O}let c=1,h=0;for(let y=0;y<i;y++)c=(c+a[y])%65521,h=(h+c)%65521;new DataView(d.buffer).setUint32(l,(h<<16|c)>>>0);let p=new Uint8Array(13),M=new DataView(p.buffer);M.setUint32(0,t),M.setUint32(4,e),p[8]=8,p[9]=n===1?0:4;let f="";for(let y of[new Uint8Array([137,80,78,71,13,10,26,10]),te("IHDR",p),te("IDAT",d),te("IEND",new Uint8Array(0))])for(let C=0;C<y.length;C++)f+=String.fromCharCode(y[C]);return"data:image/png;base64,"+btoa(f)}var Xt=(t,e,n)=>{let r=new Uint8Array(t*e);for(let s=0;s<e;s++)for(let a=0;a<t;a++)r[s*t+a]=Kt(n(a,s));return ce(t,e,1,r)},ve=(t,e,n)=>{let r=new Uint8Array(t*e*2);for(let s=0;s<e;s++)for(let a=0;a<t;a++)r[(s*t+a)*2]=255,r[(s*t+a)*2+1]=Kt(n(a,s)*255);return ce(t,e,2,r)},_e=(t,e)=>t?Xt(1,128,(n,r)=>e((r+.5)/128)):Xt(128,1,n=>e((n+.5)/128)),Ie=(t,e)=>Math.max(2,Math.min(Math.floor(e/2),Math.ceil(t))),Wt=t=>({tl:[t,t],tr:[0,t],br:[0,0],bl:[t,0]}),ft=(t,e,n,r)=>{let s=t==="top"||t==="left";return _e(t==="top"||t==="bottom",a=>r(1-(s?a:1-a)*e/n))},Mn=(t,e)=>{let[n,r]=Wt(1)[t];return Xt(32,32,(s,a)=>e(Math.min(1,Math.hypot((s+.5)/32-n,(a+.5)/32-r))))},ke=(t,e,n,r,s)=>{let[a,i]=Wt(1)[t],m=r(0),d=r(s);return Xt(32,32,(l,c)=>{let h=Math.min(1,Math.hypot((l+.5)/32-a,(c+.5)/32-i)),p=Math.max(0,Math.min(255,e(h)))/255,M=((n==="x"?l:c)+.5)/32,f=Math.max(0,Math.min(255,m+(d-m)*M))/255;return(.5+p*(f-.5))*255})},ht=t=>({tl:t("tl"),tr:t("tr"),br:t("br"),bl:t("bl")});function Tt(t,e,n,r,s,a=0,i=0){r=Math.max(.01,Math.min(r,e/2,n/2));let m=Math.max(.01,e-2*r),d=Math.max(.01,n-2*r),l=Math.max(.01,Math.min(s,Math.min(e,n)/2)),c=(h,p,M,f)=>({x:h+a,y:p+i,w:Math.max(.01,M),h:Math.max(.01,f)});switch(t){case"tl":return c(0,0,r,r);case"tr":return c(e-r,0,r,r);case"br":return c(e-r,n-r,r,r);case"bl":return c(0,n-r,r,r);case"top":return c(r,0,m,l);case"bottom":return c(r,n-l,m,l);case"left":return c(0,r,l,d);case"right":return c(e-l,r,l,d)}}var oe=.39,xn=.5,Te=.3,yn=5,Rn=5,se=1.1,En=1.5,ae=.2,Vt=1+ae,Ne=oe*se,dt=t=>{let e=1-(1-t)/se,n=Math.max(0,Math.min(1,(e-(1-oe))/oe)),r=Math.max(0,Math.min(1,(e-(1-Te))/Te)),s=(xn*n*n*(3-2*n)+yn*Math.pow(r,Rn))*se;if(t<=1e-6||s<=0)return 0;let a=t*En,i=s/a;return a*i/Math.pow(1+i**4,.25)},Ht=(()=>{let t=1e-6;for(let e=1;e<=1e3;e++)t=Math.max(t,dt(e/1e3)/(e/1e3));return t})(),le=(()=>{let t=1e-6;for(let e=0;e<=1e3;e++)t=Math.max(t,dt(e/1e3));return t})(),Be={k1:2,k2:-1,k3:-1,k4:1},Oe="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.5";function me(t,e,n,r){let s=new Uint8Array(t*e*2);for(let a=0;a<t*e;a++)s[2*a]=Kt(n[a]),s[2*a+1]=Kt(127.5+r[a]/2);return ce(t,e,2,s)}var Ue="1 0 0 0 0  0 0 0 2 -1  0 0 0 0 0  0 0 0 0 1",Ge=(t,e,n)=>{let r=Math.max(.01,Math.min(t.slice.r,e/2,n/2)),s=Math.max(0,Math.min(1,(e/2-r)/r));return ae*s*le/(Ht*Vt)},ue=(t,e,n)=>2*t.gain*Math.max(.01,Math.min(t.slice.r,e/2,n/2)),$n=null;function De(t,e){let n=Math.max(.01,Math.min(e,t/2)),r=Ie(n,t),s=l=>{let c=l==="left"||l==="top"?-1:1;return ft(l,r,n,h=>128-c*(dt(h)/(Ht*Vt))*127.5)},a=l=>(l>1e-4?dt(l)/l/(Ht*Vt):0)*255,i=Wt(n),m=l=>c=>{let h=i[c][l==="x"?0:1];return ke(c,a,l,p=>(.5+.5*(h-p)/n)*255,n)},d=l=>c=>128+l*dt(c)*127.5/le;return{slice:{r:n,reach:r,img:{top:s("top"),right:s("right"),bottom:s("bottom"),left:s("left")}},prod:{x:ht(m("x")),y:ht(m("y"))},tilt:{r:n,reach:r,img:{...ht(l=>Mn(l,d(l==="tl"||l==="bl"?1:-1))),top:ft("top",r,n,d(1)),bottom:ft("bottom",r,n,d(1)),left:ft("left",r,n,d(1)),right:ft("right",r,n,d(-1))}},tiltRamp:$n??=_e(!1,l=>255*(1-l)),gain:Ht*Vt}}var ee=[.2,.6];function An(t,e,n,r,s,a=s){let i=Math.max(.01,Math.min(t.slice.r,e/2,n/2)),m=ue(t,e,n),d=Math.max(0,Math.min(1,(e/2-i)/i)),l=e-2*i,c=Math.max(1,Math.round(r.w*a)),h=Math.max(1,Math.round(r.h*s)),p=new Float32Array(c*h),M=new Float32Array(c*h);for(let f=0;f<h;f++){let y=r.y+(f+.5)/h*r.h;for(let C=0;C<c;C++){let O=r.x+(C+.5)/c*r.w,U=O-Math.max(i,Math.min(e-i,O)),j=y-Math.max(i,Math.min(n-i,y)),k=Math.hypot(U,j);if(k<1e-6)continue;let Z=dt(Math.min(1,k/i))*i;if(Z===0)continue;let w=l>1e-6?Math.max(-1,Math.min(1,1-2*(O-i)/l)):Math.sign(e/2-O),B=Math.min(1,Math.max(0,(Z/(i*le)-ee[0])/(ee[1]-ee[0])));p[f*c+C]=-Z*U/k+ae*d*w*Z*B*B*(3-2*B),M[f*c+C]=-Z*j/k}}return{xs:p,ys:M,tw:c,th:h,S:m}}function Ve(t,e,n,r,s,a=s){let{xs:i,ys:m,tw:d,th:l,S:c}=An(t,e,n,r,s,a),h=p=>Float32Array.from(p,M=>255*(M/c+.5));return{xy:me(d,l,h(i),h(m))}}var Sn=96,wn=14,vn=32;function He(t,e,n){let r=Math.max(1,Math.min(t,e)),s=Math.min(1,Math.max(.5,Sn/r)),a=Math.min(s,Math.max(s/4,wn/Math.max(1,n))),i=Math.min(.5,Math.max(.25,vn/r));return t>=e?{x:a,y:s,refl:i}:{x:s,y:a,refl:i}}var qt=1.5,Ce=((1-qt)/(1+qt))**2,Pe=1/qt,Tn=2.6,Ke=2.6,Xe=160,Cn=2,ne=1.3,Pn=.3,Fn=.35,Ln=.22,_n=1,In=1.4,qe=(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],Fe=t=>{let e=Math.hypot(t[0],t[1],t[2])||1;return[t[0]/e,t[1]/e,t[2]/e]},kn=(t,e,n)=>{let r=-qe(t,e),s=1-n*n*(1-r*r);if(s<0)return null;let a=n*r-Math.sqrt(s);return[n*t[0]+a*e[0],n*t[1]+a*e[1],n*t[2]+a*e[2]]},Nn=t=>{let e=Math.min(1,Math.max(0,t));return e*e*e*(e*(e*6-15)+10)},re=24,ie=28,Dt=t=>1-Math.pow(1-t/ie,1.7),ze=(t,e,n)=>t.scale/t.slice.r*Math.max(.01,Math.min(t.slice.r,e/2,n/2)),jt=(t,e)=>{let n=Math.min(Ke*t,Xe),r=s=>Math.max(0,Math.floor(Math.min(n,s)));return[r(e[0]),r(e[1]),r(e[2]),r(e[3])]};function We(t,e,n,r,s,a){let i=Math.max(1,Math.round(t)),m=Math.max(1,Math.round(e)),d=Math.max(i,m),l=Math.min(i,m),c=Math.max(.01,Math.min(n,i/2,m/2)),h=Math.min(Ke*l,Xe),p=jt(l,a);if(Math.max(...p)<2)return null;let[M,f,y,C]=p.map(b=>Math.max(0,Math.min(1,b/h))),O=Math.min(Math.max(13*r,l*.22),l*.45),U=Math.max(1,1.8*r),j=Math.min(O*Cn,l/2-1),k=Math.min(j,U+l*Ln),Z=Tn*d,w=Math.tan(ne),B=b=>{let A=Math.min(1,Math.max(0,b/j));return ne>1e-4?Math.atan(A*w)/ne:A},Y=b=>h/c*B(c*(1-b)),rt=Math.max(.15,1-k/c-.05),ot=b=>Y(b)/Math.max(b,rt),J=1e-6;for(let b=0;b<=1e3;b++)J=Math.max(J,ot(b/1e3));let Ft=(b,A,G,N,X)=>{let D=Math.min(1,X/O),q=1-D,V=D>=1?0:q/Math.max(.025,Math.sqrt(1-q*q)),z=Fe([G*V,N*V,1]),L=Fe([i/2-b,m/2-A,Z]),x=Math.min(1,Math.max(0,qe(z,L))),R=Ce+(1-Ce)*Math.pow(1-x,5),H=1,P=kn([-L[0],-L[1],-L[2]],z,1/qt);P&&(H=Math.min(1,Math.max(0,(Math.hypot(P[0],P[1])-Pe*.94)/(Pe*.12))));let v=X<=U?0:k>U?Fn*(1-Nn((X-U)/(k-U))):0;return Math.min(1,Math.max(Pn,R+(1-R)*H)*s*v)},Q=Math.max(2,Math.floor(l/2)),Zt={top:{gx:0,gy:-1,at:b=>[i/2,b]},bottom:{gx:0,gy:1,at:b=>[i/2,m-b]},left:{gx:-1,gy:0,at:b=>[b,m/2]},right:{gx:1,gy:0,at:b=>[i-b,m/2]}},ct=b=>{let A=Zt[b],G=b==="bottom"||b==="right",N=b==="top"||b==="bottom";return ve(N?1:128,N?128:1,(X,D)=>{let q=((N?D:X)+.5)/128,V=G?1-q:q,[z,L]=A.at(V*Q);return Ft(z,L,A.gx,A.gy,V*Q)})},bt={tl:{a0:Math.PI,cx:c,cy:c,ecx:c,ecy:c},tr:{a0:-Math.PI/2,cx:0,cy:c,ecx:i-c,ecy:c},br:{a0:0,cx:0,cy:0,ecx:i-c,ecy:m-c},bl:{a0:Math.PI/2,cx:c,cy:0,ecx:c,ecy:m-c}},Mt=b=>{let A=bt[b],G=[];for(let X=0;X<re;X++){let D=A.a0+X/(re-1)*(Math.PI/2),q=Math.cos(D),V=Math.sin(D),z=[];for(let L=0;L<=ie;L++){let x=Dt(L)*c;z.push(Ft(A.ecx+q*x,A.ecy+V*x,q,V,c-x))}G.push(z)}let N=Math.max(8,Math.min(128,Math.ceil(c*2)));return ve(N,N,(X,D)=>{let q=(X+.5)/N*c-A.cx,V=(D+.5)/N*c-A.cy,z=Math.hypot(q,V);if(z>=c)return 0;let L=Math.atan2(V,q)-A.a0;L=(L%(2*Math.PI)+2*Math.PI)%(2*Math.PI),L>Math.PI/2&&(L=L>Math.PI+Math.PI/4?0:Math.PI/2);let x=G[Math.round(L/(Math.PI/2)*(re-1))],R=z/c,H=0;for(;H<ie-1&&Dt(H+1)<R;)H++;let P=Dt(H),v=Dt(H+1),it=v>P?Math.min(1,Math.max(0,(R-P)/(v-P))):0;return x[H]+(x[H+1]-x[H])*it})},at=Ie(c,l),xt={top:M,right:f,bottom:y,left:C},st=b=>{let A=b==="top"||b==="left"?-1:1;return ft(b,at,c,G=>128+A*(xt[b]*Y(G)/J)*127.5)},lt=Wt(c),yt=b=>ot(b)/J*255,Lt=b=>A=>{let G=lt[A][b==="x"?0:1],N=b==="x"?A==="tl"||A==="bl"?C:f:A==="tl"||A==="tr"?M:y;return ke(A,yt,b,X=>(.5+.5*N*(X-G)/c)*255,c)};return{slice:{r:c,reach:at,img:{top:st("top"),right:st("right"),bottom:st("bottom"),left:st("left")}},prod:{x:ht(Lt("x")),y:ht(Lt("y"))},mask:{r:c,reach:Q,img:{...ht(Mt),top:ct("top"),right:ct("right"),bottom:ct("bottom"),left:ct("left")}},pad:p,scale:2*J*c,blur:Math.max(_n,2*J*c/255*In)}}var Bn=45,Le=.4,On=3,wt=new Map;function je(t,e){let n=Math.round(t),r=Math.round(e),s=`${n}:${r}`,a=wt.get(s);if(a)return a;let i=1/Math.pow(Math.max(1,n)/2,Le),m=1/Math.pow(Math.max(1,r)/2,Le),d=p=>{let M=p*Math.PI/180,f=(Math.atan2(Math.sin(M)*i,Math.cos(M)*m)*180/Math.PI+360)%360;return(1+Math.cos(2*(f-Bn)*Math.PI/180))/2},l=(p,M)=>`${p>=.9995?"#000":p<=5e-4?"transparent":`rgba(0,0,0,${+p.toFixed(3)})`} ${M}deg`,c=p=>{let M=["from 0deg"];for(let f=0;f<=360;f+=On)M.push(l(p(f),f));return`conic-gradient(${M.join(",")})`},h={glint:c(d),rim:c(p=>1-d(p))};return wt.size>=48&&wt.delete(wt.keys().next().value),wt.set(s,h),h}var Ye=12,Un=3,Gn=650,Ze=8,W=2,fe=[13,25,50],Dn=600,Vn=120,Hn=.5,Kn="main",Ct=new Map;function Xn(t,e){let n=`${t}|${e}`,r=Ct.get(n);return r||(r=De(t,e),Ct.size>=96&&Ct.delete(Ct.keys().next().value),Ct.set(n,r)),r}var qn=typeof navigator<"u"&&"userAgentData"in navigator;var gt,zn=()=>{if(gt!==void 0||(gt=!1,typeof CSS>"u"||!CSS.supports("anchor-name","--lg")||!CSS.supports("top","anchor(top)")))return gt;let t="position:fixed;visibility:hidden;pointer-events:none;",e=document.createElement("div"),n=document.createElement("div");e.style.cssText=`${t}top:0;left:0;width:10px;height:10px;anchor-name:--lg-probe;translate:0 7px`,n.style.cssText=`${t}position-anchor:--lg-probe;top:anchor(top);left:anchor(left);width:anchor-size(width);height:anchor-size(height)`,document.body.append(e,n);let r=e.getBoundingClientRect(),s=n.getBoundingClientRect();return gt=Math.abs(r.top-s.top)<.5&&Math.abs(r.width-s.width)<.5,e.remove(),n.remove(),gt},he="http://www.w3.org/2000/svg";function E(t,e,n={}){let r=document.createElementNS(he,e);for(let[s,a]of Object.entries(n))r.setAttribute(s,String(a));return t.appendChild(r),r}function nt(t,e){let n=document.createElement("span");return n.className=e,n.setAttribute("aria-hidden","true"),t.appendChild(n),n}var I=(t,e,n)=>{let r=String(n);t.getAttribute(e)!==r&&t.setAttribute(e,r)},pt=(t,e)=>{I(t,"x",e.x),I(t,"y",e.y),I(t,"width",e.w),I(t,"height",e.h)},K=(t,e,n)=>{t.style.getPropertyValue(e)!==n&&t.style.setProperty(e,n)},Pt=(t,e)=>{K(t,"backdrop-filter",e),K(t,"-webkit-backdrop-filter",e)};function Je(t,e){E(t,"feFlood",{"flood-color":"rgb(128,128,128)",result:`${e}base`});let n={};for(let s of zt)n[s]=E(t,"feImage",{preserveAspectRatio:"none",result:`${e}${s}`});let r={};for(let s of["x","y"]){for(let i of vt)r[`${s}${i}`]=E(t,"feImage",{preserveAspectRatio:"none",result:`${e}c${s}${i}`});let a=E(t,"feMerge",{result:`${e}${s}`});E(a,"feMergeNode",{in:`${e}base`});for(let i of vt)E(a,"feMergeNode",{in:`${e}c${s}${i}`});for(let i of s==="x"?["left","right"]:["top","bottom"])E(a,"feMergeNode",{in:`${e}${i}`})}return{edges:n,corners:r}}function Qe(t,e,n,r){return E(t,"feColorMatrix",{in:n,type:"matrix",values:Oe,result:`${r}ya`}),E(t,"feComposite",{in:e,in2:`${r}ya`,operator:"in",result:`${r}xy`}),E(t,"feColorMatrix",{in:`${r}xy`,type:"matrix",values:Ue,result:r}),E(t,"feDisplacementMap",{in:"SourceGraphic",in2:r,xChannelSelector:"R",yChannelSelector:"G",result:"bent"})}function tn(t,e){for(let n of zt)I(t.edges[n],"href",e.slice.img[n]);for(let n of["x","y"])for(let r of vt)I(t.corners[`${n}${r}`],"href",e.prod[n][r])}function en(t,e,n,r,s=0,a=0){for(let i of zt)pt(t.edges[i],Tt(i,n,r,e.r,e.reach,s,a));for(let i of vt){let m=Tt(i,n,r,e.r,e.reach,s,a);pt(t.corners[`x${i}`],m),pt(t.corners[`y${i}`],m)}}var Wn=t=>({x:+t.getAttribute("x"),y:+t.getAttribute("y"),width:+t.getAttribute("width"),height:+t.getAttribute("height")});async function sn(t,e,n){let{x:r,y:s,width:a,height:i}=e;t.id="f";let m=`<svg xmlns="${he}" width="${a}" height="${i}" viewBox="${r} ${s} ${a} ${i}">${t.outerHTML}<rect x="${r}" y="${s}" width="${a}" height="${i}" filter="url(#f)"/></svg>`,d=new Image;d.src=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(m)}`,await new Promise((c,h)=>{d.onload=c,d.onerror=h});let l=document.createElement("canvas");return l.width=Math.round(a*n),l.height=Math.round(i*n),l.getContext("2d").drawImage(d,0,0,l.width,l.height),Yt(l.toDataURL("image/png"))}async function Yt(t){return await new Promise((e,n)=>{let r=new Image;r.onload=e,r.onerror=n,r.src=t}),t}function nn(t,e,n,r,s){let a=t.cloneNode(!0),i=a.querySelector(`[result="${n}"]`);for(;i?.nextSibling;)i.nextSibling.remove();return i?.remove(),E(E(a,"feMerge"),"feMergeNode",{in:e}),sn(a,r,s)}async function jn(t,e){let n=async a=>{let i=new Image;i.src=a,await new Promise((c,h)=>{i.onload=c,i.onerror=h});let m=document.createElement("canvas");m.width=i.width,m.height=i.height;let d=m.getContext("2d");d.drawImage(i,0,0);let l=d.getImageData(0,0,m.width,m.height).data;return{w:m.width,h:m.height,v:Uint8Array.from({length:m.width*m.height},(c,h)=>l[4*h])}},[r,s]=await Promise.all([n(t),n(e)]);return Yt(me(r.w,r.h,r.v,s.v))}var rn=t=>{let e=document.createElementNS(he,"feImage");for(let[n,r]of Object.entries({preserveAspectRatio:"none",...t}))e.setAttribute(n,String(r));return e};function Yn(t,e){let n=[...e.parts,e.result],r=t.cloneNode(!0);for(let s of[...r.children])n.includes(s.getAttribute("result")??"")||s.remove();return sn(r,e.box,e.scale)}async function on(t,e,n,r,s,{box:a=Wn(t),mask:i,fields:m}={}){let d=f=>!!i&&[...i.parts,i.result].includes(f.getAttribute("result")??""),[l,c]=await Promise.all([m?Yt(m.xy):Promise.all([nn(t,e,r,a,s),nn(t,n,r,a,s)]).then(([f,y])=>jn(f,y)),i?Yn(t,i):""]),h=t.cloneNode(!0);h.id=`${t.id}-baked`;let p=h.querySelector(`[result="${r}"]`);for(;p.previousSibling;)p.previousSibling.remove();let M=p.nextElementSibling.getAttribute("result");if(p.nextElementSibling.remove(),p.replaceWith(rn({...a,result:M,href:l})),i){let f=[...h.children].filter(d);f[f.length-1].after(rn({...i.box,result:i.result,href:c}));for(let y of f)y.remove()}return document.getElementById(h.id)?.remove(),t.after(h),h.id}function Zn(t,e,n,r,s,a){let i=Math.max(1,Math.round(t*a)),m=Math.max(1,Math.round(e*a)),d=i/t,l=m/e,c=Math.min(n,t/2,e/2),h=Math.max(.01,Math.min(s,c)),p=Math.min(1,r/h),M=Math.min(Math.floor(i/2),Math.round(c*d)),f=Math.min(Math.floor(m/2),Math.round(c*l)),y=Math.floor(i/2),C=Math.floor(m/2),O=(w,B)=>`<stop offset="${w}" stop-opacity="${w===p?1:0}"/><stop offset="${B}" stop-opacity="${B===p?1:0}"/>`,U=(w,B,Y,rt,ot)=>`<linearGradient id="${w}" gradientUnits="userSpaceOnUse" x1="${B}" y1="${Y}" x2="${rt}" y2="${ot}">${O(p,1)}</linearGradient>`,j=(w,B,Y)=>`<radialGradient id="${w}" gradientUnits="userSpaceOnUse" cx="${B}" cy="${Y}" r="${c*d}" gradientTransform="translate(${B} ${Y}) scale(1 ${l/d}) translate(${-B} ${-Y})"><stop offset="${(c-h)/c}" stop-opacity="0"/><stop offset="${(c-Math.min(r,h))/c}" stop-opacity="1"/></radialGradient>`,k=(w,B,Y,rt,ot)=>Y>0&&rt>0?`<rect x="${w}" y="${B}" width="${Y}" height="${rt}" fill="url(#${ot})"/>`:"",Z=`<svg xmlns="http://www.w3.org/2000/svg" width="${i}" height="${m}" viewBox="0 0 ${i} ${m}" shape-rendering="crispEdges"><defs>`+U("t",0,0,0,h*l)+U("b",0,m,0,m-h*l)+U("l",0,0,h*d,0)+U("r",i,0,i-h*d,0)+j("ctl",c*d,c*l)+j("ctr",i-c*d,c*l)+j("cbr",i-c*d,m-c*l)+j("cbl",c*d,m-c*l)+"</defs>"+k(M,0,i-2*M,C,"t")+k(M,C,i-2*M,m-C,"b")+k(0,f,y,m-2*f,"l")+k(y,f,i-y,m-2*f,"r")+k(0,0,M,f,"ctl")+k(i-M,0,M,f,"ctr")+k(i-M,m-f,M,f,"cbr")+k(0,m-f,M,f,"cbl")+"</svg>";return`data:image/svg+xml;charset=utf-8,${encodeURIComponent(Z)}`}function Jn(t){let e=document.createElement("span");e.style.cssText="position:absolute;left:0;top:0;width:var(--w);height:var(--d);visibility:hidden",t.append(e);let n=e.getBoundingClientRect();return e.remove(),{rimW:n.width,fade:n.height}}var Qn=0;function cn(t,e={}){let{radius:n=30,rim:r=1.3,blur:s=2.5,saturate:a=1.1,reflect:i=!0,reflectStrength:m=2.5,promote:d=!0}=e,l=++Qn;if(d&&!document.getElementById("lg-promote")){let o=document.createElement("style");o.id="lg-promote",o.textContent=`${d===!0?Kn:d} { will-change: transform }`,document.head.append(o)}let c=`lg-refract-${l}`,h=`lg-reflect-${l}`;t.classList.add("lg-host"),t.style.borderRadius=`${n}px`;let p=document.createDocumentFragment(),M=E(p,"svg",{class:"lg-defs",width:0,height:0,"aria-hidden":"true"}),f=E(M,"filter",{id:c,filterUnits:"userSpaceOnUse","color-interpolation-filters":"sRGB",x:-W,y:-W}),y=Je(f,"r");E(f,"feFlood",{"flood-color":"rgb(128,128,128)",result:"tbase"});let C={};for(let o of tt)C[o]=E(f,"feImage",{preserveAspectRatio:"none",result:`t${o}`});let O=E(f,"feMerge",{result:"tmag"});E(O,"feMergeNode",{in:"tbase"});for(let o of tt)E(O,"feMergeNode",{in:`t${o}`});E(f,"feFlood",{"flood-color":"rgb(255,255,255)",result:"sbase"});let U=E(f,"feImage",{preserveAspectRatio:"none",y:0,result:"sramp"}),j=E(f,"feMerge",{result:"sfield"});E(j,"feMergeNode",{in:"sbase"}),E(j,"feMergeNode",{in:"sramp"}),E(f,"feComposite",{in:"tmag",in2:"sfield",operator:"arithmetic",...Be,result:"tvec"});let k=E(f,"feComposite",{in:"rx",in2:"tvec",operator:"arithmetic",k1:0,k2:1,result:"rxt"}),Z=Qe(f,"rxt","ry","rmap"),w=E(M,"filter",{id:h,filterUnits:"userSpaceOnUse","color-interpolation-filters":"sRGB",x:-W,y:-W}),B=Je(w,"f"),Y=w.children.length,rt=Qe(w,"fx","fy","fmap"),ot=E(w,"feGaussianBlur",{in:"bent",result:"fsoft"}),J={};for(let o of tt)J[o]=E(w,"feImage",{preserveAspectRatio:"none",result:`fm${o}`});let Ft=E(w,"feMerge",{result:"fmask"});for(let o of tt)E(Ft,"feMergeNode",{in:`fm${o}`});E(w,"feComposite",{in:"fsoft",in2:"fmask",operator:"in"});let Q=nt(p,"lg-layer lg-reflect");Q.hidden=!0;let Zt=nt(p,"lg-layer lg-caustic");nt(Zt,"lg-caustic-ring");let ct=nt(p,"lg-layer lg-pane"),bt=nt(p,"lg-layer lg-edge lg-fold"),Mt=nt(p,"lg-layer lg-edge lg-glint"),at=nt(p,"lg-layer lg-edge lg-rim");t.prepend(p);let xt=`--lg-host-${l}`,st=t.style.getPropertyValue("anchor-name"),lt=zn();if(lt){let o=getComputedStyle(t).getPropertyValue("anchor-name").trim();t.style.setProperty("anchor-name",o&&o!=="none"?`${o}, ${xt}`:xt)}let yt=new Set,Lt=o=>{o.style.setProperty("position-anchor",xt),o.style.setProperty("left","anchor(left)"),o.style.setProperty("top","anchor(top)"),o.style.setProperty("width","anchor-size(width)"),o.style.setProperty("height","anchor-size(height)"),yt.add(o)},b=()=>{let o=document.createElement("div");return o.className="lg-cover",o.setAttribute("aria-hidden","true"),o.style.position="absolute",nt(o,"lg-layer lg-edge lg-spec"),nt(o,"lg-layer lg-underlay"),lt&&Lt(o),o},A=b(),G=[A];t.after(A);let N=document.createElement("span");N.className="lg-tick",N.setAttribute("aria-hidden","true"),N.style.position="absolute",t.before(N);let X=(o,u)=>{if(!t.getClientRects().length||!o.getClientRects().length)return!0;let g=o.getBoundingClientRect();return Math.abs(g.left-u.left)<1&&Math.abs(g.top-u.top)<1&&Math.abs(g.width-u.width)<1&&Math.abs(g.height-u.height)<1},D=()=>{let o=getComputedStyle(t),u=o.position==="fixed",g=t.getBoundingClientRect(),S=u?{left:0,top:0}:(t.offsetParent??document.body).getBoundingClientRect(),[T=0,_=0]=o.translate==="none"?[]:o.translate.split(" ").map(parseFloat);for(let $ of[N,...G]){if(K($,"position",u?"fixed":"absolute"),yt.has($)){if(X($,g))continue;$.style.removeProperty("position-anchor"),yt.delete($)}K($,"left",`${g.left-S.left-T}px`),K($,"top",`${g.top-S.top-_}px`),K($,"width",`${g.width}px`),K($,"height",`${g.height}px`)}for(let $ of G){K($,"z-index",o.zIndex),K($,"border-radius",o.borderRadius);for(let F of["--lg-r","--lg-s","--lg-rim-w","--lg-rim-fade"]){let et=o.getPropertyValue(F);et?K($,F,et):$.style.removeProperty(F)}}},q=(o,u,g)=>`brightness(var(--lg-${o}-exp, ${u})) saturate(var(--lg-${o}-sat, ${g}))`;Pt(bt,"brightness(var(--lg-fold-exp, 1.08)) saturate(var(--lg-fold-sat, 1.3))"),bt.style.setProperty("--lg-fold-k",String(Ne)),Pt(Mt,q("glint",1.35,3.1)),Pt(at,q("rim",.84,2.2));let V=`${s>0?` blur(${s}px)`:""} saturate(${a})`,z=o=>Pt(ct,o),L=o=>Pt(Q,o);z(V.trim());let x=0,R=0,H=0,P=null,v=null,it={w:0,h:0},mt=null,Rt=0,_t=0,Jt=0,It="",Et="",kt=!1,Nt=!1,de=!1,ge="",pe=()=>{let o=t.getBoundingClientRect(),u=g=>Math.max(0,Math.floor(g/Ze)*Ze);return[u(o.top),u(innerWidth-o.right),u(innerHeight-o.bottom),u(o.left)]},Bt=()=>{if(t.style.setProperty("--lg-r",`${Math.max(.01,Math.min(n,x/2,R/2))}px`),P){en(y,P.slice,x,R);for(let S of tt)pt(C[S],Tt(S,x,R,P.tilt.r,P.tilt.reach));let u=Math.max(.01,Math.min(P.slice.r,x/2,R/2));I(U,"x",u),I(U,"width",Math.max(.01,x-2*u)),I(U,"height",R);let g=Ge(P,x,R);I(k,"k3",g),I(k,"k4",-g/2),I(Z,"scale",ue(P,x,R)),I(f,"width",x+W*2),I(f,"height",R+W*2)}if(v){let[u,g,S,T]=v.pad;en(B,v.slice,x,R,T,u),I(rt,"scale",ze(v,x,R)),I(w,"width",x+T+g+W*2),I(w,"height",R+u+S+W*2);let _=Math.ceil(3*v.blur)+W;for(let $=Y;$<w.children.length;$++)pt(w.children[$],{x:T-_,y:u-_,w:x+2*_,h:R+2*_});for(let $ of tt){let F=Tt($,x,R,v.mask.r,v.mask.reach,T,u);pt(J[$],F.w<.5||F.h<.5?{...F,w:0,h:0}:F)}}D();let o=je(x,R);K(Mt,"--lg-arc-glint",o.glint);for(let u of G)K(u.querySelector(".lg-spec"),"--lg-arc-glint",o.glint);K(at,"--lg-arc-rim",o.rim),mn()},$t="",be=()=>[bt,Mt,at,...G.map(o=>o.querySelector(".lg-spec"))],an=()=>{if($t){$t="";for(let o of be())o.removeAttribute("data-ring")}},ln=async()=>{let o=`${x}x${R}@${devicePixelRatio}`;if(o===$t)return;let u=Math.max(.01,Math.min(n,x/2,R/2)),g=be().map(async T=>{let{rimW:_,fade:$}=Jn(T);return{e:T,url:await Yt(Zn(x,R,u,_,$,devicePixelRatio))}}),S=await Promise.all(g);if(`${x}x${R}@${devicePixelRatio}`===o){$t=o;for(let{e:T,url:_}of S)K(T,"--lg-ring",`url("${_}")`),T.setAttribute("data-ring","")}},mn=()=>{if(!P)return;let o=`${x}x${R}`,u=v?`${o}:${v.pad.join(",")}`:"";o!==It&&(It=o,kt=!0,z(`url(#${c})${V}`),$t.startsWith(`${o}@`)||an()),u!==Et&&(Et=u,Nt=!0,v&&L(`url(#${h})`)),!(!kt&&!Nt)&&(clearTimeout(Jt),Jt=window.setTimeout(async()=>{let g=kt,S=Nt&&!!v;kt=Nt=!1;let T=P,_=v,$=He(x,R,Math.min(T.slice.r,x/2,R/2));try{if(g){let F={x:-W,y:-W,width:x+2*W,height:R+2*W},et=await on(f,"rxt","ry","rmapya",$.y,{box:F,fields:Ve(T,x,R,{x:F.x,y:F.y,w:F.width,h:F.height},$.y,$.x)});o===It&&(z(`url(#${et})${V}`),de=!0)}if(S&&_){let F={x:_.pad[3],y:_.pad[0],width:x,height:R},et=Math.ceil(3*_.blur)+W,hn={result:"fmask",parts:tt.map(gn=>`fm${gn}`),box:F,scale:Hn},dn=await on(w,"fx","fy","fmapya",$.refl,{box:{x:F.x-et,y:F.y-et,width:F.width+2*et,height:F.height+2*et},mask:hn});u===Et&&L(`url(#${dn})`)}await ln()}catch{}},de?300:0))},Me=()=>{if(v=i&&mt?We(it.w,it.h,n,r,m,mt):null,Et="",Q.hidden=!v,!v)return;tn(B,v),I(ot,"stdDeviation",v.blur);let[o,u,g,S]=v.pad,T=`inset(${o}px ${u}px ${g}px ${S}px round var(--lg-r))`;Q.style.inset=`${-o}px ${-u}px ${-g}px ${-S}px`,K(Q,"clip-path",T),K(Q,"-webkit-clip-path",T);for(let _ of tt)I(J[_],"href",v.mask.img[_]);L(`url(#${h})`)},Qt=o=>{H=o,It=Et="",P=Xn(o,n),tn(y,P);for(let u of tt)I(C[u],"href",P.tilt.img[u]);I(U,"href",P.tiltRamp),it={w:x,h:R},Me(),z(`url(#${c})${V}`)},xe=()=>{let o=Math.round(t.clientWidth),u=Math.round(t.clientHeight);if(o<8||u<8||o===x&&u===R)return;x=o,R=u;let g=Math.min(x,R);qn&&(P?g>H+Un?(clearTimeout(Rt),Qt(g)):H-g>Ye?(clearTimeout(Rt),Rt=window.setTimeout(()=>{let S=Math.min(Math.round(t.clientWidth),Math.round(t.clientHeight));Math.abs(S-g)<=1&&H-S>Ye&&(Qt(S),Bt())},Gn)):clearTimeout(Rt):(mt=pe(),Qt(g))),Bt()},ut=()=>{D(),clearTimeout(_t),_t=window.setTimeout(function o(){let u=t.getBoundingClientRect(),g=`${Math.round(u.top)}:${Math.round(u.left)}`;if(g!==ge){ge=g,_t=window.setTimeout(o,120);return}D();let S=pe();if(!P)return;let T=Math.min(it.w,it.h),_=mt&&jt(T,mt);mt=S,(!_||jt(T,S).some(($,F)=>$!==_[F]))&&(Me(),Bt())},220)},ye=-1/0,At=0,Re=-1/0,Ot=50,Ut=fe[0],Ee=-1/0,$e=o=>{At=0;let u=o-Re;if(Re=o,u<Vn){Ot=Math.min(Math.max(4,u),Ot*1.02);let g=u>=4*Ot+2?2:u>=2*Ot+2?1:0;g&&(Ut=Math.max(Ut,fe[g]),Ee=o+Dn)}if(o>Ee&&(Ut=fe[0]),o-ye<Ut){At=requestAnimationFrame($e);return}ye=o,N.toggleAttribute("data-tick")},Ae=()=>{At||(At=requestAnimationFrame($e))},Se=()=>{v&&Ae(),ut()},St=0,un=()=>document.getAnimations().some(o=>{if(o.playState!=="running"||o.timeline!==document.timeline)return!1;let u=o.effect?.target,g=o.effect?.getComputedTiming().endTime;return!!u&&u.contains(t)&&typeof g=="number"&&Number.isFinite(g)}),fn=()=>{if(St)return;let o="",u=0,g=()=>{D();let S=t.getBoundingClientRect(),T=`${S.left}:${S.top}:${S.width}:${S.height}`;u=T===o?u+1:0,o=T,u<3||un()?St=requestAnimationFrame(g):(St=0,ut())};St=requestAnimationFrame(g)},Gt=o=>{o.target instanceof Node&&o.target.contains(t)&&fn()},we=new ResizeObserver(xe);return we.observe(t),addEventListener("scroll",Se,{passive:!0}),addEventListener("resize",ut,{passive:!0}),document.addEventListener("transitionrun",Gt,{capture:!0,passive:!0}),document.addEventListener("animationstart",Gt,{capture:!0,passive:!0}),xe(),ut(),{refresh:Ae,update(){D(),ut()},coversFollowHost:lt,addCover(o,u){let g=b();return g.style.setProperty("--lg-dark",String(u)),o.append(g),G.push(g),A.hidden=!0,D(),Bt(),g},destroy(){we.disconnect(),clearTimeout(Rt),clearTimeout(_t),clearTimeout(Jt),cancelAnimationFrame(At),cancelAnimationFrame(St),removeEventListener("scroll",Se),removeEventListener("resize",ut),document.removeEventListener("transitionrun",Gt,{capture:!0}),document.removeEventListener("animationstart",Gt,{capture:!0}),t.querySelectorAll(":scope > .lg-layer, :scope > .lg-defs").forEach(o=>o.remove()),N.remove();for(let o of G)o.remove();lt&&(st?t.style.setProperty("anchor-name",st):t.style.removeProperty("anchor-name")),t.classList.remove("lg-host")}}}cn(document.querySelector("button"),{radius:30,rim:1.1,reflect:!0});})();
+</script><!-- https://github.com/nordify/css-liquid-glass/tree/00cfe6f9b15b72211853f190206bec6493907454
+MIT License
+
+Copyright (c) 2026 Nordify
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ --></body></html>

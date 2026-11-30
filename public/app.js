@@ -1,27 +1,30 @@
 import { currentLocale, initializeWorkspaceLocale, t } from './i18n.mjs';
+import { installTransitionStageLinks } from './component-iframe-verified.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import {renderCounter} from './counter.mjs';
 import {favoriteButton} from './favorite-button.mjs';
-import {icon} from './icons.mjs';
 import {installInterface} from './interface.mjs';
 import {installExtensions,builtinResources,isComponent,isSoundEffect,isLibraryComponent} from './extensions.js';
 import {siteCategory,groupSites,domainOf,validPublicWebUrl,conciseTitle,collectionMediaEntries} from './catalog.mjs';
 import {filterWebsites,renderWebsiteRows,websiteCategories,WEBSITE_FILTERS} from './website-library-view.mjs';
 import {installComponentNavigation} from './component-navigation.mjs';
-import {componentDetailTabQuery,readComponentDetailTab} from './component-directory-url.mjs';
+import {movedComponentDirectory} from './component-browse.mjs';
+import {sourceName} from './component-taxonomy.mjs';
+import {componentDetailTabQuery,componentFilterQuery,movedDirectoryHref,readComponentDetailTab,readComponentFilters} from './component-directory-url.mjs';
 import {componentDetailPath} from './component-document.mjs';
-import {normalizeOriginalMotionRecord} from './component-taxonomy.mjs';
+import {normalizeOriginalMotionRecord,isLibraryMotion} from './component-taxonomy.mjs';
 import {playRecipe} from './local-component-audio.mjs';
 import {createWorkspaceCopy} from './workspace-copy.mjs';
 import {setWorkspaceTheme as setTheme} from './workspace-theme.mjs';
 import {isPage} from './page-library.mjs';
 import {savedCasePreviewUrl as safePreview} from './reference-media-model.mjs';
+installTransitionStageLinks(document);
 const $=id=>document.getElementById(id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=(value,obsidian=false)=>{try{const u=new URL(value);return (['http:','https:'].includes(u.protocol)||(obsidian&&u.protocol==='obsidian:'))?u.href:'';}catch{return '';}};
 initializeWorkspaceLocale();
 
-const NAV=[['home','⌂','首页'],['all','▦','网站'],['components','◫','组件库'],['sounds','♫','音效库'],['pages','▤','页面库'],['fonts','T','字体库'],['styles','◉','视觉参考'],['projects','◩','工作台'],['sources','↗','来源说明']];
+const NAV=[['home','⌂','首页'],['all','▦','网站'],['components','◫','组件库'],['motions','','动效'],['sounds','','音频'],['pages','▤','页面库'],['fonts','T','字体库'],['styles','◉','视觉参考'],['projects','◩','工作台'],['sources','↗','来源说明']];
 const WORKBENCH_VIEWS=new Set(['projects','capture','favorites','learn']);
 const STORAGE='ilia-design-library-sqlite-v1';
 const LEGACY_STORAGE='ilia-design-library-v1';
@@ -39,6 +42,7 @@ function nav(){
  const groups=sites();
  const counts={
   home:'',all:groups.length,components:state.resources.filter(isLibraryComponent).length,
+  motions:state.resources.filter(isLibraryMotion).length,
   sounds:state.resources.filter(isSoundEffect).length,
   pages:extensions?.pageLibrary?.count?.()||state.resources.filter(r=>r.caseType==='网页参考'&&!r.archived).length,
   fonts:extensions?.fontLibrary?.count?.()||204,styles:extensions?.collections?.styleCount()??50,
@@ -60,8 +64,8 @@ function nav(){
   if(count.textContent!==label)count.textContent=label;
  }
  const cats=websiteCategories(groups);$('categories').innerHTML=`<button data-category="">${t('全部用途')}</button>`+cats.map((cat,i)=>`<button data-category="${escape(cat)}" class="${category===cat?'active':''}"><span>${['◫','↗','◩','◉','⌘'][i%5]}</span><span>${escape(catalogLabel(cat,currentLocale()))}</span><small>${groups.filter(r=>r.category===cat).length}</small></button>`).join('');const field=$('resource-category');let list=$('resource-category-list');if(field.tagName==='SELECT'){const input=document.createElement('input');input.id='resource-category';input.name='category';input.setAttribute('list','resource-category-list');field.replaceWith(input);list=document.createElement('datalist');list.id='resource-category-list';input.after(list);}list.innerHTML=cats.map(cat=>`<option value="${escape(cat)}"></option>`).join('');}
-const ROUTES={home:'home',websites:'all',components:'components',sounds:'sounds',pages:'pages',fonts:'fonts',styles:'styles',projects:'projects',capture:'capture',favorites:'favorites','prompt-learning':'learn',inbox:'capture',aesthetic:'capture',learning:'capture','prompt-study':'learn',sources:'sources'};const pathFor=v=>Object.entries(ROUTES).find(([,value])=>value===v)?.[0]||'websites';
-const detailHash=/^#\/(components|sounds|pages)\/(.*)$/;
+const ROUTES={home:'home',websites:'all',components:'components',motions:'motions',audio:'sounds',sounds:'sounds',pages:'pages',fonts:'fonts',styles:'styles',projects:'projects',capture:'capture',favorites:'favorites','prompt-learning':'learn',inbox:'capture',aesthetic:'capture',learning:'capture','prompt-study':'learn',sources:'sources'};const pathFor=v=>Object.entries(ROUTES).find(([,value])=>value===v)?.[0]||'websites';
+const detailHash=/^#\/(components|sounds|audio|motions|styles|pages)\/(.*)$/;
 const componentHash=()=>location.hash.split('?',2);
 let componentNavigation, linkedPageHash;
 function detailId(segment){
@@ -71,41 +75,57 @@ function detailId(segment){
 }
 function findComponent(id){return state.resources.find(r=>r.id===id&&isComponent(r));}
 function hasComponent(id){return Boolean(findComponent(id));}
-function readLocalComponentFilters(){return history.state?.iliaDirectory||{};}
-function writeLocalComponentFilters(filters){
+function readLocalComponentFilters(){
+ const [,query]=componentHash();
+ const params=new URLSearchParams(query);
+ return ['q','source','category','subcategory'].some(key=>params.has(key))?readComponentFilters(params):history.state?.iliaDirectory||{};
+}
+function writeLocalComponentFilters(filters,{push=false}={}){
  const previous=history.state?.iliaDirectory;
  if(previous?.query===filters.query&&previous?.category===filters.category&&previous?.subcategory===filters.subcategory&&previous?.source===filters.source)return;
- history.replaceState({...history.state,iliaDirectory:filters},'');
+ const [path,search]=componentHash();
+ const href=/^#\/(?:components|audio|sounds|motions)(?:\/|$)/.test(path)?path+componentFilterQuery(filters,search):location.href;
+ history[push?'pushState':'replaceState']({...history.state,iliaDirectory:filters},'',href);
 }
 function routeFromHash(){
  if(learning){toast(t('讲解正在生成'));return;}
- const hash=location.hash;
+ let hash=location.hash;
+ const [route,query]=componentHash();
+ if(route==='#/components' && query){
+  const params=new URLSearchParams(query);
+  const directory=movedComponentDirectory(readComponentFilters(params),state.resources.filter(isComponent),sourceName);
+  if(directory){
+   hash='#'+movedDirectoryHref(directory,params);
+   history.replaceState({...history.state,iliaDirectory:readComponentFilters(hash.split('?')[1])},'',hash);
+  }
+ }
  const [,detailView,segment]=detailHash.exec(hash)||[];
- const resourcePath=hash.replace(/^#\//,'');
- const next=detailView||(Object.hasOwn(ROUTES,resourcePath)?ROUTES[resourcePath]:'home');
+ const resourcePath=hash.split('?',1)[0].replace(/^#\//,'');
+ const next=ROUTES[detailView]||(Object.hasOwn(ROUTES,resourcePath)?ROUTES[resourcePath]:'home');
  const id=detailId(detailView!=='pages'?segment?.split('?',1)[0]:segment);
  const page=detailView==='pages'&&id&&state.resources.find(r=>r.id===id&&isPage(r));
  linkedPageHash=page?hash:undefined;
  if(!page)$('page-library-dialog').close();
- if(next!==view||!['components','sounds'].includes(next))switchView(next,'',true);
- if(['components','sounds'].includes(next))extensions.syncComponentFilters();
+ if(next!==view||!['components','sounds','motions','styles'].includes(next))switchView(next,'',true);
+ if(['components','sounds','motions'].includes(next))extensions.syncComponentFilters();
+ if(next==='styles')extensions.collections.readReferenceLocation(componentHash()[1]);
  componentNavigation.sync();
  if(page)extensions.pageLibrary.openPage(page.id);
  else if(detailView==='pages')toast(t('找不到这个页面，可能已移除或未收藏。'));
- else if(['components','sounds'].includes(detailView)&&(!id||!hasComponent(id)))toast(t('找不到这个组件，可能已移除或未收藏。'));
+ else if(['components','sounds','motions'].includes(detailView)&&(!id||!hasComponent(id)))toast(t('找不到这个组件，可能已移除或未收藏。'));
 }
 function bindDetailRoutes(){
  const workspaceTitle=document.title;
  extensions.onComponentDetailTab=tab=>{
   const [path,query]=componentHash();
   const next=path+componentDetailTabQuery(tab,query);
-  if(/^#\/(?:components|sounds)\//.test(path)&&next!==location.hash)history.replaceState(history.state,'',next);
+  if(/^#\/(?:components|sounds|audio|motions|styles)\//.test(path)&&next!==location.hash)history.replaceState(history.state,'',next);
  };
  componentNavigation=installComponentNavigation({
   dialog:$('component-dialog'),
-  routeId:()=>detailId(/^#\/(?:components|sounds)\/(.*)$/.exec(componentHash()[0])?.[1]),
-  detailUrl:id=>view==='sounds'?'#/sounds/'+encodeURIComponent(id):'#'+componentDetailPath(id),
-  galleryUrl:()=> view==='sounds'?'#/sounds':'#/components',hasComponent,showDetail:extensions.openComponent,
+  routeId:()=>detailId(/^#\/(?:components|sounds|audio|motions|styles)\/(.*)$/.exec(componentHash()[0])?.[1]),
+  detailUrl:id=>(['sounds','motions','styles'].includes(view)?'#/'+pathFor(view)+'/'+encodeURIComponent(id):'#'+componentDetailPath(id))+(view==='styles'?extensions.collections.referenceSearch(true):componentFilterQuery(extensions.getComponentFilters())),
+  galleryUrl:()=> (['sounds','motions','styles'].includes(view)?'#/'+pathFor(view):'#/components')+(view==='styles'?extensions.collections.referenceSearch(false):componentFilterQuery(extensions.getComponentFilters())),hasComponent,showDetail:extensions.openComponent,
   readDetailTab:()=>readComponentDetailTab(componentHash()[1]),selectDetailTab:extensions.selectComponentDetailTab,
   onRouteChange(id){const record=id&&findComponent(id);document.title=record?`${localizedRecord(record,currentLocale()).name} · Ilia Cache`:workspaceTitle;},
   restoreDirectoryFocus:extensions.restoreDirectoryFocus,
@@ -119,13 +139,13 @@ function bindDetailRoutes(){
  });
  window.addEventListener('hashchange',routeFromHash);
  window.addEventListener('popstate',()=>{
-  if(['components','sounds'].includes(view)&&/^#\/(?:components|sounds)(?:\/|$)/.test(location.hash)){
+  if(['components','sounds','motions'].includes(view)&&/^#\/(?:components|sounds|audio|motions|styles)(?:\/|$)/.test(location.hash)){
    extensions.syncComponentFilters();
    componentNavigation.sync();
   }
  });
 }
-function switchView(next,cat='',fromHash=false){if(learning){toast(t('讲解正在生成'));return;}if(!fromHash&&location.hash!==`#/${pathFor(next)}`){const entry=next===view&&['components','sounds'].includes(next)?{iliaDirectory:extensions?.getComponentFilters()}:null;history.pushState(entry,'',`#/${pathFor(next)}`);}extensions?.leaveCustom?.();if(extensions?.route?.(next,cat)){view=next;category=cat;nav();document.dispatchEvent(new CustomEvent('ilia:view',{detail:next}));return;}extensions?.leaveComponents();if(learning){toast(t('讲解正在生成，请稍等。'));return;}hideTooltip();view=next;category=cat;selected='';filter='全部';caseFilter='全部';$('search').value='';nav();const learn=next==='learn';$('library').hidden=learn;$('learning').hidden=!learn;$('breadcrumb').textContent=learn?t('学习提示词'):cat?catalogLabel(cat,currentLocale()):t('网站');if(!learn){$('page-title').innerHTML=`${escape(cat?catalogLabel(cat,currentLocale()):t({all:'网站',favorites:'精选',cases:'组件与网页参考'}[next]||'网站'))}<span class="title-dot">.</span>`;renderList();}else renderLessons();document.dispatchEvent(new CustomEvent('ilia:view',{detail:next}));}
+function switchView(next,cat='',fromHash=false){if(learning){toast(t('讲解正在生成'));return;}if(!fromHash&&location.hash!==`#/${pathFor(next)}`){const entry=next===view&&['components','sounds','motions'].includes(next)?{iliaDirectory:extensions?.getComponentFilters()}:null;history.pushState(entry,'',`#/${pathFor(next)}`);}extensions?.leaveCustom?.();if(extensions?.route?.(next,cat)){view=next;category=cat;nav();document.dispatchEvent(new CustomEvent('ilia:view',{detail:next}));return;}extensions?.leaveComponents();if(learning){toast(t('讲解正在生成，请稍等。'));return;}hideTooltip();view=next;category=cat;selected='';filter='全部';caseFilter='全部';$('search').value='';nav();const learn=next==='learn';$('library').hidden=learn;$('learning').hidden=!learn;$('breadcrumb').textContent=learn?t('学习提示词'):cat?catalogLabel(cat,currentLocale()):t('网站');if(!learn){$('page-title').innerHTML=`${escape(cat?catalogLabel(cat,currentLocale()):t({all:'网站',favorites:'精选',cases:'组件与网页参考'}[next]||'网站'))}<span class="title-dot">.</span>`;renderList();}else renderLessons();document.dispatchEvent(new CustomEvent('ilia:view',{detail:next}));}
 function filtered(){return filterWebsites(sites(),{query:$('search').value,category,filter,order:$('sort').value,view,favoritesFirst:true});}
 function renderList(){hideTooltip();$('filters').innerHTML=WEBSITE_FILTERS.map(f=>`<button data-filter="${f}" class="${filter===f?'active':''}">${t(f)}</button>`).join('');const rows=filtered();renderCounter($('total-count'),sites().length);$('result-count').textContent=t('{count} 个网站',{count:rows.length});if(!rows.some(r=>r.id===selected))selected=rows[0]?.id||'';
  $('resource-list').innerHTML=renderWebsiteRows(rows,{selected,tooltipId:'site-tooltip'});extensions?.decorateRows();renderInspector();}
@@ -136,7 +156,7 @@ function caseType(r){if(r.caseType)return r.caseType;if(/\/((?:text-)?animations
 function caseTitle(r){return conciseTitle(r);}
 
 function cardMedia(r){const entries=collectionMediaEntries(r);if(entries.length){const video=entries.find(m=>m.type==='video');const images=entries.filter(m=>m.type==='image');return `${video?`<video controls autoplay muted loop playsinline preload="metadata" ${safeUrl(video.poster)?`poster="${escape(safeUrl(video.poster))}"`:''} src="${escape(video.url)}" aria-label="${escape(r.name)} 视频预览"></video>`:''}${images.slice(0,video?0:2).map(m=>`<a href="${escape(m.url)}" target="_blank" rel="noopener noreferrer" class="case-image-link"><img loading="lazy" src="${escape(m.url)}" referrerpolicy="no-referrer" alt="${escape(r.name)} 网页公开图片"></a>`).join('')}`;}if(r.kind==='案例'&&typeof r.preview==='string'&&safePreview(r.preview))return `<img loading="lazy" src="${escape(safePreview(r.preview))}" alt="${escape(r.name)} 保存的预览">`;return `<div class="case-media-empty"><span>${mediaBusy.has(r.id)?'↻':'↗'}</span><p>${mediaBusy.has(r.id)?t('读取中…'):r.mediaError?t('暂时读不到公开素材'):t('暂无预览')}</p></div>`;}
-function renderInspector(){const site=sites().find(s=>s.id===selected);if(!site){$('inspector').replaceChildren();return;}const display=localizedRecord(site,currentLocale());const url=safeUrl(site.url),shot=homeScreenshot(site);$('inspector').innerHTML=`<div class="site-preview-heading"><h2>${escape(display.name)}</h2><div class="site-preview-actions"><button type="button" class="quiet" data-edit-website="${escape(site.id)}">${t('修改网站')}</button><a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${t('打开原站 ↗')}</a></div></div><div class="site-live-wrap favorite-surface"><iframe class="site-live" title="${escape(site.name)} 网站预览" src="${escape(url)}" sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="site-embed-fallback" hidden><a class="site-fallback-shot" href="${escape(url)}" target="_blank" rel="noopener noreferrer"><img src="${escape(shot)}" alt="${escape(site.name)} 首页截图" referrerpolicy="no-referrer"></a><a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${t('打开原站 ↗')}</a></div>${favoriteButton('website',site,site.favorite)}<button type="button" class="card-action card-action--cart" data-inspector-cart>${icon('plus')}</button></div>`;extensions?.bindWebsiteCart($('inspector').querySelector('[data-inspector-cart]'),site);fetch('/api/embed-check?url='+encodeURIComponent(url)).then(r=>r.json()).then(data=>{if(selected!==site.id)return;const previewable=!data.blocked;if(state.siteOverrides?.[site.domain]?.previewable!==previewable){state.siteOverrides={...(state.siteOverrides||{}),[site.domain]:{...(state.siteOverrides?.[site.domain]||{}),previewable}};persist();}if(previewable)return;$('inspector').querySelector('iframe')?.remove();$('inspector').querySelector('.site-embed-fallback').hidden=false;}).catch(()=>{});}
+function renderInspector(){const site=sites().find(s=>s.id===selected);if(!site){$('inspector').replaceChildren();return;}const display=localizedRecord(site,currentLocale());const url=safeUrl(site.url),shot=homeScreenshot(site);$('inspector').innerHTML=`<div class="site-preview-heading"><h2>${escape(display.name)}</h2><div class="site-preview-actions"><button type="button" class="quiet" data-edit-website="${escape(site.id)}">${t('修改网站')}</button><a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${t('打开原站 ↗')}</a></div></div><div class="site-live-wrap favorite-surface"><iframe class="site-live" title="${escape(site.name)} 网站预览" src="${escape(url)}" sandbox="allow-scripts allow-forms allow-popups allow-same-origin" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="site-embed-fallback" hidden><a class="site-fallback-shot" href="${escape(url)}" target="_blank" rel="noopener noreferrer"><img src="${escape(shot)}" alt="${escape(site.name)} 首页截图" referrerpolicy="no-referrer"></a><a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${t('打开原站 ↗')}</a></div>${favoriteButton('website',site,site.favorite)}<button type="button" class="card-action card-action--cart" data-inspector-cart>${t('加入项目')}</button></div>`;extensions?.bindWebsiteCart($('inspector').querySelector('[data-inspector-cart]'),site);fetch('/api/embed-check?url='+encodeURIComponent(url)).then(r=>r.json()).then(data=>{if(selected!==site.id)return;const previewable=!data.blocked;if(state.siteOverrides?.[site.domain]?.previewable!==previewable){state.siteOverrides={...(state.siteOverrides||{}),[site.domain]:{...(state.siteOverrides?.[site.domain]||{}),previewable}};persist();}if(previewable)return;$('inspector').querySelector('iframe')?.remove();$('inspector').querySelector('.site-embed-fallback').hidden=false;}).catch(()=>{});}
 
 function rememberSelection(){try{localStorage.setItem('ilia-library-selection',JSON.stringify({site:selected,query:$('search').value}));}catch{}}
 function choose(id){selected=id;rememberSelection();caseFilter='全部';hideTooltip();document.querySelectorAll('.resource-row').forEach(row=>row.classList.toggle('selected',row.dataset.site===id));renderInspector();}
@@ -177,7 +197,7 @@ $('copy-task').onclick=()=>{if(!$('prompt-text').value.trim()){toast(t('先粘�
 $('analyze').onclick=async()=>{if(learning)return;const prompt=$('prompt-text').value;if(!prompt.trim()){toast(t('先把英文提示词粘贴到左边。'));$('prompt-text').focus();return;}if(!aiReady){toast(t('还没有连接 AI。点击复制学习任务，发给 Codex / ChatGPT，再把讲解粘回这里。'));return;}learning=true;const button=$('analyze');button.disabled=true;button.textContent=t('正在逐段讲解…');$('prompt-text').readOnly=true;$('load-example').disabled=true;const before=$('explanation-label').textContent;$('explanation-label').textContent=t('正在生成，请稍等');try{const response=await fetch('/api/learn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,source:$('lesson-source').value})});const result=await response.json();if(!response.ok)throw Error(result.error);setExplanation(result.explanation,t('AI 中文讲解 · 请核对原文'));lessonExample=false;toast(t('讲解已生成，可以编辑后保存。'));}catch(error){$('explanation-label').textContent=before;toast(error.message||t('暂时无法连接 AI，原文仍保留。'));}finally{learning=false;button.disabled=false;button.textContent=t('✧ 开始中文讲解');$('prompt-text').readOnly=false;$('load-example').disabled=false;}};
 function currentLesson(){return {id:activeLesson||crypto.randomUUID(),title:$('lesson-title').value.trim()||'未命名提示词学习',source:$('lesson-source').value,prompt:$('prompt-text').value,explanation:$('explanation').value,example:lessonExample,updated:new Date().toISOString()};}
 $('save-lesson').onclick=()=>{const lesson=currentLesson();if(!lesson.prompt.trim()){toast(t('先粘贴要学习的原文。'));return;}const previous=state.lessons;state.lessons=previous.some(l=>l.id===lesson.id)?previous.map(l=>l.id===lesson.id?lesson:l):[lesson,...previous];if(!persist()){state.lessons=previous;return;}activeLesson=lesson.id;nav();renderLessons();toast(lesson.explanation.trim()?'原文和讲解已一起保存。':'原文已保存，之后可以继续补充讲解。');};
-function renderLessons(){$('lesson-count').textContent=t('{count} 篇',{count:state.lessons.length});$('lesson-list').innerHTML=state.lessons.length?state.lessons.map(l=>`<div class="lesson-item"><button data-lesson="${escape(l.id)}"><b>${escape(l.title)}</b><small>${escape((l.updated||'').slice(0,10))} · ${l.explanation?t('已保存讲解'):t('待补充讲解')}${l.example?' · 示例':''}</small></button><button class="quiet" data-download-lesson="${escape(l.id)}">${t('导出 ↗')}</button></div>`).join(''):`<p class="help">${t('学过的提示词会留在这里，原文和讲解一起保存。')}</p>`;}
+function renderLessons(){$('lesson-count').textContent=t('{count} 篇',{count:state.lessons.length});$('lesson-list').innerHTML=state.lessons.length?state.lessons.map(l=>`<div class="lesson-item"><button data-lesson="${escape(l.id)}"><b>${escape(l.title)}</b><small>${escape((l.updated||'').slice(0,10))} · ${l.explanation?t('已保存讲解'):t('待补充讲解')}${l.example?' · 示例':''}</small></button><button class="quiet" data-download-lesson="${escape(l.id)}">${t('learning.export_link')}</button></div>`).join(''):`<p class="help">${t('学过的提示词会留在这里，原文和讲解一起保存。')}</p>`;}
 function lessonMarkdown(l){return `# ${l.title}\n\n来源：${l.source||'未填写'}\n更新时间：${l.updated}\n${l.example?'\n> 内置学习示例，非用户原笔记。\n':''}\n## 提示词原文\n\n${l.prompt}\n\n## 中文讲解与学习笔记\n\n${l.explanation||'待补充'}\n`;}
 function exportLesson(l){download(l.title.replace(/[\\/:*?"<>|]/g,'-')+'.md',lessonMarkdown(l),'text/markdown');}
 $('export-lesson').onclick=()=>{if(!$('prompt-text').value.trim()){toast(t('请先粘贴提示词'));return;}exportLesson(currentLesson());};

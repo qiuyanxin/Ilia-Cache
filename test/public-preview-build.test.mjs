@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildKokonutStackPanelPreview, buildPublicPreviews } from '../scripts/build-public-previews.mjs';
+import { buildBenchoImageComparePreview, buildKokonutStackPanelPreview, buildPublicPreviews } from '../scripts/build-public-previews.mjs';
 
 test('公开预览写入自包含 React 示例，保留目录内其他预览', async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'ilia-preview-build-'));
@@ -34,5 +34,18 @@ test('公开 Stack Panel 预览使用固定 MIT 源码和自包含的许可声�
   assert.match(html, /Content-Security-Policy" content="default-src 'none';/);
   assert.match(html, /<div id="preview"><\/div><script>/);
   assert.match(html, /<template id="third-party-licenses">[\s\S]*?MIT License[\s\S]*?lucide-react\/LICENSE/);
+  assert.doesNotMatch(html, /<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=/i);
+});
+
+test('Bencho Image compare 打包官方组件、演示样式及完整 MIT 许可', async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'ilia-bencho-preview-build-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const output = await buildBenchoImageComparePreview(directory);
+  const html = await readFile(output, 'utf8');
+  assert.match(html, /<title>Bencho Image Compare<\/title>/);
+  assert.match(html, /aria-valuenow/);
+  assert.match(html, /\.cmp-knob/);
+  assert.match(html, /\.compare-scene-before/);
+  assert.match(html, /<template id="third-party-licenses">[\s\S]*?MIT License[\s\S]*?Copyright \(c\) 2026 Lorenzo Cabra/);
   assert.doesNotMatch(html, /<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=/i);
 });

@@ -1,6 +1,7 @@
 import { ambiguousTitles, editorialTranslations } from './catalog-translations.mjs';
 
 const labels = new Map(Object.entries({
+  '原创': ['Original', 'Originale'],
   '未分类': ['Uncategorized', 'Senza categoria'],
   '其他': ['Other', 'Altro'],
   '全部': ['All', 'Tutti'],

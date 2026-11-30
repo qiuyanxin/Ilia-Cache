@@ -1,5 +1,4 @@
 import { t } from './i18n.mjs';
-import { icon } from './icons.mjs';
 
 const names = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const recordName = record => record.originalName || record.name || '';
@@ -15,5 +14,5 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 export function favoriteButton(type, item, selected) {
   const label = t(selected ? '取消收藏 {name}' : '收藏 {name}', { name: item.name });
-  return `<button type="button" class="card-action favorite-heart" data-heart-type="${type}" data-heart-id="${esc(item.id)}" data-heart-name="${esc(item.name)}" aria-label="${esc(label)}" aria-pressed="${Boolean(selected)}" title="${esc(label)}">${icon('heart')}</button>`;
+  return `<button type="button" class="card-action favorite-heart" data-heart-type="${type}" data-heart-id="${esc(item.id)}" data-heart-name="${esc(item.name)}" aria-label="${esc(label)}" aria-pressed="${Boolean(selected)}" title="${esc(label)}">${t(selected ? '取消收藏' : '收藏')}</button>`;
 }

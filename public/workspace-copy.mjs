@@ -59,5 +59,6 @@ export function createWorkspaceCopy(toast) {
     } else {
       offerManualCopy(text, trigger);
     }
+    return copied;
   };
 }

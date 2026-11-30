@@ -42,7 +42,7 @@ The installed workbench provides its own integration guidance and Markdown.
 | `official-source-only` | Open the Ilia detail and follow the original site's instructions. |
 | `source-link-only` | Use the Ilia detail to view the source and preview. Confirm source-code permission with the rights holder. |
 
-Motion Prompt records with a verified MIT license and required notices can provide approved files. For React Bits and Transitions.dev, use their official paths and terms. A listing on DesignBookmark or LeiBox cannot grant the original author's permission. Check images, video, fonts, music, and branding under their separate terms. [License review](./LICENSE_REVIEW.en.md)
+Reviewed MIT packages from Motion Prompt, Uiverse Galaxy and Kokonut UI provide the files listed in the handoff. Open CSS examples include a runnable preview.html with provenance in ORIGIN.json. For React Bits and Transitions.dev, use their official paths and terms. A listing on DesignBookmark or LeiBox cannot grant the original author's permission. Check images, video, fonts, music, and branding under their separate terms. [License review](./LICENSE_REVIEW.en.md)
 
 ## Public catalog boundaries
 

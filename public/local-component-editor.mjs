@@ -150,7 +150,7 @@ export function generatedPreview(record, { card = false, waiting = false } = {})
 
 export function referenceHandoff(record, source = record.sourcePageUrl || record.url) {
   const url = componentWebUrl(source);
-  return `请为组件「${record.name}」查找预览素材。\n具体组件页面：${url}\n请找出明确展示这个组件的图片或演示视频，优先使用原作者公开的素材。返回图片或视频类型、媒体直达链接和证明它对应此组件的出处页面。我会把核对后的链接添加到 Ilia 的「参考素材」。找不到时请说明检查了哪里。`;
+  return `请为组件「${record.name}」查找预览素材。\n具体组件页面：${url}\n请找出明确展示这个组件的图片或演示视频，优先使用原作者公开的素材。返回图片或视频类型、媒体直达链接和证明它对应此组件的出处页面。我会把核对后的链接添加到 Ilia 本机组件的「编辑信息」→「参考素材」。找不到时请说明检查了哪里。`;
 }
 
 export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh, select, copy }) {
@@ -172,12 +172,12 @@ export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh,
       ${candidates.length ? `<div class="component-reference-list">${candidates.map(candidate => {
         const citation = componentWebUrl(candidate.sourcePageUrl);
         const selected = candidate.id === record.referencePreview?.id;
-        return `<article class="component-reference-item"${selected ? ` tabindex="-1" data-current-reference aria-label="${t('正在展示的预览候选')}"` : ''}>
+        return `<article class="component-reference-item"${selected ? ` tabindex="-1" data-current-reference aria-label="${t('component.preview.selected_reference')}"` : ''}>
           ${renderDetailMediaStage(referenceMedia(candidate, candidate.label || record.name), candidate)}
           <p>${escape(candidate.label || (candidate.kind === 'video' ? t('演示视频') : t('参考图片')))}</p>
           <div class="component-reference-actions">
             ${citation ? `<a href="${escape(citation)}" target="_blank" rel="noopener noreferrer">${t('素材出处 ↗')}</a>` : ''}
-            <button type="button" data-select-reference="${escape(candidate.id)}" ${selected ? 'disabled' : ''}>${selected ? t('正在展示') : t('用作预览')}</button>
+            <button type="button" data-select-reference="${escape(candidate.id)}" ${selected ? 'disabled' : ''}>${selected ? t('component.preview.selected_reference') : t('component.preview.use_reference')}</button>
           </div>
         </article>`;
       }).join('')}</div>` : `<div class="empty">${source ? t('preview.empty_candidates') : t('添加组件来源链接后，即可交给 Agent 查找素材。')}</div>`}
@@ -208,7 +208,7 @@ export function renderLocalPreviewCandidates(root, record, sourceUrl, { refresh,
       await refresh();
     }, t('preview.saving_candidate'));
   });
-  root.querySelectorAll('[data-select-reference]').forEach(button => button.addEventListener('click', () => perform(button, () => select(button.dataset.selectReference), t('保存所选预览…'))));
+  root.querySelectorAll('[data-select-reference]').forEach(button => button.addEventListener('click', () => perform(button, () => select(button.dataset.selectReference), t('preview.saving_candidate'))));
 }
 
 const editorCategoryGroups = {
@@ -266,7 +266,7 @@ export function openComponentForm(dialog, { category, record, initialInput, onSa
   const editing = Boolean(record);
   const streamlined = Boolean(initialInput && !editing);
   dialog.innerHTML = `<div class="component-workspace-layout${streamlined ? ' is-streamlined' : ''}"><form id="component-add" class="component-workspace">
-    <div class="dialog-heading"><h2 id="component-dialog-title">${t(editing ? '编辑组件' : '添加组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div>
+    <div class="dialog-heading"><h2 id="component-dialog-title">${t(editing ? '编辑组件' : '添加组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>
     <fieldset class="component-input-mode"><legend class="sr-only">${t('添加方式')}</legend>
       <label><input type="radio" name="mode" value="source" checked><span>${t('粘贴代码')}</span></label>
       <label><input type="radio" name="mode" value="link"><span>${t('粘贴链接')}</span></label>

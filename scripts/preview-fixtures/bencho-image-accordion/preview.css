@@ -1,0 +1,12 @@
+html { color-scheme: light dark; }
+body { background: #f3f4f6; }
+#preview {
+  min-height: calc(100dvh - 2rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.accordion-stage { width: min(100%, 340px); }
+.accordion-stage .acc { max-width: 100%; }
+
+@media (prefers-color-scheme: dark) {
+  body { background: #1b1b1b; }
+}

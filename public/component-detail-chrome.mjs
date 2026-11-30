@@ -1,24 +1,39 @@
-import { t } from './i18n.mjs';
+import { translator } from './i18n.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
-export function renderComponentProvenance({ author, license }) {
+/** Keep an active browsing context attached while new source facts update the header and tabs. */
+export function mountComponentDetailChrome(dialog, chrome, keepLivePreview) {
+  const panel = keepLivePreview && dialog.querySelector('#component-detail-content');
+  if (panel && !panel.hasAttribute('data-awaiting-source-preview') && panel.querySelector('iframe[src],iframe[srcdoc]')) {
+    while (panel.previousSibling) panel.previousSibling.remove();
+    panel.insertAdjacentHTML('beforebegin', chrome);
+    return true;
+  }
+  dialog.innerHTML = chrome + '<div id="component-detail-content" role="tabpanel" tabindex="0"></div>';
+  return false;
+}
+
+export function renderComponentProvenance({ author, license, locale }) {
+  const t = translator(locale);
   const shownLicense = license && license !== 'unknown';
   if (!author && !shownLicense) return '';
   return `<dl class="component-provenance">${author ? `<div><dt>${t('作者')}</dt><dd>${escape(author)}</dd></div>` : ''}${
     shownLicense ? `<div><dt>${t('许可')}</dt><dd>${escape(license)}</dd></div>` : ''}</dl>`;
 }
 
-export function renderComponentReferences({ source, author, license, media = '', citation }) {
+export function renderComponentReferences({ source, author, license, media = '', citation, locale }) {
+  const t = translator(locale);
   const origin = source ? `<div class="component-reference-actions"><a data-reference-origin href="${escape(source.href)}" target="_blank" rel="noopener noreferrer">${escape(source.label)}</a></div>` : '';
   const credit = media && citation && citation !== source?.href
     ? `<a class="component-reference-citation" href="${escape(citation)}" target="_blank" rel="noopener noreferrer">${t('素材出处 ↗')}</a>` : '';
-  return `<section class="component-references" aria-label="来源与参考素材">
-    ${origin}${renderComponentProvenance({ author, license })}${media}${credit}
+  return `<section class="component-references" aria-label="${t('component.references')}">
+    ${origin}${renderComponentProvenance({ author, license, locale })}${media}${credit}
   </section>`;
 }
 
-export function renderComponentPrompt({ value, editable = false, interactive = false, label = t('提示词原文') }) {
+export function renderComponentPrompt({ value, editable = false, interactive = false, locale, label = translator(locale)('提示词原文') }) {
+  const t = translator(locale);
   const input = interactive ? ' id="saved-component-prompt"' : '';
   const readOnly = editable ? '' : ' readonly';
   const placeholder = t(editable ? '把原站提供的提示词粘贴在这里。' : '来源未收录提示词。');
@@ -33,12 +48,13 @@ ${escape(value)}</textarea>`;
 }
 
 /** Render the detail heading and actions for an interactive dialog or a linked page. */
-export function renderComponentDetailChrome({ title, category, description, headingId, source, usageHref, back, backLabel = t('返回组件库') }) {
+export function renderComponentDetailChrome({ title, category, description, headingId, source, usageHref, back, locale, backLabel = translator(locale)('返回组件库') }) {
+  const t = translator(locale);
   const heading = back ? 'h1' : 'h2';
   const summary = description?.trim();
   const dismiss = back
-    ? `<a class="component-detail-dismiss" href="${escape(back)}" aria-label="${escape(backLabel)}" title="${escape(backLabel)}">×</a>`
-    : `<button type="button" data-close aria-label="${escape(t('关闭组件详情'))}">×</button>`;
+    ? `<a class="component-detail-dismiss" href="${escape(back)}" aria-label="${escape(backLabel)}" title="${escape(backLabel)}">${escape(backLabel)}</a>`
+    : `<button type="button" data-close aria-label="${escape(t('关闭组件详情'))}">${t('关闭')}</button>`;
   const origin = source
     ? `<a data-component-origin href="${escape(source.href)}" target="_blank" rel="noopener noreferrer">${escape(source.label)}</a>`
     : '';
@@ -48,8 +64,4 @@ export function renderComponentDetailChrome({ title, category, description, head
   return `<div class="dialog-heading component-detail-heading"><div><small>${escape(category)}</small><${heading} id="${escape(headingId)}">${escape(title)}</${heading}></div>${dismiss}</div>
     ${summary ? `<p class="component-detail-note">${escape(summary)}</p>` : ''}
     <div class="component-detail-actions"><div class="component-shared-actions">${origin}${usage}</div></div>`;
-}
-
-export function renderPreviewOrigin(source) {
-  return source ? `<p class="component-preview-origin"><a data-component-preview-origin href="${escape(source.href)}" target="_blank" rel="noopener noreferrer">${escape(source.label)}</a></p>` : '';
 }

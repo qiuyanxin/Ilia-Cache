@@ -18,64 +18,32 @@ npm start
 
 `npm run check` 自动检查仓库根目录、`lib/`、`public/`、`public/motion-prompt-preview/`、`scripts/`、`test/` 中直接存放的 JavaScript 文件。`npm run verify` 还会运行本机工作台的测试。
 
-`npm run build:previews:public` 用仓库内的原始示例走一遍 JSX/TSX 构建流程。普通检出直接运行 `npm run build:previews` 也会使用此流程。维护者已经准备了历史预览清单时，该命令保留原来的归档构建行为。显式归档命令为 `npm run build:previews:archive`。
+修改预览源文件后，运行 `npm run build:previews` 重建仓库自带的示例。预览原件与上游来源记录在 `scripts/preview-fixtures/`。
 
 ## 找到要改的代码
 
 | 改动 | 入口 |
 | --- | --- |
-| 组件分类、来源和源码权限 | `public/component-categories.mjs` 定义工作台的主类、子类和视觉参考。本机与公开目录通过 `public/component-taxonomy.mjs` 读取记录和源码权限 |
-| 首页区块 | `public/home-page-view.mjs` 负责标题、动效装饰和入口卡片。宿主提供统计与跳转地址，本机页在 `public/home-page.mjs` 接入 |
-| 组件录入与预览 | `component-records.mjs`、`preview-builder.mjs`、`public/local-component-editor.mjs` |
-| 本机参考图、视频和封面 | `component-records.mjs` 保存候选，`public/reference-media-model.mjs` 供浏览器和本机服务端共用附件格式及尺寸换算 |
-| 共享组件浏览和详情 | `public/component-workspace-ui.mjs`、`public/component-media.mjs` |
-| 详情源码包的加载和缓存 | `public/component-package-cache.mjs` |
-| 源码页签与公开下载 | `public/component-source-panel.mjs` 共用文件清单、选中文件、代码阅读区和复制操作。切换文件从新文件开头阅读。网站在源码包加载和重试期间提供公开 JSON 下载，本机通过组件管理下载 ZIP |
-| 卡片悬停播放与媒体加载失败 | `public/component-card.mjs` 生成按需加载的封面，`public/component-media.mjs` 在悬停时挂载单个播放器，离开或切换详情时移除。视频失败时卡片保留封面 |
-| 本机旧收藏的媒体 | `public/local-component-actions.mjs` 把旧 `media[]` 和静态封面转换为图片或视频数据，共用模块负责渲染。目录悬停才加载视频，项目夹和待选区展示封面，详情可手动播放 |
-| 详情预览的尺寸与加载状态 | `public/component-detail-preview.mjs`。图片和视频有固定的展示区，Motion Prompt 画出首帧后切走封面，审核过的原站交互预览由用户点击加载 |
-| Motion Prompt 播放器交互 | `public/component-detail-preview.mjs` 和 `public/motion-prompt-preview/player.js`。详情只处理当前播放器的消息，记住手动暂停的位置。播放器在五秒内未就绪时保留海报并显示来源提示，迟到首帧可以恢复预览 |
-| 视频的播放与暂停 | `public/component-media.mjs`。卡片离开视口时释放播放器。同一详情中的视频按地址记住位置、播放和静音状态。页面退到后台时暂停，关闭详情后清空播放记录 |
-| 本机保存、组件操作和收藏 | `public/extensions.js`、`public/local-component-actions.mjs`、`public/local-site-collections.mjs`、`public/favorites.mjs` |
-| 本机保存的音效试听 | `public/local-component-audio.mjs`。公开目录的音效详情使用已审核的来源链接 |
-| 目录交互与响应式分列 | 本机的组件、音效与视觉参考目录使用 `public/workbench-directory.mjs`。网站目录使用 `public/component-directory.mjs` 和 `public/component-lane-layout.mjs`，以保留原有筛选链接和位置恢复 |
-| 网站首屏与交互目录的筛选项 | `public/component-directory-controls.mjs` 共用分类、来源选项。无脚本时通过原生表单应用筛选。切换或恢复筛选时，把选项移进滑动条的可见区域，接管时保留焦点和横向位置 |
-| 目录结果数量与无结果提示 | `public/component-directory-controls.mjs` 共用结果状态和清除筛选入口。有匹配时入口显示在结果数量旁，无结果时显示在提示下方，网站接管时保留焦点 |
-| 目录和服务端首屏共用的分列规则 | `public/component-lanes.mjs`。网站未筛选时显示每种宽度下排在各列开头的 24 张卡片 |
-| 组件卡片的预览和文字区域尺寸 | `public/component-workspace.css` 负责公开组件媒体预留区域，`public/interface.css` 负责工作台分列和卡片快捷操作。预览内容按原比例显示 |
-| 网站首屏与交互目录的卡片模板 | `public/component-card.mjs`。服务端使用已审核预览和普通链接，交互目录接入播放与详情按钮 |
-| 组件筛选与排序 | `public/component-search.mjs` 提供标题自然排序、检索字段和评分。网站可复用该排序和检索逻辑，本机工作台按远端基准中的主类、子类和媒体加载优先级筛选 |
-| 目录筛选链接和恢复 | `public/component-directory-url.mjs`、`public/component-navigation.mjs`。网站的公开筛选使用 URL，本机使用浏览器历史状态。两版在输入法确认后更新结果，恢复输入值时由 `public/input-clear.mjs` 通知控件更新显示 |
-| 组件详情地址、页签与浏览器历史 | `public/component-navigation.mjs`、`public/component-directory-url.mjs`。两版用 `tab` 记录页签，切换沿用当前历史记录。关闭详情回到原筛选的目录。网站目录尚在加载时，先聚焦首屏的原卡片或搜索框，再沿用这处焦点 |
-| 公开组件路径与页面标题 | `public/component-document.mjs`。开源版、网站及公开目录生成器共用路径规则，网站首屏和站内导航共用标题与说明 |
-| 详情标签的键盘操作和参考素材 | `public/component-detail-tabs.mjs`、`public/component-workspace.mjs`。两版使用同一份来源和素材布局，本机可管理候选 |
-| 侧栏、设置和复制反馈 | `public/workspace-chrome.mjs` 负责组合工作台控制。本机项目和备份操作在 `public/interface.mjs` 接入 |
-| 剪贴板与手动复制 | `public/workspace-copy.mjs` 供两版复制组件、提示词和源码。剪贴板写入失败时，弹窗提供已选中的只读文本，关闭后回到原按钮 |
-| 快捷栏和搜索 | `public/workspace-dock.mjs` 管理按钮、高亮、弹簧以及页面选中状态，`public/workspace-search.mjs` 管理搜索框的展开、焦点和宽度 |
-| 网站共享浏览器文件 | `lib/workspace-browser-assets.json`。新增两版都要加载的文件时更新此清单，开源测试会核对共享入口的依赖是否列齐 |
-| 窄屏快捷栏和拉绳空间 | `public/interface.css`。两版在 480 像素及以下使用等宽图标按钮，本机的项目待选按钮移到侧栏。快捷栏高亮随页面更新，进入搜索或打开收集弹窗时临时切换 |
-| 本机侧栏条目和计数 | `public/app.js`。条目创建一次，切换视图时更新选中状态和计数。共享侧栏读取 `aria-current` 更新高亮动效 |
-| 网站脚本加载前的侧栏与快捷栏 | `lib/workspace-shell.mjs`。目录与专题填入真实站内链接，浏览器保留原链接并启用动效 |
-| 两版共用的页面外壳 | `public/index.html`、`lib/workspace-shell.mjs`。网站目录填入只读入口及服务端表单和结果，网站专题页复用主题脚本、侧栏和顶栏标记 |
-| 详情首屏与交互弹窗 | `public/component-detail-chrome.mjs` 共用标题、说明和来源；`public/component-workspace.css` 共用面板尺寸。网站服务端提供返回链接和已审核预览 |
-| 提示词页签 | `public/component-detail-chrome.mjs` 共用文本框和操作区，网站启动交互时保留选区和阅读位置。本机保存与学习操作由 `public/local-component-actions.mjs` 接入 |
-| 首屏主题与拉绳换肤 | `public/index.html` 的共享首屏脚本从本机读取主题，在目录加载前就能随其他标签页切换黑白。交互预览由 `public/workspace-theme.mjs` 和 `public/motion/pull-cord.html` 接收页面主题 |
-| 本机保存与索引 | `library-store.mjs`、`library-index.mjs` |
-| 公开目录检索与组件交接 | `lib/catalog-search.mjs` 提供目录检索，`lib/component-handoff.mjs` 支持本机组件详情的 Markdown 交接 |
-| 本机 SQLite 与迁移 | `lib/library-sqlite.mjs`、`scripts/library-db.mjs` |
-| 网站和在线 MCP 使用的公开目录规则 | `lib/public-catalog.mjs`、`MCP_SPEC.md` |
+| 录入、编辑与预览 | `component-records.mjs`、`preview-builder.mjs`、`public/local-component-editor.mjs` |
+| 组件目录、筛选与搜索 | `public/component-browse.mjs`、`public/component-directory-controls.mjs`、`public/component-search.mjs` |
+| 组件卡片与详情 | `public/component-card.mjs`、`public/component-detail-preview.mjs`、`public/component-detail-tabs.mjs` |
+| 源码浏览与复制 | `public/component-source-panel.mjs`、`public/workspace-copy.mjs` |
+| 本机参考素材与收藏 | `public/reference-media-model.mjs`、`public/local-component-actions.mjs`、`public/favorites.mjs` |
+| 页面库与首页 | `public/page-library-view.mjs`、`public/home-page-view.mjs` |
+| 工作台样式、动效和主题 | `public/global.css`、`public/springs.mjs`、`public/workspace-theme.mjs` |
+| 界面与目录翻译 | `public/i18n.mjs`、`public/catalog-i18n.mjs` |
+| 组件使用指令与 Markdown | `lib/component-handoff.mjs`、`lib/component-handoff-markdown.mjs` |
+| 本机数据、备份与索引 | `lib/library-sqlite.mjs`、`scripts/library-db.mjs`、`library-index.mjs` |
 
-组件目录、卡片及详情的产品基准是远端的 `4358902bc78e2ac4253bc756ee941fab06c9b9de`。改动界面时，在两种宽度核对受影响页面及操作，同时验证开启「减少动态效果」后的结果。涉及数据的改动请验证旧格式读取，并说明迁移后用户要看到什么。
+## 验证界面改动
 
-两版都通过 `installComponentWorkspace` 挂载目录和详情。只读宿主提供组件路由与公开源码包读取函数。本机入口额外接入收藏、编辑和同步。新增本机写入动作时，请放入本机模块。开源版测试会解析共享浏览器入口的导入链，检查它有没有引入本机代码。
+分别用鼠标和键盘打开一个组件、切换页签并返回目录。核对来源链接和筛选状态，在窄屏和启用系统「减少动态效果」时重复受影响的操作。
 
-## 修改一张卡片或一个动效
+验证本机参考素材编辑器时，先将 `ILIA_DATA_DIR` 指向专用测试目录并启动工作台。以下浏览器测试使用 Python Playwright 和 Chrome，会在该资料库写入测试组件。
 
-- 要改组件卡片的来源标签，在 `public/component-card.mjs` 修改 `renderComponentCard` 的来源标记。用同一组件 ID 分别打开本机组件卡片和网站组件卡片，核对来源文案、实际链接和标题。通用样式放在 `public/component-workspace.css`，工作台快捷操作样式放在 `public/interface.css`。
-- 两版组件目录共用 `public/component-browse.mjs` 的筛选、计数和默认顺序，并从 `public/component-directory-controls.mjs` 渲染主类和细分项。网站继续兼容旧分类参数，用公开记录生成首屏和浏览器结果。
-- 要改页面库卡片、分类或顺序，修改 `public/page-library-view.mjs`。本机和网站共用卡片、筛选规则与瀑布流。本机预览和收藏动作由 `public/page-library.mjs` 接入。
-- 要调整表单保存按钮的按压反馈，在 `public/springs.mjs` 找到 `bindButtonPress` 和 `MOTION.commandPress`。用鼠标、键盘分别按下保存按钮，确认松开时能恢复原尺寸，并检查系统减少动态效果选项。
-- 要调整拉绳，在 `public/motion/pull-cord.html` 修改预览的触发或弹簧参数。两版用 `public/workspace-theme.mjs` 接入。通过实际拖动和 Enter 键验证黑白切换，确认刷新后主题一致。
+```sh
+python scripts/check-workbench-reference-editor.py --oss http://127.0.0.1:4317
+```
 
 私人收藏、上传附件和带分发限制的第三方源码保存在本机。公开目录的新增条目请带可核对的具体来源、作者和许可。结构、来源政策或公开字段发生变化时，请更新相应测试和 `MCP_SPEC.md`。
 

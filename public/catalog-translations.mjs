@@ -1,6 +1,12 @@
 // Published catalog display text. Original prompts remain in their source records.
 // Translation drafts generated locally with Argos Translate; the Chinese–English model is based on OPUS-MT (CC BY 4.0).
 export const editorialTranslations = new Map([
+  ["作者用阴影制作单位切换和数字键盘，并在 CSS 中请读者勿复制这份样式。", {"en": "The author uses shadows for the unit selector and number pad and asks readers to avoid copying the CSS."}],
+  ["拟态控件面板", {"en": "Neumorphic controls"}],
+  ["指针靠近时，SVG 按钮边缘随之弯曲。点左下角的调试开关可查看控制点。", {"en": "The SVG button bends toward the pointer. Select Toggle Debug Mode to see its control points."}],
+  ["可晃动的流体按钮", {"en": "A Very Wobbly Liquid SVG Button"}],
+  ["卡什卡包", {"en": "Kash Card Pack"}],
+  ["点击或横拖拆开镭射卡包，翻看抽出的三张卡。卡面支持指针倾斜和光泽变化。", {"en": "Click or drag sideways to tear open the holographic pack, then flip the three cards you draw. Tilt the cards with your pointer to see the finish change."}],
   ["玻璃文件夹展开", {"en": "Glass Folder Reveal", "it": "Apertura di una cartella in vetro"}],
   ["弹性图片对比", {"en": "Elastic Image Compare", "it": "Confronto elastico tra immagini"}],
   ["Compare two versions of an image with a divider that bends as you drag and glides to the edge when flicked.", {"it": "Confronta due versioni di un’immagine con un divisore che si flette durante il trascinamento e scivola verso il bordo con uno scatto.", "zh-CN": "拖动分隔条比较同一张图片的两个版本。分隔条会随拖动弯曲，快速甩动后滑到边缘。"}],

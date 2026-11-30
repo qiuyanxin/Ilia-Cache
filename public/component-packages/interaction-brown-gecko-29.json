@@ -1,0 +1,17 @@
+{
+  "id": "interaction-brown-gecko-29",
+  "files": [
+    {
+      "name": "Shoh2008_brown-gecko-29.html",
+      "content": "<button>\n    <div>Space</div>\n    <div class=\"liquid\"></div>\n</button>\n\n<style>\n/* From Uiverse.io by Shoh2008 - Tags: button */\nbutton {\n  font: 18px;\n  color: #fff;\n  text-decoration: none;\n  text-transform: uppercase;\n  padding: 5px 20px;\n  position: relative;\n  overflow: hidden;\n  border-radius: 5px;\n  transition: 0.2s;\n  transform: scale(2);\n  border: 1px solid;\n}\n\nbutton span {\n  position: relative;\n  z-index: 0;\n  display: flex;\n  color: #fff;\n}\n\nbutton .liquid {\n  position: absolute;\n  top: -50px;\n  left: 0;\n  width: 100%;\n  height: 150px;\n  background: #FF229F;\n  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.7);\n  z-index: -1;\n  transition: 0.6s;\n}\n\nbutton .liquid::after,\nbutton .liquid::before {\n  position: absolute;\n  content: \"🪐\";\n  width: 200%;\n  height: 200%;\n  top: 0;\n  left: 0;\n  transform: translate(-25%, -75%);\n}\n\nbutton .liquid::after {\n  border-radius: 45%;\n  background: rgba(20, 20, 20, 1);\n  box-shadow: 0 0 10px 5px #33053C, inset 0 0 5px #33053C;\n  animation: animate 5s linear infinite;\n  opacity: 0.8;\n}\n\nbutton .liquid::before {\n  content: \"🚀\";\n  border-radius: 40%;\n  box-shadow: 0 0 10px rgba(26, 26, 26, 0.5),\n        inset 0 0 5px rgba(26, 26, 26, 0.5);\n  background: rgba(26, 26, 26, 0.5);\n  animation: animate_3881 7s linear infinite;\n}\n\n@keyframes animate_3881 {\n  0% {\n    transform: translate(-25%, -75%) rotate(0);\n  }\n\n  100% {\n    transform: translate(-25%, -75%) rotate(360deg);\n  }\n}\n\nbutton:hover .liquid {\n  top: -120px;\n}\n\nbutton:hover {\n  box-shadow: 0 0 5px #33053C, inset 0 0 5px #33053C;\n  transition-delay: 0.2s;\n}\n\n</style>\n"
+    },
+    {
+      "name": "LICENSE",
+      "content": "MIT License\n\nCopyright (c) 2023 Uiverse.io\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "name": "ORIGIN.json",
+      "content": "{\n  \"author\": \"Shoh2008\",\n  \"sourcePageUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/Shoh2008_brown-gecko-29.html\",\n  \"commit\": \"adbd2adde0a299a3956ea288fb444ec01891ca41\",\n  \"path\": \"Buttons/Shoh2008_brown-gecko-29.html\",\n  \"license\": \"MIT\",\n  \"licenseUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/LICENSE\"\n}\n"
+    }
+  ]
+}

@@ -59,6 +59,12 @@ const entries = new Map([
 ]);
 
 const origin = 'https://designbookmark.com';
+const previewPath = handle => '/component-public-previews/designbookmark/' + handle.slice(3) + '.html';
+const previewPaths = new Set([...entries.values()].map(([handle]) => previewPath(handle)));
+
+export function isDesignBookmarkSourcePreview(url) {
+  return previewPaths.has(url);
+}
 
 export function designBookmarkCopyForRecord(record) {
   const entry = entries.get(record?.id);
@@ -70,8 +76,9 @@ export function designBookmarkCopyForRecord(record) {
   if (reported ? reported !== sourceUrl : name !== 'DesignBookmark') return;
   return {
     sourceUrl,
+    demoUrl: `${origin}/motion-src/${handle.slice(3)}/`,
     codeUrl: `${origin}/motion-src/code/${handle}.txt`,
     format,
-    previewPath: `/api/designbookmark-preview/${encodeURIComponent(record.id)}`,
+    previewPath: previewPath(handle),
   };
 }

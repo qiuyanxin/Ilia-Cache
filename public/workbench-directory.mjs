@@ -1,25 +1,27 @@
+import { originalDemoUrl, reviewedDisplayRecord } from './official-component-previews.mjs';
 import { currentLocale, t } from './i18n.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { COMPONENT_BROWSE_GROUPS, componentBrowseCategory, styleReferenceGroup } from './component-categories.mjs';
-import { hasOriginalMotionBundle, isLibraryComponent, isSoundEffect, sourceName, sourcePage } from './component-taxonomy.mjs';
+import { hasOriginalMotionBundle, isLibraryComponent, isLibraryMotion, isSoundEffect, sourceName, sourcePage } from './component-taxonomy.mjs';
 import { connectCollectionPreviews, pauseCollectionPreviews } from './component-media.mjs';
-import { browseComponentRecords, describeComponentBrowse } from './component-browse.mjs';
+import { browseComponentRecords, compatibleSourceFilters, describeComponentBrowse } from './component-browse.mjs';
 import { renderGroupedComponentFilters } from './component-directory-controls.mjs';
 import { renderComponentCard } from './component-card.mjs';
 import { compareFavoriteNames, esc } from './favorite-button.mjs';
-import { icon } from './icons.mjs';
 
 const ALL_SOURCES = '全部来源';
 const BATCH_SIZE = 36;
 
 function directoryCard(record, { hasInCart, thumbnail }) {
+  record = reviewedDisplayRecord(record);
   const display = localizedRecord(record, currentLocale());
   return renderComponentCard({
     id: record.id, title: display.name, description: display.note ||
       (/leibox.*image-compare/.test(record.url) ? t('拖动分隔线比较两张图片，松开时边界自然回弹。') : display.description),
     category: catalogLabel(componentBrowseCategory(record), currentLocale()), source: sourceName(record), sourceHref: sourcePage(record),
     sourceAuthor: record.primarySourceAuthor, media: thumbnail(record), workbench: true,
-    interactivePreview: hasOriginalMotionBundle(record),
+    previewHref: originalDemoUrl(record, { workbench:true }),
+    interactivePreview: hasOriginalMotionBundle(record), canPlayAudio: Boolean(record.soundRecipe),
     collection: {
       inCart: hasInCart(record.id), usage: record.usage?.length || 0, favorite: record.favorite,
       favoriteType: isSoundEffect(record) ? 'sound' : styleReferenceGroup(record) ? 'style' : 'component',
@@ -30,7 +32,7 @@ function directoryCard(record, { hasInCart, thumbnail }) {
 /** Mount the workbench gallery filters and source groups over shared card and detail controls. */
 export function installWorkbenchDirectory(sheet, options) {
   const { getRecords, onAdd, onOpen, onRender, onFiltersChanged, playRecipe, toast } = options;
-  let soundMode = false;
+  let mode = 'components';
   let category = '', subcategory = '', query = '', source = '';
   let browseObserver, collectionObserver;
   const collectionGrids = new WeakSet();
@@ -86,7 +88,7 @@ export function installWorkbenchDirectory(sheet, options) {
   function restore(filters) {
     ({ query = '', category = '', subcategory = '', source = '' } = filters || {});
   }
-  const libraryItems = () => getRecords().filter(soundMode ? isSoundEffect : isLibraryComponent);
+  const libraryItems = () => getRecords().filter(mode === 'sounds' ? isSoundEffect : mode === 'motions' ? isLibraryMotion : isLibraryComponent);
 
   function renderResults() {
     browseObserver?.disconnect();
@@ -95,15 +97,29 @@ export function installWorkbenchDirectory(sheet, options) {
       browseComponentRecords(libraryItems(), getFilters(), { readSource: sourceName, favoritesFirst }), favoritesFirst);
   }
 
-  function render() {
+  function render(notifyNormalization = true) {
     const all = libraryItems();
     const facets = describeComponentBrowse(all, sourceName);
+    if (mode === 'components' && source && !facets.sources.includes(source)) {
+      source = '';
+      if (notifyNormalization) onFiltersChanged?.(getFilters());
+    }
     const sources = [ALL_SOURCES, ...facets.sources];
+    if (source && !facets.sources.includes(source)) sources.push(source);
+    const sourceFacets = source ? describeComponentBrowse(all.filter(record => sourceName(record) === source), sourceName) : facets;
+    if (mode === 'components') {
+      const applied = compatibleSourceFilters(getFilters(), sourceFacets);
+      if (applied.category !== category || applied.subcategory !== subcategory) {
+        restore(applied);
+        if (notifyNormalization) onFiltersChanged?.(getFilters());
+      }
+    }
     const previousGrid = sheet.querySelector('.component-grid');
-    sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${t(soundMode ? '音效库' : '组件库')}</h1></div>
-      <div class="component-layout${soundMode ? ' sound-library-layout' : ''}"><section>
-      <input id="component-search" aria-label="${soundMode ? t('搜索音效') : t('搜索组件')}" placeholder="${soundMode ? t('搜索音效…') : t('搜索组件、效果或提示词…')}" value="${esc(query)}">
-       ${soundMode ? '' : renderGroupedComponentFilters(facets, getFilters())}
+    sheet.innerHTML = `<div class="page-heading"><h1 tabindex="-1">${t(mode === 'sounds' ? '音频' : mode === 'motions' ? '动效' : '组件库')}</h1></div>
+      <div class="component-layout${mode === 'sounds' ? ' sound-library-layout' : ''}"><section>
+      <input id="component-search" aria-label="${mode === 'sounds' ? t('搜索音效') : t('搜索组件')}" placeholder="${mode === 'sounds' ? t('搜索音效…') : t('搜索组件、效果或提示词…')}" value="${esc(query)}">
+      ${mode === 'components' ? renderGroupedComponentFilters(sourceFacets, getFilters()) : ''}
+      ${mode === 'motions' && category === '动效与镜头' ? `<div class="component-source-filters"><span>${esc(catalogLabel(category, currentLocale()))}</span><button type="button" data-cc="">${esc(t('清除筛选'))}</button></div>` : ''}
       <div class="component-source-filters">${sources.map(name => `<button type="button" data-source-filter="${esc(name)}" aria-pressed="${(source || ALL_SOURCES) === name}">${esc(t(name))}</button>`).join('')}</div>
       <div class="component-grid"></div></section></div>`;
     if (previousGrid) sheet.querySelector('.component-grid').replaceWith(previousGrid);
@@ -124,17 +140,17 @@ export function installWorkbenchDirectory(sheet, options) {
       const byGroup = group.hasAttribute('data-cc');
       if (byGroup) category = group.dataset.cc;
       subcategory = byGroup ? '' : group.dataset.subcategory;
-      render();
+      render(false);
       if (event.detail === 0) sheet.querySelector(`${byGroup ? '[data-cc]' : '[data-subcategory]'}[aria-pressed=true]`)?.focus();
-      onFiltersChanged?.(getFilters());
+      onFiltersChanged?.(getFilters(), { push: true });
       return;
     }
     const selected = event.target.closest('[data-source-filter]');
     if (selected) {
       source = selected.dataset.sourceFilter === ALL_SOURCES ? '' : selected.dataset.sourceFilter;
-      for (const button of sheet.querySelectorAll('[data-source-filter]')) button.setAttribute('aria-pressed', String(button === selected));
-      renderResults();
-      onFiltersChanged?.(getFilters());
+      render(false);
+      if (event.detail === 0) sheet.querySelector('[data-source-filter][aria-pressed=true]')?.focus();
+      onFiltersChanged?.(getFilters(), { push: true });
       return;
     }
     if (event.target.closest('#add-component')) onAdd?.();
@@ -156,11 +172,11 @@ export function installWorkbenchDirectory(sheet, options) {
     },
     restoreFocus(id) {
       if (sheet.hidden) return;
-      const button = [...sheet.querySelectorAll('.component-thumb[data-open-component]')]
+      const button = [...sheet.querySelectorAll('.component-title-control[data-open-component]')]
         .find(entry => entry.dataset.openComponent === id);
       (button || sheet.querySelector('h1'))?.focus({ preventScroll: true });
     },
-    setSoundMode(value) { if (value !== soundMode) { soundMode = value; restore(); } },
+    setDirectory(value) { if (value !== mode) { mode = value; restore(); } },
     pausePreviews() {
       browseObserver?.disconnect();
       const grid = sheet.querySelector('.component-grid');

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:">
+<title>PixelToggle</title><style>html,body,main{margin:0;width:100%;height:100%}main{display:grid;align-content:center;overflow:hidden}</style></head>
+<body><main></main><script type="application/json" id="source-notices">{"implementation":"LeiBox implementation using a native switch, a WebGL2 glass shader with a Canvas 2D fallback, and optional synthesized click audio.","designAuthor":"Zsolt Kacso","designReference":"https://x.com/kaolti/status/2119151022014894260","license":"The original design and supplied HTML had no verified redistribution license. The downloadable HTML and framework packages contain the LeiBox reimplementation.","package":"https://leibox.pantoria.cn/ai/packages/pixel-toggle/vanilla.json","notice":"Complete source files from this project's existing framework package. Preserve included notices and reference attribution.","includedNotices":[]}</script><script>(()=>{var ce=new Map;function ve(t,n,p={}){let b={...p},w=!1,l=1,s=t.ownerDocument,h=s.defaultView,m=s.createElement("div");m.dataset.motionSurface="",m.style.cssText="display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;",t.appendChild(m);let e=m.attachShadow({mode:"open"}),u=s.createElement("style");u.textContent=":host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}"+n.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g,"$1.motion-body").replace(/:root\b/g,".motion-body").replace(/100(?:s|d|l)?vh/g,"var(--motion-height)").replace(/position\s*:\s*fixed/g,"position:absolute");let r=s.createElement("div");r.className="motion-frame";let a=s.createElement("div");a.className="motion-body",a.innerHTML=n.markup,r.appendChild(a),e.append(u,r);let c=new Set,f=new Set,k=!1,y=new Set,S=new Set,g=new Set,T=[];for(let o of n.css.matchAll(/@font-face\s*\{([^}]+)\}/g)){let i=o[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim(),x=o[1].match(/src:\s*(url\([^)]*\))/)?.[1];if(!i||!x)continue;let P=`${i}:${x}`,H=ce.get(P);if(!H){let d=new FontFace(i,x,{weight:"100 900"});s.fonts.add(d),d.load().catch(()=>{}),H={face:d,users:0},ce.set(P,H)}H.users++,T.push(()=>{let d=ce.get(P);d&&--d.users===0&&(s.fonts.delete(d.face),ce.delete(P))})}let L=[],O=[],R=(o,i,x,P)=>{o.addEventListener(i,x,P),O.push({target:o,type:i,listener:x,options:P})},A=o=>{if(w)return 0;if(s.hidden||k&&z())return f.add(o),0;let i=h.requestAnimationFrame(x=>{c.delete(i),k=!0,w||o(x)});return c.add(i),i},E=o=>{h.cancelAnimationFrame(o),c.delete(o)},C=(o,i)=>{let x=h.setTimeout(()=>{y.delete(x),w||o()},i);return y.add(x),x},D=(o,i)=>{let x=h.setInterval(()=>{w||o()},i);return S.add(x),x},q=o=>{h.clearTimeout(o),y.delete(o)},N=o=>{h.clearInterval(o),S.delete(o)},v=o=>o==="body"||o==="html"?a:e.querySelector(o),U=new Proxy(s,{get(o,i){if(i==="body"||i==="documentElement")return a;if(i==="activeElement")return e.activeElement;if(i==="getElementById")return P=>e.getElementById(P);if(i==="querySelector")return v;if(i==="querySelectorAll")return P=>e.querySelectorAll(P);if(i==="addEventListener")return(P,H,d)=>{P==="DOMContentLoaded"?L.push(H):R(s,P,H,d)};if(i==="removeEventListener")return s.removeEventListener.bind(s);let x=Reflect.get(o,i,o);return typeof x=="function"?x.bind(o):x}}),z=()=>b.reducedMotion??h.matchMedia("(prefers-reduced-motion: reduce)").matches,V=()=>{if(!s.hidden&&!z()){let o=[...f];f.clear(),o.forEach(A)}};R(s,"visibilitychange",V);let F=o=>{let i=h.matchMedia(o);return new Proxy(i,{get(x,P){if(P==="matches"&&o.includes("prefers-reduced-motion"))return z();if(P==="addEventListener")return(d,M)=>R(i,d,M);let H=Reflect.get(x,P,x);return typeof H=="function"?H.bind(x):H}})},j=new Proxy(h,{get(o,i){if(i==="document")return U;if(i==="innerWidth")return r.offsetWidth;if(i==="innerHeight")return n.height;if(i==="requestAnimationFrame")return A;if(i==="cancelAnimationFrame")return E;if(i==="setTimeout")return C;if(i==="clearTimeout")return q;if(i==="setInterval")return D;if(i==="clearInterval")return N;if(i==="matchMedia")return F;if(i==="addEventListener")return(P,H,d)=>R(h,P,H,d);let x=Reflect.get(o,i,o);return typeof x=="function"?x.bind(o):x}}),W=()=>{let o=m.clientWidth||n.width;l=n.responsive?1:Math.min(1,o/n.width);let i=b.height??n.height;m.style.setProperty("--motion-height",`${i}px`),r.style.width=`${n.responsive?o:Math.max(n.width,o)}px`,r.style.height=n.responsive?"auto":`${i}px`,r.style.minHeight=n.responsive?`${i}px`:"0",r.style.transform=`scale(${l})`,a.style.minHeight=`${i}px`,m.style.height=n.responsive?"auto":`${i*l}px`,m.dataset.reducedMotion=String(z())},te=new h.ResizeObserver(W);te.observe(m),W();let se=class extends h.ResizeObserver{constructor(o){super(o),g.add(this)}},Q=class extends h.IntersectionObserver{constructor(o,i){super(o,i),g.add(this)}},Z={element:m,root:e,update(o){w||(b={...b,...o},W(),V())},destroy(){w||(w=!0,c.forEach(o=>h.cancelAnimationFrame(o)),y.forEach(o=>h.clearTimeout(o)),S.forEach(o=>h.clearInterval(o)),te.disconnect(),g.forEach(o=>o.disconnect()),O.forEach(({target:o,type:i,listener:x,options:P})=>o.removeEventListener(i,x,P)),T.reverse().forEach(o=>o()),e.querySelectorAll("dialog[open]").forEach(o=>o.close()),m.remove(),c.clear(),f.clear(),y.clear(),S.clear())}};return{...Z,controller:Z,body:a,frame:r,document:U,window:j,on:R,reduced:z,requestAnimationFrame:A,cancelAnimationFrame:E,setTimeout:C,clearTimeout:q,setInterval:D,clearInterval:N,ResizeObserver:se,IntersectionObserver:Q,matchMedia:F,addCleanup(o){T.push(o)},ready(){L.splice(0).forEach(o=>{let i=new Event("DOMContentLoaded");typeof o=="function"?o.call(U,i):o.handleEvent(i)})},point(o){let i=r.getBoundingClientRect();return{x:(o.clientX-i.x)/l,y:(o.clientY-i.y)/l}},rect(o){let i=o.getBoundingClientRect(),x=r.getBoundingClientRect();return{x:(i.x-x.x)/l,y:(i.y-x.y)/l,left:(i.left-x.left)/l,top:(i.top-x.top)/l,right:(i.right-x.left)/l,bottom:(i.bottom-x.top)/l,width:i.width/l,height:i.height/l}}}}var Ie=`#version 300 es
+void main() {
+  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}`,Oe=`#version 300 es
+precision highp float;
+out vec4 color;
+uniform vec2 resolution, sceneSize, trackHalf, knobCenter, knobHalf;
+uniform float switchScale, theme, angle, impulse, gallery;
+uniform sampler2D glyph;
+
+float roundedDistance(vec2 p, vec2 halfSize, float radius) {
+  vec2 q = abs(p) - halfSize + radius;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+}
+
+vec2 roundedNormal(vec2 p, vec2 halfSize, float radius) {
+  vec2 q = abs(p) - halfSize + radius;
+  vec2 n = max(q, 0.0);
+  if (n.x + n.y < 0.001) n = q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  return normalize(n) * sign(p);
+}
+
+float ledDistance(vec2 p, float radius) {
+  vec2 q = p - knobCenter;
+  float offset = atan(q.y, q.x) - angle;
+  float around = abs(atan(sin(offset), cos(offset)));
+  float beyondTip = max(0.0, around - 0.92) * 122.0;
+  float across = roundedDistance(q, knobHalf, radius) - 7.8;
+  return length(vec2(beyondTip, across)) - 1.8;
+}
+
+vec3 illuminate(vec3 base, vec3 hue, float light) {
+  vec3 add = base + hue * light;
+  vec3 tint = mix(base, hue + 0.035, 1.0 - exp(-light * 1.18));
+  return mix(add, tint, theme);
+}
+
+float mask(vec2 relative) {
+  return texture(glyph, relative / 256.0 + 0.5).a;
+}
+
+float frostedMask(vec2 p, float haze) {
+  float soft = (mask(p + vec2(4.0, 0.0)) + mask(p - vec2(4.0, 0.0))
+              + mask(p + vec2(0.0, 4.0)) + mask(p - vec2(0.0, 4.0))) * 0.25;
+  return mix(mask(p), soft, haze);
+}
+
+void main() {
+  vec2 uv = vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) / resolution;
+  vec2 p = (uv - 0.5) * sceneSize / switchScale + trackHalf;
+  vec2 onTrack = p - trackHalf;
+  vec2 onKnob = p - knobCenter;
+  float radius = min(69.0, min(knobHalf.x, knobHalf.y) - 1.0);
+  vec3 hue = mix(vec3(0.435, 0.525, 1.0), vec3(1.0, 0.659, 0.180), theme);
+  float strength = 1.0 + 0.38 * impulse;
+  float led = ledDistance(p, radius);
+  float distanceToLight = max(led, 0.0);
+  float spill = (0.43 * exp(-distanceToLight / 21.0) + 0.33 * exp(-distanceToLight / 85.0)) * strength;
+  float track = roundedDistance(onTrack, trackHalf, 86.0);
+  float shadow = 1.0 - smoothstep(-10.0, 42.0, roundedDistance(onTrack - vec2(0.0, 17.0), trackHalf, 86.0));
+  shadow *= mix(0.48, 0.17, theme);
+  vec2 fromSky = (uv - vec2(0.92, -0.08)) / vec2(1.40, 1.55);
+  float gradient = smoothstep(0.0, 0.84, length(fromSky));
+  vec3 sky = mix(vec3(0.129, 0.129, 0.137), vec3(0.925, 0.925, 0.918), theme);
+  vec3 base = mix(vec3(0.051, 0.051, 0.055), vec3(0.804, 0.804, 0.800), theme);
+  vec3 background = mix(mix(sky, base, gradient), vec3(0.957), gallery);
+  float sceneLight = max(0.0, spill - 0.016) * mix(0.94, 0.66, max(theme, gallery));
+  background *= 1.0 - shadow;
+  vec3 outside = gallery > 0.5
+    ? mix(background, hue, 1.0 - exp(-sceneLight))
+    : illuminate(background, hue, sceneLight);
+
+  vec3 surface = outside;
+  if (track < 0.65) {
+    float floorY = onTrack.y / trackHalf.y;
+    float trackWall = smoothstep(-19.0, 0.0, roundedDistance(onTrack - vec2(0.0, 8.0), trackHalf, 86.0));
+    vec3 floorColor = vec3(mix(0.035, 0.903, theme) + floorY * mix(0.009, 0.005, theme) - trackWall * mix(0.025, 0.11, theme));
+    floorColor = illuminate(floorColor, hue, spill * 0.56);
+    float knobShadow = 1.0 - smoothstep(-8.0, 25.0, roundedDistance(onKnob - vec2(0.0, 11.0), knobHalf, radius));
+    floorColor *= 1.0 - knobShadow * mix(0.52, 0.14, theme);
+    float rim = 1.0 - smoothstep(0.0, 1.5, abs(track + 0.8));
+    floorColor += rim * mix(0.047 + floorY * 0.022, floorY * 0.06, theme);
+    surface = mix(outside, floorColor, 1.0 - smoothstep(-0.65, 0.65, track));
+  }
+
+  float knob = roundedDistance(onKnob, knobHalf, radius);
+  if (knob < 1.0) {
+    float depth = max(-knob, 0.0);
+    vec2 normal = roundedNormal(onKnob, knobHalf, radius);
+    float bevel = pow(1.0 - clamp(depth / 31.0, 0.0, 1.0), 2.6);
+    vec2 throughGlass = onKnob * 0.945 - normal * bevel * 47.0;
+    vec2 fringe = normal * bevel * 3.8 + onKnob * 0.004;
+    float haze = 0.06 + 0.74 * bevel;
+    vec3 pixels = vec3(frostedMask(throughGlass - fringe, haze),
+                       frostedMask(throughGlass, haze),
+                       frostedMask(throughGlass + fringe, haze));
+
+    float height = onKnob.y / knobHalf.y * 0.5 + 0.5;
+    vec3 glass = mix(vec3(0.17 - height * 0.065), vec3(0.956 - height * 0.014), theme);
+    vec3 ink = mix(vec3(1.0, 0.956, 0.906), vec3(0.145, 0.134, 0.123), theme);
+    glass = mix(glass, ink, pixels);
+    glass += vec3(1.0, 0.80, 0.58) * frostedMask(throughGlass, 1.0) * 0.13 * (1.0 - theme);
+    float internal = (exp(-distanceToLight / 28.0) * 0.79 + exp(-distanceToLight / 73.0) * 0.22) * strength;
+    float bevelLight = exp(-depth / 2.8) * exp(-distanceToLight / 47.0);
+    glass = illuminate(glass, hue, internal * mix(1.25, 1.08, theme) + bevelLight * mix(0.94, 0.62, theme));
+    float topReflection = max(0.0, dot(normal, normalize(vec2(-0.35, -1.0))));
+    glass += topReflection * topReflection * exp(-depth / 1.55) * mix(0.48, 0.66, theme);
+    glass += topReflection * bevel * mix(0.06, 0.12, theme);
+    glass -= max(0.0, -normal.y) * bevel * mix(0.035, 0.016, theme);
+    surface = mix(surface, glass, 1.0 - smoothstep(-0.7, 0.7, knob));
+  }
+
+  float nearLed = exp(-distanceToLight / 5.5) * 0.36;
+  surface = illuminate(surface, hue, nearLed * strength);
+  surface = mix(surface, mix(hue, vec3(1.0), mix(0.68, 0.4, theme)), 1.0 - smoothstep(-0.6, 0.6, led));
+  float grain = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  surface += grain * 0.021 * mix(1.0, 0.0, gallery * smoothstep(130.0, 240.0, max(track, distanceToLight)));
+  color = vec4(clamp(surface, 0.0, 1.0), 1.0);
+}`;function be(t,n,p){let b=t.createShader(n);return b?(t.shaderSource(b,p),t.compileShader(b),t.getShaderParameter(b,t.COMPILE_STATUS)?b:(t.deleteShader(b),null)):null}function De(t,{width:n,height:p,scale:b,dpr:w,gallery:l}){let h=t.ownerDocument.createElement("canvas");h.width=h.height=256;let m=h.getContext("2d"),e=m&&t.getContext("webgl2",{alpha:!1,antialias:!1,depth:!1,stencil:!1});if(!e)return null;let u=be(e,e.VERTEX_SHADER,Ie),r=be(e,e.FRAGMENT_SHADER,Oe),a=e.createProgram();if(a&&u&&r&&(e.attachShader(a,u),e.attachShader(a,r),e.linkProgram(a)),u&&e.deleteShader(u),r&&e.deleteShader(r),!a||!e.getProgramParameter(a,e.LINK_STATUS))return a&&e.deleteProgram(a),null;let c=e.createTexture();if(!c)return e.deleteProgram(a),null;let k=Object.fromEntries(["resolution","sceneSize","trackHalf","knobCenter","knobHalf","switchScale","theme","angle","impulse","gallery","glyph"].map(y=>[y,e.getUniformLocation(a,y)]));return e.useProgram(a),e.uniform2f(k.trackHalf,n/2,p/2),e.uniform1f(k.switchScale,b),e.uniform1f(k.gallery,Number(l)),e.uniform1i(k.glyph,0),e.bindTexture(e.TEXTURE_2D,c),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.texImage2D(e.TEXTURE_2D,0,e.RGBA,256,256,0,e.RGBA,e.UNSIGNED_BYTE,null),{resize(y,S){let g=Math.min(w,Math.sqrt(12e5/(y*S)));t.width=Math.max(1,Math.round(y*g)),t.height=Math.max(1,Math.round(S*g)),e.viewport(0,0,t.width,t.height),e.uniform2f(k.resolution,t.width,t.height),e.uniform2f(k.sceneSize,y,S)},draw(y,S,g,T,L,O){m.clearRect(0,0,256,256),L.draw(m,{x:128,y:128},S,O,!0),e.texSubImage2D(e.TEXTURE_2D,0,0,0,e.RGBA,e.UNSIGNED_BYTE,h),e.uniform2f(k.knobCenter,y.x+y.width/2,y.y+y.height/2),e.uniform2f(k.knobHalf,y.width/2,y.height/2),e.uniform1f(k.theme,S),e.uniform1f(k.angle,Math.PI/2-g%1*Math.PI*2),e.uniform1f(k.impulse,T),e.drawArrays(e.TRIANGLES,0,3)},destroy(){e.deleteTexture(c),e.deleteProgram(a),e.isContextLost()||e.getExtension("WEBGL_lose_context")?.loseContext()}}}var oe=520,le=272,ie=240,re=16,Te=248,J=140,xe=.83,fe=69,de=Math.PI*2,Y=(t,n=0,p=1)=>Math.min(p,Math.max(n,t)),_=(t,n,p)=>t+(n-t)*p,me=(t,n)=>(t%n+n)%n,ye=t=>t.match(/../g).map(n=>parseInt(n,16)),ae=(t,n,p)=>t.map((b,w)=>Math.round(_(b,n[w],p))),ee=(t,n=1)=>`rgba(${t.join(",")},${n})`,_e={background:["0d0d0e","cdcdcc"],halo:["212123","ececea"],focus:["d6d6ff","5d3609"],"track-top":["09090a","dededd"],"track-bottom":["0d0d0e","ebebea"],"track-inset":["000000","bdbdba"],"track-light":["1a1a1d","ffffff"],"track-edge":["242426","f3f3f2"],"track-shadow":["000000","9d9b96"],"knob-top":["53535b","ffffff"],"knob-bottom":["282831","eeede9"],"knob-rim":["ffffff","ffffff"],"knob-shadow":["000000","7c7b77"]},qe={"knob-top":[.5,.94],"knob-bottom":[.42,.88],"knob-rim":[.27,.62],"knob-shadow":[.44,.35]},ze=Object.entries(_e).map(([t,n])=>({name:t,night:ye(n[0]),day:ye(n[1])})),He=[111,134,255],Ne=[255,168,46];function Fe(){let t=[];for(let n=-8;n<=8;n++)for(let p=-8;p<=8;p++){if(Math.hypot(p,n)>6.6)continue;Math.hypot(p-3.3,n+2.4)>5.4?t.push([p,n,1]):(p+n)%2===0&&t.push([p,n,.15])}return t.concat([[7,-7,1],[6,-7,.45],[8,-7,.45],[7,-8,.45],[7,-6,.45]])}function Ge(){let t=[];for(let n=-3;n<=3;n++)for(let p=-3;p<=3;p++)Math.hypot(p,n)<=3.7&&t.push([p,n,1]);for(let n=0;n<8;n++){let p=n*Math.PI/4;(n%2?[5.9,7.2]:[5.6,6.6,7.6]).forEach(w=>{t.push([Math.round(Math.cos(p)*w),Math.round(Math.sin(p)*w),1])})}return t}var ge=[{pixels:Fe(),size:6.85},{pixels:Ge(),size:6.85}],Xe=Math.max(...ge.map(t=>t.pixels.length))+20;function Be(){let t=0,n=Array.from({length:Xe},()=>{let s=Math.random()*de,h=Math.sqrt(Math.random())*74;return{scatterX:Math.cos(s)*h,scatterY:Math.sin(s)*h*.85,x:0,y:0,vx:0,vy:0,tx:0,ty:0,opacity:0,targetOpacity:0,phase:Math.random()*de}});function p(s,h){t=s;let{pixels:m,size:e}=ge[s],u=[...m];for(let r=u.length-1;r>0;r--){let a=Math.floor(Math.random()*(r+1));[u[r],u[a]]=[u[a],u[r]]}n.forEach((r,a)=>{let c=u[a];r.tx=c?c[0]*e:r.scatterX,r.ty=c?c[1]*e:r.scatterY,r.targetOpacity=c?.[2]??0,h&&(r.x=r.tx,r.y=r.ty,r.opacity=r.targetOpacity,r.vx=r.vy=0)})}function b(s){for(let h of n){let m=Math.random()*de,e=(60+Math.random()*200)*s;h.vx+=Math.cos(m)*e,h.vy+=Math.sin(m)*e}}function w(s,h,m,e,u){let r=s>.5?1:0;r!==t&&p(r,!1);let a=Math.max(h,Y(1-Math.abs(2*s-1)*1.6)),c=!1;for(let f of n){f.phase+=u*2;let k=_(f.tx,f.scatterX,a)+Math.sin(f.phase)*a*6,y=_(f.ty,f.scatterY,a)+Math.cos(f.phase*.82)*a*6;if(f.vx+=((k-f.x)*340-f.vx*27)*u,f.vy+=((y-f.y)*340-f.vy*27)*u,m){let g=f.x-(m.x-e.x),T=f.y-(m.y-e.y),L=Math.hypot(g,T);if(L>0&&L<49){let O=(1-(L/49)**2)*2800*u/L;f.vx+=g*O,f.vy+=T*O}}f.x+=f.vx*u,f.y+=f.vy*u;let S=Math.max(f.targetOpacity*(1-a*.25),a*.55);f.opacity=_(f.opacity,S,Math.min(1,u*(S>f.opacity?9:12))),c||(c=Math.abs(k-f.x)+Math.abs(y-f.y)>.15||Math.abs(f.vx)+Math.abs(f.vy)>.8||Math.abs(S-f.opacity)>.005)}return{scatter:a,moving:c}}function l(s,h,m,e,u=!1){let{size:r}=ge[t],a=u?[255,255,255]:ae([255,245,233],[37,34,31],m);u||(s.shadowColor="#fff0d9");for(let c of n){if(c.opacity<.02)continue;let f=Y(Math.hypot(c.vx,c.vy)/420),k=r*.82*(1-f*.35)*(1-e*.35);u||(s.shadowBlur=c.targetOpacity>.9?Math.max(0,(1-2*m)*4):0),s.fillStyle=ee(a,c.opacity*(1-f*.2)),s.fillRect(h.x+c.x-k/2,h.y+c.y-k/2,k,k)}}return{assign:p,advance:w,draw:l,burst:b}}function Me({x:t,y:n,width:p,height:b},w){let l=t+p,s=n+b,h=t+p/2,m=n+b/2,e=Math.min(w,p/2,b/2),u=Math.PI*e/2,r=p-2*e,a=b-2*e,c=2*(r+a)+4*u,f=r/2+u+a/2,k=r+2*u+a,y=[],S=0,g=(R,A,E,C)=>{let D=Math.hypot(E-R,C-A);D&&(S+=D,y.push({end:S,length:D,point:q=>[_(R,E,q),_(A,C,q)]}))},T=(R,A,E)=>{S+=u,y.push({end:S,length:u,point:C=>{let D=E+C*Math.PI/2;return[R+Math.cos(D)*e,A+Math.sin(D)*e]}})};return g(h,n,l-e,n),T(l-e,n+e,-Math.PI/2),g(l,n+e,l,s-e),T(l-e,s-e,0),g(l-e,s,t+e,s),T(t+e,s-e,Math.PI/2),g(t,s-e,t,n+e),T(t+e,n+e,Math.PI),g(t+e,n,h,n),{point:R=>{let A=me(R,c),E=y.find(C=>A<=C.end)??y.at(-1);return E.point(1-(E.end-A)/E.length)},phaseDistance:R=>{let A=me(R,1)*4,E=Math.floor(A),C=[k,f,0,f+k,k];return _(E===2?c:C[E],C[E+1],A-E)},perimeter:c,center:{x:h,y:m}}}function we(t,n,p){return Array.from({length:49},(b,w)=>{let l=w/48,s=n+(l-.5)*p,[h,m]=t.point(s),[e,u]=t.point(s-1),[r,a]=t.point(s+1),c=Math.hypot(r-e,a-u)||1;return{x:h,y:m,nx:(a-u)/c,ny:(e-r)/c,taper:Math.sin(Math.PI*l)}})}function ne(t,n,{width:p,exponent:b,offset:w=0,color:l,opacity:s=1,blur:h=0}){let m=new Path2D,e=(u,r)=>{let a=w+r*p/2*u.taper**b;return[u.x+u.nx*a,u.y+u.ny*a]};m.moveTo(...e(n[0],1));for(let u of n)m.lineTo(...e(u,1));for(let u=n.length-1;u>=0;u--)m.lineTo(...e(n[u],-1));m.closePath(),t.save(),t.globalAlpha=s,t.fillStyle=ee(l),h&&"filter"in t?t.filter=`blur(${h}px)`:h&&(t.shadowBlur=h*2,t.shadowColor=t.fillStyle),t.fill(m),t.restore()}function Ue(t,n,p,b,w){let l=p.getContext("2d");p.width=Math.round((oe+2*J)*b),p.height=Math.round((le+2*J)*b);let s,h=t.ownerDocument.createElement("canvas");t.style.setProperty("--pixel-switch-scale",xe);let m=De(h,{width:oe,height:le,scale:xe,dpr:b,gallery:t.hasAttribute("data-preview")}),e=!!m,u;if(m){h.className="pixel-glass",h.setAttribute("aria-hidden","true"),t.prepend(h),p.hidden=!0,t.dataset.glassRenderer="",m.resize(t.clientWidth||720,t.clientHeight||540);let a=new w.ResizeObserver(([c])=>{let{width:f,height:k}=c.contentRect;!e||!f||!k||(m.resize(f,k),u&&r(...u))});a.observe(t),w.on(h,"webglcontextlost",()=>{e=!1,a.disconnect(),delete t.dataset.glassRenderer,h.hidden=!0,p.hidden=!1,u&&r(...u),u=void 0}),w.addCleanup(()=>m.destroy())}function r(a,c,f,k,y,S){if(c!==s){for(let{name:V,night:F,day:j}of ze){let W=qe[V];t.style.setProperty(`--${V}`,ee(ae(F,j,c),W?_(...W,c):1))}s=c}if(Object.assign(n.style,{left:`${a.x}px`,top:`${a.y}px`,width:`${a.width}px`,height:`${a.height}px`}),e){u=[a,c,f,k,y,S],m.draw(a,c,f,k,y,S);return}if(!l)return;l.setTransform(b,0,0,b,b*J,b*J),l.clearRect(-J,-J,oe+2*J,le+2*J);let g=8,T=Me({x:a.x-g,y:a.y-g,width:a.width+2*g,height:a.height+2*g},fe+g),L=Me(a,fe),O=_(.31,.33,c)*(1-.12*Math.sin(de*me(f,.5))),R=we(T,T.phaseDistance(f),T.perimeter*O),A=we(L,L.phaseDistance(f),L.perimeter*O*1.25),E=ae(He,Ne,c),C=ae(E,[255,255,255],.72),D=ae(E,C,.48),q=c<.55;l.globalCompositeOperation=q?"lighter":"source-over",ne(l,R,{width:64,exponent:.5,offset:16,color:E,blur:25,opacity:_(.86,.54,c)}),ne(l,R,{width:18,exponent:.6,offset:4,color:E,blur:8,opacity:.74}),ne(l,R,{width:9,exponent:.75,color:D,blur:2,opacity:.94}),ne(l,R,{width:3.5,exponent:.6,color:C,blur:.35}),l.globalCompositeOperation="source-over";let N=new Path2D;N.roundRect(a.x,a.y,a.width,a.height,fe),l.save(),l.clip(N);let v=A[24],U=ie*_(.57,.7,c)*(1+k*.3);l.save(),l.translate(v.x,v.y),l.rotate(Math.atan2(v.nx,-v.ny)),l.scale(ie*.84,U*.62);let z=l.createRadialGradient(0,0,0,0,0,1);z.addColorStop(0,ee(C,_(.91,.84,c))),z.addColorStop(.23,ee(E,_(.9,.52,c))),z.addColorStop(.56,ee(E,_(.46,.23,c))),z.addColorStop(1,ee(E,0)),l.fillStyle=z,l.fillRect(-1,-1,2,2),l.restore(),ne(l,A,{width:22,exponent:.5,color:q?C:D,blur:8,opacity:.76-k*.35}),ne(l,A,{width:8,exponent:.6,color:C,blur:2,opacity:.92}),y.draw(l,L.center,c,S),l.restore()}return r}function ke(t,n,p){let b=Math.max(-t,t-1,0),w=Math.min(.16,b*1.12),l=1-p*.055,s=ie*Y((1+n-w)*l,.82,1.19),h=ie*Y((1-n*.45+w*.42)*l,.85,1.08),m=re+ie/2+Y(t)*Te;return{x:t>1?oe-re-s:t<0?re:Y(m-s/2,re,oe-re-s),y:(le-h)/2,width:s,height:h}}var he=.5,$e=224,Ye=15.5,Ke=420,Ve=24,pe=t=>t?he:0,We=t=>t*t*(3-2*t),je=t=>1-(1-t)**3;function Ze(t,n,p,b=!1){let w=ve(t,{width:720,height:540,css:p,markup:'<div class="pixel-scene"><button class="pixel-switch" type="button" role="switch" aria-label="Day mode"><span class="pixel-knob" aria-hidden="true"></span><canvas class="pixel-effects" aria-hidden="true"></canvas></button></div>'},n),{root:l,on:s,requestAnimationFrame:h,cancelAnimationFrame:m,reduced:e}=w,u=l.querySelector(".pixel-scene"),r=l.querySelector(".pixel-switch"),a=t.ownerDocument,c=a.defaultView;b&&(u.dataset.preview="");let f=Math.min(b?1:1.5,c.devicePixelRatio||1),k=Ue(u,l.querySelector(".pixel-knob"),l.querySelector("canvas"),f,w),y=Be(),S={sound:!0,...n},g=!!S.checked,T=Number(g),L=T,O=pe(g),R=0,A=0,E=0,C=0,D=0,q,N,v,U,z=0,V=0,F,j=!1,W=!1;function te(d=ke(T,A,C),M=0,I=0){k(d,Y(L),O,I,y,M)}function se(){z&&m(z),z=0,V=0}function Q(){se(),T=L=Number(g),O=pe(g),R=A=E=C=D=0,q=N=void 0,y.assign(T,!0),te()}function Z(){!z&&!a.hidden&&!e()&&(z=h(o))}function o(d){z=0;let M=V?Y((d-V)/1e3,.001,.033):1/60;V=d;let I=M/4,$=0;if(v?.active){let B=1/(1+Math.exp(-(T-.5)/.07));L=_(L,B,1-Math.exp(-M*14)),O=_(O,v.base+Y(T)*he,1-Math.exp(-M*18)),R*=Math.exp(-M*16),$=.5}else{if(q){let B=Y((d-q.start)/q.duration);L=_(q.from,Number(g),We(B)),B===1&&(q=void 0)}if(N){let B=Y((d-N.start)/N.duration);O=_(N.from,N.to,je(B)),$=Math.min(1,B*8)*(1-B)**2.2,B===1&&(N=void 0)}for(let B=0;B<4;B++)R+=((Number(g)-T)*$e-R*Ye)*I,T+=R*I;Math.abs(T-Number(g))<1e-4&&Math.abs(R)<.001&&(T=Number(g),R=0)}let K=Math.min(.18,Math.abs(R)*.024);for(let B=0;B<4;B++)E+=((K-A)*Ke-E*Ve)*I,A+=E*I;!K&&Math.abs(A)<1e-4&&Math.abs(E)<.001&&(A=E=0);let G=+!!v;C=_(C,G,1-Math.exp(-M*(v?30:21))),Math.abs(C-G)<.001&&(C=G),D=Math.max(v&&!v.active?.3:0,D-M*7);let X=ke(T,A,C),ue={x:X.x+X.width/2,y:X.y+X.height/2},Ae=U&&d-U.at<160?U:void 0,{scatter:Le,moving:Pe}=y.advance(Y(L),D,Ae,ue,M);te(X,Le,$),Pe||D||T!==Number(g)||A||C!==G||q||N||v?.active?Z():V=0}function i(){if(!(!S.sound||!c.AudioContext))try{F??(F=new c.AudioContext),F.state==="suspended"&&F.resume().catch(()=>{});let d=F.createOscillator(),M=F.createGain(),I=F.currentTime;d.type="triangle",d.frequency.setValueAtTime(g?1500:900,I),d.frequency.exponentialRampToValueAtTime(g?2300:480,I+.06),M.gain.setValueAtTime(1e-4,I),M.gain.exponentialRampToValueAtTime(.1,I+.005),M.gain.exponentialRampToValueAtTime(1e-4,I+.09),d.connect(M).connect(F.destination),d.onended=()=>{d.disconnect(),M.disconnect()},d.start(I),d.stop(I+.1)}catch{}}function x(d,M,I=!1){let $=d!==g;if(g=d,r.setAttribute("aria-checked",String(g)),e()||a.hidden)Q();else{let K=c.performance.now(),G=M==="click",X=pe(g),ue=G?Math.ceil(O+.1-X)+X:Math.round(O-X)+X;q={from:L,start:K,duration:G?g?100:70:140},N={from:O,to:ue,start:K+(G?10:0),duration:G?900:700},G&&(C=Math.max(C,.65),D=.8,y.burst(1.1)),Z()}$&&M!=="update"&&M!=="cancel"&&(I&&i(),S.onCheckedChange?.(g))}function P(d){let M=r.getBoundingClientRect(),I=M.width/oe;return{x:(d.clientX-M.left)/I,y:(d.clientY-M.top)/I}}s(r,"pointerdown",d=>{if(!d.isPrimary||d.button!==0||v)return;let M=P(d);v={id:d.pointerId,startX:M.x,startPosition:T,x:M.x,at:c.performance.now(),velocity:0,active:!1,base:0},j=!1,r.setPointerCapture(d.pointerId),e()||(D=.3,y.burst(.35),Z())}),s(r,"pointermove",d=>{if(v&&d.pointerId!==v.id)return;let M=P(d);if(U=d.pointerType==="touch"&&!v?void 0:{...M,at:c.performance.now()},v){let I=M.x-v.startX;if(!v.active&&Math.abs(I)>3&&(v.active=!0,v.base=Math.round(O-T*he),r.dataset.dragging="",q=N=void 0),v.active){let $=v.startPosition+I/Te,K=$<0?-((-$)**.6)*.05:$>1?1+($-1)**.6*.05:$,G=c.performance.now(),X=Math.max(1,G-v.at);v.velocity=_(v.velocity,(M.x-v.x)/X,.5),R=_(R,(K-T)*1e3/X,.5),v.x=M.x,v.at=G,T=K,D=Math.max(D,Y(Math.abs(v.velocity)*1.6)*.9),e()&&(L=+(K>=.5),O=v.base+Y(K)*he,y.assign(L,!0),te())}}Z()}),s(r,"pointerleave",()=>{U=void 0,Z()});function H(d){if(!v||d.pointerId!==v.id)return;let M=d.type==="pointerup",{active:I,velocity:$,at:K}=v;if(v=void 0,(d.pointerType==="touch"||!M)&&(U=void 0),delete r.dataset.dragging,!I)return;j=!0;let G=c.performance.now()-K<=120&&Math.abs($)>.6,X=M?G?$>0:T>=.5:g;x(X,M?"drag":"cancel",d.isTrusted)}return s(r,"pointerup",H),s(r,"pointercancel",H),s(r,"lostpointercapture",H),s(r,"click",d=>{d.detail&&j||x(!g,"click",d.isTrusted)}),s(a,"visibilitychange",()=>{a.hidden&&(v=U=void 0,delete r.dataset.dragging,Q())}),s(c.matchMedia("(prefers-reduced-motion: reduce)"),"change",()=>{e()&&Q()}),w.addCleanup(()=>{F&&F.close().catch(()=>{})}),r.setAttribute("aria-checked",String(g)),Q(),{...w.controller,update(d){W||(S={...S,...d},w.controller.update(d),typeof d.checked=="boolean"&&d.checked!==g?(v&&r.hasPointerCapture(v.id)&&(j=!0,r.releasePointerCapture(v.id)),v=U=void 0,delete r.dataset.dragging,x(d.checked,"update")):e()&&!v&&Q())},destroy(){W||(W=!0,se(),w.controller.destroy())}}}var Je=`.pixel-scene {
+  position: relative;
+  display: grid;
+  min-height: var(--motion-height, 540px);
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse 140% 155% at 92% -8%, var(--halo), var(--background) 84%);
+}
+
+.pixel-scene[data-preview] { background: #f4f4f4; }
+
+.pixel-switch {
+  position: relative;
+  width: 520px;
+  height: 272px;
+  padding: 0;
+  border: 0;
+  border-radius: 86px;
+  background: linear-gradient(180deg, var(--track-top), var(--track-bottom));
+  box-shadow: inset 0 12px 24px var(--track-inset), inset 0 -2px 4px var(--track-light),
+    0 1.5px 0 var(--track-edge), 0 26px 46px -20px var(--track-shadow);
+  transform: scale(var(--pixel-switch-scale, .83));
+  outline-offset: 8px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pixel-switch[data-dragging] { cursor: grabbing; }
+.pixel-switch:focus-visible { outline: 2px solid var(--focus); }
+.pixel-switch > * { pointer-events: none; }
+
+.pixel-knob {
+  position: absolute;
+  display: block;
+  border-radius: 69px;
+  background: linear-gradient(180deg, var(--knob-top), var(--knob-bottom));
+  box-shadow: inset 0 0 0 1px var(--knob-rim), inset 0 0 5px #ffffff2e,
+    0 16px 22px -9px var(--knob-shadow), 0 4px 9px var(--knob-shadow);
+}
+
+.pixel-effects {
+  position: absolute;
+  display: block;
+  width: 800px;
+  height: 552px;
+  left: -140px;
+  top: -140px;
+}
+
+.pixel-glass {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pixel-scene[data-glass-renderer] .pixel-switch {
+  background: transparent;
+  box-shadow: none;
+}
+
+.pixel-scene[data-glass-renderer] .pixel-knob { visibility: hidden; }
+`;function Ee(t,n={}){return Ze(t,n,Je)}function Se(t,n={}){return Ee(t,n)}var Re=Se(document.querySelector("main")),Ce=()=>{let t=Re.root?.querySelector(".motion-frame"),n=t?.offsetWidth?t.getBoundingClientRect().width/t.offsetWidth:1;Re.update?.({height:Math.round(innerHeight/(n||1))})};Ce();new ResizeObserver(Ce).observe(document.documentElement);})();
+</script></body></html>

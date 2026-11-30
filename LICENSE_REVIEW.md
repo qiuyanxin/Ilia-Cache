@@ -1,33 +1,17 @@
-# 许可风险清单
+# 第三方组件与素材许可
 
 **简体中文** · [English](./LICENSE_REVIEW.en.md) · [Italiano](./LICENSE_REVIEW.it.md)
 
-这是 2026-11-22 的仓库快照，用于判断什么可以随开源仓库再分发。它不是法律意见。免费可以使用，不等于允许整库复制和再分发。
+组件详情列出原作者、原始来源和已知许可。下载或集成组件时，打开详情中的来源链接，核对所选版本的许可。源码、字体、图片、视频和品牌标识可能分别由不同权利人提供。
 
-## 当前有争议或需要单独确认的条目
+## 在仓库里查找声明
 
-| 类型 | 数量 | 判断 | 当前处理 |
-| --- | ---: | --- | --- |
-| MIT + Commons Clause | 429 | Commons Clause 不禁止免费再分发，但禁止对该软件本身的销售，且它不是 OSI 认可的开源许可。本项目的本地规则另外明确禁止对外发行 React Bits 聚合源码库。 | 只公开索引、提示词、来源和预览，源码不进 Git。 |
-| Transitions.dev 许可冲突 | 33 | 根目录 `LICENSE` 是 MIT，但它的 Skill 元数据又写了不得再分发整个 library。两处表述不一致，不应擅自选对自己最有利的解释。 | 冲突没有由原作者澄清前，只公开元数据和来源链接。 |
-| `unknown` | 89 | 许可未确认，其中包含 DesignBookmark 收录的多个第三方来源。DesignBookmark 是索引，不能替代原作者许可。 | 不公开源码包；使用时回到第一来源查看许可。 |
-| 只要求保留来源、没有统一许可 | 18 | 缺少覆盖代码和素材的明确再分发授权。 | 仅保留参考信息、来源说明和提示词。 |
-| 社区投稿、用户提供 HTML、设计参考 | 多条 | 有归属不等于有再分发授权，图片、字体、品牌标识还可能有独立权利。 | 不公开原图、参考视频和未授权源码。 |
-| LeiBox 来源说明 | 少量 | 部分条目只指向 LeiBox 的 notices，需继续追溯第一来源。 | 保留第一来源字段，不因为被 LeiBox 收录就默认可再分发。 |
+- `public/component-packages/` 保存已登记的源码包。读取包中的原文件、版权声明、LICENSE、NOTICE 和来源记录。Motion Prompt、Uiverse Galaxy、Kokonut UI 和 SmoothUI 的 MIT 条目随包提供各自的声明。[组件包](./public/component-packages/)
+- Ilia 原创动效的授权与来源说明随各自的包提供。Libraries.dev 的条目保留上游和依赖许可，MetalFx 另附 Paper Shaders 的 Apache-2.0 声明。
+- 在 `scripts/preview-fixtures/` 可核对随附示例的源码、版本和依赖。Bencho Image Compare 与 Kokonut UI Stack Panel 的来源文件分别记录其上游许可证。[Bencho 来源](./scripts/preview-fixtures/bencho-image-compare/UPSTREAM.md) · [Kokonut UI 来源](./scripts/preview-fixtures/kokonut-stack-panel/UPSTREAM.md)
+- DesignBookmark 的 Command Button 随附作者的 MIT 声明。其他 Copy code 示例按条目保留来源、已有声明和字体许可。许可字段为 `unknown` 表示尚未确认其许可。[Command Button 原件](./scripts/preview-fixtures/designbookmark-command-button/) · [示例与字体来源](./scripts/preview-fixtures/designbookmark-html/manifest.json)
 
-## 目前可公开随仓库分发的部分
+## 从原站获取组件
 
-- Ilia 原创动效 20 条：作者提供的交接说明允许使用、修改和发布，源码包逐项保留授权和来源说明。遮罩揭示的公开演示使用 CSS 绘制的灰度山峦，原始动效与提示词沿用作者交接。
-- Motion Prompt 240 条：MIT，已保留 LICENSE，提示词、预览和源码包可随仓库提供。
-- Kokonut UI Stack Panel 的交互预览使用已核实的 MIT 源码版本，随预览保留原作者、上游许可证及依赖声明。组件安装仍使用 Kokonut UI 官方注册表。 [预览源码与许可](./scripts/preview-fixtures/kokonut-stack-panel/UPSTREAM.md)
-- 公开预览按条目确认。Motion Prompt 的 Canvas 预览保留上游许可证，已核实的画风图和 React Bits Shape Grid 使用原作者托管的图片。SmoothUI 仅在确认原组件文档提供专用嵌入地址且浏览器沙箱实际可用时内嵌。官方预览链接不改变源码许可。
-- 卡什卡包提供 Ilia 素材的交互预览与出处链接。演示所用的第三方代码和字体许可随附于来源目录。目录不提供额外源码包。
-- 单独标明 MIT 的少量组件：只在完整版权声明和依赖许可一起保留时可分发。
-- Apache-2.0、SIL OFL、ISC 等依赖：不自动覆盖整个组件，仍要保留对应 NOTICE 和字体许可。
-
-## 发布原则
-
-1. 先看第一来源，不把收录站当作原作者。
-2. 没有明确许可时，默认不公开源码和原素材。
-3. 代码许可不等于图片、视频、字体和品牌标识也可用。
-4. 公开仓库可以保留索引、说明、原链接和自己撰写的提示词，但不替原站重新打包受限内容。
+- 在详情看到 `official-source-only` 或 `source-link-only` 时，按原始来源指引获得组件。React Bits、Canvas UI 和 Transitions.dev 等有各自的分发条款，复用前核对组件及版本。 [React Bits 许可](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md) · [Canvas UI 许可](https://github.com/DavidHDev/canvas-ui/blob/main/LICENSE.md)
+- DesignBookmark、LeiBox 等收录页可能指向其他作者的作品。请核对详情中的第一来源。保留原有署名、许可和依赖声明，素材授权仍需按原作者提供的条件查阅。

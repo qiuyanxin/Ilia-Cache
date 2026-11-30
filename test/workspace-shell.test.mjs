@@ -9,7 +9,7 @@ const source = await readFile(new URL('../public/index.html', import.meta.url), 
 
 test('开源入口原生运行，解析后的默认模板保留原页面内容和资源', () => {
   assert.deepEqual(inspectWorkspaceShell(source), {
-    styles: ['/style.css', '/theme.css', '/extensions.css', '/glass-folders.css', '/interface.css', '/component-workspace.css'],
+    styles: ['/global.css'],
     entry: '/app.js?v=20261122b',
   });
   const unmarked = source
@@ -57,7 +57,7 @@ test('宿主配置生成资源地址、路由头和可直接读取的组件来�
   assert.match(output, /rel="canonical" href="https:\/\/example\.com\/components\/button\?demo=1&amp;source=original"/);
   assert.match(output, /<meta name="robots" content="index,follow">/);
   assert.match(output, /<meta property="og:type" content="website">/);
-  assert.match(output, /href="\/ilia-ui\/style.css"/);
+  assert.match(output, /href="\/ilia-ui\/global.css"/);
   assert.match(output, /href="\/ilia-ui\/readonly.css\?color=dark&amp;size=wide"/);
   assert.match(output, /<script src="\/ilia-ui\/runtime\.mjs" type="module"><\/script>/);
   assert.match(output, /<main class="workspace-fallback" id="ilia-ssr"><h1>按钮<\/h1>/);
@@ -85,18 +85,19 @@ test('服务端目录筛选表单保留有效值，对关键词和选项进行 H
   }), TypeError);
 });
 
-test('服务端目录卡片只接受站内详情地址、安全海报和有效分列位置', () => {
+test('服务端目录卡片只接受站内详情地址和有效分列位置，不加载海报', () => {
   const card = {
     id: 'demo', href: '/zh/components/demo?q=a&source=b', title: '<标题>',
     description: '按钮 & 卡片', category: '按钮与输入', source: '原始来源', sourceHref: 'https://example.org/demo',
-    poster: '/posters/demo.webp', slots: { 1: { column: 1, row: 2 }, 3: { column: 2, row: 1 } },
+    placeholder: 'interaction', slots: { 1: { column: 1, row: 2 }, 3: { column: 2, row: 1 } },
   };
   const render = item => renderWorkspaceShell(source, { fallback: { title: '组件库', cards: [item] } });
   const output = render(card);
   assert.match(output, /data-component-id="demo" data-lanes="1 3"/);
-  assert.match(output, /aria-label="预览 &lt;标题&gt;" href="\/zh\/components\/demo\?q=a&amp;source=b"/);
+  assert.match(output, /aria-label="预览 &lt;标题&gt;" role="group"/);
+  assert.equal(output.split('href="/zh/components/demo?q=a&amp;source=b"').length - 1, 1);
   assert.match(output, /<h3><a class="component-title-control"[^>]*href="\/zh\/components\/demo\?q=a&amp;source=b">&lt;标题&gt;<\/a><\/h3>/);
-  assert.match(output, /src="\/posters\/demo\.webp" alt="&lt;标题&gt;" loading="lazy"/);
+  assert.match(output, /class="component-code-card">交互预览/);
   assert.match(output, /class="component-source-name" href="https:\/\/example\.org\/demo" target="_blank" rel="noopener noreferrer"/);
   assert.match(output, /按钮 &amp; 卡片/);
   for (const item of [
@@ -125,11 +126,11 @@ test('服务端目录为有筛选的结果和空态提供同一个清除操作',
   assert.throws(() => render(-1), TypeError);
 });
 
-test('服务端详情保留静态预览、来源和带筛选的目录返回链接', () => {
+test('服务端详情使用交互预览，参考媒体由独立页签展示', () => {
   const detail = {
     category: '动效与镜头', back: '/zh?q=demo&source=Motion+Prompt',
     source: { href: 'https://example.org/motion/#001', label: '打开组件来源 ↗' },
-    preview: { kind: 'motion', poster: '/posters/demo.webp', ratio: 2.5 },
+    preview: { kind: 'motion', url: '/motion-prompt-preview/index.html?pack=motion&id=001', ratio: 2.5 },
   };
   const render = input => renderWorkspaceShell(source, {
     fallback: { id: 'ilia-ssr', title: '动效 <预览>', description: '带空格的说明 ', detail: input },
@@ -138,9 +139,12 @@ test('服务端详情保留静态预览、来源和带筛选的目录返回链�
   assert.match(output, /<h1 id="ilia-ssr-title">动效 &lt;预览&gt;<\/h1>/);
   assert.match(output, /href="\/zh\?q=demo&amp;source=Motion\+Prompt" aria-label="返回组件库"/);
   assert.match(output, /href="https:\/\/example\.org\/motion\/#001" target="_blank" rel="noopener noreferrer"/);
-  assert.match(output, /--canvas-ratio:2\.5/);
-  assert.match(output, /src="\/posters\/demo\.webp"/);
-  assert.doesNotMatch(output, /<iframe/);
+  assert.match(output, /<iframe[^>]+src="\/motion-prompt-preview\/index\.html\?pack=motion&amp;id=001"[^>]+sandbox="allow-scripts"/);
+  assert.doesNotMatch(output, /demo\.webp/);
+  const references = render({ ...detail, panel: { kind: 'references', author: '作者', license: 'MIT',
+    reference: { kind: 'image', url: '/posters/demo.webp' } } });
+  assert.match(references, /src="\/posters\/demo\.webp"/);
+  assert.doesNotMatch(references, /<iframe/);
   const prompt = render({ ...detail, panel: { kind: 'prompt', prompt: '\n原文 </textarea> & 参考' } });
   assert.match(prompt, /class="component-prompt">\s*<label>提示词原文<textarea class="command-field" data-detail-prompt rows="14" readonly/);
   assert.match(prompt, />\n\n原文 &lt;\/textarea&gt; &amp; 参考<\/textarea>/);
@@ -186,10 +190,10 @@ test('入口明确为空时保留服务端回退信息，无脚本资源可加�
 test('改动标签的空白、引号和属性顺序仍可绑定到同一语义插槽', () => {
   const rearranged = source
     .replace(' id="library" data-ilia-shell-attrs="library"', "\n data-ilia-shell-attrs='library' id='library'")
-    .replace('<link rel="stylesheet" href="/style.css">', "<link href = '/style.css' media='all' rel='stylesheet'>");
+    .replace('<link rel="stylesheet" href="/global.css">', "<link href = '/global.css' media='all' rel='stylesheet'>");
   const output = renderWorkspaceShell(rearranged, { assetPrefix: '/custom', libraryHidden: true });
   assert.match(output, /<main hidden id='library'>/);
-  assert.match(output, /<link href="\/custom\/style.css" media='all' rel='stylesheet'>/);
+  assert.match(output, /<link href="\/custom\/global.css" media='all' rel='stylesheet'>/);
 });
 
 test('缺失、重复、顺序错误或格式错误的插槽会阻断构建', () => {
@@ -199,9 +203,9 @@ test('缺失、重复、顺序错误或格式错误的插槽会阻断构建', ()
     source.replace('<!--ilia-shell:entry:start-->', '<!--ilia-shell:entry:end-->'),
     source.replace('data-ilia-shell-attrs="library"', 'data-ilia-shell-attrs=library'),
     source.replace(' id="library" ', ' id="library" data-ilia-shell-attrs="library" '),
-    source.replace('href="/theme.css"', 'href="/style.css"'),
+    source.replace('<!--ilia-shell:styles:end-->', '<link rel="stylesheet" href="/global.css"><!--ilia-shell:styles:end-->'),
     source.replace('<head>', ''),
-    source.replace('rel="stylesheet" href="/style.css"', 'rel="icon" href="/style.css"'),
+    source.replace('rel="stylesheet" href="/global.css"', 'rel="icon" href="/global.css"'),
   ]) {
     assert.throws(() => inspectWorkspaceShell(invalid), /工作台模板插槽无效/);
   }
@@ -214,7 +218,7 @@ test('拒绝非普通选项、未知字段与不安全链接', () => {
     { head: { title: '目录', canonical: 'javascript:alert(1)' } },
     { rootAttributes: { onclick: 'alert(1)' } },
     { rootAttributes: { 'data-theme': 'light' } },
-    { extraStyles: ['//example.org/style.css'] },
+    { extraStyles: ['//example.org/global.css'] },
     { assetPrefix: '/public/../temp' },
     { assetPrefix: '/public?x=' },
     { libraryHidden: 'true' },

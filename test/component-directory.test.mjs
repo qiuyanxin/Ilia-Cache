@@ -57,8 +57,8 @@ test('本机组件目录始终使用瀑布流，不因收藏优先切回等高�
 test('提示词页显示原文，复制给 Agent 时生成组件使用说明', async () => {
   const source = await import('node:fs/promises').then(fs => fs.readFile(
     new URL('../public/component-workspace-ui.mjs', import.meta.url), 'utf8'));
-  assert.match(source, /renderComponentPrompt\(\{value:promptDraft\?\?r\.prompt/);
-  assert.match(source, /copy\(handoff\(\{\.\.\.r,prompt:input\.value\}\),event\.currentTarget\)/);
+  assert.match(source, /const prompt=readonly\?handoff\(r\):promptDraft\?\?r\.prompt/);
+  assert.match(source, /copy\(readonly\?input\.value:handoff\(\{\.\.\.r,prompt:input\.value\}\),event\.currentTarget\)/);
   assert.match(source, /copyButton\.textContent=t\(/);
   assert.doesNotMatch(source, /打开原组件并复制源码 ↗/);
   assert.match(source, /fetch\('\/api\/embed-check\?url='/);

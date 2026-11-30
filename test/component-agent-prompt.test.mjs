@@ -23,3 +23,25 @@ test('源码组件把文件带进 Agent 提示词，未附源码时明确回到�
   assert.match(sourceOnly, /从上面的原始来源获取官方提供的源码或安装方式/);
   assert.match(sourceOnly, /不要根据截图伪造源码/);
 });
+
+test('英文版交接提示词带上游原文与源码，并保留安装指令', () => {
+  const prompt = portableComponentPrompt({
+    name: 'Elastic Image Compare', installCommand: 'npm install motion', prompt: 'Saved notes',
+    upstreamUsage: { prompt: 'Keep the original spring.' },
+  }, { locale: 'en', files: [{ name: 'Compare.tsx', content: 'export const Compare = () => null;' }] });
+  assert.match(prompt, /^Integrate Elastic Image Compare/);
+  for (const text of ['npm install motion', 'Compare.tsx', 'Keep the original spring.', 'Saved notes']) assert.ok(prompt.includes(text));
+});
+
+test('两种语言均携带结构化上游安装、依赖、原始用法以及单独的代码出处', () => {
+  const material = { install: 'npm install motion', dependencies: ['motion', 'react'],
+    usage: 'import { Compare } from "./Compare";', sourceUrl: 'https://example.org/registry/compare' };
+  for (const locale of ['en', 'zh']) {
+    const prompt = portableComponentPrompt({ name: 'Compare', upstreamUsage: material }, {
+      locale, sourceUrl: 'https://example.org/original-post',
+    });
+    for (const field of [material.install, 'motion, react', material.usage, material.sourceUrl, 'https://example.org/original-post']) {
+      assert.ok(prompt.includes(field), field);
+    }
+  }
+});

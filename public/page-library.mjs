@@ -1,12 +1,14 @@
+import { renderComponentProvenance } from './component-detail-chrome.mjs';
+import { verifiedPagePreview, renderPageHandoff } from './page-handoff.mjs';
+import { mountPageSourcePanels } from './page-source-panel.mjs';
 import { currentLocale, t } from './i18n.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import {
   filterPageReferences, PAGE_CATEGORIES as CATEGORIES, pagePromptLabel as promptLabel,
-  renderPageLibrary, renderPageReferenceCards, sizePageReferences,
+  renderPageLibrary, renderPageReferenceCards, renderPageSourcePreview, sizePageReferences,
 } from './page-library-view.mjs';
 import { isPageRecord as isPage } from './page-taxonomy.mjs';
 import { uploadFile } from './native-controls.mjs';
-import { icon } from './icons.mjs';
 import { favoriteButton } from './favorite-button.mjs';
 import { bindButtonPress } from './springs.mjs';
 import { localImageAttachment } from './reference-media-model.mjs';
@@ -17,11 +19,11 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
 
 const dashboardPreviews = {
   'page-dashboard-open-tabler': { image: 'tabler' },
-  'page-dashboard-open-orbynadmin': { image: 'orbynadmin', demo: '' },
+  'page-dashboard-open-orbynadmin': { image: 'orbynadmin' },
   'page-dashboard-open-kiranism-next-shadcn': { demo: '', site: 'https://shadcn-dashboard.kiranism.dev/' },
   'page-dashboard-open-shadcn-dashboard': { image: 'shadcn-dashboard' },
-  'page-dashboard-open-tailadmin-react': { image: 'tailadmin-react', demo: 'https://free-react-demo.tailadmin.com/' },
-  'page-dashboard-open-admin-one': { image: 'admin-one', demo: 'https://justboil.github.io/admin-one-react-tailwind/dashboard' },
+  'page-dashboard-open-tailadmin-react': { image: 'tailadmin-react' },
+  'page-dashboard-open-admin-one': { image: 'admin-one' },
 };
 
 function webUrl(value) {
@@ -62,15 +64,13 @@ export function installPageLibrary(h) {
 
   function preview(item) {
     const dashboard = dashboardPreviews[item.id];
-    if (dashboard?.image) return `<img src="${esc(mediaUrl(item))}" alt="${esc(item.name)} 后台首页" loading="lazy">`;
+    if (dashboard?.image) return `<img src="${esc(mediaUrl(item))}" alt="${esc(localizedRecord(item, currentLocale()).name)}" loading="lazy">`;
     if (dashboard) return `<span class="page-preview-unavailable">${t('演示需要登录，暂无后台截图')}</span>`;
     const localCover = item.media?.find(media => media.type === 'image' && localImageAttachment.test(media.url));
-    if (localCover) return `<img src="${esc(localCover.url)}" alt="${esc(item.name)} 页面预览" loading="lazy">`;
-    const html = h.cardMedia(item).replace(/<\/?a\b[^>]*>/g, '');
-    if (!/case-media-empty/.test(html)) return html;
-    let domain = '';
-    try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
-    return `<img src="${esc(h.screenshot({ url: item.url, domain }))}" alt="${esc(item.name)} 页面预览" loading="lazy" referrerpolicy="no-referrer">`;
+    if (localCover) return `<img src="${esc(localCover.url)}" alt="${esc(localizedRecord(item, currentLocale()).name)}" loading="lazy">`;
+    const html = item.media?.length || item.preview ? h.cardMedia(item).replace(/<\/?a\b[^>]*>/g, '') : '';
+    if (html && !/case-media-empty/.test(html)) return html;
+    return renderPageSourcePreview();
   }
 
   function mediaUrl(item) {
@@ -80,7 +80,7 @@ export function installPageLibrary(h) {
 
   function cardActions(item) {
     return favoriteButton('page', item, item.favorite) +
-      `<button class="card-action card-action--cart" data-project-ref="${esc(item.id)}" aria-label="${esc(t('加入项目 {name}',{name:item.name}))}">${icon('plus')}</button>`;
+      `<button class="card-action card-action--cart" data-project-ref="${esc(item.id)}" aria-label="${esc(t('加入项目 {name}',{name:item.name}))}">${t('加入项目')}</button>`;
   }
 
   function wireCards(host = page) {
@@ -141,7 +141,8 @@ export function installPageLibrary(h) {
     if (!item) return;
     embedRequest?.abort();
     const sourceUrl = webUrl(item.primarySourceUrl) || webUrl(item.url);
-    const demoUrl = webUrl(dashboardPreviews[id]?.demo ?? item.livePreview);
+    const inlineDemo = verifiedPagePreview(item);
+    const demoUrl = inlineDemo || webUrl(dashboardPreviews[id]?.demo ?? item.livePreview);
     const originalUrl = demoUrl || webUrl(dashboardPreviews[id]?.site ?? item.url) || sourceUrl;
     const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : '';
     const sourceName = item.sourceShort || item.source || '来源';
@@ -150,20 +151,23 @@ export function installPageLibrary(h) {
     const hasPrompt = Boolean(item.prompt?.trim());
     const archive = item.pageSourceArchive;
     const sourceFiles = Array.isArray(archive?.files) ? archive.files.filter(file => sourceAsset(file?.url)) : [];
-    dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(localizedRecord(item,currentLocale()).name)}</h2><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
+    dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(localizedRecord(item,currentLocale()).name)}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>
       <div class="component-detail-actions">${link(sourceUrl, sourceLabel)}${originalUrl !== sourceUrl ? link(originalUrl, t(demoUrl ? '打开演示站' : '打开原站')) : ''}<button id="page-project" type="button">${t('加入项目')}</button></div>
-      ${demoUrl ? `<div class="page-preview-controls"><button id="page-demo" class="outline" type="button" aria-pressed="false" aria-describedby="page-demo-hint">${t('在线演示')}</button><span id="page-demo-hint" role="status"></span></div>` : ''}
-      <div class="page-detail-media"><div data-page-poster>${preview(item)}</div></div>
+      ${demoUrl && !inlineDemo ? `<div class="page-preview-controls"><button id="page-demo" class="outline" type="button" aria-pressed="false" aria-describedby="page-demo-hint">${t('在线演示')}</button><span id="page-demo-hint" role="status"></span></div>` : ''}
+      <div class="page-detail-media">${inlineDemo ? `<iframe class="component-live" title="${esc(item.originalName || item.name)}" src="${esc(inlineDemo)}" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>` : `<div data-page-poster>${preview(item)}</div>`}</div>
       ${sourceAsset(archive?.url) ? `<details class="page-local-source"><summary>${t('本机源码')}</summary>
         <a href="${esc(archive.url)}" download="${esc(archive.name)}">${t('下载完整源码 ZIP')}</a>
         <span>${esc(item.license)} · ${esc(t('{count} 个文件', { count: archive.fileCount }))}</span>
         ${sourceFiles.length ? `<div class="page-source-controls"><select aria-label="${t('源码文件')}" data-anchored-select>${sourceFiles.map((file, index) => `<option value="${index}">${esc(file.name)}</option>`).join('')}</select><button type="button" class="outline" disabled>${t('复制文件')}</button></div><pre></pre>` : ''}
       </details>` : ''}
-      ${hasPrompt ? `<div class="page-prompt"><details><summary>${esc(t(promptLabel(item)))}</summary><pre>${esc(item.prompt)}</pre></details><button id="page-copy" class="outline" type="button">${t('复制提示词')}</button></div>` : ''}
+      ${renderComponentProvenance({ author: item.primarySourceAuthor, license: item.license, locale: currentLocale() })}
+      ${renderPageHandoff(item, currentLocale(), {showSource: !sourceFiles.length})}
+      ${hasPrompt && item.promptKind !== 'implementation-task' ? `<div class="page-prompt"><details><summary>${esc(t(promptLabel(item)))}</summary><pre>${esc(item.prompt)}</pre></details><button id="page-copy" class="outline" type="button">${t('复制提示词')}</button></div>` : ''}
       <details class="page-detail-menu"><summary>${t('更多')}</summary><div class="component-detail-actions"><button id="page-edit-prompt" type="button">${t(hasPrompt ? '编辑我的提示词' : '添加提示词')}</button><button id="page-delete" class="quiet" type="button">${t('移除页面')}</button></div></details>
       <div class="page-prompt-editor" hidden><label>${t('我的提示词')}<textarea rows="8">${esc(item.prompt || '')}</textarea></label><div class="dialog-actions"><button id="page-cancel-prompt" class="quiet" type="button">${t('取消')}</button><button id="page-save-prompt" class="primary" type="button">${t('保存提示词')}</button></div></div>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
-    if (demoUrl) bindLivePreview(item.name, demoUrl);
+    if (demoUrl && !inlineDemo) bindLivePreview(item.name, demoUrl);
+    mountPageSourcePanels(dialog, h.copy);
     const localSource = dialog.querySelector('.page-local-source');
     if (localSource && sourceFiles.length) {
       const select = localSource.querySelector('select');
@@ -214,7 +218,12 @@ export function installPageLibrary(h) {
       openPage(id);
       h.toast(t('提示词已保存'));
     };
-    if (hasPrompt) dialog.querySelector('#page-copy').onclick = () => h.copy(item.prompt);
+    const copyOriginal = dialog.querySelector('#page-copy');
+    if (copyOriginal) copyOriginal.onclick = () => h.copy(item.prompt);
+    for (const button of dialog.querySelectorAll('[data-catalog-copy]')) {
+      button.hidden = false;
+      button.onclick = () => h.copy(button.parentElement.querySelector('pre').textContent);
+    }
     dialog.querySelector('#page-delete').onclick = () => {
       item.archived = true;
       h.save();
@@ -283,12 +292,12 @@ export function installPageLibrary(h) {
   });
 
   function addPage() {
-    dialog.innerHTML = `<form id="page-add-form"><div class="dialog-heading"><h2>${t('添加页面')}</h2><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>
+    dialog.innerHTML = `<form id="page-add-form"><div class="dialog-heading"><h2>${t('添加页面')}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>
       <label>${t('页面链接')}<input name="url" type="url" required placeholder="https://"></label>
       <label>${t('标题')}<input name="name" placeholder="${t('可留空自动读取')}"></label>
       <label>${t('分类')}<select name="category">${CATEGORIES.slice(1).map((name) => `<option value="${esc(name)}">${esc(catalogLabel(name,currentLocale()))}</option>`).join('')}</select></label>
       <details><summary>${t('添加提示词')}</summary><textarea name="prompt" rows="8" aria-label="${t('提示词')}"></textarea></details>
-      <label class="compact-file-control">${icon('upload')}<span>${t('选择图片、视频或源码')}</span><input name="files" type="file" multiple hidden></label>
+      <label class="compact-file-control"><span>${t('选择图片、视频或源码')}</span><input name="files" type="file" multiple hidden></label>
       <div class="dialog-actions"><button class="primary" type="submit">${t('保存页面')}</button></div></form>`;
     bindButtonPress(dialog.querySelector('button[type="submit"]'));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();

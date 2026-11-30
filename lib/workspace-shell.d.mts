@@ -10,12 +10,12 @@ export interface WorkspaceShellHead {
 }
 
 export type WorkspaceDetailPreview =
-  | { kind: 'motion'; poster: string; ratio: number }
+  | { kind: 'motion'; url: string; ratio: number }
   | { kind: 'image'; url: string; ratio?: number }
   | { kind: 'video'; url: string; poster?: string }
   | { kind: 'frame'; url: string }
   | { kind: 'sound'; url?: string }
-  | { kind: 'source'; label: string };
+  | { kind: 'source'; label: string; url?: string };
 
 export interface WorkspaceShellFallback {
   id?: string;
@@ -45,7 +45,7 @@ export interface WorkspaceShellFallback {
     source: { href: string; label: string };
     preview: WorkspaceDetailPreview;
     tabs?: readonly { name: string; href: string; active: boolean }[];
-    panel?: { kind: 'references'; author: string; license: string } | { kind: 'prompt'; prompt: string } |
+    panel?: { kind: 'references'; author: string; license: string; reference?: WorkspaceDetailPreview } | { kind: 'prompt'; prompt: string } |
       { kind: 'source'; download: string; files: readonly string[] };
   };
   cards?: readonly {
@@ -58,9 +58,7 @@ export interface WorkspaceShellFallback {
     sourceHref?: string;
     previewHref?: string;
     sourceAuthor?: string;
-    poster?: string;
-    ratio?: number;
-    placeholder?: 'source' | 'sound' | 'interaction';
+    placeholder?: 'source' | 'sound' | 'interaction' | 'demo' | 'unavailable';
     slots: Partial<Record<1 | 2 | 3, { column: number; row: number }>>;
   }[];
 }

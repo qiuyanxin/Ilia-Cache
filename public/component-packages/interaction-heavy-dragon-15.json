@@ -1,0 +1,17 @@
+{
+  "id": "interaction-heavy-dragon-15",
+  "files": [
+    {
+      "name": "barisdogansutcu_heavy-dragon-15.html",
+      "content": "<button>\n    ok\n</button>\n<style>\n/* From Uiverse.io by barisdogansutcu - Tags: button, active, retro */\nbutton {\n  font-family: inherit;\n  border: none;\n  outline: 1px dotted rgb(37, 37, 37);\n  outline-offset: -4px;\n  background: hsl(0deg 0% 75%);\n  box-shadow: inset -1px -1px #292929, inset 1px 1px #fff, inset -2px -2px rgb(158, 158, 158), inset 2px 2px #ffffff;\n  font-size: 14px;\n  text-transform: uppercase;\n  letter-spacing: 2px;\n  padding: 5px 30px;\n}\n\nbutton:active {\n  box-shadow: inset -1px -1px #fff, inset 1px 1px #292929, inset -2px -2px #ffffff, inset 2px 2px rgb(158, 158, 158);\n}\n</style>\n"
+    },
+    {
+      "name": "LICENSE",
+      "content": "MIT License\n\nCopyright (c) 2023 Uiverse.io\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "name": "ORIGIN.json",
+      "content": "{\n  \"author\": \"barisdogansutcu\",\n  \"sourcePageUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/barisdogansutcu_heavy-dragon-15.html\",\n  \"commit\": \"adbd2adde0a299a3956ea288fb444ec01891ca41\",\n  \"path\": \"Buttons/barisdogansutcu_heavy-dragon-15.html\",\n  \"license\": \"MIT\",\n  \"licenseUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/LICENSE\"\n}\n"
+    }
+  ]
+}

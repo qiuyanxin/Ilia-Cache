@@ -16,7 +16,7 @@ import path from 'node:path';
 import { readPageMedia } from './media.mjs';
 import { componentUsagePath } from './public/component-usage.mjs';
 import { designBookmarkCopyForRecord } from './public/designbookmark-copy.mjs';
-import { workbenchComponentHandoff } from './lib/workbench-component-handoff.mjs';
+import { publishedComponentMaterial, workbenchComponentHandoff } from './lib/workbench-component-handoff.mjs';
 import { renderComponentHandoffMarkdown } from './lib/component-handoff-markdown.mjs';
 const root = path.resolve(fileURLToPath(new URL('./public/', import.meta.url)));
 const motionPromptRoot = path.resolve(fileURLToPath(new URL('./public/motion-prompt/', import.meta.url)));
@@ -26,7 +26,7 @@ const system = `你是一位耐心的中文 UI 和前端老师。用户不懂编
 将原文按语义分成小段，保留每段完整原文，逐段中文解释，长文不得静默遗漏。解释框架、库、CSS属性、动画原理，并用生活比喻说明。区分生成图片、生成视频、编写网页和设计规格。
 解释哪些参数可以改、改了会怎样、哪些是依赖，不要把库名翻译成中文。给最小复现步骤、三个可复用术语、一个很小的练习。原文不完整就说缺少什么。
 最后给适合直接交给编程AI的中文改写。使用中文Markdown，保持原意，标出推测，不宣称已运行或已核实授权。`;
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.tsv':'text/tab-separated-values; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf'};
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8','.tsv':'text/tab-separated-values; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf'};
 function send(res, status, value) { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); }
 const previewHeaders = {
  'Content-Type':'text/html; charset=utf-8',
@@ -78,38 +78,8 @@ async function designBookmarkPreview(res, id) {
  const row=await getComponentRecord(id);
  const copy=designBookmarkCopyForRecord(row);
  if(!copy)return send(res,404,{error:'未找到可运行的 Copy code 预览。'});
- try {
-  const upstream=await fetch(copy.codeUrl,{redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(!upstream.ok||!/^text\/(?:plain|html)(?:;|$)/i.test(upstream.headers.get('content-type')||''))throw Error();
-  let size=0;
-  const chunks=[];
-  for await(const chunk of upstream.body){
-   size+=chunk.byteLength;
-   if(size>1024*1024)throw Error();
-   chunks.push(chunk);
-  }
-  const content=Buffer.concat(chunks).toString('utf8');
-  let html=content;
-  if(copy.format==='tsx') {
-   const {buildComponentPreview}=await import('./preview-builder.mjs');
-   const example=`import { useState } from 'react';
-import CommandButton from './component';
-export default function Preview() {
- const [search,setSearch] = useState('');
- return <main style={{display:'grid',justifyItems:'center',alignContent:'center',gap:16,minHeight:'80vh'}}>
-  <CommandButton onSearch={setSearch}/><output aria-live="polite">{search}</output>
- </main>;
-}`;
-   const result=await buildComponentPreview({files:[{name:'preview.tsx',content:example},{name:'component.tsx',content}],framework:'react'});
-   if(result.status!=='ready')throw Error();
-   html=result.preview.srcdoc;
-  } else if(!/^\s*(?:<!--[\s\S]*?-->\s*)*(?:<!doctype html>|<html\b)/i.test(html))throw Error();
-  res.writeHead(200,{...previewHeaders,'Cache-Control':'private, no-cache',
-   'Content-Security-Policy':"sandbox allow-scripts; default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; script-src 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src data: blob: https://designbookmark.com/motion-src/shared/img/; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"});
-  return res.end(html);
- } catch {
-  return send(res,502,{error:'原站代码预览暂时无法加载，可打开组件来源。'});
- }
+ res.writeHead(302, { Location: copy.previewPath, 'Cache-Control': 'no-store' });
+ return res.end();
 }
 const server = http.createServer(async (req,res)=>{
  try {
@@ -126,6 +96,10 @@ const server = http.createServer(async (req,res)=>{
    return res.end(document);
   }
   if(url.pathname==='/api/embed-check'&&req.method==='GET')return send(res,200,await inspectEmbed(url.searchParams.get('url')||''));
+  if(url.pathname==='/api/published-component-material'&&req.method==='GET'){
+    const material=await publishedComponentMaterial(url.searchParams.get('id'),url.searchParams.get('source'));
+    return send(res,200,material);
+  }
   if(url.pathname==='/api/component-package'&&req.method==='GET')return send(res,200,await componentPackage(url.searchParams.get('id')||''));
   if(url.pathname.startsWith('/api/assets/')&&req.method==='GET'){if(await serveAsset(req,res,url.pathname.slice(12)))return;return send(res,404,{error:'附件不存在'});}
   if(url.pathname==='/api/upload') {if(req.method!=='POST')return send(res,405,{error:'请使用 POST'});if(![`http://127.0.0.1:${port}`,`http://localhost:${port}`].includes(req.headers.origin))return send(res,403,{error:'请求来源不匹配'});try{return send(res,200,await uploadAsset(req));}catch(e){return send(res,422,{error:e.message});}}
@@ -195,7 +169,15 @@ const server = http.createServer(async (req,res)=>{
   }
   const target = path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
   if(!target.startsWith(root+path.sep)) return send(res,403,{error:'无法访问'});
-  const data=await readFile(target); res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'}); res.end(data);
+  const data = await readFile(target);
+  const relativeFile = path.relative(root, target).split(path.sep).join('/').toLowerCase();
+  const preview = relativeFile.startsWith('component-public-previews/designbookmark/') && relativeFile.endsWith('.html');
+  const headers = preview ? previewHeaders : {
+   'Content-Type': mime[path.extname(target)] || 'application/octet-stream',
+   'X-Content-Type-Options': 'nosniff'
+  };
+  res.writeHead(200, { ...headers, 'Cache-Control': 'no-cache' });
+  res.end(data);
  } catch(error) {
   if(error instanceof ComponentRecordError)return send(res,error.status,{error:error.message});
   if(error.code==='ENOENT')return send(res,404,{error:'页面不存在'});

@@ -1,5 +1,4 @@
 // Motion Prompt's numbered Canvas scenes, pinned in UPSTREAM.md.
-// The raster-dependent artstyle pack remains a link to the original site.
 const scenes = [
   [1, 24, 'motion'],
   [25, 48, 'camera'],
@@ -9,6 +8,7 @@ const scenes = [
   [121, 144, 'motion2'],
   [145, 168, 'lp2'],
   [169, 192, 'camera2'],
+  [193, 216, 'artstyle'],
   [217, 240, 'diagram'],
 ];
 const prefix = '/motion-prompt-preview/';
@@ -35,7 +35,7 @@ export function motionPreviewForRecord(record, { assetPrefix = '' } = {}) {
   return {
     kind: 'html',
     url: assetPrefix + prefix + 'index.html?pack=' + pack + '&id=' + id,
-    poster: assetPrefix + prefix + 'posters/' + id + '.webp',
+    ...(pack === 'artstyle' ? {} : { poster: assetPrefix + prefix + 'posters/' + id + '.webp' }),
     ratio,
   };
 }

@@ -1,14 +1,14 @@
 import { t } from './i18n.mjs';
 
 /** Keep the header and tab controls mounted while switching detail panels. */
-export function installComponentDetailTabs(tablist, panel, { tabs, selected, render, onSelect }) {
+export function installComponentDetailTabs(tablist, panel, { tabs, selected, render, onSelect, sourceLabel }) {
   const buttons = tabs.map((name, index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('role', 'tab');
     button.id = 'component-detail-tab-' + index;
     button.dataset.tab = name;
-    button.textContent = t(name);
+    button.textContent = name === '源码' && sourceLabel ? sourceLabel : t(name);
     button.setAttribute('aria-controls', panel.id);
     return button;
   });

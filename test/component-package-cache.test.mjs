@@ -61,3 +61,14 @@ test('an older revision completing later cannot replace the current files', asyn
   assert.equal(cache.read(revised), currentEntry);
   assert.deepEqual(cache.read(revised).files, second.files);
 });
+
+test('已登记的源码包下载不完整时可重试，并拒绝其他组件的文件', async () => {
+  const published = { ...record, sourceFileNames: ['first.html'] };
+  const responses = [{files:[]}, {...first,id:'other'}, first];
+  const cache = createComponentPackageCache(() => responses.shift());
+  for (const status of ['error','error','ready']) {
+    const entry = cache.load(published);
+    await entry.settled;
+    assert.equal(entry.status,status);
+  }
+});

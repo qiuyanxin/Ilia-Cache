@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://leibox.pantoria.cn; style-src 'unsafe-inline' https://leibox.pantoria.cn; img-src data: blob: https://leibox.pantoria.cn; font-src data: https://leibox.pantoria.cn">
+<title>Reasoning Effort Slider</title><link rel="stylesheet" href="https://leibox.pantoria.cn/assets/motion/356ffc7ff3581da5aca90702.css" integrity="sha384-srqOZfwL+PO3O8eRm8QanbpFN8aAN4fWbxo4zQ+S9vxq2OGBfAI3pndxeqbIyksi" crossorigin="anonymous"></head>
+<body><div id="deep-agent-demo"></div><script src="https://leibox.pantoria.cn/assets/motion/85825aaf121ff2bd5c253b50.js" integrity="sha384-6vVs1ScFCPX4WERnrWfz5rIfl3iZ65FeIv2JHDftRU/2NHdWRoUAK+EatjwCReah" crossorigin="anonymous"></script>
+<script>// Translate only known interface strings in LeiBox's live renderer. Keep the
+// original component, its state and any text entered by the visitor intact.
+function localizePreview(labels) {
+  const observed = new WeakSet();
+  const attributes = ['aria-label', 'aria-description', 'title', 'placeholder', 'data-placeholder', 'alt'];
+  function translate(text) {
+    const value = text?.trim();
+    return value && Object.hasOwn(labels, value) ? text.replace(value, labels[value]) : text;
+  }
+  function visit(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.parentElement?.closest('script, style, textarea, [contenteditable="true"]')) return;
+      const value = translate(node.data);
+      if (node.data !== value) node.data = value;
+      return;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      for (const name of attributes) {
+        const previous = node.getAttribute(name);
+        const value = translate(previous);
+        if (value !== previous) node.setAttribute(name, value);
+      }
+      if (node.shadowRoot) watch(node.shadowRoot);
+    }
+    for (const child of node.childNodes) visit(child);
+  }
+  function watch(root) {
+    if (observed.has(root)) return;
+    observed.add(root);
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'childList') {
+          for (const child of record.addedNodes) visit(child);
+        } else visit(record.target);
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: attributes });
+    visit(root);
+  }
+  watch(document.body);
+}
+
+localizePreview({"推理强度":"Reasoning effort","简单":"Low","中度":"Medium","深度":"High"});</script></body></html>

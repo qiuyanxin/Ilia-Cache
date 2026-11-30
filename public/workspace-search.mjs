@@ -1,6 +1,5 @@
 import { t } from './i18n.mjs';
 import { inputValueRestored } from "./input-clear.mjs";
-import { icon } from "./icons.mjs";
 import { spring, MOTION } from "./springs.mjs";
 
 const searchSelector = "[data-command-search],#search,#component-search";
@@ -20,7 +19,7 @@ export function installWorkspaceSearch({ onMissingSearch } = {}) {
     const openButton = document.createElement("button");
     openButton.type = "button";
     openButton.className = "command-trigger";
-    openButton.innerHTML = icon("search") + `<span>${t('搜索')}</span><kbd>⌘ K</kbd>`;
+    openButton.innerHTML = `<span>${t('搜索')}</span><kbd>⌘ K</kbd>`;
     openButton.setAttribute(
       "aria-label",
       input.getAttribute("aria-label") || t('搜索'),

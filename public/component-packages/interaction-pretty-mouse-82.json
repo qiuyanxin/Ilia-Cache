@@ -1,0 +1,17 @@
+{
+  "id": "interaction-pretty-mouse-82",
+  "files": [
+    {
+      "name": "doniaskima_pretty-mouse-82.html",
+      "content": "<div class=\"loader\"></div>\n\n<style>\n/* From Uiverse.io by doniaskima - Tags: simple, material design, skeuomorphism, glassmorphism, animation, loader */\n/* HTML: <div class=\"loader\"></div> */\n.loader {\n  width: 35px;\n  height: 80px;\n  position: relative;\n}\n\n.loader:after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  padding: 3px 5px;\n  border-top: 1px solid #bbb6aa;\n  border-bottom: 4px solid #bbb6aa;\n  background: linear-gradient(#612329 0 0) bottom no-repeat content-box, \n    #e4e0d7;\n  mix-blend-mode: darken;\n  animation: l1 1.5s infinite linear;\n}\n\n.loader:before {\n  content: \"\";\n  position: absolute;\n  inset: -18px calc(50% - 2px) 8px;\n  background: #eb6b3e;\n  transform-origin: bottom;\n  transform: rotate(8deg);\n}\n\n@keyframes l1 {\n  0% {\n    background-size: 100% 100%\n  }\n\n  100% {\n    background-size: 100% 5%\n  }\n}\n</style>\n"
+    },
+    {
+      "name": "LICENSE",
+      "content": "MIT License\n\nCopyright (c) 2023 Uiverse.io\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "name": "ORIGIN.json",
+      "content": "{\n  \"author\": \"doniaskima\",\n  \"sourcePageUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/loaders/doniaskima_pretty-mouse-82.html\",\n  \"commit\": \"adbd2adde0a299a3956ea288fb444ec01891ca41\",\n  \"path\": \"loaders/doniaskima_pretty-mouse-82.html\",\n  \"license\": \"MIT\",\n  \"licenseUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/LICENSE\"\n}\n"
+    }
+  ]
+}

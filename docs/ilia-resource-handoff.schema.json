@@ -21,7 +21,7 @@
     "presentation": {
       "type": "object", "additionalProperties": false, "required": ["locale", "instruction"],
       "properties": {
-        "locale": { "enum": ["zh-CN", "en", "it"] },
+        "locale": { "enum": ["zh-CN", "en"] },
         "instruction": { "$ref": "#/$defs/text" },
         "markdownUrl": { "$ref": "#/$defs/url" }
       }

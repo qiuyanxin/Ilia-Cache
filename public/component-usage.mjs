@@ -114,7 +114,7 @@ export function componentUsagePath(id, requestedLocale, action = 'integrate') {
   return search ? `${path}?${search}` : path;
 }
 
-export function formatComponentUsagePrompt(usage, markdownUrl) {
+export function formatComponentUsagePrompt(usage, markdownUrl = new URL(componentUsagePath(usage.id, usage.locale), 'https://iliacache.org').href) {
   return copy[usage.locale].prompt(usage, markdownUrl);
 }
 

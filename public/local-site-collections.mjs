@@ -1,6 +1,5 @@
 import { t } from './i18n.mjs';
 import { favoriteButton } from './favorite-button.mjs';
-import { icon } from './icons.mjs';
 import { bindButtonPress } from './springs.mjs';
 import { renderWebsiteCards, renderWebsiteLayoutSwitch } from './website-library-view.mjs';
 
@@ -59,7 +58,7 @@ export function installLocalSiteCollections(h) {
     const rows = h.filtered();
     deck.innerHTML = renderWebsiteCards(rows, { screenshot, actions: site =>
       favoriteButton('website', site, site.favorite) +
-      `<button type="button" class="card-action card-action--cart" data-website-card-cart="${escape(site.id)}">${icon('plus')}</button>`,
+      `<button type="button" class="card-action card-action--cart" data-website-card-cart="${escape(site.id)}">${t('加入项目')}</button>`,
     });
     for (const button of deck.querySelectorAll('[data-website-card-cart]')) {
       const site = findSite(button.dataset.websiteCardCart);
@@ -110,12 +109,12 @@ export function installLocalSiteCollections(h) {
 
   function editSite(site) {
     dialog.innerHTML = `<form>
-      <div class="dialog-heading"><h2>${t('修改网站')}</h2><button type="button" data-close>×</button></div>
+      <div class="dialog-heading"><h2>${t('修改网站')}</h2><button type="button" data-close>${t('关闭')}</button></div>
       <label>${t('网站名称')}<input name="name" required value="${escape(site.name)}"></label>
       <label>${t('网站域名 / 首页')}<input name="url" type="url" required value="${escape(site.url)}"></label>
       <label>${t('能找到什么')}<textarea name="finds">${escape(site.finds || site.description)}</textarea></label>
       <label>${t('有什么用')}<textarea name="use">${escape(site.use || '')}</textarea></label>
-      <div class="dialog-actions"><button type="button" data-site-delete>${icon('trash')}${t('移除网站')}</button><button class="primary">${t('保存修改')}</button></div>
+      <div class="dialog-actions"><button type="button" data-site-delete>${t('移除网站')}</button><button class="primary">${t('保存修改')}</button></div>
     </form>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     bindButtonPress(dialog.querySelector('button.primary'));
@@ -208,9 +207,9 @@ export function installLocalSiteCollections(h) {
       image.onerror = () => refreshIcon(image, container, site);
       const actions = document.createElement('div');
       actions.className = 'site-row-actions';
-      actions.innerHTML = `<button data-site-add="${escape(id)}" aria-label="加入项目 ${escape(name)}" title="加入项目">＋</button>
-        <button data-site-edit="${escape(id)}" aria-label="修改 ${escape(name)} 名称与域名" title="修改名称与域名">✎</button>
-        <button data-site-delete="${escape(id)}" aria-label="删除 ${escape(name)}" title="删除网站">×</button>`;
+      actions.innerHTML = `<button type="button" data-site-add="${escape(id)}">${t('加入项目')}</button>
+        <button type="button" data-site-edit="${escape(id)}">${t('编辑')}</button>
+        <button type="button" data-site-delete="${escape(id)}">${t('移除')}</button>`;
       row.append(actions);
     });
   };

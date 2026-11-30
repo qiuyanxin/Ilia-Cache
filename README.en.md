@@ -26,7 +26,7 @@ Open the [local workspace](http://127.0.0.1:4317/). On first launch, Ilia import
 | Gather references for a project | Use **Add to project** on a component or reference card and select a project. Record a use after integrating and verifying the component in your project. |
 | Find supporting design assets | Browse **Pages**, **Fonts**, and **Visual references → Design styles**. Organize personal uploads and public Pinterest boards under **Workspace → Capture**. |
 
-Choose **Settings → Language** in the sidebar to switch between simplified Chinese, English, and Italian. The current page reloads and the browser remembers your choice. Both the local workspace and hosted MCP accept searches in all three languages. Catalog fields without a translation display their original text. Prompts, authors, and source links are shown as recorded.
+Choose **Settings → Language** in the sidebar to switch between Simplified Chinese and English. The current page reloads and the browser remembers your choice. The hosted workspace provides both languages at `/components` and `/zh/components`. Catalog fields without a translation display their original text. Prompts, authors, and source links are shown as recorded.
 
 ## Find components with an agent
 
@@ -62,4 +62,4 @@ Use third-party designs, code, and media under their respective terms. See the [
 
 After installing the app dependencies, run `npm run verify` to check syntax and run tests. Include the workspace page, reproduction steps, and expected result when reporting an issue or proposing a change. See the [contribution guide](./CONTRIBUTING.en.md) for code entry points and the [agent guide](./AGENTS.en.md) for working with this repository or your collection through an agent.
 
-See also the [design notes](./DESIGN.en.md).
+See the [design notes](./DESIGN.en.md) for typography, spacing, motion, and keyboard interaction.

@@ -39,7 +39,7 @@ export function installProjects(h) {
 
   function updateReferenceButton(button) {
     const added = containsReference(button.dataset.projectReference);
-    button.innerHTML = icon(added ? 'check' : button.hasAttribute('data-favorite-project') ? 'folder' : 'plus');
+    button.textContent = t(added ? '已加入' : '加入项目');
     button.setAttribute('aria-pressed', String(added));
     const label = projectAddLabel(added, button._projectReference?.name);
     button.setAttribute('aria-label', label);
@@ -50,8 +50,7 @@ export function installProjects(h) {
     document.querySelectorAll('[data-project-add],[data-cart-add]').forEach(button => {
       const id = button.dataset.projectAdd || button.dataset.cartAdd;
       const added = containsResource(id);
-      const idleIcon = button.hasAttribute('data-favorite-project-resource') ? 'folder' : 'plus';
-      button.innerHTML = button.classList.contains('component-cart-add') ? (added ? '✓' : '＋') : icon(added ? 'check' : idleIcon);
+      button.textContent = t(added ? '已加入' : '加入项目');
       button.setAttribute('aria-pressed', String(added));
       button.setAttribute('aria-label', projectAddLabel(added, resource(id)?.name));
     });
@@ -62,8 +61,8 @@ export function installProjects(h) {
     const list = projects();
     if (!list.length) { toast(t('先创建一个项目')); newProject(onChoose); return; }
     if (list.length === 1) { onChoose(list[0]); return; }
-    dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(title)}</h2><button data-close aria-label="${t('关闭')}">×</button></div>
-      <div class="project-picker-list">${list.map(project => `<button type="button" data-project-choice="${esc(project.id)}">${icon('folder')}<span><strong>${esc(project.name)}</strong><small>${esc(t(project.type || '网页'))}</small></span></button>`).join('')}</div>
+    dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(title)}</h2><button data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>
+      <div class="project-picker-list">${list.map(project => `<button type="button" data-project-choice="${esc(project.id)}"><span><strong>${esc(project.name)}</strong><small>${esc(t(project.type || '网页'))}</small></span></button>`).join('')}</div>
       <button type="button" id="picker-new">${t('添加项目')}</button>`;
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
     dialog.querySelector('#picker-new').onclick = () => { dialog.close(); newProject(onChoose); };
@@ -154,7 +153,7 @@ export function installProjects(h) {
   function projectTicket(project) {
     const total = (project.componentIds?.length || 0) + (project.references?.length || 0);
     const cover = project.cover ? ` style="--project-cover:url('${esc(project.cover)}')"` : '';
-    return `<button class="project-ticket ${project.cover ? 'has-cover' : ''}" data-project="${esc(project.id)}"${cover}><span class="ticket-grid" aria-hidden="true"></span><span class="ticket-layer">${icon('folder')}<strong>${esc(project.name)}</strong><small>${esc(t(project.type || '网页'))} · ${t('{count} 项', { count: total })}</small></span><i class="ticket-glare"></i></button>`;
+    return `<button class="project-ticket ${project.cover ? 'has-cover' : ''}" data-project="${esc(project.id)}"${cover}><span class="ticket-grid" aria-hidden="true"></span><span class="ticket-layer"><strong>${esc(project.name)}</strong><small>${esc(t(project.type || '网页'))} · ${t('{count} 项', { count: total })}</small></span><i class="ticket-glare"></i></button>`;
   }
 
   function requirementList(project) {
@@ -191,7 +190,7 @@ export function installProjects(h) {
     const rows = [...resources, ...references];
     const typeOf = row => row.kind === 'resource' ? resourceType(row.item) : referenceType(row.item);
     const visible = filterByWorkbenchType(rows, projectFilter, typeOf);
-    page.innerHTML = `<div class="page-heading"><h1>${project ? esc(project.name) : t('工作台')}</h1><div>${project ? `<button id="project-duplicate">${icon('copy')}${t('复制项目')}</button><button id="project-cover">${icon('image')}${t('文件夹背景')}</button>` : ''}<button id="project-new" class="primary">${icon('plus')}${t('添加项目')}</button></div></div>
+    page.innerHTML = `<div class="page-heading"><h1>${project ? esc(project.name) : t('工作台')}</h1><div>${project ? `<button id="project-duplicate">${t('复制项目')}</button><button id="project-cover">${t('文件夹背景')}</button>` : ''}<button id="project-new" class="primary">${t('添加项目')}</button></div></div>
       ${workbenchTabs('projects')}
       ${project ? `<button id="project-back">${t('返回项目')}</button>${requirementList(project)}${workbenchTypeTabs(projectFilter, rows, typeOf)}<div class="project-components">${visible.map(row => row.kind === 'resource' ? tile(row.item.id, project) : referenceTile(row.item)).join('')}</div>` : `${legacyCount() ? `<section class="legacy-project-pending"><div><strong>${t('待归入项目')}</strong><p>${t('这是以前保留的待选内容，选择一个项目后再迁移，不会自动删除。')}</p></div><button id="project-pending">${t('整理 {count} 项', { count: legacyCount() })}</button></section>` : ''}<div class="project-grid">${list.map(projectTicket).join('')}</div>`}`;
     page.querySelectorAll('[data-workbench-view]').forEach(button => button.onclick = () => h.switchView(button.dataset.workbenchView));
@@ -212,7 +211,7 @@ export function installProjects(h) {
   async function editCover(project) {
     const formDialog = document.createElement('dialog');
     formDialog.className = 'project-create';
-    formDialog.innerHTML = `<form><div class="dialog-heading"><h2>${t('文件夹背景')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div><input name="url" type="url" placeholder="${t('粘贴图片链接')}" value="${esc(project.cover || '')}"><label class="compact-file-control">${icon('upload')}<span>${t('上传背景图片')}</span><input name="file" type="file" accept="image/*" hidden></label><div class="dialog-actions"><button class="primary">${t('保存')}</button>${project.cover ? `<button type="button" data-remove-cover>${t('移除背景')}</button>` : ''}</div></form>`;
+    formDialog.innerHTML = `<form><div class="dialog-heading"><h2>${t('文件夹背景')}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div><input name="url" type="url" placeholder="${t('粘贴图片链接')}" value="${esc(project.cover || '')}"><label class="compact-file-control"><span>${t('上传背景图片')}</span><input name="file" type="file" accept="image/*" hidden></label><div class="dialog-actions"><button class="primary">${t('保存')}</button>${project.cover ? `<button type="button" data-remove-cover>${t('移除背景')}</button>` : ''}</div></form>`;
     document.body.append(formDialog);
     const close = () => { formDialog.close(); formDialog.remove(); };
     formDialog.querySelector('[data-close]').onclick = close;
@@ -228,7 +227,7 @@ export function installProjects(h) {
   function newProject(afterCreate) {
     const formDialog = document.createElement('dialog');
     formDialog.className = 'project-create';
-    formDialog.innerHTML = `<form><div class="dialog-heading"><h2>${t('添加项目')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div><input name="name" required placeholder="${t('项目名称')}" aria-label="${t('项目名称')}"><select name="type" aria-label="${t('项目类型')}"><option value="网页">${t('网页')}</option><option value="视频">${t('视频')}</option><option value="其他">${t('其他')}</option></select><label>${t('项目模板')}<select name="template" aria-label="${t('项目模板')}"><option value="website-basic">${t('网站基础采购单')}</option><option value="blank">${t('空白项目')}</option></select></label><p class="project-template-note">${t('不知道网站需要什么时，选择网站基础采购单。它会列出页面、按钮、表单、状态和字体等必需项。')}</p><button class="primary">${t('创建项目')}</button></form>`;
+    formDialog.innerHTML = `<form><div class="dialog-heading"><h2>${t('添加项目')}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div><input name="name" required placeholder="${t('项目名称')}" aria-label="${t('项目名称')}"><select name="type" aria-label="${t('项目类型')}"><option value="网页">${t('网页')}</option><option value="视频">${t('视频')}</option><option value="其他">${t('其他')}</option></select><label>${t('项目模板')}<select name="template" aria-label="${t('项目模板')}"><option value="website-basic">${t('网站基础采购单')}</option><option value="blank">${t('空白项目')}</option></select></label><p class="project-template-note">${t('不知道网站需要什么时，选择网站基础采购单。它会列出页面、按钮、表单、状态和字体等必需项。')}</p><button class="primary">${t('创建项目')}</button></form>`;
     document.body.append(formDialog);
     const close = () => { formDialog.close(); formDialog.remove(); };
     formDialog.querySelector('[data-close]').onclick = close;

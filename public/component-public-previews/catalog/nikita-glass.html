@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>nikita-glass</title><style>html,body{margin:0;min-height:100%;font:16px system-ui}body{min-height:100svh;display:grid;place-content:center}body{background:repeating-linear-gradient(35deg,#ddd7f7 0 22px,#c8deef 22px 48px,#dbabd3 48px 73px)}
+  .liquid-glass.button {
+    transition: all 0.3s ease-out;
+    scale: 1;
+    rotate: 0deg;
+  }
+  .liquid-glass.button:hover {
+    scale: 1.05;
+    rotate: -1deg;
+  }
+  .glass-box.glass-black {
+    background: #09090b80;
+    box-shadow: inset 0 0 4px 0px #fafafa80;
+    filter: brightness(0.6);
+  }
+  .glass-box.glass-white {
+    background: #fafafa80;
+    box-shadow: inset 0 0 4px 0px #fafafa80;
+  }
+  .glass-box.glass-transparent {
+    background: #09090b00;
+    box-shadow: inset 0 0 4px 0px #fafafa80;
+  }
+button{position:relative;background:transparent;border:0;overflow:hidden;cursor:pointer}.lg-content{position:relative;display:block;z-index:3;padding:1.2rem 2.4rem;font:600 18px system-ui}.lg-overlay-bg,.lg-filter-layer,.glass-box{display:block;position:absolute;inset:0;border-radius:inherit}.lg-overlay-bg{background:#fff2}.lg-filter-layer{z-index:2}</style><body><button type="button" class="liquid-glass button" style="border-radius:18px"><span class="lg-overlay-bg"></span><span class="lg-content">Glass</span><span class="lg-filter-layer"><span id="liquid-glass" class="glass-box glass-transparent" data-depth="10" data-strength="100" data-saturate="1.2" data-brightness="1.6"></span></span></button><script>(()=>{var On=Object.defineProperty;var Ss=(e,t)=>{for(var s in t)On(e,s,{get:t[s],enumerable:!0})};/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var fe=typeof window<"u",Dt=fe?window:null,qe=fe?document:null,S={OBJECT:0,ATTRIBUTE:1,CSS:2,TRANSFORM:3,CSS_VAR:4},h={NUMBER:0,UNIT:1,COLOR:2,COMPLEX:3},z={NONE:0,AUTO:1,FORCE:2},I={replace:0,none:1,blend:2},Qt=Symbol(),nt=Symbol(),At=Symbol(),Ge=Symbol();var Rs=Symbol(),T=1e-11,pt=1e12,Ee=1e3,ft=120,ce="",Cs="var(",It=(()=>{let e=new Map;return e.set("x","translateX"),e.set("y","translateY"),e.set("z","translateZ"),e})(),jt=["translateX","translateY","translateZ","rotate","rotateX","rotateY","rotateZ","scale","scaleX","scaleY","scaleZ","skew","skewX","skewY","matrix","matrix3d","perspective"],Mt=jt.reduce((e,t)=>({...e,[t]:t+"("}),{}),M=()=>{},Es=/(^#([\da-f]{3}){1,2}$)|(^#([\da-f]{4}){1,2}$)/i,Ns=/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i,ws=/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(-?\d+|-?\d*.\d+)\s*\)/i,Ds=/hsl\(\s*(-?\d+|-?\d*.\d+)\s*,\s*(-?\d+|-?\d*.\d+)%\s*,\s*(-?\d+|-?\d*.\d+)%\s*\)/i,As=/hsla\(\s*(-?\d+|-?\d*.\d+)\s*,\s*(-?\d+|-?\d*.\d+)%\s*,\s*(-?\d+|-?\d*.\d+)%\s*,\s*(-?\d+|-?\d*.\d+)\s*\)/i,es=/[-+]?\d*\.?\d+(?:e[-+]?\d)?/gi,Pt=/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)([a-z]+|%)$/i,Is=/([a-z])([A-Z])/g,Ms=/(\w+)(\([^)]+\)+)/g,Ps=/(\*=|\+=|-=)/,Os=/var\(\s*(--[\w-]+)(?:\s*,\s*([^)]+))?\s*\)/;/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var ts={id:null,keyframes:null,playbackEase:null,playbackRate:1,frameRate:ft,loop:0,reversed:!1,alternate:!1,autoplay:!0,persist:!1,duration:Ee,delay:0,loopDelay:0,ease:"out(2)",composition:I.replace,modifier:e=>e,onBegin:M,onBeforeUpdate:M,onUpdate:M,onLoop:M,onPause:M,onComplete:M,onRender:M},ht={current:null,root:qe},N={defaults:ts,precision:4,timeScale:1,tickThreshold:200},ss={version:"4.2.2",engine:null};fe&&(Dt.AnimeJS||(Dt.AnimeJS=[]),Dt.AnimeJS.push(ss));/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var rs=e=>e.replace(Is,"$1-$2").toLowerCase(),ue=(e,t)=>e.indexOf(t)===0,Fe=Date.now,ge=Array.isArray,Ot=e=>e&&e.constructor===Object,He=e=>typeof e=="number"&&!isNaN(e),Ne=e=>typeof e=="string",ye=e=>typeof e=="function",p=e=>typeof e>"u",we=e=>p(e)||e===null,Vt=e=>fe&&e instanceof SVGElement,os=e=>Es.test(e),is=e=>ue(e,"rgb"),as=e=>ue(e,"hsl"),Fs=e=>os(e)||is(e)||as(e),Tt=e=>!N.defaults.hasOwnProperty(e),Vn=["opacity","rotate","overflow","color"],Us=(e,t)=>{if(Vn.includes(t))return!1;if(e.getAttribute(t)||t in e){if(t==="scale"){let s=e.parentNode;return s&&s.tagName==="filter"}return!0}},Ft=e=>Ne(e)?parseFloat(e):e,Qe=Math.pow,Ut=Math.sqrt,$s=Math.sin,Ls=Math.cos,_t=Math.abs;var gt=Math.floor,Bs=Math.asin,ks=Math.max;var yt=Math.PI,ns=Math.round,F=(e,t,s)=>e<t?t:e>s?s:e,Vs={},x=(e,t)=>{if(t<0)return e;if(!t)return ns(e);let s=Vs[t];return s||(s=Vs[t]=10**t),ns(e*s)/s},qs=(e,t)=>ge(t)?t.reduce((s,r)=>_t(r-e)<_t(s-e)?r:s):t?ns(e/t)*t:e,xe=(e,t,s)=>e+(t-e)*s,xt=e=>e===1/0?pt:e===-1/0?-pt:e,je=e=>e<=T?T:xt(x(e,11)),U=e=>ge(e)?[...e]:e,Gs=(e,t)=>{let s={...e};for(let r in t){let n=e[r];s[r]=p(n)?t[r]:n}return s},R=(e,t,s,r="_prev",n="_next")=>{let o=e._head,i=n;for(s&&(o=e._tail,i=r);o;){let c=o[i];t(o),o=c}},be=(e,t,s="_prev",r="_next")=>{let n=t[s],o=t[r];n?n[r]=o:e._head=o,o?o[s]=n:e._tail=n,t[s]=null,t[r]=null},De=(e,t,s,r="_prev",n="_next")=>{let o=e._tail;for(;o&&s&&s(o,t);)o=o[r];let i=o?o[n]:e._head;o?o[n]=t:e._head=t,i?i[r]=t:e._tail=t,t[r]=o,t[n]=i};/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Hs=(e,t,s)=>{let r=e.style.transform,n;if(r){let o=e[Ge],i;for(;i=Ms.exec(r);){let c=i[1],a=i[2].slice(1,-1);o[c]=a,c===t&&(n=a,s&&(s[t]=a))}}return r&&!p(n)?n:ue(t,"scale")?"1":ue(t,"rotate")||ue(t,"skew")?"0deg":"0px"};/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Fn=e=>{let t=Ns.exec(e)||ws.exec(e),s=p(t[4])?1:+t[4];return[+t[1],+t[2],+t[3],s]},Un=e=>{let t=e.length,s=t===4||t===5;return[+("0x"+e[1]+e[s?1:2]),+("0x"+e[s?2:3]+e[s?2:4]),+("0x"+e[s?3:5]+e[s?3:6]),t===5||t===9?+(+("0x"+e[s?4:7]+e[s?4:8])/255).toFixed(3):1]},ls=(e,t,s)=>(s<0&&(s+=1),s>1&&(s-=1),s<1/6?e+(t-e)*6*s:s<1/2?t:s<2/3?e+(t-e)*(2/3-s)*6:e),$n=e=>{let t=Ds.exec(e)||As.exec(e),s=+t[1]/360,r=+t[2]/100,n=+t[3]/100,o=p(t[4])?1:+t[4],i,c,a;if(r===0)i=c=a=n;else{let l=n<.5?n*(1+r):n+r-n*r,u=2*n-l;i=x(ls(u,l,s+1/3)*255,0),c=x(ls(u,l,s)*255,0),a=x(ls(u,l,s-1/3)*255,0)}return[i,c,a,o]},Xs=e=>is(e)?Fn(e):os(e)?Un(e):as(e)?$n(e):[0,0,0,1];/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var $=(e,t)=>p(e)?t:e,Ue=(e,t,s,r,n)=>{let o;if(ye(e))o=()=>{let i=e(t,s,r);return isNaN(+i)?i||0:+i};else if(Ne(e)&&ue(e,Cs))o=()=>{let i=e.match(Os),c=i[1],a=i[2],l=getComputedStyle(t)?.getPropertyValue(c);return(!l||l.trim()===ce)&&a&&(l=a.trim()),l||0};else return e;return n&&(n.func=o),o()},bt=(e,t)=>e[nt]?e[At]&&Us(e,t)?S.ATTRIBUTE:jt.includes(t)||It.get(t)?S.TRANSFORM:ue(t,"--")?S.CSS_VAR:t in e.style?S.CSS:t in e?S.OBJECT:S.ATTRIBUTE:S.OBJECT,zs=(e,t,s)=>{let r=e.style[t];r&&s&&(s[t]=r);let n=r||getComputedStyle(e[Rs]||e).getPropertyValue(t);return n==="auto"?"0":n},Ae=(e,t,s,r)=>{let n=p(s)?bt(e,t):s;return n===S.OBJECT?e[t]||0:n===S.ATTRIBUTE?e.getAttribute(t):n===S.TRANSFORM?Hs(e,t,r):n===S.CSS_VAR?zs(e,t,r).trimStart():zs(e,t,r)},rt=(e,t,s)=>s==="-"?e-t:s==="+"?e+t:e*t,$t=()=>({t:h.NUMBER,n:0,u:null,o:null,d:null,s:null}),me=(e,t)=>{if(t.t=h.NUMBER,t.n=0,t.u=null,t.o=null,t.d=null,t.s=null,!e)return t;let s=+e;if(isNaN(s)){let r=e;r[1]==="="&&(t.o=r[0],r=r.slice(2));let n=r.includes(" ")?!1:Pt.exec(r);if(n)return t.t=h.UNIT,t.n=+n[1],t.u=n[2],t;if(t.o)return t.n=+r,t;if(Fs(r))return t.t=h.COLOR,t.d=Xs(r),t;{let o=r.match(es);return t.t=h.COMPLEX,t.d=o?o.map(Number):[],t.s=r.split(es)||[],t}}else return t.n=s,t},cs=(e,t)=>(t.t=e._valueType,t.n=e._toNumber,t.u=e._unit,t.o=null,t.d=U(e._toNumbers),t.s=U(e._strings),t),j=$t();/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var vt=(e,t,s,r,n)=>{let o=e.parent,i=e.duration,c=e.completed,a=e.iterationDuration,l=e.iterationCount,u=e._currentIteration,d=e._loopDelay,y=e._reversed,g=e._alternate,v=e._hasChildren,C=e._delay,J=e._currentTime,Y=C+a,q=t-C,D=F(J,-C,i),ne=F(q,-C,i),w=q-J,Z=ne>0,W=ne>=i,de=i<=T,Te=n===z.FORCE,Me=0,re=q,Be=0;if(l>1){let ee=~~(ne/(a+(W?0:d)));e._currentIteration=F(ee,0,l),W&&e._currentIteration--,Me=e._currentIteration%2,re=ne%(a+d)||0}let P=y^(g&&Me),G=e._ease,oe=W?P?0:i:P?a-re:re;G&&(oe=a*G(oe/a)||0);let ie=(o?o.backwards:q<J)?!P:!!P;if(e._currentTime=q,e._iterationTime=oe,e.backwards=ie,Z&&!e.began?(e.began=!0,!s&&!(o&&(ie||!o.began))&&e.onBegin(e)):q<=0&&(e.began=!1),!s&&!v&&Z&&e._currentIteration!==u&&e.onLoop(e),Te||n===z.AUTO&&(t>=C&&t<=Y||t<=C&&D>C||t>=Y&&D!==i)||oe>=Y&&D!==i||oe<=C&&D>0||t<=D&&D===i&&c||W&&!c&&de){if(Z&&(e.computeDeltaTime(D),s||e.onBeforeUpdate(e)),!v){let ee=Te||(ie?w*-1:w)>=N.tickThreshold,b=e._offset+(o?o._offset:0)+C+oe,m=e._head,B,ve,Ke,Q,O=0;for(;m;){let k=m._composition,H=m._currentTime,mt=m._changeDuration,Je=m._absoluteStartTime+m._changeDuration,ae=m._nextRep,Pe=m._prevRep,Oe=k!==I.none;if((ee||(H!==mt||b<=Je+(ae?ae._delay:0))&&(H!==0||b>=m._absoluteStartTime))&&(!Oe||!m._isOverridden&&(!m._isOverlapped||b<=Je)&&(!ae||ae._isOverridden||b<=ae._absoluteStartTime)&&(!Pe||Pe._isOverridden||b>=Pe._absoluteStartTime+Pe._changeDuration+m._delay))){let Se=m._currentTime=F(oe-m._startTime,0,mt),V=m._ease(Se/m._updateDuration),te=m._modifier,se=m._valueType,X=m._tweenType,et=X===S.OBJECT,ke=se===h.NUMBER,Ye=ke&&et||V===0||V===1?-1:N.precision,le,tt;if(ke)le=tt=te(x(xe(m._fromNumber,m._toNumber,V),Ye));else if(se===h.UNIT)tt=te(x(xe(m._fromNumber,m._toNumber,V),Ye)),le=`${tt}${m._unit}`;else if(se===h.COLOR){let A=m._fromNumbers,Re=m._toNumbers,Ce=x(F(te(xe(A[0],Re[0],V)),0,255),0),Ze=x(F(te(xe(A[1],Re[1],V)),0,255),0),st=x(F(te(xe(A[2],Re[2],V)),0,255),0),dt=F(te(x(xe(A[3],Re[3],V),Ye)),0,1);if(le=`rgba(${Ce},${Ze},${st},${dt})`,Oe){let Ve=m._numbers;Ve[0]=Ce,Ve[1]=Ze,Ve[2]=st,Ve[3]=dt}}else if(se===h.COMPLEX){le=m._strings[0];for(let A=0,Re=m._toNumbers.length;A<Re;A++){let Ce=te(x(xe(m._fromNumbers[A],m._toNumbers[A],V),Ye)),Ze=m._strings[A+1];le+=`${Ze?Ce+Ze:Ce}`,Oe&&(m._numbers[A]=Ce)}}if(Oe&&(m._number=tt),!r&&k!==I.blend){let A=m.property;B=m.target,et?B[A]=le:X===S.ATTRIBUTE?B.setAttribute(A,le):(ve=B.style,X===S.TRANSFORM?(B!==Ke&&(Ke=B,Q=B[Ge]),Q[A]=le,O=1):X===S.CSS?ve[A]=le:X===S.CSS_VAR&&ve.setProperty(A,le)),Z&&(Be=1)}else m._value=le}if(O&&m._renderTransforms){let Se=ce;for(let V in Q)Se+=`${Mt[V]}${Q[V]}) `;ve.transform=Se,O=0}m=m._next}!s&&Be&&e.onRender(e)}!s&&Z&&e.onUpdate(e)}return o&&de?!s&&(o.began&&!ie&&q>0&&!c||ie&&q<=T&&c)&&(e.onComplete(e),e.completed=!ie):Z&&W?l===1/0?e._startTime+=e.duration:e._currentIteration>=l-1&&(e.paused=!0,!c&&!v&&(e.completed=!0,!s&&!(o&&(ie||!o.began))&&(e.onComplete(e),e._resolve(e)))):e.completed=!1,Be},Xe=(e,t,s,r,n)=>{let o=e._currentIteration;if(vt(e,t,s,r,n),e._hasChildren){let i=e,c=i.backwards,a=r?t:i._iterationTime,l=Fe(),u=0,d=!0;if(!r&&i._currentIteration!==o){let y=i.iterationDuration;R(i,g=>{if(!c)!g.completed&&!g.backwards&&g._currentTime<g.iterationDuration&&vt(g,y,s,1,z.FORCE),g.began=!1,g.completed=!1;else{let v=g.duration,C=g._offset+g._delay,J=C+v;!s&&v<=T&&(!C||J===y)&&g.onComplete(g)}}),s||i.onLoop(i)}R(i,y=>{let g=x((a-y._offset)*y._speed,12),v=y._fps<i._fps?y.requestTick(l):n;u+=vt(y,g,s,r,v),!y.completed&&d&&(d=!1)},c),!s&&u&&i.onRender(i),(d||c)&&i._currentTime>=i.duration&&(i.paused=!0,i.completed||(i.completed=!0,s||(i.onComplete(i),i._resolve(i))))}};/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Ws={},ot=(e,t,s)=>{if(s===S.TRANSFORM){let r=It.get(e);return r||e}else if(s===S.CSS||s===S.ATTRIBUTE&&Vt(t)&&e in t.style){let r=Ws[e];if(r)return r;{let n=e&&rs(e);return Ws[e]=n,n}}else return e},St=e=>{if(e._hasChildren)R(e,St,!0);else{let t=e;t.pause(),R(t,s=>{let r=s.property,n=s.target;if(n[nt]){let o=n.style,i=s._inlineValue,c=we(i)||i===ce;if(s._tweenType===S.TRANSFORM){let a=n[Ge];if(c?delete a[r]:a[r]=i,s._renderTransforms)if(!Object.keys(a).length)o.removeProperty("transform");else{let l=ce;for(let u in a)l+=Mt[u]+a[u]+") ";o.transform=l}}else c?o.removeProperty(rs(r)):o[r]=i;t._tail===s&&t.targets.forEach(a=>{a.getAttribute&&a.getAttribute("style")===ce&&a.removeAttribute("style")})}})}return e};/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var it=class{constructor(t=0){this.deltaTime=0,this._currentTime=t,this._elapsedTime=t,this._startTime=t,this._lastTime=t,this._scheduledTime=0,this._frameDuration=x(Ee/ft,0),this._fps=ft,this._speed=1,this._hasChildren=!1,this._head=null,this._tail=null}get fps(){return this._fps}set fps(t){let s=this._frameDuration,r=+t,n=r<T?T:r,o=x(Ee/n,0);this._fps=n,this._frameDuration=o,this._scheduledTime+=o-s}get speed(){return this._speed}set speed(t){let s=+t;this._speed=s<T?T:s}requestTick(t){let s=this._scheduledTime,r=this._elapsedTime;if(this._elapsedTime+=t-r,r<s)return z.NONE;let n=this._frameDuration,o=r-s;return this._scheduledTime+=o<n?n:o,z.AUTO}computeDeltaTime(t){let s=t-this._lastTime;return this.deltaTime=s,this._lastTime=t,s}};/**
+ * Anime.js - animation - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var $e={animation:null,update:M},Ks=e=>{let t=$e.animation;return t||(t={duration:T,computeDeltaTime:M,_offset:0,_delay:0,_head:null,_tail:null},$e.animation=t,$e.update=()=>{e.forEach(s=>{for(let r in s){let n=s[r],o=n._head;if(o){let i=o._valueType,c=i===h.COMPLEX||i===h.COLOR?U(o._fromNumbers):null,a=o._fromNumber,l=n._tail;for(;l&&l!==o;){if(c)for(let u=0,d=l._numbers.length;u<d;u++)c[u]+=l._numbers[u];else a+=l._number;l=l._prevAdd}o._toNumber=a,o._toNumbers=c}}}),vt(t,1,1,0,z.FORCE)}),t};/**
+ * Anime.js - engine - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Js=fe?requestAnimationFrame:setImmediate,Ln=fe?cancelAnimationFrame:clearImmediate,us=class extends it{constructor(t){super(t),this.useDefaultMainLoop=!0,this.pauseOnDocumentHidden=!0,this.defaults=ts,this.paused=!0,this.reqId=0}update(){let t=this._currentTime=Fe();if(this.requestTick(t)){this.computeDeltaTime(t);let s=this._speed,r=this._fps,n=this._head;for(;n;){let o=n._next;n.paused?(be(this,n),this._hasChildren=!!this._tail,n._running=!1,n.completed&&!n._cancelled&&n.cancel()):Xe(n,(t-n._startTime)*n._speed*s,0,0,n._fps<r?n.requestTick(t):z.AUTO),n=o}$e.update()}}wake(){return this.useDefaultMainLoop&&!this.reqId&&(this.requestTick(Fe()),this.reqId=Js(Ys)),this}pause(){if(this.reqId)return this.paused=!0,Bn()}resume(){if(this.paused)return this.paused=!1,R(this,t=>t.resetTime()),this.wake()}get speed(){return this._speed*(N.timeScale===1?1:Ee)}set speed(t){this._speed=t*N.timeScale,R(this,s=>s.speed=s._speed)}get timeUnit(){return N.timeScale===1?"ms":"s"}set timeUnit(t){let r=t==="s",n=r?.001:1;if(N.timeScale!==n){N.timeScale=n,N.tickThreshold=200*n;let o=r?.001:Ee;this.defaults.duration*=o,this._speed*=o}}get precision(){return N.precision}set precision(t){N.precision=t}},L=(()=>{let e=new us(Fe());return fe&&(ss.engine=e,qe.addEventListener("visibilitychange",()=>{e.pauseOnDocumentHidden&&(qe.hidden?e.pause():e.resume())})),e})(),Ys=()=>{L._head?(L.reqId=Js(Ys),L.update()):L.reqId=0},Bn=()=>(Ln(L.reqId),L.reqId=0,L);/**
+ * Anime.js - animation - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Lt={_rep:new WeakMap,_add:new Map},Ct=(e,t,s="_rep")=>{let r=Lt[s],n=r.get(e);return n||(n={},r.set(e,n)),n[t]?n[t]:n[t]={_head:null,_tail:null}},kn=(e,t)=>e._isOverridden||e._absoluteStartTime>t._absoluteStartTime,Rt=e=>{e._isOverlapped=1,e._isOverridden=1,e._changeDuration=T,e._currentTime=T},Bt=(e,t)=>{let s=e._composition;if(s===I.replace){let r=e._absoluteStartTime;De(t,e,kn,"_prevRep","_nextRep");let n=e._prevRep;if(n){let o=n.parent,i=n._absoluteStartTime+n._changeDuration;if(e.parent.id!==o.id&&o.iterationCount>1&&i+(o.duration-o.iterationDuration)>r){Rt(n);let l=n._prevRep;for(;l&&l.parent.id===o.id;)Rt(l),l=l._prevRep}let c=r-e._delay;if(i>c){let l=n._startTime,u=i-(l+n._updateDuration),d=x(c-u-l,12);n._changeDuration=d,n._currentTime=d,n._isOverlapped=1,d<T&&Rt(n)}let a=!0;if(R(o,l=>{l._isOverlapped||(a=!1)}),a){let l=o.parent;if(l){let u=!0;R(l,d=>{d!==o&&R(d,y=>{y._isOverlapped||(u=!1)})}),u&&l.cancel()}else o.cancel()}}}else if(s===I.blend){let r=Ct(e.target,e.property,"_add"),n=Ks(Lt._add),o=r._head;o||(o={...e},o._composition=I.replace,o._updateDuration=T,o._startTime=0,o._numbers=U(e._fromNumbers),o._number=0,o._next=null,o._prev=null,De(r,o),De(n,o));let i=e._toNumber;if(e._fromNumber=o._fromNumber-i,e._toNumber=0,e._numbers=U(e._fromNumbers),e._number=0,o._fromNumber=i,e._toNumbers){let c=U(e._toNumbers);c&&c.forEach((a,l)=>{e._fromNumbers[l]=o._fromNumbers[l]-a,e._toNumbers[l]=0}),o._fromNumbers=c}De(r,e,null,"_prevAdd","_nextAdd")}return e},ms=e=>{let t=e._composition;if(t!==I.none){let s=e.target,r=e.property,i=Lt._rep.get(s)[r];if(be(i,e,"_prevRep","_nextRep"),t===I.blend){let c=Lt._add,a=c.get(s);if(!a)return;let l=a[r],u=$e.animation;be(l,e,"_prevAdd","_nextAdd");let d=l._head;if(d&&d===l._tail){be(l,d,"_prevAdd","_nextAdd"),be(u,d);let y=!0;for(let g in a)if(a[g]._head){y=!1;break}y&&c.delete(s)}}}return e},Zs=(e,t,s)=>{let r=!1;return R(t,n=>{let o=n.target;if(e.includes(o)){let i=n.property,c=n._tweenType,a=ot(s,o,c);(!a||a&&a===i)&&(n.parent._tail===n&&n._tweenType===S.TRANSFORM&&n._prev&&n._prev._tweenType===S.TRANSFORM&&(n._prev._renderTransforms=1),be(t,n),ms(n),r=!0)}},!0),r},ds=(e,t,s)=>{let r=t||L,n;if(r._hasChildren){let o=0;R(r,i=>{if(!i._hasChildren)if(n=Zs(e,i,s),n&&!i._head)i.cancel(),be(r,i);else{let a=i._offset+i._delay+i.duration;a>o&&(o=a)}i._head?ds(e,i,s):i._hasChildren=!1},!0),p(r.iterationDuration)||(r.iterationDuration=o)}else n=Zs(e,r,s);n&&!r._head&&(r._hasChildren=!1,r.cancel&&r.cancel())};/**
+ * Anime.js - timer - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Qs=e=>(e.paused=!0,e.began=!1,e.completed=!1,e),ps=e=>(e._cancelled&&(e._hasChildren?R(e,ps):R(e,t=>{t._composition!==I.none&&Bt(t,Ct(t.target,t.property))}),e._cancelled=0),e),qn=0,at=class extends it{constructor(t={},s=null,r=0){super(0);let{id:n,delay:o,duration:i,reversed:c,alternate:a,loop:l,loopDelay:u,autoplay:d,frameRate:y,playbackRate:g,onComplete:v,onLoop:C,onPause:J,onBegin:Y,onBeforeUpdate:q,onUpdate:D}=t;ht.current&&ht.current.register(this);let ne=s?0:L._elapsedTime,w=s?s.defaults:N.defaults,Z=ye(o)||p(o)?w.delay:+o,W=ye(i)||p(i)?1/0:+i,de=$(l,w.loop),Te=$(u,w.loopDelay),Me=de===!0||de===1/0||de<0?1/0:de+1,re=0;s?re=r:(L.reqId||L.requestTick(Fe()),re=(L._elapsedTime-L._startTime)*N.timeScale),this.id=p(n)?++qn:n,this.parent=s,this.duration=xt((W+Te)*Me-Te)||T,this.backwards=!1,this.paused=!0,this.began=!1,this.completed=!1,this.onBegin=Y||w.onBegin,this.onBeforeUpdate=q||w.onBeforeUpdate,this.onUpdate=D||w.onUpdate,this.onLoop=C||w.onLoop,this.onPause=J||w.onPause,this.onComplete=v||w.onComplete,this.iterationDuration=W,this.iterationCount=Me,this._autoplay=s?!1:$(d,w.autoplay),this._offset=re,this._delay=Z,this._loopDelay=Te,this._iterationTime=0,this._currentIteration=0,this._resolve=M,this._running=!1,this._reversed=+$(c,w.reversed),this._reverse=this._reversed,this._cancelled=0,this._alternate=$(a,w.alternate),this._prev=null,this._next=null,this._elapsedTime=ne,this._startTime=ne,this._lastTime=ne,this._fps=$(y,w.frameRate),this._speed=$(g,w.playbackRate)}get cancelled(){return!!this._cancelled}set cancelled(t){t?this.cancel():this.reset(!0).play()}get currentTime(){return F(x(this._currentTime,N.precision),-this._delay,this.duration)}set currentTime(t){let s=this.paused;this.pause().seek(+t),s||this.resume()}get iterationCurrentTime(){return x(this._iterationTime,N.precision)}set iterationCurrentTime(t){this.currentTime=this.iterationDuration*this._currentIteration+t}get progress(){return F(x(this._currentTime/this.duration,10),0,1)}set progress(t){this.currentTime=this.duration*t}get iterationProgress(){return F(x(this._iterationTime/this.iterationDuration,10),0,1)}set iterationProgress(t){let s=this.iterationDuration;this.currentTime=s*this._currentIteration+s*t}get currentIteration(){return this._currentIteration}set currentIteration(t){this.currentTime=this.iterationDuration*F(+t,0,this.iterationCount-1)}get reversed(){return!!this._reversed}set reversed(t){t?this.reverse():this.play()}get speed(){return super.speed}set speed(t){super.speed=t,this.resetTime()}reset(t=!1){return ps(this),this._reversed&&!this._reverse&&(this.reversed=!1),this._iterationTime=this.iterationDuration,Xe(this,0,1,~~t,z.FORCE),Qs(this),this._hasChildren&&R(this,Qs),this}init(t=!1){this.fps=this._fps,this.speed=this._speed,!t&&this._hasChildren&&Xe(this,this.duration,1,~~t,z.FORCE),this.reset(t);let s=this._autoplay;return s===!0?this.resume():s&&!p(s.linked)&&s.link(this),this}resetTime(){let t=1/(this._speed*L._speed);return this._startTime=Fe()-(this._currentTime+this._delay)*t,this}pause(){return this.paused?this:(this.paused=!0,this.onPause(this),this)}resume(){return this.paused?(this.paused=!1,this.duration<=T&&!this._hasChildren?Xe(this,T,0,0,z.FORCE):(this._running||(De(L,this),L._hasChildren=!0,this._running=!0),this.resetTime(),this._startTime-=12,L.wake()),this):this}restart(){return this.reset().resume()}seek(t,s=0,r=0){ps(this),this.completed=!1;let n=this.paused;return this.paused=!0,Xe(this,t+this._delay,~~s,~~r,z.AUTO),n?this:this.resume()}alternate(){let t=this._reversed,s=this.iterationCount,r=this.iterationDuration,n=s===1/0?gt(pt/r):s;return this._reversed=+(this._alternate&&!(n%2)?t:!t),s===1/0?this.iterationProgress=this._reversed?1-this.iterationProgress:this.iterationProgress:this.seek(r*n-this._currentTime),this.resetTime(),this}play(){return this._reversed&&this.alternate(),this.resume()}reverse(){return this._reversed||this.alternate(),this.resume()}cancel(){return this._hasChildren?R(this,t=>t.cancel(),!0):R(this,ms),this._cancelled=1,this.pause()}stretch(t){let s=this.duration,r=je(t);if(s===r)return this;let n=t/s,o=t<=T;return this.duration=o?T:r,this.iterationDuration=o?T:je(this.iterationDuration*n),this._offset*=n,this._delay*=n,this._loopDelay*=n,this}revert(){Xe(this,0,1,0,z.AUTO);let t=this._autoplay;return t&&t.linked&&t.linked===this&&t.revert(),this.cancel()}complete(){return this.seek(this.duration).cancel()}then(t=M){let s=this.then,r=()=>{this.then=null,t(this),this.then=s,this._resolve=M};return new Promise(n=>(this._resolve=()=>n(r()),this.completed&&this._resolve(),this))}};/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */function js(e){let t=Ne(e)?ht.root.querySelectorAll(e):e;if(t instanceof NodeList||t instanceof HTMLCollection)return t}function fs(e){if(we(e))return[];if(!fe)return ge(e)&&e.flat(1/0)||[e];if(ge(e)){let s=e.flat(1/0),r=[];for(let n=0,o=s.length;n<o;n++){let i=s[n];if(!we(i)){let c=js(i);if(c)for(let a=0,l=c.length;a<l;a++){let u=c[a];if(!we(u)){let d=!1;for(let y=0,g=r.length;y<g;y++)if(r[y]===u){d=!0;break}d||r.push(u)}}else{let a=!1;for(let l=0,u=r.length;l<u;l++)if(r[l]===i){a=!0;break}a||r.push(i)}}}return r}let t=js(e);return t?Array.from(t):[e]}function ze(e){let t=fs(e),s=t.length;if(s)for(let r=0;r<s;r++){let n=t[r];if(!n[Qt]){n[Qt]=!0;let o=Vt(n);(n.nodeType||o)&&(n[nt]=!0,n[At]=o,n[Ge]={})}}return t}/**
+ * Anime.js - core - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var hs={deg:1,rad:180/yt,turn:360},en={},kt=(e,t,s,r=!1)=>{let n=t.u,o=t.n;if(t.t===h.UNIT&&n===s)return t;let i=o+n+s,c=en[i];if(!p(c)&&!r)t.n=c;else{let a;if(n in hs)a=o*hs[n]/hs[s];else{let u=e.cloneNode(),d=e.parentNode,y=d&&d!==qe?d:qe.body;y.appendChild(u);let g=u.style;g.width=100+n;let v=u.offsetWidth||100;g.width=100+s;let C=u.offsetWidth||100,J=v/C;y.removeChild(u),a=J*o}t.n=a,en[i]=a}return t.t,h.UNIT,t.u=s,t};/**
+ * Anime.js - easings - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Le=e=>e;/**
+ * Anime.js - easings - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Et=(e=1.68)=>t=>Qe(t,+e),Ts={in:e=>t=>e(t),out:e=>t=>1-e(1-t),inOut:e=>t=>t<.5?e(t*2)/2:1-e(t*-2+2)/2,outIn:e=>t=>t<.5?(1-e(1-t*2))/2:(e(t*2-1)+1)/2},Gn=yt/2,tn=yt*2,sn={[ce]:Et,Quad:Et(2),Cubic:Et(3),Quart:Et(4),Quint:Et(5),Sine:e=>1-Ls(e*Gn),Circ:e=>1-Ut(1-e*e),Expo:e=>e?Qe(2,10*e-10):0,Bounce:e=>{let t,s=4;for(;e<((t=Qe(2,--s))-1)/11;);return 1/Qe(4,3-s)-7.5625*Qe((t*3-2)/22-e,2)},Back:(e=1.7)=>t=>(+e+1)*t*t*t-+e*t*t,Elastic:(e=1,t=.3)=>{let s=F(+e,1,10),r=F(+t,T,2),n=r/tn*Bs(1/s),o=tn/r;return i=>i===0||i===1?i:-s*Qe(2,-10*(1-i))*$s((1-i-n)*o)}},_s=(()=>{let e={linear:Le,none:Le};for(let t in Ts)for(let s in sn){let r=sn[s],n=Ts[t];e[t+s]=s===ce||s==="Back"||s==="Elastic"?(o,i)=>n(r(o,i)):n(r)}return e})(),qt={linear:Le,none:Le},Hn=e=>{if(qt[e])return qt[e];if(e.indexOf("(")<=-1){let s=Ts[e]||e.includes("Back")||e.includes("Elastic")?_s[e]():_s[e];return s?qt[e]=s:Le}else{let t=e.slice(0,-1).split("("),s=_s[t[0]];return s?qt[e]=s(...t[1].split(",")):Le}},nn=["steps(","irregular(","linear(","cubicBezier("],Nt=e=>{if(Ne(e)){for(let s=0,r=nn.length;s<r;s++)if(ue(e,nn[s]))return console.warn(`String syntax for \`ease: "${e}"\` has been removed from the core and replaced by importing and passing the easing function directly: \`ease: ${e}\``),Le}return ye(e)?e:Ne(e)?Hn(e):Le};/**
+ * Anime.js - animation - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var f=$t(),_=$t(),lt={},Gt={func:null},Ht=[null],ct=[null,null],Xt={to:null},Xn=0,We,Ie,zn=(e,t)=>{let s={};if(ge(e)){let r=[].concat(...e.map(n=>Object.keys(n))).filter(Tt);for(let n=0,o=r.length;n<o;n++){let i=r[n],c=e.map(a=>{let l={};for(let u in a){let d=a[u];Tt(u)?u===i&&(l.to=d):l[u]=d}return l});s[i]=c}}else{let r=$(t.duration,N.defaults.duration);Object.keys(e).map(o=>({o:parseFloat(o)/100,p:e[o]})).sort((o,i)=>o.o-i.o).forEach(o=>{let i=o.o,c=o.p;for(let a in c)if(Tt(a)){let l=s[a];l||(l=s[a]=[]);let u=i*r,d=l.length,y=l[d-1],g={to:c[a]},v=0;for(let C=0;C<d;C++)v+=l[C].duration;d===1&&(g.from=y.to),c.ease&&(g.ease=c.ease),g.duration=u-(d?v:0),l.push(g)}return o});for(let o in s){let i=s[o],c;for(let a=0,l=i.length;a<l;a++){let u=i[a],d=u.ease;u.ease=c||void 0,c=d}i[0].duration||i.shift()}}return s},ut=class extends at{constructor(t,s,r,n,o=!1,i=0,c=0){super(s,r,n);let a=ze(t),l=a.length,u=s.keyframes,d=u?Gs(zn(u,s),s):s,{delay:y,duration:g,ease:v,playbackEase:C,modifier:J,composition:Y,onRender:q}=d,D=r?r.defaults:N.defaults,ne=$(C,D.playbackEase),w=ne?Nt(ne):null,Z=!p(v)&&!p(v.ease),W=Z?v.ease:$(v,w?"linear":D.ease),de=Z?v.settlingDuration:$(g,D.duration),Te=$(y,D.delay),Me=J||D.modifier,re=p(Y)&&l>=Ee?I.none:p(Y)?D.composition:Y,Be=this._offset+(r?r._offset:0);Z&&(v.parent=this);let P=NaN,G=NaN,oe=0,ie=0;for(let ee=0;ee<l;ee++){let b=a[ee],m=i||ee,B=c||l,ve=NaN,Ke=NaN;for(let Q in d)if(Tt(Q)){let O=bt(b,Q),k=ot(Q,b,O),H=d[Q],mt=ge(H);if(o&&!mt&&(ct[0]=H,ct[1]=H,H=ct),mt){let V=H.length,te=!Ot(H[0]);V===2&&te?(Xt.to=H,Ht[0]=Xt,We=Ht):V>2&&te?(We=[],H.forEach((se,X)=>{X?X===1?(ct[1]=se,We.push(ct)):We.push(se):ct[0]=se})):We=H}else Ht[0]=H,We=Ht;let Je=null,ae=null,Pe=NaN,Oe=0,Se=0;for(let V=We.length;Se<V;Se++){let te=We[Se];Ot(te)?Ie=te:(Xt.to=te,Ie=Xt),Gt.func=null;let se=Ue(Ie.to,b,m,B,Gt),X;Ot(se)&&!p(se.to)?(Ie=se,X=se.to):X=se;let et=Ue(Ie.from,b,m,B),ke=Ie.ease,Ye=!p(ke)&&!p(ke.ease),le=Ye?ke.ease:ke||W,tt=Ye?ke.settlingDuration:Ue($(Ie.duration,V>1?Ue(de,b,m,B)/V:de),b,m,B),A=Ue($(Ie.delay,Se?0:Te),b,m,B),Re=Ue($(Ie.composition,re),b,m,B),Ce=He(Re)?Re:I[Re],Ze=Ie.modifier||Me,st=!p(et),dt=!p(X),Ve=ge(X),Pn=Ve||st&&dt,Jt=ae?Oe+A:A,Yt=x(Be+Jt,12);!ie&&(st||Ve)&&(ie=1);let pe=ae;if(Ce!==I.none){Je||(Je=Ct(b,k));let E=Je._head;for(;E&&!E._isOverridden&&E._absoluteStartTime<=Yt;)if(pe=E,E=E._nextRep,E&&E._absoluteStartTime>=Yt)for(;E;)Rt(E),E=E._nextRep}if(Pn?(me(Ve?Ue(X[0],b,m,B):et,f),me(Ve?Ue(X[1],b,m,B,Gt):X,_),f.t===h.NUMBER&&(pe?pe._valueType===h.UNIT&&(f.t=h.UNIT,f.u=pe._unit):(me(Ae(b,k,O,lt),j),j.t===h.UNIT&&(f.t=h.UNIT,f.u=j.u)))):(dt?me(X,_):ae?cs(ae,_):me(r&&pe&&pe.parent.parent===r?pe._value:Ae(b,k,O,lt),_),st?me(et,f):ae?cs(ae,f):me(r&&pe&&pe.parent.parent===r?pe._value:Ae(b,k,O,lt),f)),f.o&&(f.n=rt(pe?pe._toNumber:me(Ae(b,k,O,lt),j).n,f.n,f.o)),_.o&&(_.n=rt(f.n,_.n,_.o)),f.t!==_.t){if(f.t===h.COMPLEX||_.t===h.COMPLEX){let E=f.t===h.COMPLEX?f:_,K=f.t===h.COMPLEX?_:f;K.t=h.COMPLEX,K.s=U(E.s),K.d=E.d.map(()=>K.n)}else if(f.t===h.UNIT||_.t===h.UNIT){let E=f.t===h.UNIT?f:_,K=f.t===h.UNIT?_:f;K.t=h.UNIT,K.u=E.u}else if(f.t===h.COLOR||_.t===h.COLOR){let E=f.t===h.COLOR?f:_,K=f.t===h.COLOR?_:f;K.t=h.COLOR,K.s=E.s,K.d=[0,0,0,1]}}if(f.u!==_.u){let E=_.u?f:_;E=kt(b,E,_.u?_.u:f.u,!1)}if(_.d&&f.d&&_.d.length!==f.d.length){let E=f.d.length>_.d.length?f:_,K=E===f?_:f;K.d=E.d.map((or,vs)=>p(K.d[vs])?0:K.d[vs]),K.s=U(E.s)}let Zt=x(+tt||T,12),bs=lt[k];we(bs)||(lt[k]=null);let wt={parent:this,id:Xn++,property:k,target:b,_value:null,_func:Gt.func,_ease:Nt(le),_fromNumbers:U(f.d),_toNumbers:U(_.d),_strings:U(_.s),_fromNumber:f.n,_toNumber:_.n,_numbers:U(f.d),_number:f.n,_unit:_.u,_modifier:Ze,_currentTime:0,_startTime:Jt,_delay:+A,_updateDuration:Zt,_changeDuration:Zt,_absoluteStartTime:Yt,_tweenType:O,_valueType:_.t,_composition:Ce,_isOverlapped:0,_isOverridden:0,_renderTransforms:0,_inlineValue:bs,_prevRep:null,_nextRep:null,_prevAdd:null,_nextAdd:null,_prev:null,_next:null};Ce!==I.none&&Bt(wt,Je),isNaN(Pe)&&(Pe=wt._startTime),Oe=x(Jt+Zt,12),ae=wt,oe++,De(this,wt)}(isNaN(G)||Pe<G)&&(G=Pe),(isNaN(P)||Oe>P)&&(P=Oe),O===S.TRANSFORM&&(ve=oe-Se,Ke=oe)}if(!isNaN(ve)){let Q=0;R(this,O=>{Q>=ve&&Q<Ke&&(O._renderTransforms=1,O._composition===I.blend&&R($e.animation,k=>{k.id===O.id&&(k._renderTransforms=1)})),Q++})}}l||console.warn("No target found. Make sure the element you're trying to animate is accessible before creating your animation."),G?(R(this,ee=>{ee._startTime-ee._delay||(ee._delay-=G),ee._startTime-=G}),P-=G):G=0,P||(P=T,this.iterationCount=0),this.targets=a,this.duration=P===T?T:xt((P+this._loopDelay)*this.iterationCount-this._loopDelay)||T,this.onRender=q||D.onRender,this._ease=w,this._delay=G,this.iterationDuration=P,!this._autoplay&&ie&&this.onRender(this)}stretch(t){let s=this.duration;if(s===je(t))return this;let r=t/s;return R(this,n=>{n._updateDuration=je(n._updateDuration*r),n._changeDuration=je(n._changeDuration*r),n._currentTime*=r,n._startTime*=r,n._absoluteStartTime*=r}),super.stretch(t)}refresh(){return R(this,t=>{let s=t._func;if(s){let r=Ae(t.target,t.property,t._tweenType);me(r,j),me(s(),_),t._fromNumbers=U(j.d),t._fromNumber=j.n,t._toNumbers=U(_.d),t._strings=U(_.s),t._toNumber=_.o?rt(j.n,_.n,_.o):_.n}}),this.duration===T&&this.restart(),this}revert(){return super.revert(),St(this)}then(t){return super.then(t)}},gs=(e,t)=>new ut(e,t,null,0,!1).init();/**
+ * Anime.js - timeline - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Wn=(e,t)=>{if(ue(t,"<")){let s=t[1]==="<",r=e._tail,n=r?r._offset+r._delay:0;return s?n:n+r.duration}},rn=(e,t)=>{let s=e.iterationDuration;if(s===T&&(s=0),p(t))return s;if(He(+t))return+t;let r=t,n=e?e.labels:null,o=!we(n),i=Wn(e,r),c=!p(i),a=Ps.exec(r);if(a){let l=a[0],u=r.split(l),d=o&&u[0]?n[u[0]]:s,y=c?i:o?d:s,g=+u[1];return rt(y,g,l[0])}else return c?i:o?p(n[r])?s:n[r]:s};var ys={};Ss(ys,{clamp:()=>F,damp:()=>tr,degToRad:()=>jn,lerp:()=>xe,mapRange:()=>Qn,padEnd:()=>Yn,padStart:()=>Jn,radToDeg:()=>er,round:()=>x,roundPad:()=>Kn,snap:()=>qs,wrap:()=>Zn});/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var Kn=(e,t)=>(+e).toFixed(t),Jn=(e,t,s)=>`${e}`.padStart(t,s),Yn=(e,t,s)=>`${e}`.padEnd(t,s),Zn=(e,t,s)=>((e-t)%(s-t)+(s-t))%(s-t)+t,Qn=(e,t,s,r,n)=>r+(e-t)/(s-t)*(n-r),jn=e=>e*Math.PI/180,er=e=>e*180/Math.PI,tr=(e,t,s,r)=>r?r===1?t:xe(e,t,1-Math.exp(-r*s*.1)):e;/**
+ * Anime.js - waapi - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var on={_head:null,_tail:null},an=(e,t,s)=>{let r=on._head,n;for(;r;){let o=r._next,i=r.$el===e,c=!t||r.property===t,a=!s||r.parent===s;if(i&&c&&a){n=r.animation;try{n.commitStyles()}catch{}n.cancel(),be(on,r);let l=r.parent;l&&(l._completed++,l.animations.length===l._completed&&(l.completed=!0,l.paused=!0,l.muteCallbacks||(l.onComplete(l),l._resolve(l))))}r=o}return n};/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */function ln(e,t,s){let r=ze(e);if(!r.length)return;let[n]=r,o=bt(n,t),i=ot(t,n,o),c=Ae(n,i);if(p(s))return c;if(me(c,j),j.t===h.NUMBER||j.t===h.UNIT){if(s===!1)return j.n;{let a=kt(n,j,s,!1);return`${x(a.n,N.precision)}${a.u}`}}}var cn=(e,t)=>{if(!p(t))return t.duration=T,t.composition=$(t.composition,I.none),new ut(e,t,null,0,!0).resume()},un=(e,t,s)=>{let r=fs(e);for(let n=0,o=r.length;n<o;n++)an(r[n],s,t&&t.controlAnimation&&t);return ds(r,t,s),r};/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var mn=(e=M)=>new at({duration:1*N.timeScale,onComplete:e},null,0).resume(),dn=e=>{let t;return(...s)=>{let r,n,o,i;t&&(r=t.currentIteration,n=t.iterationProgress,o=t.reversed,i=t._alternate,t.revert());let c=e(...s);return c&&!ye(c)&&c.revert&&(t=c),p(n)||(t.currentIteration=r,t.iterationProgress=(i&&r%2?!o:o)?1-n:n),c||M}};var Kt={};Ss(Kt,{$:()=>ze,clamp:()=>vn,cleanInlineStyles:()=>St,createSeededRandom:()=>En,damp:()=>Cn,degToRad:()=>yn,get:()=>ln,keepTime:()=>dn,lerp:()=>Rn,mapRange:()=>gn,padEnd:()=>_n,padStart:()=>hn,radToDeg:()=>xn,random:()=>zt,randomPick:()=>Nn,remove:()=>un,round:()=>Sn,roundPad:()=>fn,set:()=>cn,shuffle:()=>Wt,snap:()=>bn,stagger:()=>wn,sync:()=>mn,wrap:()=>Tn});/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var he=ys,xs={},sr=(e,t=0)=>(...s)=>t?r=>e(...s,r):r=>e(r,...s),pn=e=>(...t)=>{let s=e(...t);return new Proxy(M,{apply:(r,n,[o])=>s(o),get:(r,n)=>pn((...o)=>{let i=xs[n](...o);return c=>i(s(c))})})},_e=(e,t,s=0)=>{let r=(...n)=>(n.length<t.length?pn(sr(t,s)):t)(...n);return xs[e]||(xs[e]=r),r},fn=_e("roundPad",he.roundPad),hn=_e("padStart",he.padStart),_n=_e("padEnd",he.padEnd),Tn=_e("wrap",he.wrap),gn=_e("mapRange",he.mapRange),yn=_e("degToRad",he.degToRad),xn=_e("radToDeg",he.radToDeg),bn=_e("snap",he.snap),vn=_e("clamp",he.clamp),Sn=_e("round",he.round),Rn=_e("lerp",he.lerp,1),Cn=_e("damp",he.damp,1);/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var zt=(e=0,t=1,s=0)=>{let r=10**s;return Math.floor((Math.random()*(t-e+1/r)+e)*r)/r},nr=0,En=(e,t=0,s=1,r=0)=>{let n=e===void 0?nr++:e;return(o=t,i=s,c=r)=>{n+=1831565813,n=Math.imul(n^n>>>15,n|1),n^=n+Math.imul(n^n>>>7,n|61);let a=10**c;return Math.floor((((n^n>>>14)>>>0)/4294967296*(i-o+1/a)+o)*a)/a}},Nn=e=>e[zt(0,e.length-1)],Wt=e=>{let t=e.length,s,r;for(;t;)r=zt(0,--t),s=e[t],e[t]=e[r],e[r]=s;return e};/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var wn=(e,t={})=>{let s=[],r=0,n=t.from,o=t.reversed,i=t.ease,c=!p(i),l=c&&!p(i.ease)?i.ease:c?Nt(i):null,u=t.grid,d=t.axis,y=t.total,g=p(n)||n===0||n==="first",v=n==="center",C=n==="last",J=n==="random",Y=ge(e),q=t.use,D=Y?Ft(e[0]):Ft(e),ne=Y?Ft(e[1]):0,w=Pt.exec((Y?e[1]:e)+ce),Z=t.start||0+(Y?D:0),W=g?0:He(n)?n:0;return(de,Te,Me,re)=>{let[Be]=ze(de),P=p(y)?Me:y,G=p(q)?!1:ye(q)?q(Be,Te,P):Ae(Be,q),oe=He(G)||Ne(G)&&He(+G)?+G:Te;if(v&&(W=(P-1)/2),C&&(W=P-1),!s.length){for(let m=0;m<P;m++){if(!u)s.push(_t(W-m));else{let B=v?(u[0]-1)/2:W%u[0],ve=v?(u[1]-1)/2:gt(W/u[0]),Ke=m%u[0],Q=gt(m/u[0]),O=B-Ke,k=ve-Q,H=Ut(O*O+k*k);d==="x"&&(H=-O),d==="y"&&(H=-k),s.push(H)}r=ks(...s)}l&&(s=s.map(m=>l(m/r)*r)),o&&(s=s.map(m=>d?m<0?m*-1:-m:_t(r-m))),J&&(s=Wt(s))}let ie=Y?(ne-D)/r:D,b=(re?rn(re,p(t.start)?re.iterationDuration:Z):Z)+(ie*x(s[oe],2)||0);return t.modifier&&(b=t.modifier(b)),w&&(b=`${b}${w[2]}`),b}};/**
+ * Anime.js - utils - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ *//**
+ * Anime.js - ESM
+ * @version v4.2.2
+ * @license MIT
+ * @copyright 2025 - Julian Garnier
+ */var rr=({height:e,width:t,radius:s,depth:r})=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg height="${e}" width="${t}" viewBox="0 0 ${t} ${e}" xmlns="http://www.w3.org/2000/svg">
+    <style>
+        .mix { mix-blend-mode: screen; }
+    </style>
+    <defs>
+        <linearGradient 
+          id="Y" 
+          x1="0" 
+          x2="0" 
+          y1="${Math.ceil(s/e*15)}%" 
+          y2="${Math.floor(100-s/e*15)}%">
+            <stop offset="0%" stop-color="#0F0" />
+            <stop offset="100%" stop-color="#000" />
+        </linearGradient>
+        <linearGradient 
+          id="X" 
+          x1="${Math.ceil(s/t*15)}%" 
+          x2="${Math.floor(100-s/t*15)}%"
+          y1="0" 
+          y2="0">
+            <stop offset="0%" stop-color="#F00" />
+            <stop offset="100%" stop-color="#000" />
+        </linearGradient>
+    </defs>
+
+    <rect x="0" y="0" height="${e}" width="${t}" fill="#808080" />
+    <g filter="blur(2px)">
+      <rect x="0" y="0" height="${e}" width="${t}" fill="#000080" />
+      <rect
+          x="0"
+          y="0"
+          height="${e}"
+          width="${t}"
+          fill="url(#Y)"
+          class="mix"
+      />
+      <rect
+          x="0"
+          y="0"
+          height="${e}"
+          width="${t}"
+          fill="url(#X)"
+          class="mix"
+      />
+      <rect
+          x="${r}"
+          y="${r}"
+          height="${e-2*r}"
+          width="${t-2*r}"
+          fill="#808080"
+          rx="${s}"
+          ry="${s}"
+          filter="blur(${r}px)"
+      />
+    </g>
+</svg>`),Dn=({height:e,width:t,radius:s,depth:r,strength:n=100,chromaticAberration:o=0})=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg height="${e}" width="${t}" viewBox="0 0 ${t} ${e}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <filter id="displace" color-interpolation-filters="sRGB">
+            <feImage x="0" y="0" height="${e}" width="${t}" href="${rr({height:e,width:t,radius:s,depth:r})}" result="displacementMap" />
+            <feDisplacementMap
+                transform-origin="center"
+                in="SourceGraphic"
+                in2="displacementMap"
+                scale="${n+o*2}"
+                xChannelSelector="R"
+                yChannelSelector="G"
+            />
+            <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 1 0"
+            result="displacedR"
+                    />
+            <feDisplacementMap
+                in="SourceGraphic"
+                in2="displacementMap"
+                scale="${n+o}"
+                xChannelSelector="R"
+                yChannelSelector="G"
+            />
+            <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0
+                    0 1 0 0 0
+                    0 0 0 0 0
+                    0 0 0 1 0"
+            result="displacedG"
+                    />
+            <feDisplacementMap
+                    in="SourceGraphic"
+                    in2="displacementMap"
+                    scale="${n}"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                />
+                <feColorMatrix
+                type="matrix"
+                values="0 0 0 0 0
+                        0 0 0 0 0
+                        0 0 1 0 0
+                        0 0 0 1 0"
+                result="displacedB"
+                        />
+              <feBlend in="displacedR" in2="displacedG" mode="screen"/>
+              <feBlend in2="displacedB" mode="screen"/>
+        </filter>
+    </defs>
+</svg>`)+"#displace";var Mn=(()=>{let e=document.createElement("div");return e.style.cssText="backdrop-filter: url(#test)",e.style.backdropFilter==="url(#test)"||e.style.backdropFilter==='url("#test")'})();function An(e){let t=e.querySelector("#liquid-glass"),r=e.querySelector(".lg-bg-image")?.querySelector("img"),n=e.querySelector(".lg-content"),o=e.querySelector(".animate-spin-hover, .lg-bg-image"),i=o?.querySelector("img"),c=n.getBoundingClientRect(),a=Math.round(c.width),l=Math.round(c.height),u=parseFloat(t.dataset.blur||"0"),d=parseFloat(t.dataset.cab||"0"),y=parseFloat(t.dataset.depth||"10"),g=parseFloat(t.dataset.strength||"100"),v=parseFloat(t.dataset.saturate||"1.5"),C=parseFloat(t.dataset.brightness||"1.1"),J=parseFloat(e.style.borderRadius||"0");t.style.height=`${l}px`,t.style.width=`${a}px`,r&&(r.style.width=`${a}px`,r.style.height=`${a}px`),Mn?t.style.backdropFilter=`blur(${u/2}px) url('${Dn({height:l,width:a,radius:J,depth:y,strength:g,chromaticAberration:d})}') blur(${u}px) brightness(${C}) saturate(${v})`:o&&i?i.style.filter=`blur(${a/50}px) saturate(180%)`:t.style["-webkit-backdrop-filter"]=`blur(${a/10}px) saturate(180%)`}function In(){document.querySelectorAll(".liquid-glass").forEach(e=>{An(e),new ResizeObserver(()=>{An(e)}).observe(e);let s=e.querySelector(".animate-spin-hover, .lg-bg-image"),r=s?.querySelector("img");if(!Mn&&s&&r&&(r.style.filter="saturate(180%)",e.style.boxShadow=e?.classList.contains("button")?"0px 0px 2px white":"0px 0px 1px white"),!s?.classList.contains("animate-spin-hover"))return;let n=0,o=null;e.addEventListener("mouseenter",()=>{o?o.play():o=gs(s,{rotate:[n,n+360],duration:2e4,easing:"linear",loop:!0})}),e.addEventListener("mouseleave",()=>{if(o){let i=getComputedStyle(s).transform;if(i&&i!=="none"){let c=i.match(/matrix\(([^)]+)\)/)?.[1]?.split(", ");if(c){let a=parseFloat(c[0]),l=parseFloat(c[1]);n=Math.atan2(l,a)*(180/Math.PI),n=(n%360+360)%360}}o.pause(),o=null,Kt.set(s,{rotate:n})}})})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",In):In();})();
+</script><!-- https://github.com/nikdelvin/liquid-glass/tree/49251869805a117db87c70998e3f7b83719c690e
+MIT License
+
+Copyright (c) 2025 Nikita Stadnik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The MIT License
+
+Copyright (c) 2025 Julian Garnier
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ --></body></html>

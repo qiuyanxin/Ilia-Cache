@@ -1,7 +1,8 @@
+import { displayedComponentPreview, originalDemoUrl } from './official-component-previews.mjs';
 import { currentLocale, t } from './i18n.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import { installCardPreviews } from './component-media.mjs';
-import { appearsInComponentBrowse, browseComponentRecords, describeComponentBrowse } from './component-browse.mjs';
+import { appearsInComponentBrowse, browseComponentRecords, compatibleSourceFilters, describeComponentBrowse } from './component-browse.mjs';
 import { componentBrowseCategory } from './component-categories.mjs';
 import { componentWebUrl } from './component-workspace.mjs';
 import { renderComponentCard } from './component-card.mjs';
@@ -12,7 +13,6 @@ import {
 import { COMPONENT_CATEGORIES, componentCategory, hasOriginalMotionBundle, isComponentRecord, sourceName, sourcePage } from './component-taxonomy.mjs';
 import { installComponentLaneLayout } from './component-lane-layout.mjs';
 import { createComponentSearch } from './component-search.mjs';
-import { icon } from './icons.mjs';
 import { restoreInputValue } from './input-clear.mjs';
 
 export { splitComponentLanes } from './component-lanes.mjs';
@@ -38,14 +38,16 @@ function createDirectorySearch(records, readonly) {
 function card(record, { readonly, hasInCart, thumbnail, getCollection, mode }) {
   const accountCollection = getCollection?.(record);
   const display = localizedRecord(record, currentLocale());
+  const preview = record.catalogPreview && displayedComponentPreview(record);
   return renderComponentCard({
     id: record.id, title: display.name,
     description: display.note || (/leibox.*image-compare/.test(record.url) ? t('拖动分隔线比较两张图片，松开时边界自然回弹。') : display.description),
     category: catalogLabel(mode === 'components' ? componentBrowseCategory(record) : componentCategory(record), currentLocale()), source: sourceName(record), sourceHref: sourcePage(record),
     sourceAuthor: record.primarySourceAuthor, indexed: indexedPolicies.has(record.sourcePolicy),
     media: thumbnail(record), interactivePreview: hasOriginalMotionBundle(record),
-    previewHref: mode === 'sounds' && (!record.catalogPreview || ['none', 'external'].includes(record.catalogPreview.kind))
-      ? componentWebUrl(sourcePage(record)) : undefined,
+    previewIsAudio: mode === 'sounds',
+    previewHref: mode === 'sounds' && (!preview || ['none', 'external'].includes(preview.kind))
+      ? componentWebUrl(sourcePage(record)) : preview?.kind === 'external' && preview.label === 'original-demo' ? originalDemoUrl(record) : undefined,
     collection: accountCollection ?? (readonly ? undefined : { inCart: hasInCart(record.id), usage: record.usage?.length || 0 }),
     workbench: Boolean(accountCollection),
   });
@@ -128,7 +130,8 @@ export function installComponentDirectory(sheet, options) {
   function markCategory(reveal = false) {
     if (grouped) {
       if (!facets) return;
-      const markup = renderGroupedComponentFilters(facets, { category, subcategory });
+      const visibleFacets = source || search.value.trim() ? describeComponentBrowse(selectRecords({ source, query: search.value }), sourceName) : facets;
+      const markup = renderGroupedComponentFilters(visibleFacets, { category, subcategory });
       if (renderedGroups !== markup) {
         groupedFilters.innerHTML = markup;
         renderedGroups = markup;
@@ -159,6 +162,9 @@ export function installComponentDirectory(sheet, options) {
 
   function applyFilters(filters) {
     if (!filters) return false;
+    if (grouped && filters.source && sources.includes(filters.source) && filters.category) {
+      filters = compatibleSourceFilters(filters, describeComponentBrowse(selectRecords({ source: filters.source }), sourceName));
+    }
     const nextCategory = grouped ? filters.category || '' : categories.includes(filters.category) ? filters.category : allCategories;
     const nextSubcategory = grouped ? filters.subcategory || '' : '';
     const nextSource = filters.source !== allSources && sources.includes(filters.source) ? filters.source : '';
@@ -225,6 +231,7 @@ export function installComponentDirectory(sheet, options) {
   }
 
   function commitSearch() {
+    markCategory();
     renderCards();
     onFiltersChanged?.(getFilters());
   }
@@ -234,7 +241,7 @@ export function installComponentDirectory(sheet, options) {
   });
   resetFilters.addEventListener('click', () => {
     setFilters({}, { reveal: true });
-    onFiltersChanged?.(getFilters());
+    onFiltersChanged?.(getFilters(), { push: true });
     sheet.querySelector('h1').focus({ preventScroll: true });
   });
   sheet.addEventListener('click', event => {
@@ -247,13 +254,15 @@ export function installComponentDirectory(sheet, options) {
       markCategory(true);
       if (grouped && document.activeElement === document.body) focusFilter(primary ? 'category' : 'subcategory');
       renderCards();
-      onFiltersChanged?.(getFilters());
+      onFiltersChanged?.(getFilters(), { push: true });
     }
     if (button.dataset.sourceFilter) {
       source = button.dataset.sourceFilter === allSources ? '' : button.dataset.sourceFilter;
+      applyFilters(getFilters());
       markSource(true);
+      markCategory();
       renderCards();
-      onFiltersChanged?.(getFilters());
+      onFiltersChanged?.(getFilters(), { push: true });
     }
     if (button.dataset.openComponent) {
       const record = byId.get(button.dataset.openComponent);

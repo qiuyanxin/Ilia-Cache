@@ -30,6 +30,7 @@ export function installInterface(h, styleSeed) {
         "projects",
         "components",
         "sounds",
+        "motions",
         "capture",
         "favorites",
         "pages",
@@ -48,8 +49,8 @@ export function installInterface(h, styleSeed) {
       projects.show();
       return true;
     }
-    if (next === "components" || next === "sounds") {
-      h.showComponents(next === "sounds");
+    if (["components", "sounds", "motions"].includes(next)) {
+      h.showComponents(next);
       return true;
     }
     if (next === "pages") {
@@ -93,19 +94,12 @@ export function installInterface(h, styleSeed) {
   h.openCapture = openCapture;
   const { refresh } = installWorkspaceChrome({
     dockActions: [
-      { id: "search", icon: "search", label: t('搜索') },
       { id: "capture", icon: "plus", label: t('添加'), onSelect: openCapture },
       {
         id: "favorites",
         icon: "heart",
         label: t('收藏'),
         onSelect: () => h.switchView("favorites"),
-      },
-      {
-        id: "projects",
-        icon: "folder",
-        label: t('工作台'),
-        onSelect: () => h.switchView("projects"),
       },
     ],
     initialDockAction: "capture",

@@ -62,7 +62,7 @@ function fontCards(records, { canCollect, isFavorite, isCollected }) {
     const key = escape(id);
     const heart = isFavorite ? favoriteButton('font', record, isFavorite(record)) : '';
     const collected = Boolean(isCollected?.(record));
-    const cart = canCollect ? `<button type="button" class="card-action card-action--cart" data-collect-font="${key}" aria-label="${escape(t(collected ? '已在项目中，继续加入其他项目 {name}' : '加入项目 {name}', { name }))}" aria-pressed="${collected}">${icon(collected ? 'check' : 'plus')}</button>` : '';
+    const cart = canCollect ? `<button type="button" class="card-action card-action--cart" data-collect-font="${key}" aria-label="${escape(t(collected ? '已在项目中，继续加入其他项目 {name}' : '加入项目 {name}', { name }))}" aria-pressed="${collected}">${t(collected ? '已加入' : '加入项目')}</button>` : '';
     return `<article class="font-card" data-font="${key}">
       <div class="favorite-surface">${heart}<button type="button" class="font-card-open" data-open-font="${key}" aria-label="${escape(t('查看字体 {name}', { name }))}">${sampleMarkup(record)}</button>${cart}</div>
       <button type="button" class="font-card-caption" data-open-font="${key}"><strong>${escape(name)}</strong><span class="font-meta"><span>${t(chinese ? '中文' : '英文')}</span><span>${escape(catalogLabel(category, currentLocale()))}</span><span class="font-license ${String(commercial).includes('免费商用') ? 'is-free' : ''}">${escape(catalogLabel(commercial || '版权见来源', currentLocale()))}</span></span></button>
@@ -73,7 +73,7 @@ function fontCards(records, { canCollect, isFavorite, isCollected }) {
 /** Render the first division of the directory for browsers and server documents. */
 export function renderFontLibrary(records, { canAdd = false, canDelete = false, canCollect = false, isFavorite } = {}) {
   const visible = sortFonts(records, isFavorite).slice(0, PAGE_SIZE);
-  const addButton = canAdd ? `<button type="button" class="primary" id="font-add">${icon('plus')}${t('添加字体')}</button>` : '';
+  const addButton = canAdd ? `<button type="button" class="primary" id="font-add">${t('添加字体')}</button>` : '';
   const groups = FONT_GROUPS.map((group, index) => `<button type="button" data-font-group="${group}" class="${index === 0 ? 'active' : ''}" aria-pressed="${index === 0}">${escape(catalogLabel(group, currentLocale()))}</button>`).join('');
   return `<div class="page-heading"><h1>${t('字体库')}</h1>${addButton}</div>
     <div class="font-toolbar">
@@ -93,7 +93,7 @@ function fontDetail(record, canDelete) {
   const sourceUrl = webUrl(record.sourceUrl);
   const sourceLink = sourceUrl ? `<a class="primary font-source-link" href="${escape(sourceUrl)}" target="_blank" rel="noopener noreferrer">${t('查看来源')} ${icon('arrow-up-right')}</a>` : '';
   const deleteButton = canDelete ? `<button class="quiet" type="button" data-delete-font="${escape(record.id)}">${t('删除字体')}</button>` : '';
-  return `<div class="font-detail"><div class="dialog-heading"><div><h2 id="font-detail-title">${escape(record.name)}</h2><span>${t(record.chinese ? '中文' : '英文')} · ${escape(catalogLabel(record.category, currentLocale()))}</span></div><button type="button" data-close aria-label="${t('关闭')}">${icon('close')}</button></div>${sampleMarkup(record, true)}<div class="font-detail-controls"><label><span>${t('预览文字')}</span><input data-detail-preview maxlength="120" placeholder="${t('输入文字预览')}"></label><label class="font-size-control"><span>${t('字号')} <output data-detail-size-output>54</output></span><input data-detail-size type="range" min="24" max="96" value="54" aria-label="${t('详情预览字号')}"></label><button type="button" class="quiet" data-detail-tone aria-pressed="false">${t('黑底预览')}</button></div><dl><div><dt>${t('许可')}</dt><dd>${escape(catalogLabel(record.commercial || '版权见来源', currentLocale()))}</dd></div><div><dt>${t('来源')}</dt><dd>${escape(record.source || t('未填写'))}</dd></div></dl>${record.note ? `<p>${escape(localizedRecord(record, currentLocale()).note)}</p>` : ''}<div class="dialog-actions">${deleteButton}${sourceLink}</div></div>`;
+  return `<div class="font-detail"><div class="dialog-heading"><div><h2 id="font-detail-title">${escape(record.name)}</h2><span>${t(record.chinese ? '中文' : '英文')} · ${escape(catalogLabel(record.category, currentLocale()))}</span></div><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>${sampleMarkup(record, true)}<div class="font-detail-controls"><label><span>${t('预览文字')}</span><input data-detail-preview maxlength="120" placeholder="${t('输入文字预览')}"></label><label class="font-size-control"><span>${t('字号')} <output data-detail-size-output>54</output></span><input data-detail-size type="range" min="24" max="96" value="54" aria-label="${t('详情预览字号')}"></label><button type="button" class="quiet" data-detail-tone aria-pressed="false">${t('黑底预览')}</button></div><dl><div><dt>${t('许可')}</dt><dd>${escape(catalogLabel(record.commercial || '版权见来源', currentLocale()))}</dd></div><div><dt>${t('来源')}</dt><dd>${escape(record.source || t('未填写'))}</dd></div></dl>${record.note ? `<p>${escape(localizedRecord(record, currentLocale()).note)}</p>` : ''}<div class="dialog-actions">${deleteButton}${sourceLink}</div></div>`;
 }
 
 /** Mount onto the native directory and accept write actions from its local host. */
@@ -226,7 +226,7 @@ export function mountFontLibrary(page, { getRecords, onAdd, onDelete, onCollect,
       const record = byId.get(collectFont);
       onCollect?.(record);
       const collected = Boolean(isCollected?.(record));
-      button.innerHTML = icon(collected ? 'check' : 'plus');
+      button.textContent = t(collected ? '已加入' : '加入项目');
       button.setAttribute('aria-pressed', String(collected));
       button.setAttribute('aria-label', t(collected ? '已在项目中，继续加入其他项目 {name}' : '加入项目 {name}', { name: record.name }));
     }

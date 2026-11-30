@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildComponentHandoff } from '../lib/component-handoff.mjs';
 import { buildPublicCatalog } from '../lib/public-catalog.mjs';
+import { getComponentUsage } from '../public/component-usage.mjs';
 
 const seed = JSON.parse(await readFile(new URL('../public/seed.json', import.meta.url), 'utf8'));
 const catalog = new Map(buildPublicCatalog(seed).components.map(row => [row.id, row]));
@@ -18,16 +20,16 @@ const run = (id, action, options = {}) => {
 const primary = result => result.artifacts.find(item => item.id === result.acquisition.artifactId);
 
 test('curated recipes use the reviewed entry, command, example and locale', () => {
-  const stack = run('builtin-stack-panel', 'integrate', { locale: 'it',
+  const stack = run('builtin-stack-panel', 'integrate', { locale: 'en',
     target: { framework: 'react', language: 'typescript', styling: 'tailwindcss', version: '19.2.0' } });
   assert.equal(stack.status, 'ready');
   assert.equal(stack.acquisition.method, 'registry');
   assert.equal(primary(stack).url, 'https://kokonutui.com/r/stack-panel.json');
   assert.ok(stack.acquisition.steps.includes('npx shadcn@4.23.1 add https://kokonutui.com/r/stack-panel.json'));
   assert.match(stack.artifacts.find(item => item.role === 'guide' && item.text)?.text, /SettingsPanel/);
-  assert.match(stack.verification.evidence, /progetto di prova React 19/);
-  assert.equal(stack.presentation.locale, 'it');
-  assert.match(stack.presentation.instruction, /^Integra /);
+  assert.match(stack.verification.evidence, /React 19/);
+  assert.equal(stack.presentation.locale, 'en');
+  assert.match(stack.presentation.instruction, /^Integrate /);
 
   const packageResult = run('paper-shaders', 'integrate');
   assert.equal(packageResult.acquisition.method, 'package');
@@ -79,6 +81,13 @@ test('licensed bundles use the exact entry and matching helper, and require attr
   const html = run('ilia-motion-folder', 'integrate');
   assert.equal(primary(html).fileName, 'index.html');
   assert.equal(primary(html).license, 'Ilia 原创授权');
+  for (const locale of ['zh-CN', 'en', 'it']) {
+    const pop = run('ilia-motion-pop', 'integrate', { locale, target: { framework: 'html' } });
+    const guide = getComponentUsage('ilia-motion-pop', locale);
+    assert.equal(primary(pop).fileName, 'snippet.txt');
+    assert.deepEqual(pop.acquisition.steps, guide.steps);
+    assert.deepEqual(pop.verification.checks, guide.verify);
+  }
   const artstyle = run('motion-prompt-193', 'integrate');
   assert.equal(artstyle.status, 'ready');
   assert.equal(primary(artstyle).fileName, 'motion-prompt-193.txt');
@@ -174,6 +183,28 @@ test('official Copy code uses the direct source and keeps the file out of the Il
   assert.equal(primary(cmd).url, 'https://designbookmark.com/motion-src/code/db-command-button.txt');
   const mismatched = { ...catalog.get(id), sourcePageUrl: 'https://designbookmark.com/motion#db-pull-cord' };
   assert.equal(run(id, 'integrate', { record: mismatched }).status, 'blocked');
+});
+
+test('Command Button keeps the original and includes the keyboard host used by its preview', async () => {
+  const id = 'builtin-command-button';
+  const bundle = JSON.parse(await readFile(new URL('../public/component-packages/' + id + '.json', import.meta.url)));
+  const files = new Map(bundle.files.map(file => [file.name, file.content]));
+  const origin = JSON.parse(files.get('ORIGIN.json'));
+  assert.equal(origin.sourceSha256, 'cf4b43c957a4968c24b13ed0e472439ad104e43804a9a12da8b12e2506f01ef1');
+  assert.equal(createHash('sha256').update(files.get('CommandButton.tsx')).digest('hex'), origin.sourceSha256);
+  for (const name of ['IliaCommandButtonHost.tsx', 'ILIA-USAGE.md']) {
+    assert.equal(files.get(name), await readFile(new URL('../scripts/preview-fixtures/designbookmark-command-button/' + name, import.meta.url), 'utf8'));
+  }
+  for (const options of [{ locale: 'zh-CN' }, { locale: 'en', target: { framework: 'react' } }]) {
+    const result = run(id, 'integrate', options);
+    assert.ok(result.acquisition.steps.some(step => step.includes('ILIA-USAGE.md')));
+    assert.deepEqual(new Set(result.artifacts.map(item => item.fileName).filter(Boolean)), new Set(files.keys()));
+  }
+  const legacy = { ...catalog.get(id), files: ['CommandButton.tsx', 'LICENSE', 'ORIGIN.json'] };
+  const oldHandoff = run(id, 'integrate', { record: legacy, files: legacy.files });
+  assert.equal(oldHandoff.status, 'ready');
+  assert.ok(!oldHandoff.acquisition.steps.some(step => step.includes('ILIA-USAGE.md')));
+  assert.deepEqual(oldHandoff.artifacts.map(item => item.fileName).filter(Boolean), legacy.files);
 });
 
 test('a published index with a placeholder detail origin can still hand off its approved catalog facts', () => {

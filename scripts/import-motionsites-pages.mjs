@@ -9,9 +9,6 @@ if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.records) || catalog.re
   throw new Error('MotionSites 页面目录格式不正确');
 }
 
-const isExplicitPage = (item) => item?.caseType === '网页参考' || Boolean(item?.pageCategory);
-const isImportedMotionSites = (item) => String(item?.id || '').startsWith('page-ms-');
-
 const addedLocally = await updateLibrary(library => {
   const ids = new Set(library.resources.map(record => record.id));
   const newRecords = catalog.records.filter(record => !ids.has(record.id));
@@ -20,11 +17,14 @@ const addedLocally = await updateLibrary(library => {
 });
 
 const seed = JSON.parse(await readFile(seedUrl, 'utf8'));
-const nextSeed = [
-  ...seed.filter((item) => !isExplicitPage(item) && !isImportedMotionSites(item)),
-  ...catalog.records,
-];
-await writeFile(seedUrl, JSON.stringify(nextSeed, null, 2));
+// Public seed membership is reviewed separately. Refresh only approved MotionSites page records.
+const upstream = new Map(catalog.records.map(record => [record.id, record]));
+const nextSeed = seed.map(item => {
+  const current = upstream.get(item.id);
+  if (!current || item.caseType !== '网页参考' || item.sourceShort !== 'MotionSites') return item;
+  return { ...item, ...current };
+});
+await writeFile(seedUrl, JSON.stringify(nextSeed, null, 2) + '\n');
 
 console.log(JSON.stringify({
   addedLocally,

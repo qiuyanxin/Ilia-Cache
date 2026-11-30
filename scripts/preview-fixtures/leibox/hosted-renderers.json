@@ -1,0 +1,96 @@
+{
+  "album-cover-tunnel": {
+    "mountId": "album-cover-tunnel",
+    "title": "Album Cover Tunnel",
+    "assets": {
+      "css": {
+        "url": "https://leibox.pantoria.cn/assets/motion/29091a691188f1f33796dcec.css",
+        "integrity": "sha384-WO7xyZAaDTdfOmumxaqdAM8HOBq5+hLZrJKwgf6AdnUvAihsTVAtorazSeAXvLkT"
+      },
+      "js": {
+        "url": "https://leibox.pantoria.cn/assets/motion/1717fc74b602d9f04c7069ad.js",
+        "integrity": "sha384-qNWNSqz+SiSb9XBue4+aRcqFba+88Dyyk7YFlrWxTe+2hgJaQdS0LoUCKdX1gv2B"
+      }
+    },
+    "labels": {
+      "滚轮 / 上下拖动：穿过封面隧道 · 悬停吸起 · 点击飞入中央 · 方向键切换 · 空格暂停": "Scroll or drag through the covers · Hover to lift · Click to select · Arrow keys to navigate · Space to pause",
+      "专辑封面隧道：滚轮或上下拖动穿行，点击选择，方向键切换，空格暂停": "Album cover tunnel. Scroll or drag to travel, click to select, use arrow keys to navigate and Space to pause.",
+      "封面图片加载失败，请检查图片地址": "Could not load a cover. Check its image URL.",
+      "当前环境不支持 WebGL2": "This browser does not support WebGL2.",
+      "专辑封面": "Album cover",
+      "封面": "Cover"
+    }
+  },
+  "ai-brand-cover-cards": {
+    "mountId": "ai-brand-covers",
+    "title": "Ai Brand Cover Cards",
+    "assets": {
+      "css": {
+        "url": "https://leibox.pantoria.cn/assets/motion/356ffc7ff3581da5aca90702.css",
+        "integrity": "sha384-srqOZfwL+PO3O8eRm8QanbpFN8aAN4fWbxo4zQ+S9vxq2OGBfAI3pndxeqbIyksi"
+      },
+      "js": {
+        "url": "https://leibox.pantoria.cn/assets/motion/42addf3f2e7459cc898b7129.js",
+        "integrity": "sha384-Nu3WLi9n1fFG7IN28nUSM15mj5nt4XgXkwsvMXWd657TsPHBUX5tc3b4KNQSF6uJ"
+      }
+    },
+    "labels": {
+      "用日常的话把想法说清楚，它帮你拆问题、理思路、改文字，适合动手前先把方向聊明白。": "Talk through an idea in everyday language. Claude helps you break down a problem, organize your thoughts and refine a draft.",
+      "从修一个报错到补一段功能，说清目标和范围，它在代码库里动手执行，再交回改动供你检查。": "Describe a bug or a feature and set its scope. Codex works in your repository and returns the changes for review.",
+      "在熟悉的编辑器里写代码，选中一段就能提问、补全或修改，思路不必在窗口之间来回切换。": "Stay in your editor. Select code to ask a question, complete a passage or make an edit without switching windows."
+    }
+  },
+  "reasoning-effort-slider": {
+    "mountId": "deep-agent-demo",
+    "title": "Reasoning Effort Slider",
+    "assets": {
+      "css": {
+        "url": "https://leibox.pantoria.cn/assets/motion/356ffc7ff3581da5aca90702.css",
+        "integrity": "sha384-srqOZfwL+PO3O8eRm8QanbpFN8aAN4fWbxo4zQ+S9vxq2OGBfAI3pndxeqbIyksi"
+      },
+      "js": {
+        "url": "https://leibox.pantoria.cn/assets/motion/85825aaf121ff2bd5c253b50.js",
+        "integrity": "sha384-6vVs1ScFCPX4WERnrWfz5rIfl3iZ65FeIv2JHDftRU/2NHdWRoUAK+EatjwCReah"
+      }
+    },
+    "labels": {
+      "推理强度": "Reasoning effort",
+      "简单": "Low",
+      "中度": "Medium",
+      "深度": "High"
+    }
+  },
+  "deep-agent-composer": {
+    "mountId": "deep-agent-demo",
+    "title": "Deep Agent Composer",
+    "assets": {
+      "css": {
+        "url": "https://leibox.pantoria.cn/assets/motion/356ffc7ff3581da5aca90702.css",
+        "integrity": "sha384-srqOZfwL+PO3O8eRm8QanbpFN8aAN4fWbxo4zQ+S9vxq2OGBfAI3pndxeqbIyksi"
+      },
+      "js": {
+        "url": "https://leibox.pantoria.cn/assets/motion/d7ec8c1579885a3236ab0733.js",
+        "integrity": "sha384-wxfydrfLDO7OfOlczTRknAGKJgPLYPEA2H6F2R9wn7BVQZkmaHX0mqQZ3CO2+85P"
+      }
+    },
+    "labels": {
+      "推理强度": "Reasoning effort",
+      "简单": "Low",
+      "中度": "Medium",
+      "深度": "High",
+      "尽管问...": "Ask anything…",
+      "请求批准": "Ask for approval",
+      "编辑外部文件和使用互联网时始终询问": "Always ask before editing external files or accessing the internet",
+      "替我审批": "Approve for me",
+      "仅对检测到的风险操作请求批准": "Ask for approval only for actions flagged as risky",
+      "完全访问权限": "Full access",
+      "可不受限制地访问互联网和您电脑上的任何文件": "Allow unrestricted access to the internet and files on your computer",
+      "添加文件": "Add files",
+      "发送": "Send",
+      "停止": "Stop",
+      "模型": "Model",
+      "预计下一次请求": "Estimated next request",
+      "暂无可用模型": "No models available"
+    }
+  }
+}

@@ -1,6 +1,5 @@
 import { currentLocale, t } from './i18n.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
-import { icon } from './icons.mjs';
 import { compareFavoriteNames } from './favorite-button.mjs';
 import { matchesLocalizedSearch, prepareSearchQuery } from './component-search.mjs';
 import { categoryMatches, searchableCategoryLabels } from './search-language.mjs';
@@ -65,7 +64,7 @@ export function renderPageReferenceCards(items, { preview, actions = () => '' })
     const display = localizedRecord(item, currentLocale());
     const title = escape(display.name);
     return `<article class="page-reference">
-      <div class="favorite-surface"><button type="button" class="page-reference-media" data-open-page="${id}" aria-label="${escape(t('查看 {name}', { name: display.name }))}">${preview(item)}</button>
+      <div class="favorite-surface"><div class="page-reference-media">${preview(item)}</div>
       ${actions(item)}</div>
       <h3><button type="button" data-open-page="${id}">${title}</button></h3>
       <div class="page-reference-meta"><span>${escape(catalogLabel(pageCategory(item),currentLocale()))}</span><span>${escape(item.sourceShort || item.source || t('手动收藏'))}</span><span>${escape(t(pagePromptLabel(item)))}</span></div>
@@ -85,7 +84,7 @@ export function renderPageLibrary(items, { category = '浏览全部', source = '
   const categories = PAGE_CATEGORIES.map(name => `<button type="button" data-page-cat="${name}" class="${category === name ? 'active' : ''}" aria-pressed="${category === name}">${escape(catalogLabel(name,currentLocale()))}<small>${name === '浏览全部' ? items.length : counts.get(name) || 0}</small></button>`).join('');
   const options = ['全部来源', ...[...sourceCounts.keys()].sort(sourceOrder)].map(name =>
     `<button type="button" data-page-source="${escape(name)}" aria-pressed="${source === name}">${escape(t(name))} <small>${sourceCounts.get(name) ?? items.length}</small></button>`).join('');
-  return `<div class="page-heading"><h1>${t('页面库')}</h1>${canAdd ? '<button type="button" class="primary" id="page-add">' + icon('plus') + `${t('添加页面')}</button>` : ''}</div>
+  return `<div class="page-heading"><h1>${t('页面库')}</h1>${canAdd ? '<button type="button" class="primary" id="page-add">' + `${t('添加页面')}</button>` : ''}</div>
       <div class="component-layout page-library-layout">
         <nav class="component-categories" aria-label="${t('页面分类')}">${categories}</nav>
         <section>

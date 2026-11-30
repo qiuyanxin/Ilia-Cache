@@ -18,6 +18,8 @@ export interface ComponentBrowseFacets {
   sources: string[];
 }
 
+export function movedComponentDirectory(filters: ComponentBrowseFilters, records: readonly ComponentBrowseRecord[]): '' | 'audio' | 'motions' | 'photography';
+export function compatibleSourceFilters<T extends ComponentBrowseFilters>(filters: T, facets: ComponentBrowseFacets): T;
 export function appearsInComponentBrowse(record: ComponentBrowseRecord): boolean;
 export function describeComponentBrowse(records: readonly ComponentBrowseRecord[]): ComponentBrowseFacets;
 export function browseComponentRecords<T extends ComponentBrowseRecord>(

@@ -126,6 +126,19 @@ export function styleReferenceGroup(resource) {
   }
 }
 
+/** The primary library for a catalog resource. Motion references may also be browsed under visual references. */
+export function resourceDirectory(record) {
+  if (record.soundRecipe || componentCategory(record) === '音效') return 'audio';
+  const reference = styleReferenceGroup(record);
+  if (reference === '摄影与画风') return 'styles';
+  const source = record.sourceShort || record.sourceName || '';
+  const upstream = record.sourcePageUrl || record.url || '';
+  if (reference === '动画与镜头' || record.motionPattern || /^ilia-motion-/.test(record.id) ||
+      ['Motion Prompt', 'Transitions.dev'].includes(source) ||
+      /^https:\/\/(?:www\.)?reactbits\.dev\/(?:animations|text-animations)\//.test(upstream)) return 'motions';
+  return 'components';
+}
+
 export const STYLE_REFERENCE_SUBCATEGORIES = {
   '动画与镜头': {
     '入场与显现': ['entrances-text'],

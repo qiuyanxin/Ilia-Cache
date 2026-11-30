@@ -345,7 +345,7 @@ function artCanvas(className,art,seed,w,h,priority){
 function makeFolder(host,index,settings){
   const uid='gf-port-'+index;
   const root=document.createElement('div');root.className='gf-root';root.dataset.tone=settings.tone;root.dataset.place='bottom-left';root.dataset.folder=String(index);
-  root.innerHTML=`<div class="gf-stage"><div class="gf-tilt"><div class="gf-shadow" aria-hidden="true"></div><div class="gf-back" aria-hidden="true"><div class="gf-back-sheen"></div></div><svg class="gf-rim gf-back-rim" viewBox="0 0 340 272" aria-hidden="true"><path d="${BACK_PATH}"/></svg><div class="gf-front"><div class="gf-tint" aria-hidden="true"></div><div class="gf-spec" aria-hidden="true"></div><svg class="gf-rim gf-front-rim" viewBox="0 0 340 198" aria-hidden="true"><defs><linearGradient id="${uid}-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><path d="${FRONT_PATH}" stroke="url(#${uid}-rim)"/></svg><button class="gf-hit" type="button" aria-expanded="false"></button><div class="gf-label"><span class="gf-title"></span><span class="gf-meta"></span></div></div><div class="gf-files" role="list" inert></div><button class="gf-key gf-key--${settings.action}" type="button">${settings.action==='add'?'<svg class="gf-glyph gf-glyph--plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg>':'<svg class="gf-glyph gf-glyph--more" viewBox="0 0 30 12" aria-hidden="true"><rect x="1" y="1.5" width="8" height="9" rx="3.4"/><rect x="11" y="1.5" width="8" height="9" rx="3.4"/><rect x="21" y="1.5" width="8" height="9" rx="3.4"/></svg>'}</button><div class="gf-menu" role="menu" aria-label="Folder options" inert></div></div></div>`;
+  root.innerHTML=`<div class="gf-stage"><div class="gf-tilt"><div class="gf-shadow" aria-hidden="true"></div><div class="gf-back" aria-hidden="true"><div class="gf-back-sheen"></div></div><svg class="gf-rim gf-back-rim" viewBox="0 0 340 272" aria-hidden="true"><path d="${BACK_PATH}"/></svg><div class="gf-front"><div class="gf-tint" aria-hidden="true"></div><div class="gf-spec" aria-hidden="true"></div><svg class="gf-rim gf-front-rim" viewBox="0 0 340 198" aria-hidden="true"><defs><linearGradient id="${uid}-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><path d="${FRONT_PATH}" stroke="url(#${uid}-rim)"/></svg><button class="gf-hit" type="button" aria-expanded="false"></button><div class="gf-label"><span class="gf-title"></span><span class="gf-meta"></span></div></div><div class="gf-files" role="list" inert></div><button class="gf-key gf-key--${settings.action}" type="button">${settings.action==='add'?'Add':'More'}</button><div class="gf-menu" role="menu" aria-label="Folder options" inert></div></div></div>`;
   const q=s=>root.querySelector(s),front=q('.gf-front'),back=q('.gf-back'),filesNode=q('.gf-files'),hit=q('.gf-hit'),key=q('.gf-key'),menu=q('.gf-menu');
   front.style.clipPath=`path('${FRONT_PATH}')`;back.style.clipPath=`path('${BACK_PATH}')`;
   if(settings.cover){root.dataset.cover='true';const cover=document.createElement('img');cover.className='gf-cover';cover.src=settings.cover;cover.alt='';cover.setAttribute('aria-hidden','true');cover.loading='lazy';cover.referrerPolicy='no-referrer';front.prepend(cover);back.prepend(cover.cloneNode());}
@@ -364,7 +364,7 @@ function makeFolder(host,index,settings){
     if(value){menu.firstElementChild.textContent=open?'Close folder':'Open folder';menu.firstElementChild.focus();}
   }
   function renderLabel(){
-    hit.setAttribute('aria-label',`${open?'收起':'展开'}${settings.label}`);
+    hit.setAttribute('aria-label',`${open?'Close':'Open'} ${settings.label}`);
     const text=document.createElement('span');text.className='gf-meta';text.textContent=settings.subtitle||'';q('.gf-meta').replaceWith(text);
   }
   function renderFiles(dropped){
@@ -398,13 +398,11 @@ function makeFolder(host,index,settings){
     const id=nextId++;files.push({id,name:'Untitled '+(files.length+1),meta:'Just now'});renderFiles(id);
     front.classList.remove('gf-front--bump');
     if(!reduceMotion()){void front.offsetWidth;front.classList.add('gf-front--bump');}
-    // The original keys the glyph by add count; replay it without replacing the button.
-    const glyph=key.querySelector('.gf-glyph--plus');if(glyph)glyph.replaceWith(glyph.cloneNode(true));
     feedback.textContent='Added a file · '+files.length+' items';
   }
   front.addEventListener('animationend',event=>{if(event.target===front&&event.animationName==='gf-bump')front.classList.remove('gf-front--bump');});
   hit.addEventListener('click',()=>setOpen(!open));
-  if(settings.action==='add'){key.setAttribute('aria-label','添加到'+settings.label);key.addEventListener('click',()=>options.onAdd?.(settings.id));}
+  if(settings.action==='add'){key.setAttribute('aria-label','Add to '+settings.label);key.addEventListener('click',()=>options.onAdd?.(settings.id));}
   else{
     key.setAttribute('aria-label','More options for '+settings.label);key.setAttribute('aria-haspopup','menu');key.setAttribute('aria-expanded','false');
     key.addEventListener('click',()=>setMenu(!menuOpen));

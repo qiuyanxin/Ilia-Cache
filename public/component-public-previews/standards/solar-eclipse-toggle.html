@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Solar Eclipse Toggle</title>
+<!-- https://github.com/zachleat/solar-eclipse-toggle/tree/e055c4c04f9c239f6e091921535ef00835c6b26c
+Copyright (C) 2026 Zach Leatherman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.-->
+<style>
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+:root[data-theme="dark"] { color-scheme: dark; }
+body { display: grid; align-content: center; justify-items: center; gap: 1rem; min-height: 100vh; margin: 0; background: Canvas; color: CanvasText; font: 1rem system-ui, sans-serif; }
+/* Layered so unlayered author styles always win */
+@layer solar-eclipse-toggle {
+	/* Light page: colored for the dark theme it switches to */
+	solar-eclipse-toggle {
+		--_color: var(--se-light-color, hsl(231, 40%, 32%));
+		--_border: var(--se-light-border, hsl(231, 40%, 32%));
+		--_icon: var(--se-light-icon, hsl(231, 45%, 30%));
+		--_hover: var(--se-light-hover, hsl(231 25% 65% / .15));
+		/* SYSTEM: light text on a darker, muted (mixed with dark gray) version of the theme color */
+		--_system-bg: var(--se-light-system-bg, color-mix(in oklab, var(--_color), #333 40%));
+		--_system-color: var(--se-light-system-color, color-mix(in oklab, var(--_color) 10%, white));
+		--_padding-block: .3em;
+		--_padding-inline: .6em;
+		/* Space between the icon, label, and SYSTEM */
+		--_gap: .4em;
+		/* How much of the button’s block and end padding SYSTEM covers */
+		--_system-pull: .75;
+		display: inline-flex;
+	}
+
+	/* Fills the component’s min-width, set by JavaScript so toggling SYSTEM doesn’t resize the button */
+	solar-eclipse-toggle > button {
+		flex-grow: 1;
+		/* Labels stack in the first column, SYSTEM (when shown) takes the second */
+		display: inline-grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		padding: var(--_padding-block) var(--_padding-inline);
+		padding-inline-start: calc(var(--_padding-inline) - 3px);
+		border: 2px solid var(--_border);
+		border-radius: 6.25em;
+		background-color: transparent;
+		color: var(--_color);
+		font: inherit;
+		line-height: 1.2;
+		font-weight: 600;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: color .15s ease-in-out, border-color .15s ease-in-out, background-color .15s ease-in-out;
+	}
+	solar-eclipse-toggle > button:enabled:hover {
+		background-color: var(--_hover);
+	}
+	solar-eclipse-toggle > button:disabled {
+		cursor: not-allowed;
+		filter: grayscale(1);
+	}
+	solar-eclipse-toggle > button:focus-visible {
+		outline: 3px solid var(--se-focus, #89deff);
+		outline-offset: 2px;
+	}
+
+	solar-eclipse-toggle svg {
+		width: 1em;
+		height: 1em;
+		fill: currentColor;
+		color: var(--_icon);
+	}
+	/* Every label shares one cell so the width never changes, with the icon on the left and text centered in the rest */
+	solar-eclipse-toggle > button > :not(.se-system) {
+		grid-area: 1 / 1;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		column-gap: var(--_gap);
+		text-align: center;
+		visibility: hidden;
+	}
+	/* SYSTEM is a pill pulled most of the way into the button’s block and end padding */
+	.se-system {
+		display: none;
+		grid-area: 1 / 2;
+		align-items: center;
+		margin-block: calc(-1 * var(--_system-pull) * var(--_padding-block) / .7);
+		margin-inline: calc(var(--_gap) / .7) calc(-1 * var(--_system-pull) * var(--_padding-inline) / .7);
+		padding: .45em .6em;
+		border-radius: 6.25em;
+		background-color: var(--_system-bg);
+		color: var(--_system-color);
+		font-size: .7em;
+		letter-spacing: .05em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+	.se-status {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+
+	/* Before JavaScript, and while JavaScript measures the button */
+	solar-eclipse-toggle:not(:defined) .se-label-unknown {
+		visibility: visible;
+	}
+	solar-eclipse-toggle:is(:not(:defined), [data-se-measure]) .se-system {
+		display: flex;
+	}
+
+	/* The label previews the theme the button switches to */
+	solar-eclipse-toggle:defined .se-label-dark {
+		visibility: visible;
+	}
+
+	/* Dark page: from the system preference, unless a default or override says light */
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme-default="light"], [data-theme="light"]) {
+			& solar-eclipse-toggle {
+				--_color: var(--se-dark-color, hsl(43, 90%, 65%));
+				--_border: var(--se-dark-border, hsl(43, 74%, 42%));
+				--_icon: var(--se-dark-icon, hsl(43, 90%, 50%));
+				--_hover: var(--se-dark-hover, hsl(43 74% 42% / .2));
+				--_system-bg: var(--se-dark-system-bg, color-mix(in oklab, var(--_color), #2a2a2a 65%));
+				--_system-color: var(--se-dark-system-color, color-mix(in oklab, var(--_color) 10%, white));
+			}
+			& solar-eclipse-toggle:defined .se-label-dark {
+				visibility: hidden;
+			}
+			& solar-eclipse-toggle:defined .se-label-light {
+				visibility: visible;
+			}
+		}
+	}
+	/* Dark page: from an override or a dark default */
+	:root[data-theme="dark"],
+	:root[data-theme-default="dark"]:not([data-theme="light"]) {
+		& solar-eclipse-toggle {
+			--_color: var(--se-dark-color, hsl(43, 90%, 65%));
+			--_border: var(--se-dark-border, hsl(43, 74%, 42%));
+			--_icon: var(--se-dark-icon, hsl(43, 90%, 50%));
+			--_hover: var(--se-dark-hover, hsl(43 74% 42% / .2));
+			--_system-bg: var(--se-dark-system-bg, color-mix(in oklab, var(--_color), #2a2a2a 65%));
+			--_system-color: var(--se-dark-system-color, color-mix(in oklab, var(--_color) 10%, white));
+		}
+		& solar-eclipse-toggle:defined .se-label-dark {
+			visibility: hidden;
+		}
+		& solar-eclipse-toggle:defined .se-label-light {
+			visibility: visible;
+		}
+	}
+
+	/* SYSTEM marks a return to the default theme (or the system theme, without a valid default) */
+	:root[data-theme-default="light"][data-theme="dark"],
+	:root[data-theme-default="dark"][data-theme="light"] {
+		& solar-eclipse-toggle:defined .se-system {
+			display: flex;
+		}
+	}
+	@media (prefers-color-scheme: light) {
+		:root:not([data-theme-default="light"], [data-theme-default="dark"])[data-theme="dark"] solar-eclipse-toggle:defined {
+			& .se-system {
+				display: flex;
+			}
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme-default="light"], [data-theme-default="dark"])[data-theme="light"] solar-eclipse-toggle:defined {
+			& .se-system {
+				display: flex;
+			}
+		}
+	}
+}
+</style></head>
+<body><solar-eclipse-toggle>
+				<button type="button" disabled>
+					<span class="se-label-dark" hidden>Use dark theme</span>
+					<span class="se-label-light" hidden>Use light theme</span>
+					<span class="se-label-unknown">Theme</span>
+				</button>
+			</solar-eclipse-toggle><noscript>Enable JavaScript to try the theme switch.</noscript>
+<script type="module">export class SolarEclipseToggle extends HTMLElement {
+	static tagName = "solar-eclipse-toggle";
+
+	static define(tagName = this.tagName, registry = window.customElements) {
+		if(registry && !registry.get(tagName)) {
+			registry.define(tagName, this);
+		}
+	}
+
+	// The stylesheet reads this attribute, so it isn't configurable
+	static themeAttribute = "data-theme";
+	static defaultThemeAttribute = "data-theme-default";
+
+	static attributes = {
+		storageKey: "storage-key",
+		statusLight: "status-light",
+		statusDark: "status-dark",
+		statusAuto: "status-auto",
+	};
+
+	static defaults = {
+		storageKey: "theme",
+		statusLight: "Light theme on",
+		statusDark: "Dark theme on",
+		statusAuto: "matching your system",
+		statusAutoDefault: "the default",
+	};
+
+	static classes = {
+		status: "se-status",
+	};
+
+	static events = {
+		change: "theme-change",
+	};
+
+	static #instances = new Set();
+	static #listening = false;
+
+	static get systemTheme() {
+		return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+	}
+
+	static isTheme(value) {
+		return value === "light" || value === "dark";
+	}
+
+	static get hasDefaultTheme() {
+		return this.isTheme(document.documentElement.getAttribute(this.defaultThemeAttribute));
+	}
+
+	// A valid `data-theme-default` on the root element overrides the system theme
+	static get defaultTheme() {
+		return this.hasDefaultTheme ? document.documentElement.getAttribute(this.defaultThemeAttribute) : this.systemTheme;
+	}
+
+	static setAllLabels() {
+		for(let instance of this.#instances) {
+			instance.setLabels();
+		}
+	}
+
+	// Keep labels in sync with the system theme, and other tabs in sync
+	static listen() {
+		if(this.#listening) {
+			return;
+		}
+		this.#listening = true;
+
+		window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.setAllLabels());
+
+		window.addEventListener("storage", event => {
+			for(let instance of this.#instances) {
+				if(event.key === instance.storageKey) {
+					instance.applyTheme(event.newValue, false);
+				}
+			}
+		});
+	}
+
+	#getAttr(name) {
+		return this.getAttribute(SolarEclipseToggle.attributes[name]) ?? SolarEclipseToggle.defaults[name];
+	}
+
+	get storageKey() {
+		return this.#getAttr("storageKey");
+	}
+
+	get isAuto() {
+		return !SolarEclipseToggle.isTheme(document.documentElement.getAttribute(SolarEclipseToggle.themeAttribute));
+	}
+
+	get theme() {
+		let value = document.documentElement.getAttribute(SolarEclipseToggle.themeAttribute);
+		return SolarEclipseToggle.isTheme(value) ? value : SolarEclipseToggle.defaultTheme;
+	}
+
+	// Choosing the default theme clears the override so the page follows the default (or the OS) again.
+	applyTheme(theme, persist = true) {
+		let root = document.documentElement;
+		let auto = !SolarEclipseToggle.isTheme(theme) || theme === SolarEclipseToggle.defaultTheme;
+		if(auto) {
+			root.removeAttribute(SolarEclipseToggle.themeAttribute);
+		} else {
+			root.setAttribute(SolarEclipseToggle.themeAttribute, theme);
+		}
+
+		if(persist) {
+			try {
+				if(auto) {
+					localStorage.removeItem(this.storageKey);
+				} else {
+					localStorage.setItem(this.storageKey, theme);
+				}
+			} catch(e) {}
+		}
+
+		SolarEclipseToggle.setAllLabels();
+	}
+
+	// Shows only the label previewing the theme it switches to
+	setLabels() {
+		let next = `se-label-${this.theme === "dark" ? "light" : "dark"}`;
+		for(let label of this.querySelectorAll(":scope > button > [class*='se-label-']")) {
+			label.hidden = !label.classList.contains(next);
+		}
+
+		// Ignored when SYSTEM isn’t in the markup
+		let system = this.querySelector(":scope > button > .se-system");
+		if(system) {
+			system.hidden = this.theme === SolarEclipseToggle.defaultTheme;
+		}
+	}
+
+	getStatus() {
+		let status = this.#getAttr(this.theme === "dark" ? "statusDark" : "statusLight");
+		if(!this.isAuto) {
+			return `${status}.`;
+		}
+		let auto = this.getAttribute(SolarEclipseToggle.attributes.statusAuto) ?? SolarEclipseToggle.defaults[SolarEclipseToggle.hasDefaultTheme ? "statusAutoDefault" : "statusAuto"];
+		return `${status}, ${auto}.`;
+	}
+
+	// Sets min-width to the width with SYSTEM shown, so toggling SYSTEM’s display doesn’t resize it
+	setWidth() {
+		if(!this.isConnected) {
+			return;
+		}
+		this.style.minWidth = "";
+		this.setAttribute("data-se-measure", "");
+		let { width } = this.getBoundingClientRect();
+		this.removeAttribute("data-se-measure");
+		this.style.minWidth = `${Math.ceil(width)}px`;
+	}
+
+	connectedCallback() {
+		let button = this.querySelector(":scope > button");
+		if(!button) {
+			return;
+		}
+
+		SolarEclipseToggle.listen();
+		SolarEclipseToggle.#instances.add(this);
+
+		// Fallback for pages without the inline <head> script (which avoids a flash of the wrong theme)
+		if(this.isAuto) {
+			try {
+				let stored = localStorage.getItem(this.storageKey);
+				if(SolarEclipseToggle.isTheme(stored)) {
+					this.applyTheme(stored, false);
+				}
+			} catch(e) {}
+		}
+
+		// Disabled in the markup until JavaScript can handle clicks
+		button.disabled = false;
+
+		this.setLabels();
+
+		this.setWidth();
+		// Web fonts can change the width after load
+		document.fonts?.ready.then(() => this.setWidth());
+
+		// Added on connect (not click) so screen readers are already watching the live region
+		if(!this.querySelector(`.${SolarEclipseToggle.classes.status}`)) {
+			let status = document.createElement("span");
+			status.className = SolarEclipseToggle.classes.status;
+			status.setAttribute("role", "status");
+			this.append(status);
+		}
+
+		if(button.hasAttribute("data-se-bound")) {
+			return;
+		}
+		button.setAttribute("data-se-bound", "");
+		button.addEventListener("click", () => {
+			this.applyTheme(this.theme === "dark" ? "light" : "dark");
+
+			for(let instance of SolarEclipseToggle.#instances) {
+				let status = instance.querySelector(`.${SolarEclipseToggle.classes.status}`);
+				if(status) {
+					status.textContent = instance === this ? this.getStatus() : "";
+				}
+			}
+
+			this.dispatchEvent(new CustomEvent(SolarEclipseToggle.events.change, {
+				bubbles: true,
+				detail: {
+					theme: this.theme,
+					auto: this.isAuto,
+				},
+			}));
+		});
+	}
+
+	disconnectedCallback() {
+		SolarEclipseToggle.#instances.delete(this);
+	}
+}
+
+// Opt out with `solar-eclipse-toggle.js?nodefine`, see https://www.zachleat.com/web/nodefine/
+if(!(new URL(import.meta.url)).searchParams.has("nodefine")) {
+	SolarEclipseToggle.define();
+}
+</script></body></html>

@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Eclipse</title>
+<style>
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #f3f4f6; color: #191a20; font: 16px system-ui; }
+body:has(> .load8) { background: #245a5e; }
+html[data-theme='dark'] body:has(> :is(theme-toggle, theme-switcher)) { background: #191a20; color: #f3f4f6; color-scheme: dark; }
+.nes-btn { font: inherit; }
+button.theme-toggle { color: inherit; font-size: 48px; }
+main.pixel-bit-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 24px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-play-state: paused !important; } }
+</style>
+<style>.theme-toggle.theme-toggle--reversed .theme-toggle__eclipse {
+  transform: scale(-1, 1);
+}
+
+.theme-toggle {
+  --theme-toggle__eclipse--duration: 500ms;
+}
+.theme-toggle__eclipse :first-child path {
+  transition-property: transform, d;
+  transition-duration: calc(var(--theme-toggle__eclipse--duration));
+  transition-timing-function: ease;
+}
+
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__eclipse :first-child path,
+.theme-toggle input[type=checkbox]:checked ~ .theme-toggle__eclipse :first-child path {
+  d: path("M-32 0h64v32h-64zm36 16a1 1 0 0024 1 1 1 0 00-24-1");
+}
+
+@supports not (d: path("")) {
+  .theme-toggle--toggled:not(label).theme-toggle .theme-toggle__eclipse :first-child path,
+.theme-toggle input[type=checkbox]:checked ~ .theme-toggle__eclipse :first-child path {
+    transform: translate3d(-32px, 0, 0);
+  }
+}
+.theme-toggle {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.theme-toggle input[type=checkbox] {
+  display: none;
+}
+.theme-toggle .theme-toggle-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle:not(.theme-toggle--force-motion) * {
+    transition: none !important;
+  }
+}
+</style>
+</head><body><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="1em" height="1em" class="theme-toggle__eclipse" fill="currentColor" viewBox="0 0 32 32">
+  <clipPath id="theme-toggle__eclipse__cutout">
+    <path d="M0 0h64v32h-64zm36 16a1 1 0 0024 1 1 1 0 00-24-1"/>
+  </clipPath>
+  <g clip-path="url(#theme-toggle__eclipse__cutout)">
+    <circle cx="16" cy="16" r="16"/>
+  </g>
+</svg></button><script type="module">const button = document.querySelector('.theme-toggle');
+button.addEventListener('click', () => {
+  const toggled = button.classList.toggle('theme-toggle--toggled');
+  button.setAttribute('aria-pressed', String(toggled));
+});</script><template id="third-party-licenses">https://toggles.dev/toggles/eclipse
+
+https://registry.npmjs.org/theme-toggles/-/theme-toggles-4.10.1.tgz
+
+https://www.npmjs.com/package/theme-toggles/v/4.10.1
+
+https://www.npmjs.com/package/theme-toggles/v/4.10.1
+
+MIT License
+
+Copyright (c) 2021 Alfie Jones
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</template></body></html>

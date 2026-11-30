@@ -1,0 +1,984 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>PhantomPixelDev/RetroCSS</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#252728;color:white;font:16px system-ui}main{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-play-state:paused!important}}
+/* Variables & Theme Configuration */
+/**
+ * @name Breakpoint Variables
+ * @group variables
+ * @type Breakpoint
+ * @description
+ * Breakpoint values for responsive design.
+ * @example scss
+ *   @include retro-breakpoint(sm) { ... }
+ */
+/* Breakpoints */
+/**
+ * @name Color Variables
+ * @group variables
+ * @type Color
+ * @description
+ * Core color palette for RetroCSS. Use these variables for consistent theming.
+ * 
+ * To customize the color theme, you can override these variables in your own stylesheet:
+ * ```scss
+ * :root {
+ *   --retro-primary: #1e88e5;    // Change primary color
+ *   --retro-primary-rgb: 30, 136, 229;  // Also update RGB values
+ *   --retro-success: #43a047;    // Change success color
+ *   --retro-danger: #e53935;     // Change danger color
+ *   --retro-body-bg: #d4d4d4;    // Change background color
+ * }
+ * ```
+ * 
+ * For dark mode customization, override the [data-theme="dark"] section:
+ * ```scss
+ * [data-theme="dark"] {
+ *   --retro-body-bg: #121212;    // Dark mode background
+ *   --retro-bg: #1e1e1e;         // Dark mode surface
+ *   --retro-primary: #64b5f6;    // Dark mode primary color
+ *   // ... other overrides
+ * }
+ * ```
+ * 
+ * @example scss
+ *   color: $retro-primary;
+ */
+/* Colors */
+/**
+ * @name Accessible Text Colors
+ * @group variables
+ * @type Color
+ * @description
+ * Companion ramp to the palette above. The palette values are tuned as *fills*
+ * -- a filled badge or button with inverse text sitting on top. Used directly
+ * as *text* on a page background many of them fail WCAG AA badly: $retro-info
+ * (#00ffff) measures 1.25:1 on white, $retro-gold 1.40:1, $retro-warning 1.97:1.
+ *
+ * These `-text` values keep each colour's hue and saturation but clear 4.75:1
+ * against both light surfaces (#ffffff and the #c0c0c0 body). Dark-theme
+ * counterparts live in the [data-theme="dark"] block and clear 4.75:1 against
+ * both #23242a (card) and #181818 (body).
+ *
+ * Use the palette value for a fill, the -text value for text on a surface.
+ * @example scss
+ *   background: var(--retro-info);       // fill
+ *   color: var(--retro-info-text);       // text on a page background
+ */
+/**
+ * @name On-Fill Text Colors
+ * @group variables
+ * @type Color
+ * @description
+ * Text/icon colour to place *on top of* the matching fill. Distinct from the
+ * -text ramp, which is that hue used as text on a page surface.
+ *
+ * This is the framework's biggest dark-mode defect: components hardcode
+ * `color: #fff` over `background: var(--retro-name)`, and the dark palette is
+ * light, so 16 of 19 fills currently carry white text below 4.5:1 --
+ * #fff on the dark --retro-success (#2ecc71) is 2.10:1. Each -fg value below
+ * is whichever of black/white scores higher on its own fill.
+ *
+ * Each value is whichever of black/white scores higher on its own fill, and the
+ * hover/active states below are clamped so that choice stays >=4.5:1 across all
+ * three.
+ *
+ * Danger is the one hue where that rule was answered by changing the fill. On
+ * pure #ff0000, white scores 4.00:1 and black 5.25:1, so the fill used to carry
+ * black text -- which passes the arithmetic and still reads as a warning label
+ * printed on a fire extinguisher. The fill is now #cc0000, where white scores
+ * 5.89:1 and looks like the button it is. To go back:
+ *   :root { --retro-danger: #ff0000; --retro-danger-fg: #000; }
+ */
+/**
+ * @name Semantic Text Colors
+ * @group variables
+ * @type Color
+ * @description
+ * Surface-aware text colours. Prefer these over $retro-black / $retro-white,
+ * which invert between themes for backward compatibility and therefore read
+ * confusingly at the call site.
+ */
+/**
+ * @name Interaction State Colors
+ * @group variables
+ * @type Color
+ * @description
+ * Hover/active fills for every palette hue, as (hover, active) pairs.
+ *
+ * Nominally +/-10% lightness, but each state is clamped back toward its base
+ * until it holds >=4.6:1 against that hue's -fg. Without the clamp a mid-
+ * luminance fill drifts past whichever of black/white sits on it -- e.g. the
+ * light teal at +10% carried its white text at only 2.59:1.
+ *
+ * Tokens rather than inline color.adjust() calls, because a compiled
+ * color.adjust() is a fixed hex and cannot respond to [data-theme]. Written as
+ * literals so Sass emits hex rather than rgb(46.257%...) notation.
+ */
+/* Darker primary, used for open/active dropdown chrome */
+/* Neutral surface tint, used for subtle hover backgrounds */
+/**
+ * @name Typography Variables
+ * @group variables
+ * @type Font
+ * @description
+ * Font family, size, and line height for RetroCSS.
+ * @example scss
+ *   font-family: $retro-font;
+ */
+/* Typography */
+/**
+ * @name Spacing Variables
+ * @group variables
+ * @type Spacing
+ * @description
+ * Spacing scale for margins and paddings.
+ * @example scss
+ *   margin-bottom: $retro-spacing-md;
+ */
+/* Spacing */
+/**
+ * @name Border Variables
+ * @group variables
+ * @type Border
+ * @description
+ * Border width, style, radius for RetroCSS components.
+ * @example scss
+ *   border-radius: $retro-border-radius;
+ */
+/* Borders */
+/**
+ * @name Shadow Variables
+ * @group variables
+ * @type Shadow
+ * @description
+ * Shadow styles for raised and sunken effects.
+ * @example scss
+ *   box-shadow: $retro-border-raised;
+ */
+/* Shadows */
+/**
+ * @name Z-index Variables
+ * @group variables
+ * @type Z-index
+ * @description
+ * Z-index values for layering elements.
+ * @example scss
+ *   z-index: $retro-z-index-dropdown;
+ */
+/* Z-index */
+/**
+ * @name Transition Variables
+ * @group variables
+ * @type Transition
+ * @description
+ * Transition timing values for animations.
+ * @example scss
+ *   transition: all $retro-transition-duration $retro-transition-timing-function;
+ */
+/* Transitions */
+/**
+ * @name Screen Size Variables
+ * @group variables
+ * @type Screen
+ * @description
+ * Screen size values for viewports.
+ * @example scss
+ *   @media (min-width: $retro-screen-sm) { ... }
+ */
+/* Screen Sizes (Viewport) */
+/**
+ * @name Container Variables
+ * @group variables
+ * @type Container
+ * @description
+ * Container width values for layouts.
+ * @example scss
+ *   max-width: $retro-container-lg;
+ */
+/* Container Sizes */
+/* CSS Custom Properties */
+:root {
+  color-scheme: light;
+  --retro-body-bg: #c0c0c0; /* Fallback for IE11 */
+  --retro-body-bg-dark: #3a3a3a; /* Fallback for IE11 */
+  --retro-bg: #ffffff; /* Fallback for IE11 */
+  --retro-primary: #000080; /* Fallback for IE11 */
+  --retro-primary-rgb: 0, 0, 128; /* Fallback for IE11 */
+  --retro-light: #f0f0f0; /* Fallback for IE11 */
+  --retro-white: #ffffff; /* Fallback for IE11 */
+  --retro-black: #000000; /* Fallback for IE11 */
+  --retro-color-primary: var(--retro-primary-text);
+  --retro-color-success: var(--retro-success-text);
+  --retro-color-danger: var(--retro-danger-text);
+  --retro-color-warning: var(--retro-warning-text);
+  --retro-color-info: var(--retro-info-text);
+  --retro-color-teal: var(--retro-teal-text);
+  --retro-color-pink: var(--retro-pink-text);
+  --retro-color-lime: var(--retro-lime-text);
+  --retro-color-success-rgb: 0, 128, 0;
+  --retro-color-danger-rgb: 204, 0, 0;
+  --retro-border-light: #ffffff; /* Fallback for IE11 */
+  --retro-border-medium: #808080; /* Fallback for IE11 */
+  --retro-border-dark: #000000; /* Fallback for IE11 */
+  --retro-success: #008000; /* Fallback for IE11 */
+  --retro-success-rgb: 0, 128, 0; /* Fallback for IE11 */
+  --retro-warning: #ffa500; /* Fallback for IE11 */
+  --retro-warning-rgb: 255, 165, 0; /* Fallback for IE11 */
+  --retro-danger: #cc0000; /* Fallback for IE11 */
+  --retro-danger-rgb: 204, 0, 0; /* Fallback for IE11 */
+  --retro-info: #00ffff; /* Fallback for IE11 */
+  --retro-info-rgb: 0, 255, 255; /* Fallback for IE11 */
+  --retro-teal: #008080; /* Fallback for IE11 */
+  --retro-teal-rgb: 0, 128, 128; /* Fallback for IE11 */
+  --retro-tan: #d2b48c; /* Fallback for IE11 */
+  --retro-tan-rgb: 210, 180, 140;
+  --retro-pink: #ff69b4; /* Fallback for IE11 */
+  --retro-pink-rgb: 255, 105, 180; /* Fallback for IE11 */
+  --retro-lime: #32cd32; /* Fallback for IE11 */
+  --retro-lime-rgb: 50, 205, 50; /* Fallback for IE11 */
+  --retro-cyan: #00e5ee; /* Fallback for IE11 */
+  --retro-cyan-rgb: 0, 229, 238; /* Fallback for IE11 */
+  --retro-orange: #ffb347; /* Fallback for IE11 */
+  --retro-orange-rgb: 255, 179, 71; /* Fallback for IE11 */
+  --retro-brown: #8b5c2a; /* Fallback for IE11 */
+  --retro-brown-rgb: 139, 92, 42; /* Fallback for IE11 */
+  --retro-violet: #7c3aed; /* Fallback for IE11 */
+  --retro-violet-rgb: 124, 58, 237; /* Fallback for IE11 */
+  --retro-gray: #b0b0b0; /* Fallback for IE11 */
+  --retro-gray-rgb: 176, 176, 176; /* Fallback for IE11 */
+  --retro-maroon: #800000; /* Fallback for IE11 */
+  --retro-maroon-rgb: 128, 0, 0; /* Fallback for IE11 */
+  --retro-gold: #ffd700; /* Fallback for IE11 */
+  --retro-gold-rgb: 255, 215, 0; /* Fallback for IE11 */
+  --retro-navy: #001f4f; /* Fallback for IE11 */
+  --retro-navy-rgb: 0, 31, 79; /* Fallback for IE11 */
+  --retro-olive: #808000; /* Fallback for IE11 */
+  --retro-olive-rgb: 128, 128, 0; /* Fallback for IE11 */
+  --retro-silver: #c0c0c0; /* Fallback for IE11 */
+  --retro-silver-rgb: 192, 192, 192; /* Fallback for IE11 */
+  --retro-black-rgb: 0, 0, 0; /* Fallback for IE11 */
+  --retro-white-rgb: 255, 255, 255; /* Fallback for IE11 */
+  --retro-light-rgb: 240, 240, 240; /* Fallback for IE11 */
+  --retro-primary-text: #000080;
+  --retro-success-text: #005900;
+  --retro-danger-text: #9c0000;
+  --retro-warning-text: #694400;
+  --retro-info-text: #005454;
+  --retro-teal-text: #005454;
+  --retro-tan-text: #604726;
+  --retro-pink-text: #97004c;
+  --retro-lime-text: #155715;
+  --retro-cyan-text: #005458;
+  --retro-orange-text: #6e4100;
+  --retro-brown-text: #67441f;
+  --retro-violet-text: #5913d0;
+  --retro-gray-text: #4b4b4b;
+  --retro-maroon-text: #800000;
+  --retro-gold-text: #584a00;
+  --retro-navy-text: #001f4f;
+  --retro-olive-text: #4e4e00;
+  --retro-silver-text: #4b4b4b;
+  --retro-primary-fg: #ffffff;
+  --retro-success-fg: #ffffff;
+  --retro-danger-fg: #ffffff;
+  --retro-warning-fg: #000000;
+  --retro-info-fg: #000000;
+  --retro-teal-fg: #ffffff;
+  --retro-tan-fg: #000000;
+  --retro-pink-fg: #000000;
+  --retro-lime-fg: #000000;
+  --retro-cyan-fg: #000000;
+  --retro-orange-fg: #000000;
+  --retro-brown-fg: #ffffff;
+  --retro-violet-fg: #ffffff;
+  --retro-gray-fg: #000000;
+  --retro-maroon-fg: #ffffff;
+  --retro-gold-fg: #000000;
+  --retro-navy-fg: #ffffff;
+  --retro-olive-fg: #000000;
+  --retro-silver-fg: #000000;
+  --retro-text: #000000;
+  --retro-text-muted: #4b4b4b;
+  --retro-text-inverse: #ffffff;
+  --retro-primary-hover: #0000b3;
+  --retro-primary-active: #00004d;
+  --retro-success-hover: #008500;
+  --retro-success-active: #004d00;
+  --retro-danger-hover: #e60000;
+  --retro-danger-active: #990000;
+  --retro-warning-hover: #ffb733;
+  --retro-warning-active: #cc8400;
+  --retro-info-hover: #33ffff;
+  --retro-info-active: #00cccc;
+  --retro-teal-hover: #008080;
+  --retro-teal-active: #004d4d;
+  --retro-tan-hover: #e0ccb1;
+  --retro-tan-active: #c49c67;
+  --retro-pink-hover: #ff9cce;
+  --retro-pink-active: #ff369b;
+  --retro-lime-hover: #5bd75b;
+  --retro-lime-active: #28a428;
+  --retro-cyan-hover: #22f7ff;
+  --retro-cyan-active: #00b4bb;
+  --retro-orange-hover: #ffc87a;
+  --retro-orange-active: #ff9e14;
+  --retro-brown-hover: #9f6930;
+  --retro-brown-active: #64421e;
+  --retro-violet-hover: #8c51ef;
+  --retro-violet-active: #5f14e0;
+  --retro-gray-hover: #cacaca;
+  --retro-gray-active: #979797;
+  --retro-maroon-hover: #b30000;
+  --retro-maroon-active: #4d0000;
+  --retro-gold-hover: #ffdf33;
+  --retro-gold-active: #ccac00;
+  --retro-navy-hover: #003382;
+  --retro-navy-active: #000b1c;
+  --retro-olive-hover: #b3b300;
+  --retro-olive-active: #7b7b00;
+  --retro-silver-hover: #dadada;
+  --retro-silver-active: #a7a7a7;
+  --retro-primary-dark: #00004d;
+  --retro-gray-100: #f0f0f0;
+  --retro-font: MS Sans Serif, Microsoft Sans Serif, Arial, sans-serif;
+  --retro-font-heading: MS Sans Serif, Microsoft Sans Serif, Arial, sans-serif;
+  --retro-font-mono: Courier New, Courier, monospace;
+  --retro-font-size: 1rem;
+  --retro-font-size-xs: 0.75rem;
+  --retro-font-size-sm: 0.875rem;
+  --retro-font-size-lg: 1.125rem;
+  --retro-font-size-xl: 1.25rem;
+  --retro-font-size-2xl: 1.5rem;
+  --retro-font-size-3xl: 1.875rem;
+  --retro-line-height: 1.5;
+  --retro-line-height-tight: 1.25;
+  --retro-font-weight-normal: 400;
+  --retro-font-weight-medium: 600;
+  --retro-font-weight-bold: 700;
+  --retro-measure: 70ch;
+  --retro-spacing-xxs: 2px; /* Fallback for IE11 */
+  --retro-spacing-xs: 4px; /* Fallback for IE11 */
+  --retro-spacing-sm: 8px; /* Fallback for IE11 */
+  --retro-spacing-md: 16px; /* Fallback for IE11 */
+  --retro-spacing-lg: 24px; /* Fallback for IE11 */
+  --retro-spacing-xl: 32px; /* Fallback for IE11 */
+  --retro-spacing-xxl: 48px; /* Fallback for IE11 */
+  --retro-border-width: 1px; /* Fallback for IE11 */
+  --retro-border-width-thick: 2px; /* Fallback for IE11 */
+  --retro-border-style: solid; /* Fallback for IE11 */
+  --retro-border-radius: 0; /* Fallback for IE11 */
+  --retro-border-radius-sm: 0; /* Fallback for IE11 */
+  --retro-border-radius-lg: 0; /* Fallback for IE11 */
+  --retro-border-raised: inset -1px -1px 0 #000000, inset 1px 1px 0 #ffffff; /* Fallback for IE11 */
+  --retro-border-sunken: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #000000; /* Fallback for IE11 */
+  --retro-box-shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.1); /* Fallback for IE11 */
+  --retro-box-shadow-medium: 0 2px 4px rgba(0, 0, 0, 0.15); /* Fallback for IE11 */
+  --retro-shadow-light: #ffffff;
+  --retro-box-shadow-outset-button: inset -1px -1px 0 #000000, inset 1px 1px 0 #ffffff;
+  --retro-shadow-rgb: 0, 0, 0;
+  --retro-scrim-rgb: 0, 0, 0;
+  --retro-sheen-rgb: 255, 255, 255;
+  --retro-box-shadow-inset: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #000000;
+  --retro-z-index-base: 1;
+  --retro-z-index-dropdown: 1000;
+  --retro-z-index-sticky: 1020;
+  --retro-z-index-fixed: 1030;
+  --retro-z-index-modal-backdrop: 1040;
+  --retro-z-index-modal: 1050;
+  --retro-z-index-popover: 1060;
+  --retro-z-index-tooltip: 1070;
+  --retro-transition-duration: 0.1s;
+  --retro-transition-duration-slow: 0.3s;
+  --retro-transition-duration-fast: 0.05s;
+  --retro-transition-timing-function: ease;
+  --retro-transition-timing-function-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --retro-transition-base: 0.1s ease;
+  --retro-container-sm: 540px;
+  --retro-container-md: 720px;
+  --retro-container-lg: 960px;
+  --retro-container-xl: 1140px;
+  --retro-container-xxl: 1320px;
+  --retro-container-fluid: 100%;
+  --retro-card-bg: #f0f0f0;
+  --retro-card-header-bg: #000080;
+  --retro-card-header-text: #ffffff;
+  --retro-card-content-bg: #ffffff;
+  --retro-card-content-text: #000000;
+  --retro-card-footer-bg: #f0f0f0;
+  --retro-card-footer-text: #000000;
+  --retro-modal-bg: #f0f0f0;
+  --retro-modal-header-bg: #000080;
+  --retro-modal-header-text: #ffffff;
+  --retro-table-bg: #ffffff;
+  --retro-table-header-bg: #f0f0f0;
+  --retro-table-header-text: #000000;
+  --retro-table-striped-bg: #f0f0f0;
+  --retro-input-bg: #ffffff;
+  --retro-input-text: #000000;
+  --retro-sidebar-bg: #f0f0f0;
+  --retro-sidebar-text: #000000;
+  --retro-dropdown-bg: #ffffff;
+  --retro-dropdown-text: #000000;
+  --retro-list-bg: #ffffff;
+  --retro-list-text: #000000;
+  --retro-progress-bg: #f0f0f0;
+  --retro-progress-bar-bg: #000080;
+  --retro-alert-bg: #f0f0f0;
+  --retro-alert-text: #000000;
+  --retro-badge-bg: #3a3a3a;
+  --retro-badge-text: #ffffff;
+  --retro-toast-bg: #ffffcc;
+  --retro-toast-text: #000000;
+  --retro-syntax-keyword: #000080;
+  --retro-syntax-string: #006e00;
+  --retro-syntax-comment: #5f6b5f;
+  --retro-syntax-function: #800080;
+  --retro-syntax-number: #b00000;
+  --retro-syntax-operator: #0000cc;
+  --retro-syntax-variable: #800000;
+  --retro-syntax-class: #006464;
+  --retro-syntax-property: #0000cc;
+  --retro-syntax-tag: #800000;
+  --retro-syntax-attribute: #a03000;
+}
+
+[data-theme=dark] {
+  color-scheme: dark;
+  --retro-body-bg: #2b2b2b;
+  --retro-bg: #3a3a3a;
+  --retro-primary: #4a90e2;
+  --retro-primary-rgb: 74, 144, 226;
+  --retro-light: #454545;
+  --retro-white: #3a3a3a;
+  --retro-black: #fff;
+  --retro-white-rgb: 58, 58, 58;
+  --retro-black-rgb: 255, 255, 255;
+  --retro-light-rgb: 69, 69, 69;
+  --retro-border-light: #909090;
+  --retro-border-medium: #262626;
+  --retro-border-dark: #151515;
+  --retro-success: #2ecc71;
+  --retro-success-rgb: 46, 204, 113;
+  --retro-warning: #f39c12;
+  --retro-warning-rgb: 243, 156, 18;
+  --retro-danger: #e74c3c;
+  --retro-danger-rgb: 231, 76, 60;
+  --retro-info: #3498db;
+  --retro-info-rgb: 52, 152, 219;
+  --retro-teal: #1abc9c;
+  --retro-teal-rgb: 26, 188, 156;
+  --retro-tan: #d4b483;
+  --retro-tan-rgb: 212, 180, 131;
+  --retro-pink: #e84393;
+  --retro-pink-rgb: 232, 67, 147;
+  --retro-lime: #00b894;
+  --retro-lime-rgb: 0, 184, 148;
+  --retro-cyan: #00cec9;
+  --retro-cyan-rgb: 0, 206, 201;
+  --retro-orange: #e67e22;
+  --retro-orange-rgb: 230, 126, 34;
+  --retro-brown: #a67c52;
+  --retro-brown-rgb: 166, 124, 82;
+  --retro-violet: #9b59b6;
+  --retro-violet-rgb: 155, 89, 182;
+  --retro-gray: #95a5a6;
+  --retro-gray-rgb: 149, 165, 166;
+  --retro-maroon: #c0392b;
+  --retro-maroon-rgb: 192, 57, 43;
+  --retro-gold: #f1c40f;
+  --retro-gold-rgb: 241, 196, 15;
+  --retro-navy: #2c3e50;
+  --retro-navy-rgb: 44, 62, 80;
+  --retro-olive: #7f8c8d;
+  --retro-olive-rgb: 127, 140, 141;
+  --retro-silver: #bdc3c7;
+  --retro-silver-rgb: 189, 195, 199;
+  --retro-box-shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --retro-box-shadow-medium: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --retro-card-bg: #3a3a3a;
+  --retro-card-header-bg: var(--retro-primary);
+  --retro-card-header-text: var(--retro-primary-fg);
+  --retro-card-content-bg: #333333;
+  --retro-card-content-text: #f2f2f2;
+  --retro-card-footer-bg: #3a3a3a;
+  --retro-card-footer-text: #f2f2f2;
+  --retro-modal-bg: #3a3a3a;
+  --retro-modal-header-bg: var(--retro-primary);
+  --retro-modal-header-text: var(--retro-primary-fg);
+  --retro-table-bg: #333333;
+  --retro-table-header-bg: #3a3a3a;
+  --retro-table-header-text: #f2f2f2;
+  --retro-table-striped-bg: #3f3f3f;
+  --retro-input-bg: #2e2e2e;
+  --retro-input-text: #f2f2f2;
+  --retro-sidebar-bg: #333333;
+  --retro-sidebar-text: #f2f2f2;
+  --retro-dropdown-bg: #3a3a3a;
+  --retro-dropdown-text: #f2f2f2;
+  --retro-list-bg: #333333;
+  --retro-list-text: #f2f2f2;
+  --retro-progress-bg: #2e2e2e;
+  --retro-progress-bar-bg: #4a90e2;
+  --retro-alert-bg: #3a3a3a;
+  --retro-alert-text: #f2f2f2;
+  --retro-badge-bg: #4a4a4a;
+  --retro-badge-text: #fff;
+  --retro-toast-bg: #3a3a3a;
+  --retro-toast-text: #f2f2f2;
+  --retro-primary-text: #8fbaed;
+  --retro-success-text: #31d074;
+  --retro-danger-text: #f3a29a;
+  --retro-warning-text: #f4a72b;
+  --retro-info-text: #7ebee8;
+  --retro-teal-text: #1cceab;
+  --retro-tan-text: #d4b483;
+  --retro-pink-text: #f39dc6;
+  --retro-lime-text: #00cfa6;
+  --retro-cyan-text: #00cec9;
+  --retro-orange-text: #eea869;
+  --retro-brown-text: #ccb399;
+  --retro-violet-text: #ccabda;
+  --retro-gray-text: #adb9ba;
+  --retro-maroon-text: #e9a69f;
+  --retro-gold-text: #f1c40f;
+  --retro-navy-text: #a5b9cd; /* fill is 1.41:1 as text -- worst case in the framework */
+  --retro-olive-text: #b1b9b9;
+  --retro-silver-text: #bdc3c7;
+  --retro-primary-fg: #000000;
+  --retro-success-fg: #000000;
+  --retro-danger-fg: #000000;
+  --retro-warning-fg: #000000;
+  --retro-info-fg: #000000;
+  --retro-teal-fg: #000000;
+  --retro-tan-fg: #000000;
+  --retro-pink-fg: #000000;
+  --retro-lime-fg: #000000;
+  --retro-cyan-fg: #000000;
+  --retro-orange-fg: #000000;
+  --retro-brown-fg: #000000;
+  --retro-violet-fg: #ffffff;
+  --retro-gray-fg: #000000;
+  --retro-maroon-fg: #ffffff;
+  --retro-gold-fg: #000000;
+  --retro-navy-fg: #ffffff;
+  --retro-olive-fg: #000000;
+  --retro-silver-fg: #000000;
+  --retro-text: #f2f2f2;
+  --retro-text-muted: #b8b8b8;
+  --retro-text-inverse: #1a1a1a;
+  --retro-primary-hover: #76abe9;
+  --retro-primary-active: #2378db;
+  --retro-success-hover: #54d98c;
+  --retro-success-active: #25a25a;
+  --retro-danger-hover: #ed7669;
+  --retro-danger-active: #e32f1c;
+  --retro-warning-hover: #f5b043;
+  --retro-warning-active: #c87f0a;
+  --retro-info-hover: #5faee3;
+  --retro-info-active: #217dbb;
+  --retro-teal-hover: #28e1bd;
+  --retro-teal-active: #148f77;
+  --retro-tan-hover: #e1cba9;
+  --retro-tan-active: #c79d5d;
+  --retro-pink-hover: #ee70ad;
+  --retro-pink-active: #e21c7c;
+  --retro-lime-hover: #00ebbd;
+  --retro-lime-active: #008a6f;
+  --retro-cyan-hover: #02fff9;
+  --retro-cyan-active: #009b97;
+  --retro-orange-hover: #eb9950;
+  --retro-orange-active: #bf6516;
+  --retro-brown-hover: #b99672;
+  --retro-brown-active: #956f4a;
+  --retro-violet-hover: #9b59b6;
+  --retro-violet-active: #804399;
+  --retro-gray-hover: #b1bdbd;
+  --retro-gray-active: #798d8f;
+  --retro-maroon-hover: #d14233;
+  --retro-maroon-active: #962d22;
+  --retro-gold-hover: #f4d03f;
+  --retro-gold-active: #c29d0b;
+  --retro-navy-hover: #3e5771;
+  --retro-navy-active: #1a242f;
+  --retro-olive-hover: #9aa4a5;
+  --retro-olive-active: #6d7a7b;
+  --retro-silver-hover: #d9dcde;
+  --retro-silver-active: #a1aab0;
+  --retro-primary-dark: #2378db;
+  --retro-gray-100: #454545;
+  --retro-shadow-light: #909090;
+  --retro-syntax-keyword: #6ba9db;
+  --retro-syntax-string: #d0967e;
+  --retro-syntax-comment: #8cad6f;
+  --retro-syntax-function: #dcdcaa;
+  --retro-syntax-number: #b5cea8;
+  --retro-syntax-operator: #9cdcfe;
+  --retro-syntax-variable: #d4d4d4;
+  --retro-syntax-class: #4ec9b0;
+  --retro-syntax-property: #9cdcfe;
+  --retro-syntax-tag: #6ba9db;
+  --retro-syntax-attribute: #c8a2e0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --retro-body-bg: #2b2b2b;
+    --retro-bg: #3a3a3a;
+    --retro-primary: #4a90e2;
+    --retro-primary-rgb: 74, 144, 226;
+    --retro-light: #454545;
+    --retro-white: #3a3a3a;
+    --retro-black: #fff;
+    --retro-white-rgb: 58, 58, 58;
+    --retro-black-rgb: 255, 255, 255;
+    --retro-light-rgb: 69, 69, 69;
+    --retro-border-light: #909090;
+    --retro-border-medium: #262626;
+    --retro-border-dark: #151515;
+    --retro-success: #2ecc71;
+    --retro-success-rgb: 46, 204, 113;
+    --retro-warning: #f39c12;
+    --retro-warning-rgb: 243, 156, 18;
+    --retro-danger: #e74c3c;
+    --retro-danger-rgb: 231, 76, 60;
+    --retro-info: #3498db;
+    --retro-info-rgb: 52, 152, 219;
+    --retro-teal: #1abc9c;
+    --retro-teal-rgb: 26, 188, 156;
+    --retro-tan: #d4b483;
+    --retro-tan-rgb: 212, 180, 131;
+    --retro-pink: #e84393;
+    --retro-pink-rgb: 232, 67, 147;
+    --retro-lime: #00b894;
+    --retro-lime-rgb: 0, 184, 148;
+    --retro-cyan: #00cec9;
+    --retro-cyan-rgb: 0, 206, 201;
+    --retro-orange: #e67e22;
+    --retro-orange-rgb: 230, 126, 34;
+    --retro-brown: #a67c52;
+    --retro-brown-rgb: 166, 124, 82;
+    --retro-violet: #9b59b6;
+    --retro-violet-rgb: 155, 89, 182;
+    --retro-gray: #95a5a6;
+    --retro-gray-rgb: 149, 165, 166;
+    --retro-maroon: #c0392b;
+    --retro-maroon-rgb: 192, 57, 43;
+    --retro-gold: #f1c40f;
+    --retro-gold-rgb: 241, 196, 15;
+    --retro-navy: #2c3e50;
+    --retro-navy-rgb: 44, 62, 80;
+    --retro-olive: #7f8c8d;
+    --retro-olive-rgb: 127, 140, 141;
+    --retro-silver: #bdc3c7;
+    --retro-silver-rgb: 189, 195, 199;
+    --retro-box-shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --retro-box-shadow-medium: 0 2px 4px rgba(0, 0, 0, 0.4);
+    --retro-card-bg: #3a3a3a;
+    --retro-card-header-bg: var(--retro-primary);
+    --retro-card-header-text: var(--retro-primary-fg);
+    --retro-card-content-bg: #333333;
+    --retro-card-content-text: #f2f2f2;
+    --retro-card-footer-bg: #3a3a3a;
+    --retro-card-footer-text: #f2f2f2;
+    --retro-modal-bg: #3a3a3a;
+    --retro-modal-header-bg: var(--retro-primary);
+    --retro-modal-header-text: var(--retro-primary-fg);
+    --retro-table-bg: #333333;
+    --retro-table-header-bg: #3a3a3a;
+    --retro-table-header-text: #f2f2f2;
+    --retro-table-striped-bg: #3f3f3f;
+    --retro-input-bg: #2e2e2e;
+    --retro-input-text: #f2f2f2;
+    --retro-sidebar-bg: #333333;
+    --retro-sidebar-text: #f2f2f2;
+    --retro-dropdown-bg: #3a3a3a;
+    --retro-dropdown-text: #f2f2f2;
+    --retro-list-bg: #333333;
+    --retro-list-text: #f2f2f2;
+    --retro-progress-bg: #2e2e2e;
+    --retro-progress-bar-bg: #4a90e2;
+    --retro-alert-bg: #3a3a3a;
+    --retro-alert-text: #f2f2f2;
+    --retro-badge-bg: #4a4a4a;
+    --retro-badge-text: #fff;
+    --retro-toast-bg: #3a3a3a;
+    --retro-toast-text: #f2f2f2;
+    --retro-primary-text: #8fbaed;
+    --retro-success-text: #31d074;
+    --retro-danger-text: #f3a29a;
+    --retro-warning-text: #f4a72b;
+    --retro-info-text: #7ebee8;
+    --retro-teal-text: #1cceab;
+    --retro-tan-text: #d4b483;
+    --retro-pink-text: #f39dc6;
+    --retro-lime-text: #00cfa6;
+    --retro-cyan-text: #00cec9;
+    --retro-orange-text: #eea869;
+    --retro-brown-text: #ccb399;
+    --retro-violet-text: #ccabda;
+    --retro-gray-text: #adb9ba;
+    --retro-maroon-text: #e9a69f;
+    --retro-gold-text: #f1c40f;
+    --retro-navy-text: #a5b9cd; /* fill is 1.41:1 as text -- worst case in the framework */
+    --retro-olive-text: #b1b9b9;
+    --retro-silver-text: #bdc3c7;
+    --retro-primary-fg: #000000;
+    --retro-success-fg: #000000;
+    --retro-danger-fg: #000000;
+    --retro-warning-fg: #000000;
+    --retro-info-fg: #000000;
+    --retro-teal-fg: #000000;
+    --retro-tan-fg: #000000;
+    --retro-pink-fg: #000000;
+    --retro-lime-fg: #000000;
+    --retro-cyan-fg: #000000;
+    --retro-orange-fg: #000000;
+    --retro-brown-fg: #000000;
+    --retro-violet-fg: #ffffff;
+    --retro-gray-fg: #000000;
+    --retro-maroon-fg: #ffffff;
+    --retro-gold-fg: #000000;
+    --retro-navy-fg: #ffffff;
+    --retro-olive-fg: #000000;
+    --retro-silver-fg: #000000;
+    --retro-text: #f2f2f2;
+    --retro-text-muted: #b8b8b8;
+    --retro-text-inverse: #1a1a1a;
+    --retro-primary-hover: #76abe9;
+    --retro-primary-active: #2378db;
+    --retro-success-hover: #54d98c;
+    --retro-success-active: #25a25a;
+    --retro-danger-hover: #ed7669;
+    --retro-danger-active: #e32f1c;
+    --retro-warning-hover: #f5b043;
+    --retro-warning-active: #c87f0a;
+    --retro-info-hover: #5faee3;
+    --retro-info-active: #217dbb;
+    --retro-teal-hover: #28e1bd;
+    --retro-teal-active: #148f77;
+    --retro-tan-hover: #e1cba9;
+    --retro-tan-active: #c79d5d;
+    --retro-pink-hover: #ee70ad;
+    --retro-pink-active: #e21c7c;
+    --retro-lime-hover: #00ebbd;
+    --retro-lime-active: #008a6f;
+    --retro-cyan-hover: #02fff9;
+    --retro-cyan-active: #009b97;
+    --retro-orange-hover: #eb9950;
+    --retro-orange-active: #bf6516;
+    --retro-brown-hover: #b99672;
+    --retro-brown-active: #956f4a;
+    --retro-violet-hover: #9b59b6;
+    --retro-violet-active: #804399;
+    --retro-gray-hover: #b1bdbd;
+    --retro-gray-active: #798d8f;
+    --retro-maroon-hover: #d14233;
+    --retro-maroon-active: #962d22;
+    --retro-gold-hover: #f4d03f;
+    --retro-gold-active: #c29d0b;
+    --retro-navy-hover: #3e5771;
+    --retro-navy-active: #1a242f;
+    --retro-olive-hover: #9aa4a5;
+    --retro-olive-active: #6d7a7b;
+    --retro-silver-hover: #d9dcde;
+    --retro-silver-active: #a1aab0;
+    --retro-primary-dark: #2378db;
+    --retro-gray-100: #454545;
+    --retro-shadow-light: #909090;
+    --retro-syntax-keyword: #6ba9db;
+    --retro-syntax-string: #d0967e;
+    --retro-syntax-comment: #8cad6f;
+    --retro-syntax-function: #dcdcaa;
+    --retro-syntax-number: #b5cea8;
+    --retro-syntax-operator: #9cdcfe;
+    --retro-syntax-variable: #d4d4d4;
+    --retro-syntax-class: #4ec9b0;
+    --retro-syntax-property: #9cdcfe;
+    --retro-syntax-tag: #6ba9db;
+    --retro-syntax-attribute: #c8a2e0;
+  }
+}
+/* Layout Specific Variables */
+/* Component Specific Variables */
+/**
+ * @name Retro Button
+ * @group components
+ * @description
+ * Button component with multiple color, size, and effect variants. Use modifier classes for color, size, shape, and effects.
+ * @example scss
+ *   <button class="retro-btn retro-btn-primary retro-btn-lg" role="button">Primary Large</button>
+ */
+/* Retro Button - Win9x Style Only */
+.retro-btn {
+  display: inline-block;
+  font-family: var(--retro-font);
+  font-size: var(--retro-font-size);
+  font-weight: var(--retro-font-weight-normal);
+  line-height: var(--retro-line-height-tight);
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  padding: var(--retro-spacing-xs) var(--retro-spacing-md);
+  border: var(--retro-border-width-thick) solid var(--retro-border-dark);
+  border-radius: var(--retro-border-radius);
+  background: var(--retro-light);
+  color: var(--retro-text);
+  box-shadow: inset 1px 1px 0 var(--retro-border-light), inset -1px -1px 0 var(--retro-border-dark), 1px 1px 0 var(--retro-border-medium);
+  transition: none;
+}
+.retro-btn:hover {
+  background: var(--retro-white);
+  box-shadow: inset -0.5px -0.5px 0 var(--retro-border-light), inset 0.5px 0.5px 0 var(--retro-border-medium);
+}
+.retro-btn:active {
+  background: var(--retro-border-medium);
+  color: var(--retro-text-inverse);
+  box-shadow: inset -1px -1px 0 var(--retro-border-light), inset 1px 1px 0 var(--retro-border-dark), 0.5px 0.5px 0 var(--retro-border-medium);
+}
+.retro-btn:focus {
+  outline: 1px dotted var(--retro-text);
+  outline-offset: -4px;
+}
+.retro-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+.retro-btn:focus-visible {
+  outline: 1px dotted var(--retro-text);
+  outline-offset: -4px;
+}
+
+.retro-btn-primary {
+  background: var(--retro-primary);
+  color: var(--retro-primary-fg);
+}
+.retro-btn-primary:hover {
+  background: var(--retro-primary-hover);
+}
+.retro-btn-primary:active {
+  background: var(--retro-primary-active);
+}
+
+.retro-btn-success {
+  background: var(--retro-success);
+  color: var(--retro-success-fg);
+}
+.retro-btn-success:hover {
+  background: var(--retro-success-hover);
+}
+.retro-btn-success:active {
+  background: var(--retro-success-active);
+}
+
+.retro-btn-danger {
+  background: var(--retro-danger);
+  color: var(--retro-danger-fg);
+}
+.retro-btn-danger:hover {
+  background: var(--retro-danger-hover);
+}
+.retro-btn-danger:active {
+  background: var(--retro-danger-active);
+}
+
+.retro-btn-warning {
+  background: var(--retro-warning);
+  color: var(--retro-warning-fg);
+}
+.retro-btn-warning:hover {
+  background: var(--retro-warning-hover);
+}
+.retro-btn-warning:active {
+  background: var(--retro-warning-active);
+}
+
+.retro-btn-info {
+  background: var(--retro-info);
+  color: var(--retro-info-fg);
+}
+.retro-btn-info:hover {
+  background: var(--retro-info-hover);
+}
+.retro-btn-info:active {
+  background: var(--retro-info-active);
+}
+
+.retro-btn-teal {
+  background: var(--retro-teal);
+  color: var(--retro-teal-fg);
+}
+.retro-btn-teal:hover {
+  background: var(--retro-teal-hover);
+}
+.retro-btn-teal:active {
+  background: var(--retro-teal-active);
+}
+
+.retro-btn-xs {
+  font-size: var(--retro-font-size-xs);
+  padding: 2px 8px;
+}
+
+.retro-btn-sm {
+  font-size: var(--retro-font-size-sm);
+  padding: 3px 10px;
+}
+
+.retro-btn-md {
+  font-size: var(--retro-font-size);
+  padding: 4px 12px;
+}
+
+.retro-btn-lg {
+  font-size: var(--retro-font-size-lg);
+  padding: 6px 16px;
+}
+
+.retro-btn-xl {
+  font-size: var(--retro-font-size-xl);
+  padding: 8px 20px;
+}
+
+.retro-btn-xxl {
+  font-size: var(--retro-font-size-2xl);
+  padding: 10px 24px;
+}
+
+.retro-btn-secondary {
+  background: var(--retro-gray);
+  color: var(--retro-gray-fg);
+}
+.retro-btn-secondary:hover {
+  background: var(--retro-gray-hover);
+}
+.retro-btn-secondary:active {
+  background: var(--retro-gray-active);
+}
+
+.retro-btn-block {
+  display: block;
+  width: 100%;
+}
+</style><body><main><button class="retro-btn">Default</button><button class="retro-btn retro-btn-primary">Primary</button><button class="retro-btn retro-btn-success">Success</button></main><template id="third-party-licenses">https://github.com/PhantomPixelDev/RetroCSS/tree/7ec949db2d7698a35cc871c4d20e6fdfef7bbf69
+MIT License
+
+Copyright (c) 2024 PhantomPixelDev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</template></body></html>

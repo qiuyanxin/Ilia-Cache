@@ -1,0 +1,17 @@
+{
+  "id": "interaction-tall-mayfly-66",
+  "files": [
+    {
+      "name": "abuayaan01_tall-mayfly-66.html",
+      "content": "<button class=\"button\">\n  <span class=\"liquid\"></span>  \n  <span class=\"btn-txt\">Click Me</span>\n</button>\n<style>\n/* From Uiverse.io by abuayaan01 - Tags: button, water, btn, waves, 3d button, Button design */\n.button {\n  background-color: #000;\n  border: 0px;\n  outline: 0px;\n  color: #fff;\n  width: 200px;\n  padding: 20px;\n  border-radius: 50px;\n  position: relative;\n  overflow: hidden;\n  cursor: pointer;\n}\n\n.liquid {\n  background-color: #2893eb;\n  width: 200px;\n  height: 70px;\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  box-shadow: inset 5px -5px 25px #104e81,\n  inset -5px 0px 25px #104e81;\n}\n\n.liquid::after {\n  content: '';\n  width: 450px;\n  height: 400px;\n  background: #000;\n  z-index: 1;\n  position: absolute;\n  left: -110px;\n  top: -380px;\n  border-radius: 45%;\n  animation: animate 5s linear 2s infinite;\n}\n\n.liquid::before {\n  content: '';\n  width: 450px;\n  height: 400px;\n  background-color: rgb(68, 160, 235);\n  z-index: 1;\n  position: absolute;\n  left: -110px;\n  top: -380px;\n  border-radius: 40%;\n  animation: animate 5s linear 1.8s infinite;\n}\n\n.btn-txt {\n  position: relative;\n  z-index: 1;\n  font-size: 22px;\n  font-family: sans-serif;\n  letter-spacing: 2px;\n}\n\n@keyframes animate {\n  from {\n    transform: rotate(0deg);\n  }\n\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n\n</style>\n"
+    },
+    {
+      "name": "LICENSE",
+      "content": "MIT License\n\nCopyright (c) 2023 Uiverse.io\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    {
+      "name": "ORIGIN.json",
+      "content": "{\n  \"author\": \"abuayaan01\",\n  \"sourcePageUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/abuayaan01_tall-mayfly-66.html\",\n  \"commit\": \"adbd2adde0a299a3956ea288fb444ec01891ca41\",\n  \"path\": \"Buttons/abuayaan01_tall-mayfly-66.html\",\n  \"license\": \"MIT\",\n  \"licenseUrl\": \"https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/LICENSE\"\n}\n"
+    }
+  ]
+}

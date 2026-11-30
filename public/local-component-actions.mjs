@@ -2,10 +2,9 @@ import { t } from './i18n.mjs';
 import {
   bindComponentCategoryField, componentRequest, generatedPreview, openComponentForm, renderComponentCategoryField, renderLocalPreviewCandidates,
 } from './local-component-editor.mjs';
-import { componentWebUrl } from './component-workspace.mjs';
+import { componentWebUrl, renderPreviewReferences } from './component-workspace.mjs';
 import { collectionMediaEntries } from './catalog.mjs';
-import { componentCategory } from './component-taxonomy.mjs';
-import { icon } from './icons.mjs';
+import { componentCategory, sourcePage } from './component-taxonomy.mjs';
 import { savedCasePreviewUrl } from './reference-media-model.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
@@ -78,6 +77,21 @@ export function createLocalComponentActions(host, acknowledgeResource) {
     const action = candidateId ? 'selectCandidate' : 'get';
     const { record } = await componentRequest(action, { id, candidateId });
     return record;
+  }
+
+  const publishedMaterials = new Map();
+  async function publishedMaterial(record) {
+    const source=sourcePage(record);
+    if (!source || record.componentRevision || record.customFiles || record.files?.length) return;
+    const query=new URLSearchParams({id:record.id,source}).toString();
+    if (publishedMaterials.has(query)) return publishedMaterials.get(query);
+    try {
+      const response=await fetch('/api/published-component-material?'+query);
+      if (!response.ok) return;
+      const result=await response.json();
+      publishedMaterials.set(query,result);
+      return result;
+    } catch { return undefined; }
   }
 
   async function loadComponentPackage(id) {
@@ -153,13 +167,13 @@ export function createLocalComponentActions(host, acknowledgeResource) {
 
   function openLegacyEditor(dialog, record, onUpdated) {
     dialog.innerHTML = `<form>
-      <div class="dialog-heading"><h2 id="component-dialog-title">${t('编辑组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">×</button></div>
+      <div class="dialog-heading"><h2 id="component-dialog-title">${t('编辑组件')}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>
       <label>${t('名称')}<input name="name" value="${escape(record.name)}" required></label>
       ${renderComponentCategoryField(record)}
       <label>${t('用途与备注')}<textarea name="note">${escape(record.note || record.description)}</textarea></label>
       <label>${t('源码链接')}<input type="url" name="sourceUrl" value="${escape(record.sourceUrl || '')}"></label>
-      <div class="dialog-actions"><label class="compact-file-control">${icon('upload')}<span>${t('追加源码文件')}</span><input name="files" type="file" multiple hidden accept=".html,.css,.js,.mjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
-      <button type="button" id="archive-component">${icon('trash')}${t('移除组件')}</button><button type="submit" class="primary">${t('保存修改')}</button></div>
+      <div class="dialog-actions"><label class="compact-file-control"><span>${t('追加源码文件')}</span><input name="files" type="file" multiple hidden accept=".html,.css,.js,.mjs,.tsx,.jsx,.ts,.vue,.svelte,.json,.md,.txt"></label>
+      <button type="button" id="archive-component">${t('移除组件')}</button><button type="submit" class="primary">${t('保存修改')}</button></div>
     </form>`;
     bindComponentCategoryField(dialog.querySelector('form'));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
@@ -192,13 +206,45 @@ export function createLocalComponentActions(host, acknowledgeResource) {
     };
   }
 
+  function mountEditorReferences(dialog, record, { expanded = false } = {}) {
+    const section = document.createElement('details');
+    section.className = 'component-input-extra';
+    section.dataset.editorReferences = '';
+    section.innerHTML = `<summary>${t('component.reference_media')}</summary><div data-reference-content></div>`;
+    dialog.append(section);
+    const body = section.querySelector('[data-reference-content]');
+    const render = () => {
+      const source = sourcePage(record);
+      const selected = record.referencePreview;
+      const listed = record.previewCandidates?.some(candidate => candidate.id === selected?.id);
+      renderPreviewReferences(body, record, source, listed ? null : selected);
+      renderLocalPreviewCandidates(body, record, source, { refresh: () => refresh(), select: refresh, copy });
+    };
+    async function refresh(candidateId) {
+      const updated = await readReferences(record.id, candidateId);
+      Object.assign(record, updated);
+      adopt(record);
+      if (!dialog.open || !section.isConnected) return;
+      const restoreFocus = section.contains(document.activeElement) || document.activeElement === document.body;
+      render();
+      if (restoreFocus) body.querySelector(candidateId ? '[data-current-reference]' : '[data-refresh-references]')?.focus({ preventScroll: true });
+    }
+    section.addEventListener('toggle', () => {
+      if (section.open && !body.childElementCount) render();
+    });
+    if (expanded) {
+      section.open = true;
+      section.querySelector('summary').focus();
+    }
+  }
+
   function mountManage(root, record, { read, edit, getFiles, canDownload }) {
     const canRead = !record.sourcePolicy && !record.componentRevision && sourceUrl(record);
     const actions = root.querySelector('.component-shared-actions');
     actions.insertAdjacentHTML('beforeend', `
         <button id="fetch-source" ${canRead ? '' : 'hidden'}>${t('读取原站源码与提示词')}</button>
         <button id="component-edit">${t('编辑信息')}</button>
-        <button id="mark-component-use">${t('使用 {count} 次', {count:record.usage?.length || 0})} ＋</button>
+        <button id="mark-component-use">${t('使用 {count} 次', {count:record.usage?.length || 0})}</button>
         <button id="download-component">${t('下载 ZIP')}</button>
         `);
     const editButton = root.querySelector('#component-edit');
@@ -212,7 +258,7 @@ export function createLocalComponentActions(host, acknowledgeResource) {
       record.usage.push({ id: crypto.randomUUID(), project: '手动记录', created: new Date().toISOString() });
       save();
       host.refreshComponents();
-      useButton.textContent = `使用 ${record.usage.length} 次 ＋`;
+      useButton.textContent = t('使用 {count} 次', { count: record.usage.length });
     };
     download.onclick = () => downloadZip(record, getFiles());
     updateDownload();
@@ -237,8 +283,8 @@ export function createLocalComponentActions(host, acknowledgeResource) {
 
   return {
     legacyPreviews,
-    adopt, saveRecord, readReferences, loadComponentPackage, shouldReadSource, readSource,
+    adopt, saveRecord, publishedMaterial, loadComponentPackage, shouldReadSource, readSource,
     openComponentForm, openLegacyEditor, mountManage, mountPromptActions, generatedPreview,
-    mountReferenceCandidates: (root, record, source, actions) => renderLocalPreviewCandidates(root, record, source, { ...actions, copy }),
+    mountEditorReferences,
   };
 }

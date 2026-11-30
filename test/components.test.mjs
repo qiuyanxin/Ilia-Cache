@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
+import {buildPublicCatalog} from '../lib/public-catalog.mjs';
 import {parseMedia} from '../media.mjs';
 import {zipFiles} from '../library-store.mjs';
 import {canDistributeSource,componentCategory,isComponent,sourcePage} from '../public/extensions.js';
@@ -11,7 +12,37 @@ test('已有组件按作用分类，已移除组件不进入索引',()=>{assert.
 test('适配的卡组保留原弹簧和拖动阈值，拉绳取消自动换肤',async()=>{const deck=await readFile(new URL('../public/motion/swipe-deck.html',import.meta.url),'utf8'),cord=await readFile(new URL('../public/motion/pull-cord.html',import.meta.url),'utf8');assert.match(deck,/--deck-drag:900 50/);assert.match(deck,/--deck-return:280 16/);assert.match(deck,/--deck-threshold:110/);assert.match(cord,/S\(0, 46, 3\)/);assert.match(cord,/S\(1, 300, 17\)/);assert.doesNotMatch(cord,/function auto\(/);});
 test('ZIP包含UTF-8文件名和完整源码字节',()=>{const zip=zipFiles([{name:'组件.html',content:'<h1>你好</h1>'},{name:'PROMPT.md',content:'原文'}]);assert.equal(zip.readUInt32LE(0),0x04034b50);assert.ok(zip.includes(Buffer.from('组件.html')));assert.ok(zip.includes(Buffer.from('<h1>你好</h1>')));assert.equal(zip.readUInt16LE(zip.length-12),2);});
 test('Motion Prompt 240条都保留中文名、预览、提示词和源码包',async()=>{const rows=JSON.parse(await readFile(new URL('../public/seed.json',import.meta.url))).filter(item=>item.id?.startsWith('motion-prompt-'));assert.equal(rows.length,240);assert.ok(rows.every(item=>item.name&&item.originalName&&item.externalPreview&&item.prompt&&item.filePackage&&item.license==='MIT'));await Promise.all(rows.map(item=>readFile(new URL(`../public/component-packages/${item.filePackage}.json`,import.meta.url))));});
-test('公开仓库973个组件都有作者、来源和直达组件页',async()=>{const all=JSON.parse(await readFile(new URL('../public/seed.json',import.meta.url))),rows=all.filter(item=>item.caseType==='组件'||item.componentCategory||item.builtin);assert.equal(rows.length,973);assert.ok(rows.every(item=>item.primarySourceAuthor&&item.sourceShort&&item.sourcePolicy&&item.sourcePageUrl));for(const item of rows){const url=new URL(item.sourcePageUrl);assert.ok(['http:','https:'].includes(url.protocol));assert.ok(url.pathname!=='/'||url.search||url.hash||(item.id==='ilia-holo-pack'&&url.href==='https://holo.yashb.xyz/')||(item.id==='interaction-research-temani-loaders'&&url.href==='https://css-loaders.com/'),`${item.id} 只指向了来源首页`);}assert.equal(rows.filter(item=>item.sourcePolicy==='bundled-source').length,260);assert.ok(rows.filter(item=>item.sourcePolicy!=='bundled-source').every(item=>!item.filePackage));});
+test('公开记录的作者、来源、许可与实际源码包相符', async () => {
+  const all = JSON.parse(await readFile(new URL('../public/seed.json', import.meta.url)));
+  const rows = all.filter(item => item.caseType === '组件' || item.componentCategory || item.builtin);
+  assert.equal(rows.length, 973);
+  const bundles = new Map();
+  for (const item of rows) {
+    assert.ok(item.primarySourceAuthor && item.sourceShort && item.sourcePolicy && item.sourcePageUrl, item.id);
+    const url = new URL(item.sourcePageUrl);
+    assert.ok(['http:', 'https:'].includes(url.protocol));
+    assert.ok(url.pathname !== '/' || url.search || url.hash ||
+      (item.id === 'ilia-holo-pack' && url.href === 'https://holo.yashb.xyz/') ||
+      (item.id === 'interaction-research-temani-loaders' && url.href === 'https://css-loaders.com/'), item.id);
+    if (item.sourcePolicy === 'bundled-source') {
+      assert.equal(item.filePackage, item.id);
+      bundles.set(item.id, item);
+    } else assert.ok(!item.filePackage, item.id);
+  }
+  const published = buildPublicCatalog(all).components.filter(item => item.sourcePolicy === 'bundled-source');
+  const directory = new URL('../public/component-packages/', import.meta.url);
+  const filesOnDisk = (await readdir(directory)).filter(name => name.endsWith('.json'));
+  assert.deepEqual(new Set(filesOnDisk), new Set([...bundles.keys()].map(id => id + '.json')));
+  assert.deepEqual(new Set(published.map(record => record.id)), new Set(bundles.keys()));
+  for (const record of published) {
+    const archive = JSON.parse(await readFile(new URL(record.id + '.json', directory)));
+    assert.equal(archive.id, record.id);
+    assert.ok(archive.files.length && archive.files.every(file => file.content?.trim()), record.id);
+    assert.deepEqual(new Set(archive.files.map(file => file.name)), new Set(record.files), record.id);
+  }
+  assert.ok(bundles.has('motion-prompt-001') && bundles.has('interaction-research-george-wobbly'));
+  assert.ok(!bundles.has('interaction-research-geffrey-soft-controls'));
+});
 test('React Bits 只从官方页获取源码，MCP 不转发完整文件',()=>{const item={url:'https://reactbits.dev/animations/click-spark',sourcePageUrl:'https://reactbits.dev/animations/click-spark',sourcePolicy:'official-source-only'};assert.equal(sourcePage(item),item.sourcePageUrl);assert.equal(canDistributeSource(item),false);assert.equal(canDistributeSource({sourcePolicy:'bundled-source'}),true);});
 
 test('组件分类优先识别轮播用途，并尊重已重新选择的分类',()=>{

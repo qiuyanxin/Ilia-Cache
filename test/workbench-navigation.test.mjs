@@ -7,7 +7,7 @@ test('项目、采集和收藏共用一个工作台导航入口', async () => {
   const collections = await readFile(new URL('../public/collection-pages.mjs', import.meta.url), 'utf8');
   const favorites = await readFile(new URL('../public/favorites.mjs', import.meta.url), 'utf8');
   const interfaceSource = await readFile(new URL('../public/interface.mjs', import.meta.url), 'utf8');
-  const interfaceStyles = await readFile(new URL('../public/interface.css', import.meta.url), 'utf8');
+  const interfaceStyles = await readFile(new URL('../public/global.css', import.meta.url), 'utf8');
   const nav = app.match(/const NAV=\[(.*?)\];/s)?.[1] || '';
   assert.equal((nav.match(/'工作台'/g) || []).length, 1);
   assert.equal(nav.includes("'审美积累'"), false);
@@ -20,7 +20,7 @@ test('项目、采集和收藏共用一个工作台导航入口', async () => {
   assert.match(favorites, /<h1>\$\{t\('工作台'\)\}<\/h1>/);
   assert.match(favorites, /data-favorite-project/);
   assert.match(interfaceSource, /label: t\('收藏'\)/);
-  assert.match(interfaceSource, /label: t\('工作台'\)/);
+  assert.doesNotMatch(interfaceSource, /id: "projects",\s*icon:/);
   assert.doesNotMatch(interfaceSource, /label: "学习"|label: "组件库"/);
   for (const source of [collections, favorites]) {
     assert.doesNotMatch(source, />收件箱<|>审美采集<|>灵感库</);

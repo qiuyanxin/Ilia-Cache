@@ -254,7 +254,7 @@ MotionPrompt.pack('camera2', function () {
       const p = t / (CYC - RESET);
       const x = lerp(-3.4, 2.8, p), z = lerp(5.2, 9.6, p), cx = lerp(0, 1.4, p);
       world(kk, w, h, cam({ x: cx, y: 1.4, yaw: Math.atan2(x - cx, z) * 0.8 }), { person: { x, z, walk: t * 7 }, fg: [[-2.6, 3.4], [3.6, 4.6, 'rock']] });
-      strip(kk, w, h, [[0, CYC, '1ショット・カットなし', C.blue]], t);
+      strip(kk, w, h, [[0, CYC, 'One shot, no cuts', C.blue]], t);
     };
     const r = P(u, CYC - RESET, CYC);
     blend(k, kk => draw(kk, uu), kk => draw(kk, 0), eIOs(r));
@@ -308,7 +308,7 @@ MotionPrompt.pack('camera2', function () {
         kk.strokeStyle = C.g2; kk.lineWidth = 1.2 / s; kk.beginPath(); kk.moveTo(-40, 14); kk.lineTo(40, 14); kk.stroke();
       }]]
     });
-  }, p => { const d = 8 - lerp(0, 12.5, p); return d > 0 ? `窓まで ${d.toFixed(1)}m` : '通過'; }, 0.5, 3.6));
+  }, p => { const d = 8 - lerp(0, 12.5, p); return d > 0 ? `Window: ${d.toFixed(1)}m` : 'Pass'; }, 0.5, 3.6));
 
   // @element 09
   // 09 ローアングル: カメラを地面近くに下げ、見上げる。人物が大きく、建物が高く見える
@@ -413,7 +413,7 @@ MotionPrompt.pack('camera2', function () {
       k.strokeStyle = C.blue; k.lineWidth = 2; k.beginPath(); k.moveTo(0, 0); k.lineTo(Math.cos(a) * 44, Math.sin(a) * 44); k.stroke();
       k.restore();
     }
-    strip(k, w, h, [[0, INS[0], 'A', C.g2], [INS[0], INS[1], '細部', C.blue], [INS[1], CYC, 'A', C.g2]], u);
+    strip(k, w, h, [[0, INS[0], 'A', C.g2], [INS[0], INS[1], 'Detail', C.blue], [INS[1], CYC, 'A', C.g2]], u);
     return ins ? 'INSERT' : 'SHOT A';
   });
 
@@ -429,7 +429,7 @@ MotionPrompt.pack('camera2', function () {
       kk.save(); kk.filter = bl > 0.05 ? `blur(${bl.toFixed(2)}px)` : 'none';
       blend(kk, k2 => pose(k2, false), k2 => pose(k2, true), q);
       kk.restore();
-      strip(kk, w, h, [[0, T0, 'テイク1', C.g2], [T0, T1, '', C.blue], [T1, CYC, 'テイク2', C.g2]], t);
+      strip(kk, w, h, [[0, T0, 'Take 1', C.g2], [T0, T1, '', C.blue], [T1, CYC, 'Take 2', C.g2]], t);
     };
     blend(k, kk => draw(kk, u), kk => draw(kk, 0), eIOs(r));
     return r > .5 || u < T0 ? 'TAKE 1' : u < T1 ? 'MORPH' : 'TAKE 2';
@@ -485,7 +485,7 @@ MotionPrompt.pack('camera2', function () {
       [[-1.6, 3.2], [-0.2, 3.6], [1.3, 3.1], [0.6, 4.4], [-1.1, 4.6]].forEach(([x, z], i) => ex.push([x, 0, z, (kk) => { kk.save(); kk.translate(0, Math.abs(Math.sin(t * 9 + i)) * 0.05); person(kk, 1, { armUp: true, col: i % 2 ? C.blue : C.blueM }); kk.restore(); }]));
       world(k, w, h, cam({ y: 1.6, pitch: -0.08 }), { buildings: false, trees: false, mountains: false, sun: null, extra: ex });
     }
-    strip(k, w, h, [[0, CUT[0], 'A', C.g2], [CUT[0], CUT[1], '別の対象', C.blue], [CUT[1], CYC, 'A', C.g2]], u);
+    strip(k, w, h, [[0, CUT[0], 'A', C.g2], [CUT[0], CUT[1], 'New subject', C.blue], [CUT[1], CYC, 'A', C.g2]], u);
     return away ? 'CUTAWAY' : 'SHOT A';
   });
 

@@ -1,3 +1,5 @@
+import { translator } from './i18n.mjs';
+
 const themeKey = 'ilia-design-theme';
 const isTheme = value => value === 'light' || value === 'dark';
 const previewFrames = '#theme-controls iframe, #component-dialog iframe, .component-thumb iframe';
@@ -9,16 +11,17 @@ export function setWorkspaceTheme(theme) {
 }
 
 /** Mount the pull cord and synchronize embedded previews when they load or the theme changes. */
-export function installWorkspaceTheme(pullCordUrl) {
+export function installWorkspaceTheme(pullCordUrl, locale) {
+  const t = translator(locale);
   const root = document.documentElement;
   const controls = document.getElementById('theme-controls');
   const windowElement = document.createElement('div');
   windowElement.className = 'cord-window';
   const cord = document.createElement('iframe');
-  cord.title = '拉动灯绳切换黑白界面';
+  cord.title = t('theme.pull_cord_title');
   cord.setAttribute('sandbox', 'allow-scripts');
   const label = document.createElement('span');
-  label.textContent = '拉绳换肤';
+  label.textContent = t('theme.pull_cord_label');
   windowElement.append(cord);
   controls.className = 'pull-cord-control';
   controls.replaceChildren(windowElement, label);
