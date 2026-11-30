@@ -1755,6 +1755,11 @@ dialog .dialog-heading{margin-bottom:20px}.dialog-heading h2{font-size:var(--fon
 .component-detail-replay { flex: none; margin-inline-start: auto; white-space: nowrap; }
 
 /* Keep metadata together and give each card its own surface. */
+.component-grid:not([hidden]):is(.workspace-fallback-cards, :has(> .component-lane)) {
+  display: grid !important;
+  grid-template-columns: repeat(var(--component-lanes), minmax(0, 1fr)) !important;
+  columns: auto;
+}
 .component-grid > .component-lane {
   display: flex;
   flex-direction: column;
