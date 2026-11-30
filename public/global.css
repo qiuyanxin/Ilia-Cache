@@ -1807,6 +1807,15 @@ dialog .dialog-heading{margin-bottom:20px}.dialog-heading h2{font-size:var(--fon
 .action-dock [data-dock] > span { width: auto; opacity: 1; padding: 0; }
 #sidebar-collapse { inline-size: auto; min-inline-size: 42px; font-size: 12px; }
 .sidebar.is-compact #navigation, .sidebar.is-compact .sidebar-bottom { display: none; }
+.sidebar:not(.is-compact) #navigation [data-view] small:not(:empty) {
+  display: inline;
+  position: static;
+  width: auto !important;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  margin-inline-start: auto;
+}
 .dialog-heading > button, button.card-action, .command-close { width: auto; min-width: 40px; padding-inline: 8px; }
 .favorite-surface > .card-action { position: static; margin: 4px 2px; transform: none; opacity: 1; pointer-events: auto; }
 /* A single focusable title opens each item. The same hit area covers its preview. */

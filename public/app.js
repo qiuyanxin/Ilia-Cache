@@ -1,3 +1,5 @@
+import { materialNavigation } from './material-navigation.mjs';
+import { icon as renderIcon } from './icons.mjs';
 import { currentLocale, initializeWorkspaceLocale, t } from './i18n.mjs';
 import { installTransitionStageLinks } from './component-iframe-verified.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
@@ -24,7 +26,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const safeUrl=(value,obsidian=false)=>{try{const u=new URL(value);return (['http:','https:'].includes(u.protocol)||(obsidian&&u.protocol==='obsidian:'))?u.href:'';}catch{return '';}};
 initializeWorkspaceLocale();
 
-const NAV=[['home','⌂','首页'],['all','▦','网站'],['components','◫','组件库'],['motions','','动效'],['sounds','','音频'],['pages','▤','页面库'],['fonts','T','字体库'],['styles','◉','视觉参考'],['projects','◩','工作台'],['sources','↗','来源说明']];
+const NAV=[['home','⌂','首页'],...materialNavigation.map(({view,icon,zh})=>[view,renderIcon(icon),zh]),['projects','◩','工作台'],['sources','↗','来源说明']];
 const WORKBENCH_VIEWS=new Set(['projects','capture','favorites','learn']);
 const STORAGE='ilia-design-library-sqlite-v1';
 const LEGACY_STORAGE='ilia-design-library-v1';
@@ -45,7 +47,7 @@ function nav(){
   motions:state.resources.filter(isLibraryMotion).length,
   sounds:state.resources.filter(isSoundEffect).length,
   pages:extensions?.pageLibrary?.count?.()||state.resources.filter(r=>r.caseType==='网页参考'&&!r.archived).length,
-  fonts:extensions?.fontLibrary?.count?.()||204,styles:extensions?.collections?.styleCount()??50,
+  fonts:extensions?.fontLibrary?.count?.()??'',styles:extensions?.collections?.styleCount()??'',
   projects:(state.projects||[]).filter(project=>!project.archived).length,sources:'',
  };
  const navigation=$('navigation');
@@ -64,7 +66,7 @@ function nav(){
   if(count.textContent!==label)count.textContent=label;
  }
  const cats=websiteCategories(groups);$('categories').innerHTML=`<button data-category="">${t('全部用途')}</button>`+cats.map((cat,i)=>`<button data-category="${escape(cat)}" class="${category===cat?'active':''}"><span>${['◫','↗','◩','◉','⌘'][i%5]}</span><span>${escape(catalogLabel(cat,currentLocale()))}</span><small>${groups.filter(r=>r.category===cat).length}</small></button>`).join('');const field=$('resource-category');let list=$('resource-category-list');if(field.tagName==='SELECT'){const input=document.createElement('input');input.id='resource-category';input.name='category';input.setAttribute('list','resource-category-list');field.replaceWith(input);list=document.createElement('datalist');list.id='resource-category-list';input.after(list);}list.innerHTML=cats.map(cat=>`<option value="${escape(cat)}"></option>`).join('');}
-const ROUTES={home:'home',websites:'all',components:'components',motions:'motions',audio:'sounds',sounds:'sounds',pages:'pages',fonts:'fonts',styles:'styles',projects:'projects',capture:'capture',favorites:'favorites','prompt-learning':'learn',inbox:'capture',aesthetic:'capture',learning:'capture','prompt-study':'learn',sources:'sources'};const pathFor=v=>Object.entries(ROUTES).find(([,value])=>value===v)?.[0]||'websites';
+const ROUTES={home:'home',...Object.fromEntries(materialNavigation.map(({id,view})=>[id,view])),sounds:'sounds',projects:'projects',capture:'capture',favorites:'favorites','prompt-learning':'learn',inbox:'capture',aesthetic:'capture',learning:'capture','prompt-study':'learn',sources:'sources'};const pathFor=v=>Object.entries(ROUTES).find(([,value])=>value===v)?.[0]||'websites';
 const detailHash=/^#\/(components|sounds|audio|motions|styles|pages)\/(.*)$/;
 const componentHash=()=>location.hash.split('?',2);
 let componentNavigation, linkedPageHash;
@@ -232,7 +234,8 @@ async function init(){try{
     state=cached;
     needsSync=true;
     const diskResources=new Map(disk.resources.map(r=>[r.id,r]));
-    state.resources=state.resources.map(r=>{
+    const removedIds=new Set(disk.removedResourceIds||[]);
+    state.resources=state.resources.filter(r=>!removedIds.has(r.id)).map(r=>{
      const latest=diskResources.get(r.id);
      diskResources.delete(r.id);
      return latest?.componentRevision&&latest.componentRevision!==r.componentRevision?latest:r;

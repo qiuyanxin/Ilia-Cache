@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { backupLibrary, restoreLibraryBackup, verifyLibraryBackup } from '../lib/library-backup.mjs';
-import { importBrowserLibrary, migrateLibrary } from '../lib/library-migration.mjs';
-import { findStoredLibraryCandidates, libraryDatabasePath, readStoredLibrary, withLibraryWrite } from '../lib/library-sqlite.mjs';
+import { importBrowserLibrary, importMissingSeedRecords, migrateLibrary, reconcilePublicSeed } from '../lib/library-migration.mjs';
+import { findStoredLibraryCandidates, libraryDatabasePath, readStoredLibrary, readStoredSeedCatalog, withLibraryWrite } from '../lib/library-sqlite.mjs';
+import historicalSeed from '../lib/legacy-seed-history.json' with { type: 'json' };
 import { searchTerms } from '../lib/catalog-search.mjs';
 
 async function fixture(t) {
@@ -97,6 +98,74 @@ test('旧 SQLite 收藏可直接跨语言检索，下次正常写入安全升级
   await withLibraryWrite(data, current => assert.deepEqual(current, state));
   assert.deepEqual(search(), [record.id]);
   assert.deepEqual(readStoredLibrary(data), state);
+});
+
+test('历史 SQLite 自动补入新版公开条目，保留用户改写、归档、删除与项目，重复启动幂等', async t => {
+  const { root, data } = await fixture(t);
+  const rows = JSON.parse(await readFile(new URL('../public/seed.json', import.meta.url), 'utf8'));
+  const oldIds = new Set(Object.values(historicalSeed.batches).slice(0, 3).flat());
+  const oldRows = rows.filter(row => oldIds.has(row.id));
+  const example = oldRows.find(row => row.sourceShort === 'Bencho' && row.filePackage);
+  assert.ok(example);
+  const [deleted, archived] = oldRows.filter(row => row !== example);
+  const oldExample = { ...example, prompt: '用户自己的提示词', favorite: true };
+  delete oldExample.filePackage;
+  const existing = oldRows.filter(row => row !== deleted).map(row =>
+    row === example ? oldExample : row === archived ? { ...row, archived: true } : row);
+  await withLibraryWrite(data, (_, save) => save({ ...legacy, resources: [...existing, component] }));
+  const dry = await importMissingSeedRecords(data, { dryRun: true });
+  assert.equal(readStoredSeedCatalog(data), null);
+  const first = await importMissingSeedRecords(data);
+  assert.equal(first.added, rows.filter(row => !oldIds.has(row.id)).length);
+  assert.deepEqual(dry.state, first.state);
+  assert.deepEqual(first.state.removedResourceIds, [deleted.id]);
+  assert.deepEqual(first.state.resources.find(row => row.id === archived.id), { ...archived, archived: true });
+  assert.deepEqual(first.state.resources.find(row => row.id === example.id), { ...example, prompt: oldExample.prompt, favorite: true });
+  assert.deepEqual(first.state.resources.find(row => row.id === component.id), component);
+  assert.deepEqual(first.state.projects, legacy.projects);
+  assert.equal((await importMissingSeedRecords(data)).changed, false);
+  const removedAfterUpgrade = rows.find(row => !oldIds.has(row.id));
+  await withLibraryWrite(data, (current, save) => save({
+    ...current, resources: current.resources.filter(row => row.id !== removedAfterUpgrade.id),
+  }));
+  const backup = join(root, 'backup');
+  await backupLibrary(data, backup);
+  const restored = join(root, 'restored');
+  await restoreLibraryBackup(backup, restored);
+  assert.deepEqual(readStoredSeedCatalog(restored), readStoredSeedCatalog(data));
+  const restarted = await importMissingSeedRecords(restored);
+  assert.equal(restarted.added, 0);
+  assert.ok(restarted.state.removedResourceIds.includes(removedAfterUpgrade.id));
+  assert.ok(!restarted.state.resources.some(row => row.id === removedAfterUpgrade.id));
+});
+
+test('后续版本逐字段合并并保护同 ID 私人条目与暂时从公开目录撤下的资源', () => {
+  const before = { id: 'public', prompt: 'old', name: 'old', note: '公开注记' };
+  const removed = { id: 'gone', name: 'deleted' };
+  const privateRow = { id: 'private', name: 'local' };
+  const state = { resources: [{ ...before, note: '我的注记' }, privateRow], lessons: [] };
+  const incoming = [{ id: 'public', name: '新版', note: '新版注记' }, { id: 'new' }, { id: 'private', name: 'from upstream' }];
+  const updated = reconcilePublicSeed(state, incoming, [before, removed]);
+  assert.deepEqual(updated.state.resources, [{ id: 'public', name: '新版', note: '我的注记' }, privateRow, { id: 'new' }]);
+  assert.deepEqual(updated.state.removedResourceIds, [removed.id]);
+  assert.deepEqual(updated.catalog, [incoming[0], incoming[1], removed]);
+  const next = reconcilePublicSeed(updated.state, [...incoming, removed], updated.catalog);
+  assert.equal(next.changed, false);
+  assert.equal(next.added, 0);
+});
+
+test('首次并发启动只导入一次，已清空的旧库保持为空', async t => {
+  const { data } = await fixture(t);
+  const starts = await Promise.all([importMissingSeedRecords(data), importMissingSeedRecords(data)]);
+  const current = readStoredLibrary(data);
+  assert.ok(current.resources.length > 0);
+  assert.equal(starts.reduce((count, start) => count + start.added, 0), current.resources.length);
+  assert.equal(new Set(current.resources.map(row => row.id)).size, current.resources.length);
+  assert.equal((await importMissingSeedRecords(data)).changed, false);
+  const formerIds = new Set(Object.values(historicalSeed.batches).flat());
+  const formerRows = current.resources.filter(row => formerIds.has(row.id));
+  const empty = reconcilePublicSeed({ resources: [], lessons: [] }, formerRows, null);
+  assert.deepEqual(empty.state.resources, []);
 });
 
 test('SQLite 写入互斥，失败的事务不留下状态或搜索索引', async t => {

@@ -123,3 +123,15 @@ test('组件索引写到一半失败时，后续保存会补齐之前遗漏的�
   assert.deepEqual(await readFile(join(directory, 'library.sqlite')), original);
   assert.equal(JSON.parse(await readFile(manifest, 'utf8')).prompt, '新原文');
 });
+
+test('旧网页的增量保存尊重其他窗口已经删除的资源', async () => {
+  const fixture = { id: 'stale-tab-delete', name: '已删除的收藏' };
+  const original = await loadLibrary();
+  const withFixture = { ...original, resources: [...original.resources, fixture] };
+  await saveLibrary(withFixture);
+  await saveLibrary(original);
+  await saveLibrary({ ...withFixture, _patch: true, _changedResources: [fixture.id] });
+  const actual = await loadLibrary();
+  assert.ok(!actual.resources.some(row => row.id === fixture.id));
+  assert.ok(actual.removedResourceIds.includes(fixture.id));
+});

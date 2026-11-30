@@ -59,10 +59,24 @@ const groupLabels={'视觉语言':'视觉风格','地域与文化':'地域类文
 for(const style of styles){
  if(groupById[style.id])style.group=groupLabels[groupById[style.id]]||groupById[style.id];
  const extra=history[style.id];
- if(extra){style.prompt=extra.prompt;style.promptEn=extra.promptEn;style.pinterestQuery=`${style.english} art design`;style.references=[{image:extra.image,source:extra.source}];}
+ if(extra){
+  style.prompt=extra.prompt;
+  style.promptEn=extra.promptEn;
+  style.promptAuthor='Ilia collection editorial expansion';
+  style.pinterestQuery=`${style.english} art design`;
+  style.references=[{image:extra.image,source:extra.source}];
+ }
 }
 library.styles=library.styles||[];
-for(const style of library.styles){const seed=styles.find(s=>s.id===style.id);if(seed){style.group=seed.group;if(history[style.id])Object.assign(style,{prompt:seed.prompt,promptEn:seed.promptEn,pinterestQuery:seed.pinterestQuery,references:seed.references});}}
+for(const style of library.styles){
+ const seed=styles.find(s=>s.id===style.id);
+ if(!seed)continue;
+ style.group=seed.group;
+ if(history[style.id]){
+  const {prompt,promptEn,promptAuthor,pinterestQuery,references}=seed;
+  Object.assign(style,{prompt,promptEn,promptAuthor,pinterestQuery,references});
+ }
+}
 await writeFile(publicPath,JSON.stringify(styles,null,2)+'\n');
 await writeFile(libraryPath,JSON.stringify(library,null,2)+'\n');
 console.log(`updated ${styles.length} styles`);

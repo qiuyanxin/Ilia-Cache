@@ -1,6 +1,6 @@
 import { libraryDirectory as dir } from './library-location.mjs';
 import { updateComponentIndex } from './library-index.mjs';
-import { migrateLibrary } from './lib/library-migration.mjs';
+import { importMissingSeedRecords } from './lib/library-migration.mjs';
 import { readStoredLibrary, withLibraryWrite } from './lib/library-sqlite.mjs';
 
 export { writeLibraryFile } from './library-files.mjs';
@@ -11,8 +11,15 @@ const storedComponentFields = [
   'sourcePolicy', 'sourcePageUrl', 'sourcePageKind', 'promptHistory'
 ];
 
-export function initializeLibrary() {
-  return migrateLibrary(dir);
+export async function initializeLibrary() {
+  const previous = readStoredLibrary(dir);
+  const result = await importMissingSeedRecords(dir);
+  try {
+    await withLibraryWrite(dir, current => updateComponentIndex(current, previous));
+  } catch (error) {
+    console.warn('资料已就绪，组件索引更新失败：', error.code || error.message);
+  }
+  return result;
 }
 
 export async function loadLibrary() {
@@ -61,6 +68,13 @@ export function updateLibrary(change) {
     const { result, previous, changed } = await withLibraryWrite(dir, async (state, save) => {
       const { next, result } = await change(state);
       if (!next) return { result, changed: false };
+      // Older clients can submit a full replacement without the deletion history.
+      // Remember absent records so that catalog upgrades and offline caches respect it.
+      const present = new Set(next.resources.map(row => row.id));
+      const removed = new Set([...(state.removedResourceIds || []), ...state.resources.map(row => row.id)]
+        .filter(id => !present.has(id)));
+      if (removed.size) next.removedResourceIds = [...removed];
+      else delete next.removedResourceIds;
       next.updatedAt = new Date().toISOString();
       save(next);
       return { result, previous: state, changed: true };
@@ -89,9 +103,11 @@ export function saveLibrary(incoming) {
   return updateLibrary(previous => {
     const next = { ...incoming };
     if (incoming._patch) {
+      const removed = new Set(previous.removedResourceIds || []);
+      const changedResources = (incoming._changedResources || []).filter(id => !removed.has(id));
       Object.assign(next, previous, incoming, {
         resources: mergeRows(previous.resources, incoming.resources,
-          incoming._changedResources, preserveComponentChanges),
+          changedResources, preserveComponentChanges),
         lessons: mergeRows(previous.lessons, incoming.lessons, incoming._changedLessons),
         inbox: mergeRows(previous.inbox, incoming.inbox, incoming._changedInbox),
         styles: mergeRows(previous.styles, incoming.styles, incoming._changedStyles),

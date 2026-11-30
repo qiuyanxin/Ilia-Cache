@@ -6,6 +6,7 @@ export type FontRecord = {
   category?: string;
   chinese?: boolean;
   commercial?: string;
+  license?: string;
   cssFamily?: string;
   fontUrl?: string;
   localFamily?: string;
@@ -16,6 +17,7 @@ export type FontRecord = {
 };
 
 export function renderFontLibrary(records: readonly FontRecord[], options?: {
+  locale?: string;
   canAdd?: boolean;
   canDelete?: boolean;
   canCollect?: boolean;

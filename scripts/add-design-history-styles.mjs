@@ -12,7 +12,7 @@ const styles=[
  ['swiss','瑞士国际主义','International Typographic Style','设计史','Swiss International Typographic Style poster','以瑞士国际主义平面设计为视觉基底：建立严格的模块网格，采用无衬线字体、左对齐和不对称平衡，让大字号排版本身成为视觉主体。颜色控制在黑白加一个高纯度强调色，图像客观清晰，避免装饰花边与多余阴影。'],
  ['memphis','孟菲斯设计','Memphis Design','设计史','Memphis design 1980s geometric pattern','以孟菲斯设计为视觉基底：组合不规则几何、波浪线、圆点和层叠色块，使用高饱和粉、黄、蓝、绿与黑色图形。构图活泼、反功能主义、带有 1980 年代玩具感，同时控制元素密度和层级，避免变成无秩序贴纸堆砌。']
 ].map(([id,name,english,group,pinterestQuery,prompt])=>({
- id:`history-${id}`,name,english,group,pinterestQuery,prompt,
+ id:`history-${id}`,name,english,group,pinterestQuery,prompt,promptAuthor:'Ilia collection editorial expansion',
  promptEn:`Create a ${english}-inspired visual system. Preserve the period's authentic composition, typography, color logic, materials and image-making techniques. Keep one coherent art direction across the full image; avoid generic modern UI decoration and unrelated trend effects.`,
  references:[]
 }));

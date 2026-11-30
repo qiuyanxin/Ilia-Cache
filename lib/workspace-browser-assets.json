@@ -41,6 +41,7 @@
   "folder-surface.mjs",
   "glass-folders.mjs",
   "icons.mjs",
+  "material-navigation.mjs",
   "input-clear.mjs",
   "motion-prompt-preview/index.mjs",
   "motion/pull-cord.html",
