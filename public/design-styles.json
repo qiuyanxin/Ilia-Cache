@@ -1928,5 +1928,345 @@
       }
     ],
     "promptAuthor": "Ilia collection editorial expansion"
+  },
+  {
+    "id": "ilia-ai-video-01",
+    "name": "现代艺术水粉插画风",
+    "english": "Modern gouache illustration",
+    "description": "纯净撞色 · 个性造型 · 非对称留白",
+    "prompt": "将当前提供的主体与内容设计成现代艺术水粉插画风（Modern gouache illustration）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n现代艺术水粉插画，纯净大胆撞色，人物造型夸张有个性，大面积留白，非对称构图，笔触松弛干净，画面清爽不堆细节。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-01-gouache-harbor.webp",
+        "alt": "日出码头，老渔夫蹲在木船边补渔网，海鸥落在船头"
+      }
+    ],
+    "originalPrompt": "使用现代艺术水粉插画风（Modern gouache illustration）作为视觉方向。\n纯净撞色 · 个性造型 · 非对称留白。\n示例画面：日出码头，老渔夫蹲在木船边补渔网，海鸥落在船头。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Modern gouache illustration visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nModern art gouache illustration: bold clean color clashes, exaggerated character shapes, generous negative space, asymmetric composition, loose clean brushwork, uncluttered frame.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Modern gouache illustration art design"
+  },
+  {
+    "id": "ilia-ai-video-02",
+    "name": "手工织物布偶定格动画风",
+    "english": "Handmade felt stop-motion",
+    "description": "针毡纤维 · 织物反差 · 标志性轮廓",
+    "prompt": "将当前提供的主体与内容设计成手工织物布偶定格动画风（Handmade felt stop-motion）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n手工针毡布偶定格动画，纤维质感清晰，织物面料有真实纹理，角色轮廓标志性、圆润可爱，色彩柔和带一点反差，保留定格动画的轻微手作感。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-02-felt-postman.webp",
+        "alt": "花园里穿背带裤的邮递员，把一封信递给伸出小爪子的小刺猬"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-02-sunflower.jpg",
+        "video": "/ai-video-styles/video-02-sunflower-boy.mp4",
+        "alt": "毛毡男孩给向日葵浇水"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-02-postman.jpg",
+        "video": "/ai-video-styles/video-02-postman-hedgehog.mp4",
+        "alt": "毛毡邮递员给小刺猬送信"
+      }
+    ],
+    "originalPrompt": "使用手工织物布偶定格动画风（Handmade felt stop-motion）作为视觉方向。\n针毡纤维 · 织物反差 · 标志性轮廓。\n示例画面：花园里穿背带裤的邮递员，把一封信递给伸出小爪子的小刺猬。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Handmade felt stop-motion visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nHandmade felt stop-motion: visible needle-felt fibers, real fabric texture, rounded iconic character silhouettes, soft colors with a touch of contrast, a gentle handmade stop-motion feel.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Handmade felt stop-motion art design"
+  },
+  {
+    "id": "ilia-ai-video-03",
+    "name": "手工雕塑黏土定格动画风",
+    "english": "Handmade clay stop-motion",
+    "description": "几何五官 · 哑光雕塑 · 荒诞表演",
+    "prompt": "将当前提供的主体与内容设计成手工雕塑黏土定格动画风（Handmade clay stop-motion）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n手工黏土雕塑定格动画，哑光雕塑质感，五官用几何形概括，动作带一点荒诞喜感，色彩饱和但不刺眼，镜头贴近角色。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-03-clay-musician.webp",
+        "alt": "广场上拉手风琴的街头艺人，一只鸽子在他脚边跟着节奏跳舞"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-03-toymaker.jpg",
+        "video": "/ai-video-styles/video-03-clay-toymaker-paris.mp4",
+        "alt": "法式黏土玩具匠追小黄鸭"
+      }
+    ],
+    "originalPrompt": "使用手工雕塑黏土定格动画风（Handmade clay stop-motion）作为视觉方向。\n几何五官 · 哑光雕塑 · 荒诞表演。\n示例画面：广场上拉手风琴的街头艺人，一只鸽子在他脚边跟着节奏跳舞。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Handmade clay stop-motion visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nHandmade clay stop-motion: matte sculpted texture, geometric simplified features, slightly absurd playful acting, saturated but gentle colors, close framing on the character.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Handmade clay stop-motion art design"
+  },
+  {
+    "id": "ilia-ai-video-04",
+    "name": "超现实自然主义电影摄影风",
+    "english": "Surreal naturalist cinematography",
+    "description": "真实摄影 · 巨物尺度 · 自然日光 · 轻微胶片感",
+    "prompt": "将当前提供的主体与内容设计成超现实自然主义电影摄影风（Surreal naturalist cinematography）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n超现实自然主义电影摄影，真实摄影质感，巨物与人物的尺度反差，自然日光，轻微胶片颗粒，大场面里留一个安静的人。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-04-surreal-desert.webp",
+        "alt": "沙漠落日里的小女孩，牵着一只背着小房子的巨龟慢慢走"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-04-fox.jpg",
+        "video": "/ai-video-styles/video-04-wheat-giant-fox.mp4",
+        "alt": "落日麦田里的巨狐"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-04-whale.jpg",
+        "video": "/ai-video-styles/video-04-whale-clouds.mp4",
+        "alt": "鲸鱼游过云海"
+      }
+    ],
+    "originalPrompt": "使用超现实自然主义电影摄影风（Surreal naturalist cinematography）作为视觉方向。\n真实摄影 · 巨物尺度 · 自然日光 · 轻微胶片感。\n示例画面：沙漠落日里的小女孩，牵着一只背着小房子的巨龟慢慢走。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Surreal naturalist cinematography visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nSurreal naturalist cinematography: photographic realism, dramatic scale contrast between giant creatures and a small person, natural daylight, subtle film grain, one quiet figure inside a vast scene.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Surreal naturalist cinematography art design"
+  },
+  {
+    "id": "ilia-ai-video-05",
+    "name": "有机生物发光奇幻电影风",
+    "english": "Bioluminescent organic fantasy",
+    "description": "透明羽翼 · 生物光 · 湿润生态",
+    "prompt": "将当前提供的主体与内容设计成有机生物发光奇幻电影风（Bioluminescent organic fantasy）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n有机生物发光奇幻电影，半透明的生物结构，身体自带柔光，环境潮湿有水汽，色彩是深蓝加暖色光点，氛围神秘不恐怖。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-05-bioluminescent-jellyfish.webp",
+        "alt": "深蓝水下洞穴里，潜水员伸手靠近一只发着光的水母"
+      }
+    ],
+    "originalPrompt": "使用有机生物发光奇幻电影风（Bioluminescent organic fantasy）作为视觉方向。\n透明羽翼 · 生物光 · 湿润生态。\n示例画面：深蓝水下洞穴里，潜水员伸手靠近一只发着光的水母。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Bioluminescent organic fantasy visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nBioluminescent organic fantasy film: translucent living structures glowing from within, humid misty atmosphere, deep blue with warm points of light, mysterious but never frightening.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Bioluminescent organic fantasy art design"
+  },
+  {
+    "id": "ilia-ai-video-06",
+    "name": "先锋图形艺术动画风",
+    "english": "Avant-garde graphic animation",
+    "description": "极端比例 · 几何剪影 · 强烈撞色",
+    "prompt": "将当前提供的主体与内容设计成先锋图形艺术动画风（Avant-garde graphic animation）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n先锋图形艺术动画，极端比例反差，角色压成几何剪影，红白黑强烈撞色，线条硬朗，画面像一张海报。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-06-geometric-fox.webp",
+        "alt": "雪山顶一只巨大的几何红狐，俯视山脚下一个小小滑雪者"
+      }
+    ],
+    "originalPrompt": "使用先锋图形艺术动画风（Avant-garde graphic animation）作为视觉方向。\n极端比例 · 几何剪影 · 强烈撞色。\n示例画面：雪山顶一只巨大的几何红狐，俯视山脚下一个小小滑雪者。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Avant-garde graphic animation visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nAvant-garde graphic animation: extreme scale contrast, characters reduced to bold geometric silhouettes, strong red-white-black color clash, hard clean lines, a poster-like frame.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Avant-garde graphic animation art design"
+  },
+  {
+    "id": "ilia-ai-video-07",
+    "name": "梦幻繁花艺术插画风",
+    "english": "Dreamy floral illustration",
+    "description": "柔润肌肤 · 精细笔触 · 繁花满版 · 浪漫色彩",
+    "prompt": "将当前提供的主体与内容设计成梦幻繁花艺术插画风（Dreamy floral illustration）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n梦幻繁花艺术插画，肌肤柔润，笔触精细，花朵铺满画面不留空，色彩浪漫偏粉紫，整体像一幅花墙油画。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-07-floral-peacock.webp",
+        "alt": "花市里抱着牡丹的女孩，身边站着一只展开尾羽的白孔雀"
+      }
+    ],
+    "originalPrompt": "使用梦幻繁花艺术插画风（Dreamy floral illustration）作为视觉方向。\n柔润肌肤 · 精细笔触 · 繁花满版 · 浪漫色彩。\n示例画面：花市里抱着牡丹的女孩，身边站着一只展开尾羽的白孔雀。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Dreamy floral illustration visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nDreamy floral art illustration: soft luminous skin, fine detailed brushwork, flowers filling the whole frame, romantic pink-violet palette, like a wall of flowers painted in oils.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Dreamy floral illustration art design"
+  },
+  {
+    "id": "ilia-ai-video-08",
+    "name": "暗夜荧光森林手绘幻想风",
+    "english": "Glowing night forest fantasy",
+    "description": "深蓝夜色 · 极光透光 · 幻想生态 · 剪影框景",
+    "prompt": "将当前提供的主体与内容设计成暗夜荧光森林手绘幻想风（Glowing night forest fantasy）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n暗夜荧光森林手绘幻想，深蓝夜色打底，极光和荧光植物透光发亮，幻想生态点缀，前景用树影做画框，远处一盏暖窗。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-08-aurora-cabin.webp",
+        "alt": "极光下湖边亮着暖黄窗户的小木屋，湖面倒映着绿光"
+      }
+    ],
+    "originalPrompt": "使用暗夜荧光森林手绘幻想风（Glowing night forest fantasy）作为视觉方向。\n深蓝夜色 · 极光透光 · 幻想生态 · 剪影框景。\n示例画面：极光下湖边亮着暖黄窗户的小木屋，湖面倒映着绿光。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Glowing night forest fantasy visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nGlowing night forest hand-drawn fantasy: deep blue night, aurora and fluorescent plants glowing through, touches of fantasy ecology, tree silhouettes framing the shot, one warm window in the distance.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Glowing night forest fantasy art design"
+  },
+  {
+    "id": "ilia-ai-video-09",
+    "name": "复古欧洲雕塑感手绘动画风",
+    "english": "Retro European sculptural animation",
+    "description": "冷感正脸 · 雕塑式五官 · 菱格纹样 · 哑光细笔触",
+    "prompt": "将当前提供的主体与内容设计成复古欧洲雕塑感手绘动画风（Retro European sculptural animation）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n复古欧洲雕塑感手绘动画，正面肖像，冷感气质，五官像雕塑一样立体克制，衣服带菱格纹样，哑光细笔触，配色冷中带一点暖。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-09-sculptural-fisherman.webp",
+        "alt": "正面肖像：白胡子老渔夫双手捧着一条发光的灯笼鱼"
+      }
+    ],
+    "originalPrompt": "使用复古欧洲雕塑感手绘动画风（Retro European sculptural animation）作为视觉方向。\n冷感正脸 · 雕塑式五官 · 菱格纹样 · 哑光细笔触。\n示例画面：正面肖像：白胡子老渔夫双手捧着一条发光的灯笼鱼。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Retro European sculptural animation visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nRetro European sculptural hand-drawn animation: frontal portrait, cool restrained mood, sculptural three-dimensional features, diamond-patterned clothing, matte fine brushwork, a cold palette with one warm accent.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Retro European sculptural animation art design"
+  },
+  {
+    "id": "ilia-ai-video-10",
+    "name": "东方清透三维艺术动画风",
+    "english": "Oriental translucent 3D animation",
+    "description": "清透三维 · 正面全身群像 · 几何廓形",
+    "prompt": "将当前提供的主体与内容设计成东方清透三维艺术动画风（Oriental translucent 3D animation）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n东方清透三维艺术动画，材质清透像玉石和薄纱，正面全身，廓形几何简洁，留白多，色彩淡雅，动作舒展。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-10-oriental-dancer.webp",
+        "alt": "雾湖上起舞的舞者，岩石上站着一只白鹤，湖面起雾"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-10-lotus.jpg",
+        "video": "/ai-video-styles/video-10-lotus-lantern.mp4",
+        "alt": "莲花池畔放河灯"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-10-dancer.jpg",
+        "video": "/ai-video-styles/video-10-dancer-crane.mp4",
+        "alt": "东方舞者与白鹤"
+      }
+    ],
+    "originalPrompt": "使用东方清透三维艺术动画风（Oriental translucent 3D animation）作为视觉方向。\n清透三维 · 正面全身群像 · 几何廓形。\n示例画面：雾湖上起舞的舞者，岩石上站着一只白鹤，湖面起雾。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Oriental translucent 3D animation visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nOriental translucent 3D art animation: materials clear like jade and sheer fabric, frontal full-body figures, clean geometric silhouettes, generous negative space, pale elegant colors, graceful movement.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Oriental translucent 3D animation art design"
+  },
+  {
+    "id": "ilia-ai-video-11",
+    "name": "手工剪纸拼贴动画风",
+    "english": "Handmade paper-cut collage animation",
+    "description": "彩纸拼贴 · 几何纸偶 · 分层空间",
+    "prompt": "将当前提供的主体与内容设计成手工剪纸拼贴动画风（Handmade paper-cut collage animation）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n手工剪纸拼贴动画，彩纸拼贴质感，角色是几何纸偶，空间分层错开，边缘带一点手工毛边，色彩明快。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-11-paper-train.webp",
+        "alt": "深夜一列纸火车开过纸山谷，车窗透出暖光"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-11-train.jpg",
+        "video": "/ai-video-styles/video-11-night-train-town.mp4",
+        "alt": "纸夜火车进小镇"
+      },
+      {
+        "source": "",
+        "image": "/ai-video-styles/poster-11-christmas.jpg",
+        "video": "/ai-video-styles/video-11-metasequoia-christmas.mp4",
+        "alt": "水杉树下圣诞树点亮"
+      }
+    ],
+    "originalPrompt": "使用手工剪纸拼贴动画风（Handmade paper-cut collage animation）作为视觉方向。\n彩纸拼贴 · 几何纸偶 · 分层空间。\n示例画面：深夜一列纸火车开过纸山谷，车窗透出暖光。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Handmade paper-cut collage animation visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nHandmade paper-cut collage animation: colored-paper collage texture, geometric paper characters, layered staggered space, slightly rough handmade edges, bright cheerful colors.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Handmade paper-cut collage animation art design"
+  },
+  {
+    "id": "ilia-ai-video-12",
+    "name": "欧洲民间雕塑绘画风",
+    "english": "European folk sculptural painting",
+    "description": "几何体块 · 雕塑五官 · 织物笔触 · 冷暖叙事",
+    "prompt": "将当前提供的主体与内容设计成欧洲民间雕塑绘画风（European folk sculptural painting）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n欧洲民间雕塑绘画风，人物像几何体块搭出来的，五官雕塑感，笔触像织物纹理，冷色夜景里放一盏暖灯，讲一个小故事。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-12-folk-market.webp",
+        "alt": "暮色冬日市集，提着灯的小孩站在摊位前看烤栗子"
+      }
+    ],
+    "originalPrompt": "使用欧洲民间雕塑绘画风（European folk sculptural painting）作为视觉方向。\n几何体块 · 雕塑五官 · 织物笔触 · 冷暖叙事。\n示例画面：暮色冬日市集，提着灯的小孩站在摊位前看烤栗子。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete European folk sculptural painting visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nEuropean folk sculptural painting: figures built from geometric blocks, sculpted features, brushwork like woven fabric, a cold night scene lit by one warm lamp, telling a small story.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "European folk sculptural painting art design"
+  },
+  {
+    "id": "ilia-ai-video-13",
+    "name": "复古手绘赛璐璐动画风",
+    "english": "Retro hand-drawn cel animation",
+    "description": "手绘勾线 · 有限色板 · 日常幽默",
+    "prompt": "将当前提供的主体与内容设计成复古手绘赛璐璐动画风（Retro hand-drawn cel animation）的完整视觉，保留主体身份、关键特征与任务要求。\n\n视觉语言\n复古手绘赛璐璐动画，手绘勾线清晰，颜色只用有限几块色板，日常小场景带一点幽默，画面干净怀旧。\n\n构图与应用\n先确定一个视觉焦点，再安排辅助元素和负空间，按当前画幅与用途调整主体尺度。若有参考图，提取色彩关系、形态与材质特征，重新组织原创构图。用于网页或界面时，风格优先体现在配色、排版、材质和局部图像，正文与操作保持清楚，不让装饰覆盖内容。\n\n一致性与输出\n同一组作品统一调色板、光源方向、材质表现和细节密度。只使用任务提供的文案；没有文案就不要生成伪文字、水印或额外标志。避免无关风格混入，检查主体比例、边缘、接触关系与信息层级后输出成品。",
+    "sourceLabel": "Ilia 整理",
+    "group": "AI 视频画风",
+    "references": [
+      {
+        "source": "",
+        "image": "/ai-video-styles/style-13-cel-postwoman.webp",
+        "alt": "黄昏海边小镇，骑车送信的邮递员身后追着一只胖橘猫"
+      }
+    ],
+    "originalPrompt": "使用复古手绘赛璐璐动画风（Retro hand-drawn cel animation）作为视觉方向。\n手绘勾线 · 有限色板 · 日常幽默。\n示例画面：黄昏海边小镇，骑车送信的邮递员身后追着一只胖橘猫。\n根据我的主题和参考素材安排主体、构图与材质，保持整套视觉一致。",
+    "originalPromptEn": "",
+    "promptEn": "Create a complete Retro hand-drawn cel animation visual using the subject and content supplied in the current task. Preserve subject identity, key features and stated requirements.\n\nVISUAL DIRECTION\nRetro hand-drawn cel animation: clear hand-drawn outlines, a limited color palette, small everyday scenes with a touch of humor, clean nostalgic frames.\n\nCOMPOSITION AND APPLICATION\nEstablish one clear focal point, supporting elements and intentional negative space. Adapt scale to the requested aspect ratio and use. When references are supplied, extract their palette relationships, shapes and material qualities into an original composition. For websites and interfaces, apply the style to palette, typography, surfaces and selective imagery while keeping body text and controls clear.\n\nCONSISTENCY AND DELIVERY\nMaintain a coherent palette, lighting direction, material treatment and detail density across the series. Use only supplied copy; otherwise omit lettering, watermarks and additional logos. Check proportions, edges, contact relationships and hierarchy. Deliver the finished visual without unrelated stylistic additions.",
+    "promptRevision": 1,
+    "promptAuthor": "Ilia collection editorial expansion",
+    "pinterestQuery": "Retro hand-drawn cel animation art design"
   }
 ]
