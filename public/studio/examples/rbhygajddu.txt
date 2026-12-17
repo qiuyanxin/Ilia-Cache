@@ -1,0 +1,139 @@
+Build an interactive decay card in the current project. Center one rough-edged 300 by 400 cloud print with a small edition number and title near its lower left. Use window-relative pointer motion.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 558px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Sweep quickly across the print. Let the motion disturb the torn silhouette and dislodge flecks, then recover in about .6s. The position and tilt should continue to track the last pointer location.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decay Card · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+body{touch-action:none}.print{width:min(300px,90vw,72dvh);aspect-ratio:3/4;transform-origin:center;filter:drop-shadow(0 12px 16px #0007)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="print" tabindex="0" role="img" aria-label="Rose dusk, a torn print of clouds"><svg viewBox="0 0 300 400" width="100%" height="100%"><defs><mask id="rough" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="400"><path id="paper" fill="white"/><path id="flecks" fill="black"/></mask><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="32"/><feColorMatrix type="saturate" values="0"/></filter><linearGradient id="shade" x2="0" y2="1"><stop offset=".62" stop-opacity="0"/><stop offset="1" stop-opacity=".39"/></linearGradient></defs><g mask="url(#rough)"><image width="300" height="400" preserveAspectRatio="xMidYMid slice"/><rect width="300" height="400" filter="url(#grain)" opacity=".25"/><rect width="300" height="400" fill="url(#shade)"/><text x="45" y="315" font-size="12" fill="#ffffffcc">No. 01</text><text x="45" y="345" fill="white" font-size="22" font-weight="600">Rose dusk</text></g></svg></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+function scene(id,n=350){
+ const card=document.createElement('canvas');card.width=card.height=n;
+ const ctx=card.getContext('2d'),p=ctx.createImageData(n,n),d=p.data;
+ let seed=73249+id*233;
+ const r=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+ const a=Float32Array.from({length:65536},()=>r()-.5),mix=(x,y,t)=>x+(y-x)*t;
+ function v(x,y){
+  const i=Math.floor(x),j=Math.floor(y),k=(i+251*j)&65535;
+  x-=i;y-=j;x*=x*(3-2*x);y*=y*(3-2*y);
+  return mix(mix(a[k],a[k+1&65535],x),mix(a[k+251&65535],a[k+252&65535],x),y);
+ }
+ function f(x,y){
+  let s=0,t=1;
+  for(let j=0;j<6;j++){s+=v(x,y)*t;const z=x; x=1.85*x+y*.88;y=1.85*y-.88*z;t*=.59}
+  return s;
+ }
+ const blue=id===5||id===8,warm=id===3||id===6||id===10;
+ const high=blue?[5,16,42]:warm?[100,102,146]:[47,124,188],low=blue?[47,85,148]:warm?[255,206,162]:[235,243,248];
+ for(let j=0;j<n*n;j++){
+  const x=j%n/n,y=(j/n|0)/n;
+  let l=high,h=low,t=clamp(y*1.85),grain=(r()-.5)*11;
+  const k=f(4*x+v(8*x,y),6*y+2*x);
+  if(id===5||id===6){
+   const z=f(x*7+y*3,12*y+k),q=clamp(.46+1.44*k+.41*z);
+   if(blue){l=[4,16,42];h=[70,128,215];t=.13+.32*q+.17*Math.sin(y*3.36)+.17*z+.04*r();grain*=.65;grain+=clamp(.19-Math.abs(k+.1))*480*clamp(z+.3)*clamp(.86-x)*2.8;grain+=.12*255*clamp(y-.41)*Math.exp(-5*x)}
+   else{l=[63,51,87];h=[255,161,148];t=.18+.52*k+.35*z+.6*Math.sin((y+x*.11)*2.28);grain+=Math.max(.0,t-.8)*242}
+   grain+=Math.max(0,.15-Math.abs(q-.55))*300*clamp(z+.55);
+   if(id===6&&y<.5&&k<-.23){l=[83,105,153];h=[242,181,176];t=clamp(.39+(k+.35)*4+y*.46)}
+  }else if(id===7||id===10){
+   if(y>.49){
+    const q=y-.452;
+    l=id===7?[7,77,128]:[19,28,74];h=id===7?[100,214,221]:[224,140,177];
+    t=clamp(.21+q*.7+.36*v(6*x/q,12/q)+.41*v(20*x/q,22/q));grain+=Math.max(0,t-.61)*224
+   }else grain+=97*clamp((k-.07)*2.5)
+  }else if(id===8||id===9){
+   if(y>.58){l=blue?[18,21,18]:[69,105,19];h=blue?[103,88,30]:[255,221,8];t=.42+.66*v(x*8,y*71)+.61*r()-.6*(y-.56);grain*=1.5}
+   else grain+=(blue?32:98)*clamp((k+.02)*3)
+  }else{
+   l=id===14?[53,30,12]:[14,34,25];h=id===14?[255,197,87]:[167,190,110];
+   t=.42+.65*k+.24*v(x*40,y*29)-.26*y;grain+=Math.max(0,t-.45)*160
+  }
+  for(let c=0;c<3;c++)d[j*4+c]=mix(l[c],h[c],clamp(t))+grain;
+  d[j*4+3]=255;
+ }
+ ctx.putImageData(p,0,0);ctx.scale(n/400,n/400);
+ return card;
+}
+$('image').setAttribute('href',scene(6,492).toDataURL());
+const card=$('.print'),paper=$('#paper'),flecks=$('#flecks');
+let seed=23;
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+const outline=[],chips=[];
+for(let k=0;k<4;k++){
+ const length=k%2?400:300;
+ for(let d=0;d<length;d+=2){
+  const x=[14+d*.9067,300,286-d*.9067,0][k],y=[0,30+d*.85,400,370-d*.85][k];
+  outline.push({x,y,k,depth:rnd()*rnd()*20+Math.sin(d*.16)*3,rough:rnd()});
+ }
+}
+for(let i=0;i<370;i++)chips.push({x:rnd()*220-110,y:rnd()*200-100,r:rnd()**2*14+1.1});
+let tx=0,ty=0,fx=150,fy=200,kick=0,dx=0,dy=0,frame=0,last;
+function paint(){
+ let path='';
+ for(const dot of outline){
+  const distance=Math.hypot(dot.x-fx,dot.y-fy);
+  const impulse=Math.max(0,1-distance/280)*dot.rough*kick;
+  const depth=(dot.k%2?11:27)+.52*dot.depth+impulse*38+kick*dot.rough*8;
+  const jitter=(dot.rough-.5)*kick*22;
+  const x=dot.x+[0,-1,0,1][dot.k]*depth+jitter;
+  const y=dot.y+[1,0,-1,0][dot.k]*depth-jitter*.68;
+  path+=(path?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+ }
+ paper.setAttribute('d',path+'Z');
+ let dust='';
+ if(kick>.02)for(const c of chips){
+  if(Math.abs(fx+c.x-150)<116&&Math.abs(fy+c.y-200)<152)continue;
+  const r=c.r*kick*(1-Math.hypot(c.x,c.y)/167);
+  dust+='M'+(fx+c.x)+' '+(fy+c.y)+'l'+r+' '+(-r*.4)+'l'+r*.8+' '+r+'l'+(-r*1.3)+' '+r*.4+'Z';
+ }
+ flecks.setAttribute('d',dust);
+
+ card.style.transform='translate('+dx*50+'px,'+dy*50+'px) rotate('+(dx*10)+'deg)'
+}
+function recover(){
+ kick*=.92;dx+=(tx-dx)*.23;dy+=(ty-dy)*.23;
+ if(kick+Math.abs(tx-dx)+Math.abs(ty-dy)<.008){frame=kick=0;dx=tx;dy=ty}
+ else frame=requestAnimationFrame(recover);
+ paint()
+}
+function disturb(x,y,power){
+ const box=card.getBoundingClientRect();
+ fx=clamp((x-box.left)/box.width*300,0,300);fy=clamp((y-box.top)/box.height*400,0,400);
+ if(quiet.matches){kick=.49;paint();return}
+ kick=clamp(kick+power*.87);
+ tx=clamp((x-innerWidth/2)*2/innerWidth,-1,1);ty=clamp((y-innerHeight/2)*2/innerHeight,-1,1);
+ if(!frame)frame=requestAnimationFrame(recover);
+}
+document.onpointermove=e=>{
+ const d=last?Math.hypot(e.clientX-last.x,e.clientY-last.y):42;
+ last={x:e.clientX,y:e.clientY};disturb(last.x,last.y,clamp(d*.5/20));
+};
+document.onpointerup=document.onpointerleave=card.onblur=()=>{if(quiet.matches){kick=0;paint()}};
+card.onkeydown=e=>{
+ const offset={ArrowRight:[.94,.5],ArrowLeft:[.06,.5],ArrowUp:[.5,.06],ArrowDown:[.5,.94]}[e.key];
+ if(offset){const r=card.getBoundingClientRect();disturb(r.left+r.width*offset[0],r.top+r.height*offset[1],1)}
+};
+paint();
+</script>
+</body></html>
+```

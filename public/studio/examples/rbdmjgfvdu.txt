@@ -1,0 +1,84 @@
+Build Dodge Field in my project. Make a playful catch-me button in a 240px-tall field. On a fine pointer only, dodge up to 72px inside a 120px radius. Return on departure, change the label per approach and surrender after four approaches. A successful activation by touch, click or keyboard always shows a light pill for 760ms, then resets.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Approach four times, activate, and wait. Confirm that one touch tap immediately succeeds, then resets. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dodge Field</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+div{width:calc(100vw - 32px);height:min(100dvh,240px);position:relative;display:grid;place-items:center}
+button{width:122px;height:48px;border-radius:24px;background:#1e1e1f;color:#f5f5f5;box-shadow:0 5px 9px #0003;font-size:15px;font-weight:500;transition:transform .13s var(--ease)}
+button.home{transition:transform .62s cubic-bezier(.24,1.46,.38,1)}
+button:focus-visible{transform:none!important}button.ready,button.won{background:#f4f3ee;color:#202126}
+button{box-shadow:none}button.ready,button.won{background:#f5f5f5;color:#18181b}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div><button>Tag me</button></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const field=$('div'),button=$('button');
+const words=['Tag me','Missed','Not yet','So close','You got me'];
+let attempts=0,ready=true,won=false,reset,ax=-1,ay=0;
+function move(x=0,y=0,home=true){
+ button.classList.toggle('home',home);
+ button.style.transform=quiet.matches?'none':'translate('+x+'px,'+y+'px)';
+}
+function leave(){ready=true;move()}
+function dodge(e){
+ if(e.pointerType==='touch'||quiet.matches||won||attempts>=4||button.matches(':focus-visible'))return;
+ const rect=field.getBoundingClientRect();
+ const x=rect.x+rect.width/2-e.clientX,y=rect.y+rect.height/2-e.clientY;
+ const d=Math.hypot(x,y);
+ if(d>=120){leave();return}
+ if(d>6){ax=x/d;ay=y/d}
+ if(ready&&d<66){
+  ready=false;
+  button.textContent=words[++attempts];
+  if(attempts===4){button.classList.add('ready');move();return}
+ }
+ const length=72*(1-d/120)**2;
+ const dx=ax,dy=ay;
+ const boundX=Math.max(0,(rect.width-122)/2-3),boundY=Math.max(0,(rect.height-48)/2-3);
+ move(clamp(length*dx,-boundX,boundX),clamp(length*dy,-boundY,boundY),false);
+}
+field.onpointermove=dodge;
+field.onpointerleave=leave;
+button.onclick=()=>{
+ clearTimeout(reset);
+ won=true;move();
+ button.textContent=words.at(-1);
+ button.classList.add('won');
+ reset=setTimeout(()=>{
+  attempts=0;won=false;ready=false;
+  button.textContent=words[0];button.classList.remove('won','ready');
+ },760);
+};
+</script>
+</body>
+</html>
+```

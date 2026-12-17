@@ -17,3 +17,13 @@ node public/motion/kash-card-pack/builds/kash-series/complete/build-offline.mjs 
 ```
 
 去掉 `--preview` 可在资料目录 `data/builds/kash-series/交付/` 生成互相链接的 `打开卡包.html` 和 `卡牌图鉴.html`。两份 HTML 内嵌脚本、样式、图片和字体，可以直接离线打开。
+
+## 维护英文预览
+
+公开预览使用 `complete/english-preview.mjs`（位于 `builds/kash-series/` 下）中的英文文案、内嵌安全策略、主题和缩略图规则。改卡包后在仓库根目录运行上述预览构建，再将 `preview.html` 同步到组件库中 Kash Card Pack 对应的 HTML 示例。同步核对开包和翻卡提示、三张卡片、触屏拖动、全键盘操作及窄屏下的宽度。常规离线交付继续使用原中文文案。
+
+封面上的 `3 cards` 只使用拉丁字母和数字。`r07/fonts/MPLUS1p-Latin.woff2` 是随附 M PLUS 1p 的 U+0020–007E 子集，保留原 OFL 许可。可在字体目录运行下面的命令重建，正常构建不依赖 Python。
+
+```sh
+pyftsubset MPLUS1p-Regular.ttf --unicodes=U+0020-007E --flavor=woff2 --no-recalc-timestamp --output-file=MPLUS1p-Latin.woff2
+```

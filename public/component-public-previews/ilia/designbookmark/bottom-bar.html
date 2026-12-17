@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottom bar</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{display:flex;padding:8px;gap:4px;background:var(--face);border-radius:26px;width:max-content}
+button{position:relative;transition:color .25s;color:var(--mute);padding:0 13px;height:44px;border-radius:24px}
+button[aria-selected=true]{color:var(--ink)}
+span{overflow:hidden;width:0}
+b{display:block;width:max-content;font-weight:500;letter-spacing:.03em}
+i{position:absolute;top:8px;left:0;height:44px;background:var(--f9);border-radius:999px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main role="tablist" aria-label="Main navigation"><i></i><button aria-label="Home" role="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M3 10 12 2 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z"/></svg><span><b>Home</b></span></button><button aria-label="Search" role="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M17 17 22 22 M19 10.5A8.5 8.5 0 1 1 2 10.5 8.5 8.5 0 0 1 19 10.5"/></svg><span><b>Search</b></span></button><button aria-label="Saved" role="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M5 5Q5 3 7 3H17Q19 3 19 5V22L12 17 5 22Z"/></svg><span><b>Saved</b></span></button><button aria-label="Profile" role="tab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M16.5 7A4.5 4.5 0 1 1 7.5 7 4.5 4.5 0 0 1 16.5 7 M3 21C4 12 20 12 21 21"/></svg><span><b>Profile</b></span></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+function fit(mx=12,my=6){
+ function resize(){
+  const ratio=Math.min(1,(innerWidth-2*mx)/main.offsetWidth,(innerHeight-2*my)/main.offsetHeight)
+  main.style.transform='scale('+Math.max(.05,ratio)+')'
+ }
+ resize();addEventListener('resize',resize);new ResizeObserver(resize).observe(main)
+}
+function tabs(items,index){
+ items.forEach((el,i)=>{el.setAttribute('aria-selected',i===index);el.tabIndex=i===index?0:-1})
+}
+function wireTabs(items,pick){
+ items.forEach((el,i)=>{
+  el.onclick=()=>{pause();pick(i)}
+  el.onkeydown=e=>{
+   const n=items.length,j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key]
+   if(j==null)return
+   e.preventDefault();items[j].focus();items[j].click()
+  }
+ })
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const items=all('button'),pill=$('i')
+let active=0
+const pos=spring(8,340,28,x=>pill.style.left=x+'px'),width=spring(48,340,28,x=>pill.style.width=x+'px')
+function follow(snap=false){
+ const el=items[active]
+ if(snap){pos.reset(el.offsetLeft);width.reset(el.offsetWidth)}
+ else{pos(el.offsetLeft);width(el.offsetWidth)}
+}
+const open=items.map(el=>{
+ const span=el.querySelector('span'),text=el.querySelector('b')
+ const w=text.getBoundingClientRect().width
+ return spring(0,300,26,p=>{
+  span.style.marginLeft=8*p+'px';span.style.width=w*p+'px';span.style.opacity=clamp((p-.29)/.71)
+  follow()
+ })
+})
+const pops=items.map(el=>spring(1,520,14,p=>el.querySelector('svg').style.scale=p))
+function pick(i){
+ active=i;tabs(items,i)
+ open.forEach((s,j)=>s(+(i===j)))
+ pops[i].reset(.72);pops[i](1,6);follow()
+}
+open[0].reset(1);tabs(items,0);follow(true);wireTabs(items,pick);fit()
+let step=1
+loop(1700,()=>pick(step++%4))
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Burst Button</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#f6f6f6}
+button{position:relative;isolation:isolate;width:158px;height:56px;letter-spacing:1px;text-transform:uppercase;font:600 13px system-ui;color:#fff;--ink:#222}
+button:hover,button:focus-visible{--ink:#ff85f7}
+button:active{--ink:#ff85bc;transform:scale(.98)}
+span,span:before,span i{position:absolute;inset:0;pointer-events:none}
+span{z-index:-1}
+.go span{filter:url(#syrup)}
+span:before,span i{content:'';background:var(--ink);transition:background .18s}
+span i{inset:auto;width:24px;height:24px;border-radius:50%;opacity:0}
+.go{--ink:#ff85be}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button>Click me<span aria-hidden="true"></span></button>
+<svg width="0" height="0" style="position:absolute"><filter id="syrup" x="-70%" y="-140%" width="240%" height="380%"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 23 -11"/></filter></svg>
+<script>
+
+const button=document.querySelector('button'),root=button.querySelector('span'),quiet=matchMedia('(prefers-reduced-motion:reduce)');let reset;
+button.addEventListener('click',()=>{
+  if(quiet.matches)return;
+  clearTimeout(reset);root.replaceChildren();button.classList.add('go');
+  for(let i=0;i<8;i++){
+    const edge=i%2?1:-1, drop=document.createElement('i');
+    drop.style[edge<0?'left':'right']='3px';drop.style[edge<0?'top':'bottom']='3px';root.append(drop);
+    const dist=edge*(36+Math.random()*40), rise=edge*(36+Math.random()*39);
+    const point=(p,s,o)=>({transform:'translate('+p*dist+'px,'+p*rise+'px) scale('+s+')',opacity:o});
+    drop.animate([point(0,.7,1),{...point(.25,1,1),offset:.21},{...point(.76,.72,.72),offset:.58},point(1,.14,0)],{duration:750+i*30,delay:i*37,easing:'ease-out'});
+  }
+  reset=setTimeout(()=>{button.classList.remove('go');root.replaceChildren()},1300)
+});
+
+</script></html>

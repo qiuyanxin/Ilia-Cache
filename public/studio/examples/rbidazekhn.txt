@@ -1,0 +1,138 @@
+Add a responsive lightfall background to the current page. White trails fall at different depths through a dim steel-blue atmosphere. Glide through the rain or hold to deepen the lens around your pointer.
+
+Send individual white trails down a cool gray-black sky. Bend their trajectories outward as they approach the lower corners. Keep the central streaks nearly vertical. Give each streak a bright point, soft halo and long fading tail. The pointer bends paths locally. Hold to stretch and warp the trails, then release to recover.
+
+Use the self-contained Ilia canvas renderer below. Keep its drawing logic, palette, timing, input mapping and layer order. It needs no dependencies. For a standalone demo, return one complete offline HTML file with a viewport meta tag and zero body margin. Fill the viewport with a single canvas on #0b0b0c. In an existing page, keep the rest of the page intact and fill a clipped, relatively positioned section, 598 CSS pixels tall on desktop and 538 CSS pixels tall on phones unless the host has its own height. Give the canvas display:block, width and height 100%, touch-action:none, tabindex=0, a short accessible name and an inset focus ring. Call mountBackground(canvas) once after attaching it. Run the returned cleanup function on unmount. Add no controls, text overlays, network requests, storage, imports or external media.
+
+Check the full effect at 772 × 598, 356 × 538, 600 × 375 and 340 × 213. Verify the first two seconds, pointer movement, touch, keyboard arrows and reduced motion. The reduced-motion view skips the entrance and rests until input or a resize.
+
+```js
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=42676;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ 
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(.28+.72*smooth(t/.87));
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ if(typeof setup==='function')setup();
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;
+ 
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+let drops=[],lens=0;
+function setup(){
+ seed=30856;
+ drops=Array.from({length:Math.ceil((W+.48*H)*.26)},()=>({
+  x:random()*1.24-.12,phase:random(),z:.12+random()*.88,
+  span:.27+.57*random(),rate:.4+.72*random(),f:random()*TAU
+ }));
+ drops.sort((a,b)=>a.z-b.z);
+}
+function draw(){
+ clear();const entered=quiet.matches?1:smooth(t/1.17);
+ const sky=g.createRadialGradient(W*.51,-H*.07,0,W*.51,-H*.07,H*.74);
+ sky.addColorStop(0,'#353943');sky.addColorStop(1,'#0b0b0c');
+ g.fillStyle=sky;g.fillRect(0,0,W,H);
+ lens=lerp(lens,p.down?1.95:1,quiet.matches?1:1-exp(-dt*(p.down?5.9:.88)));
+ g.lineCap='round';
+ function refract(x,y,z){
+  const dx=x-p.x*W,dy=y-p.y*H;
+  const r2=(dx*dx+dy*dy)/(.45*S)**2;
+  const push=.125*lens*p.w*exp(-2.62*r2)*(.5+z);
+  const s=y/H;
+  const bend=(x-W*.5)*(.086*s+.76*s*s*s);
+  return [x+bend+dx*push,y+dy*push*.52];
+ }
+ for(const drop of drops){
+  const {x,phase,z,span,rate,f}=drop;
+  const h=span*H*(.58+z*.43)*(1+1.18*(lens-1)+1.04*(1-entered));
+  const head=frac(phase+t*.245*(.5+z)*rate)*(H+h+20)-10;
+  const a=refract(x*W,head-h,z),b=refract(x*W,head,z);
+  const alpha=(.81+.19*sin(f+3*t))*(.63+.38*z);
+  const fill=g.createLinearGradient(...a,...b);
+  fill.addColorStop(0,'#c5d4f400');fill.addColorStop(.86,'#f4f7ffcd');fill.addColorStop(1,'#fff');
+  g.beginPath();g.moveTo(...a);
+  for(let k=1;k<=14;k++)g.lineTo(...refract(x*W,head-h*(1-k/14),z));
+  g.lineWidth=.8*(1.39+z);g.strokeStyle=fill;g.globalAlpha=alpha;g.stroke();
+  const halo=g.createRadialGradient(...b,0,...b,13);
+  halo.addColorStop(0,'#fff3');halo.addColorStop(1,'#fff0');
+  g.fillStyle=halo;g.fillRect(b[0]-13,b[1]-13,26,26);
+  g.fillStyle='#fff';g.beginPath();g.arc(...b,1.16+z*.55,0,TAU);g.fill();
+ }
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+```

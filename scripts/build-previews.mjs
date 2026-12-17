@@ -1,9 +1,9 @@
 import { buildDesignBookmarkPreview, buildPaperShadersPreview } from './build-upstream-component-previews.mjs';
 import { buildDesignBookmarkHtmlPreviews } from './build-designbookmark-previews.mjs';
 import { spawn } from 'node:child_process';
-import { buildHostedLeiboxPreviews, buildLeiboxPreviews } from './build-leibox-previews.mjs';
+import { buildIliaLeiBoxPreviews, buildLeiboxPreviews } from './build-leibox-previews.mjs';
 import { buildWobblyButtonPreview } from './build-codepen-previews.mjs';
-import { access } from 'node:fs/promises';
+import { access, copyFile, mkdir } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -59,10 +59,15 @@ console.log('已生成 Zach Leatherman 的 Solar Eclipse Toggle 预览 ' + relat
 const argyleSwitch = await buildArgyleSwitchPreview();
 console.log('已生成 Adam Argyle 的可拖动开关预览 ' + relative(fileURLToPath(root), argyleSwitch));
 console.log('已生成 LeiBox 原包预览 ' + await buildLeiboxPreviews());
-console.log('已生成 LeiBox 原站运行时英文预览 ' + await buildHostedLeiboxPreviews());
+console.log('已同步 LeiBox 条目的 Ilia 离线预览 ' + await buildIliaLeiBoxPreviews());
+
+// Legacy detail routes use the same independent, offline files as the studio.
+const localExamples = new URL('public/component-public-previews/ilia/', root);
+await mkdir(localExamples, { recursive: true });
+await copyFile(new URL('public/studio/examples/ascii.html', root), new URL('ascii.html', localExamples));
 
 await buildPaperShadersPreview();
 console.log('已生成 Paper Mesh Gradient 的 WebGL 预览及 Apache-2.0 源码包');
 await buildDesignBookmarkPreview();
 console.log('已生成 DesignBookmark Command Button 源码包及键盘预览');
-console.log('已生成 DesignBookmark 官方 HTML 源码预览 ' + await buildDesignBookmarkHtmlPreviews());
+console.log('已生成 DesignBookmark 条目的 Ilia 独立预览 ' + await buildDesignBookmarkHtmlPreviews());

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubber Segment</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:500 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .rail{position:relative;touch-action:none;width:min(280px,calc(100vw - 110px));min-width:min(224px,94vw);height:40px;background:#1c1c1e;color:#bfbfc1;border-radius:13px;padding:4px}
+.tray,.mask{width:100%;height:32px;display:flex}
+button,.mask span{width:25%;height:32px;display:grid;place-items:center;border-radius:9px;font-size:13px}
+button:focus-visible{outline-offset:2px}
+.mask{pointer-events:none;position:absolute;left:4px;top:4px;width:calc(100% - 8px);background:#fafafa;color:#18181b;font-weight:500}
+@media(max-width:250px){button,.mask span{font-size:11px}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="rail" role="radiogroup" aria-label="Period"><div class="tray"></div><div class="mask" aria-hidden="true"></div></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const rail=$('.rail'),mask=$('.mask');
+let selected=1,x=68,end=136,goal=68,frame,press=null,skip=false;
+const stretch=100,squash=3,speed=1,slide=75;
+function paint(){
+ const inset=squash*clamp((end-x-68)/stretch);
+ mask.style.clipPath='inset('+inset+'px '+(100-100*end/272)+'% '+inset+'px '+(100*x/272)+'% round 9px)';
+}
+function glide(){
+ const forward=goal>(x+end-68)/2;
+ const lead=.38*speed,lag=lead*(1-slide/100)*.56;
+ x+=(goal-x)*(forward?lag:lead);
+ end+=(goal+68-end)*(forward?lead:lag);
+ if(end-x>68+stretch){if(forward)x=end-68-stretch;else end=x+68+stretch}
+ if(quiet.matches||Math.abs(x-goal)+Math.abs(end-goal-68)<.25){
+  x=goal;end=x+68;frame=0;
+ }else frame=requestAnimationFrame(glide);
+ paint();
+}
+function move(n){
+ goal=clamp(n,0,204);
+ if(!frame)frame=requestAnimationFrame(glide);
+}
+function choose(i){
+ selected=i;move(i*68);
+ $$('button').forEach((el,j)=>{el.setAttribute('aria-checked',String(j===i));el.tabIndex=j===i?0:-1});
+}
+['Day','Week','Month','Year'].forEach((name,i)=>{
+ const el=document.createElement('button');el.textContent=name;el.role='radio';
+ const ink=document.createElement('span');ink.textContent=name;mask.append(ink);
+ el.onclick=e=>{if(skip&&e.detail){skip=false;return}choose(i)};
+ el.onkeydown=e=>{
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(d){e.preventDefault();choose((selected+d+4)%4);$$('button')[selected].focus()}
+ };
+ $('.tray').append(el);
+});
+rail.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ skip=false;
+ press={start:e.clientX,id:e.pointerId,drag:false};
+};
+rail.onpointermove=e=>{
+ if(press?.id!==e.pointerId)return;
+ if(!press.drag&&Math.abs(e.clientX-press.start)>3){press.drag=true;rail.setPointerCapture(e.pointerId)}
+ if(press.drag)move((e.clientX-rail.getBoundingClientRect().x-4)*272/mask.offsetWidth-34);
+};
+rail.onpointerup=e=>{
+ if(press?.id!==e.pointerId)return;
+ if(press.drag){choose(Math.round(goal/68));skip=true}
+ press=null;
+};
+rail.onlostpointercapture=e=>{if(e.target===rail&&press)rail.onpointercancel()};rail.onpointercancel=()=>{press=null;choose(selected)};
+rail.onpointerleave=()=>{if(!press?.drag)press=null};
+choose(1);paint();
+</script>
+</body>
+</html>

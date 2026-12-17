@@ -1,0 +1,146 @@
+Implement “Jelly slider” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Create a centered 320 × 68 slider group capped at available width minus 48 to allow for elastic overshoot. Clip horizontal document overflow only in the standalone frame. Use a 32px high hit rail with a 6px track spanning the full width. Leave 8px below the rail and inset the tick row by 12px on each side. The center of the thumb and the raised number must line up with these inset ticks at rest. Show 21 ticks at five-unit intervals, emphasizing every fifth tick with a longer line and 11px values 0,25,50,75,100. Brighten passed marks only for positive values. Start at 40, without autoplay.
+
+Draw an inverse 24px circle and a 34px droplet in a shared filtered layer. Blur 8px then set output alpha=28×blurredAlpha−10.5, clamped. Leave the overlaid 12 semibold numeric value sharp. On press or while the slider has focus raise the drop by 38 from half scale at 420/22. Its horizontal position follows the thumb with 260/18 lag. Tilt by twice the thumb-minus-drop percentage, capped ±28°. Pulse thumb at 520/16 to 1.08 on hover or 1.16 on press. Stretch horizontally up to 40% based on speed, using reciprocal vertical compression.
+
+Capture drag anywhere. For a full rail width w and pointer position x from its left edge use span=w−24, local=x−12, pin=clamp(local,0,span) and visual percent=100×(pin+14×tanh((local−pin)/40))/span. Map the thumb and the trailing number separately to 12+span×percent/100 pixels from the left edge. Limit both centers to [12,w−12] during keyboard navigation and at rest, widening to [−2,w+2] during a captured drag and the short spring return after release. The dark base track stays full width. Follow at 900/50, expose only clamped 0…100 through aria-valuenow. On release or cancel spring the position back to the clamped value at 300/14. Treat drag and focus as separate reasons to keep the number raised. A primary mouse press within the 24px square centered on the thumb focuses it. Touch anywhere on the rail also focuses it at pointer-down. Preserve that focus across release, pointer cancellation and loss of capture. A mouse press elsewhere on the rail clears focus and raises the number just during the drag. Prevent the browser from refocusing the rail in that case. Draw a visible focus ring only while using the keyboard, never for touch or mouse focus. Keyboard arrows change by 5, Page Up/Down by 10, Home/End set bounds at 420/34. A focused slider keeps its droplet lifted until blur. Test a drag from the thumb to 80, drag past right, release to 100, Home, Page Up, Arrow Up and End yielding 0,10,15,100. Confirm that 100 stays raised 510ms and 1190ms after release and hides on clicking or tapping outside. Preserve percent on resize. At 340×213 the centered track spans x=24…316. Home and End should bring the centers to x=36 and x=304, with the entire number visible even during fast reversal. Check the overshoot at 326ms as well as the settled state.
+
+Keep rubber overtravel inside a fixed viewport with clipped overflow. Never extend the scroll width when the droplet overshoots the rail.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jelly slider</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;overflow-x:clip;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 48px);height:68px}
+section{height:32px;position:relative;touch-action:none;cursor:pointer;border-radius:12px}
+section[role=slider]:not(.keyed){outline:none}
+section[role=slider].keyed:focus{outline:2px solid #539dff;outline-offset:2px}
+section:before,i{content:"";position:absolute;top:13px;left:0;right:0;height:6px;border-radius:4px;background:var(--f14)}
+i{background:var(--rev)}
+div{position:absolute;inset:0;filter:url(#join);pointer-events:none}
+b,u,output{position:absolute;top:16px;border-radius:50%;background:var(--rev);width:24px;height:24px;margin:-12px}
+u,output{width:34px;height:34px;margin:-17px;opacity:0}
+output{display:grid;place-items:center;color:var(--on);background:none;font-size:12px;font-weight:600;pointer-events:none}
+aside{display:flex;justify-content:space-between;margin:8px 12px 0}
+span{width:0;display:flex;align-items:center;flex-direction:column;color:var(--mute);font-size:11px}
+span:before{content:"";display:block;width:2px;background:var(--f14);height:4px;border-radius:2px;margin-bottom:5px}
+span:nth-child(5n+1):before{height:8px}
+span.lit{color:var(--ink)}
+span.lit:before{background:var(--soft)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{position:fixed;inset:0;overflow:hidden}
+</style>
+</head>
+<body>
+<main><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="join" x="-100%" y="-200%" width="300%" height="500%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 28 -10.5"/></filter></defs></svg><section role="slider" tabindex="0" aria-label="Amount" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><i></i><div><b></b><u></u></div><output></output></section><aside><span>0</span><span></span><span></span><span></span><span></span><span>25</span><span></span><span></span><span></span><span></span><span>50</span><span></span><span></span><span></span><span></span><span>75</span><span></span><span></span><span></span><span></span><span>100</span></aside></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const rail=$('section'),fill=$('i'),knob=$('b'),drop=$('u'),out=$('output'),marks=all('span')
+let value=40,pos=40,trail=40,rise=0,pulse=1,stretch=0,drag=null,hover=false,keyboard=false
+function draw(){
+ // The rail takes the full hit area, but value centers line up with the inset ticks.
+ const anchor=percent=>{
+  const pad=keyboard?12:-2
+  return 'clamp('+pad+'px,calc(12px + (100% - 24px) * '+(percent/100)+'),calc(100% - '+pad+'px))'
+ }
+ fill.style.width=anchor(clamp(pos,0,100));knob.style.left=anchor(pos)
+ knob.style.scale=pulse*(1+stretch)+' '+pulse/(1+stretch)
+ for(const el of [drop,out]){
+  el.style.left=anchor(trail);el.style.translate='0 '+(-38*rise)+'px'
+  el.style.scale=.5+.5*rise;el.style.rotate=clamp((pos-trail)*2,-28,28)+'deg';el.style.opacity=rise
+ }
+}
+const lift=spring(0,420,22,p=>{rise=p;draw()})
+const lag=spring(40,260,18,p=>{trail=p;draw()})
+const size=spring(1,520,16,p=>{pulse=p;draw()})
+const move=spring(40,900,50,(p,v)=>{pos=p;stretch=Math.min(.4,Math.abs(v)/800);lag(p);draw()})
+function state(){rail.classList.toggle('keyed',keyboard);lift(+(drag!==null||rail.matches(':focus')));size(drag!==null?1.16:hover?1.08:1)}
+function set(n,k,c){
+ value=clamp(n,0,100)
+ rail.setAttribute('aria-valuenow',Math.round(value));out.textContent=Math.round(value)
+ marks.forEach((m,i)=>m.classList.toggle('lit',value>0&&i*5<=value))
+ move(n,undefined,k,c)
+}
+function track(e){
+ if(e.pointerId!==drag)return
+ const box=rail.getBoundingClientRect(),x=e.clientX-box.left-12,extent=Math.max(1,box.width-24)
+ const pin=clamp(x,0,extent),rubber=14*Math.tanh((x-pin)/40)
+ set((pin+rubber)*100/extent,900,50)
+}
+rail.onpointerenter=e=>{hover=e.pointerType==='mouse';state()}
+rail.onpointerleave=()=>{hover=false;state()}
+rail.onpointerdown=e=>{
+ if(drag!==null||e.button)return
+ const b=knob.getBoundingClientRect()
+ const onKnob=Math.abs(e.clientX-b.x-b.width/2)<=12&&Math.abs(e.clientY-b.y-b.height/2)<=12
+ // Keep focus on a thumb grab or touch. A mouse jump on the track lasts only for the drag.
+ e.preventDefault()
+ drag=e.pointerId;keyboard=false
+ rail.setPointerCapture(drag)
+ if(onKnob||e.pointerType==='touch')rail.focus({preventScroll:true})
+ else rail.blur()
+ state();track(e)
+}
+rail.onpointermove=track
+rail.onpointerup=rail.onpointercancel=rail.onlostpointercapture=e=>{
+ if(e.pointerId!==drag)return
+ drag=null;set(value,300,14);state()
+}
+rail.onfocus=()=>{keyboard=drag===null;state()}
+rail.onblur=()=>{keyboard=false;state()}
+rail.onkeydown=e=>{
+ const n={ArrowLeft:value-5,ArrowDown:value-5,ArrowUp:value+5,ArrowRight:value+5,PageUp:value+10,PageDown:value-10,Home:0,End:100}[e.key]
+ if(n==null)return
+ e.preventDefault();keyboard=true;state();set(clamp(n,0,100),420,34)
+}
+set(40,900,50);draw()
+</script>
+</body>
+</html>
+```

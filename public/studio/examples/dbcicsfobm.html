@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cookie bite</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main,section{width:min(340px,100vw - 32px)}
+main{background:var(--face);border-radius:24px;display:grid;place-items:center;overflow:hidden}
+section{padding:20px;transition:opacity .2s;grid-area:1/1}
+header{display:flex;align-items:center;gap:14px}
+header div{width:64px;height:64px;position:relative;flex:none}
+header span{font-size:17px;font-weight:600;line-height:21px}
+small{display:block;font-size:14px;font-weight:400;color:var(--soft);line-height:1.4;margin-top:4px}
+footer{display:flex;gap:8px;margin-top:18px}
+button{flex:1;height:44px;border-radius:22px;font-size:15px;font-weight:600;background:var(--f9)}
+button+button{background:var(--rev);color:var(--on)}
+output{position:absolute;display:flex;align-items:center;gap:7px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+output svg{color:var(--done);stroke-dasharray:1;stroke-dashoffset:1}
+u{position:absolute;background:#d69139;border-radius:30%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+output svg{color:var(--on);background:var(--done);border-radius:50%;padding:3px;box-sizing:border-box;width:20px;height:20px}
+</style>
+</head>
+<body>
+<main><section><header><div><svg viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="bites"><rect width="64" height="64" fill="white"/><g><circle cy="-6" r="9"/><circle cx="-6" r="9"/><circle cy="7" r="8"/></g><g><circle cy="-6" r="9"/><circle cx="-6" r="9"/><circle cy="7" r="8"/></g><g><circle cy="-6" r="9"/><circle cx="-6" r="9"/><circle cy="7" r="8"/></g></mask></defs><g mask="url(#bites)"><circle cx="32" cy="32" r="31" fill="#c88231"/><circle cx="31" cy="30" r="30" fill="#edb552"/><path d="M10 17Q20 1 38 6" fill="none" stroke="#ffe395" stroke-linecap="round" stroke-width="3"/><path d="M15 12l3 -2 3 4 -4 3 -3 -1Z" fill="#673920"/><path d="M36 8l4 -2 3 4 -4 3 -3 -1Z" fill="#814127"/><path d="M48 21l5 -2 3 4 -4 3 -3 -1Z" fill="#523725"/><path d="M17 31l3 -2 3 4 -4 3 -3 -1Z" fill="#673920"/><path d="M31 24l4 -2 3 4 -4 3 -3 -1Z" fill="#814127"/><path d="M8 23l5 -2 3 4 -4 3 -3 -1Z" fill="#523725"/><path d="M24 45l3 -2 3 4 -4 3 -3 -1Z" fill="#673920"/><path d="M42 39l4 -2 3 4 -4 3 -3 -1Z" fill="#814127"/><path d="M34 53l5 -2 3 4 -4 3 -3 -1Z" fill="#523725"/><path d="M9 42l3 -2 3 4 -4 3 -3 -1Z" fill="#673920"/><path d="M48 48l4 -2 3 4 -4 3 -3 -1Z" fill="#814127"/></g></svg></div><span>Cookie preferences<small>Use cookies to remember your preferences across visits.</small></span></header><footer><button>Decline</button><button>Accept</button></footer></section><output><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" ><path pathLength="1" d="M4 12.5 9.5 18 20 6"/></svg><span></span></output></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const panel=$('section'),art=$('header svg'),result=$('output'),controls=all('button')
+let busy=false,next=true
+const w=spring(panel.offsetWidth,260,24,p=>main.style.width=p+'px')
+const h=spring(panel.offsetHeight,230,22,p=>main.style.height=p+'px')
+const draw=spring(0,160,20,p=>$('output svg').style.strokeDashoffset=1-p)
+const tilt=spring(0,190,9,p=>art.style.rotate=p+'deg')
+const size=spring(1,520,16,p=>art.style.scale=p)
+const locations=[-42,28,196].map(d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)])
+const bites=all('mask g').map((el,i)=>{
+ const [x,y]=locations[i]
+ const s=spring(0,700,22,p=>el.setAttribute('transform','translate('+(32+x*28)+' '+(32+y*28)+') rotate('+[-42,28,196][i]+') scale('+p+')'))
+ s.reset(0);return s
+})
+function crumbs(x,y,n){
+ if(reduced)return
+ for(let i=0;i<n;i++){
+  const piece=document.createElement('u'),life=750+Math.random()*350
+  const vx=Math.random()*220-110,vy=-70-Math.random()*120,sz=n===6?12:5
+  piece.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+x+'px;top:'+y+'px'
+  $('header div').append(piece)
+  progress(life,p=>{const t=p*life/1000;piece.style.transform='translate('+vx*t+'px,'+(vy*t+450*t*t)+'px) rotate('+630*p+'deg)';piece.style.opacity=1-p},()=>piece.remove())
+ }
+}
+function choose(ok,manual=false){
+ if(busy)return
+ if(manual)pause(8000);busy=true;next=!ok;controls.forEach(el=>el.disabled=true)
+ if(ok){
+  locations.forEach(([x,y],i)=>delay(()=>{
+   bites[i](1);tilt(0,x*180);size.reset(.86);size(1);crumbs(32+x*23,32+y*23,5)
+  },100+i*270))
+  delay(()=>{art.style.opacity=0;crumbs(30,30,6)},910)
+ }else if(!reduced)progress(800,p=>{
+  const t=.8*p,x=60*t+310*t*t,t0=(Math.sqrt(3600+1240*46)-60)/620
+  art.style.transform='translate('+(-x)+'px,'+750*Math.max(0,t-t0)**2+'px) rotate('+(-x/32)+'rad)'
+ })
+ delay(()=>{
+  result.lastChild.textContent=ok?'Cookies accepted':'Essentials only'
+  panel.style.opacity=0;w(result.offsetWidth+44);h(44)
+  delay(()=>{result.style.opacity=1;draw(1)},280)
+  delay(()=>{
+   result.style.opacity=0;draw.reset(0);bites.forEach(s=>s.reset(0));art.removeAttribute('style')
+   w(panel.offsetWidth);h(panel.offsetHeight);panel.style.opacity=1
+   delay(()=>{busy=false;controls.forEach(el=>el.disabled=false)},500)
+  },2100)
+ },ok?1200:800)
+}
+controls.forEach((el,i)=>el.onclick=()=>choose(!!i,true))
+loop(1500,()=>choose(next))
+</script>
+</body>
+</html>

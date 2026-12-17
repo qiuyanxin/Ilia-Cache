@@ -1,3 +1,4 @@
+import { addImplementationButton } from './studio/workbench.mjs';
 import { t } from './i18n.mjs';
 import { favoriteButton } from './favorite-button.mjs';
 import { bindButtonPress } from './springs.mjs';
@@ -61,6 +62,7 @@ export function installLocalSiteCollections(h) {
       `<button type="button" class="card-action card-action--cart" data-website-card-cart="${escape(site.id)}">${t('加入项目')}</button>`,
     });
     for (const button of deck.querySelectorAll('[data-website-card-cart]')) {
+      addImplementationButton(button.closest('.website-card').lastElementChild, button.dataset.websiteCardCart, h.copy);
       const site = findSite(button.dataset.websiteCardCart);
       if (site) h.bindWebsiteCart(button, site);
     }
@@ -211,6 +213,7 @@ export function installLocalSiteCollections(h) {
         <button type="button" data-site-edit="${escape(id)}">${t('编辑')}</button>
         <button type="button" data-site-delete="${escape(id)}">${t('移除')}</button>`;
       row.append(actions);
+      addImplementationButton(row.querySelector('.metadata'), id, h.copy);
     });
   };
   return h;

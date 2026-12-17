@@ -1,0 +1,135 @@
+Implement “Fan cards” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Arrange three overlapping 150 × 196 project cards with their centers 6 below stage center. Fit a 380-wide group inside 12px side margins and leave room vertically for hover lift. Use bottom-center transform origins. Radius 18, inset 10, a 130 × 100 original grainy gradient tile (golden orange, lilac pink, peach coral), 11 mono index, 15 semibold project-stage name, then two muted bars at 80% and 50% width.
+
+Let spread p follow 220/18. For card index i=0,1,2 set d=i−1 and translate by (d(6+72p),abs(d)12p). Rotate d(3+9p) degrees. Keep the middle in front unless another item is lifted. Activate via hover, touch or keyboard. Lift 22 at 420/20 and grow to 1.06 at 420/22. Clicking injects −260px/s lift velocity. Pointer entry opens the fan, exit folds it and suspends the sequence for 2s.
+
+Demo begins spread, lifts left, middle, right, clears lift then closes. Wait 750ms per step except 1400ms closed. With reduced motion show the spread without autoplay. Test center to left, click, right and exit. Verify front stacking and return to a pile.
+
+Use a warm yellow highlight below the first orange tile. Tint the upper edge of the lilac and coral tiles with a soft magenta glow. Keep the middle card predominantly lavender.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fan cards</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+.art{position:relative;overflow:hidden;isolation:isolate}
+.art:before,.art:after{content:"";position:absolute;inset:0}
+.art:before{background:radial-gradient(ellipse at 71% 35%,#fff8,transparent 35%),radial-gradient(ellipse 90% 90% at 24% 115%,var(--a) 10%,transparent 79%),linear-gradient(155deg,var(--b) 5%,var(--c) 85%)}
+.art:after{filter:url(#paper);opacity:.36;mix-blend-mode:soft-light}
+
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+main{width:380px;height:246px;top:6px}
+@media(max-height:255px){main{top:0}}
+button{display:block;position:absolute;left:115px;top:25px;transform-origin:bottom center;background:var(--face);border-radius:18px;width:150px;height:196px;padding:10px;font-size:15px;font-weight:600;text-align:left;--a:#ee5e10;--b:#f49836;--c:#eebb54}
+button:nth-of-type(2){--a:#a12d72;--b:#ff83bf;--c:#ff6381}
+button:nth-of-type(3){--a:#ff584d;--b:#ffb494;--c:#e3493e}
+.art{width:130px;height:100px;border-radius:11px}
+small{display:block;margin:9px 0 3px;font:11px ui-monospace,monospace;color:var(--mute)}
+i{display:block;width:80%;height:5px;border-radius:5px;background:var(--f9);margin-top:8px}
+i+i{margin-top:5px;width:50%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.art:before{background:radial-gradient(ellipse at 18% 100%,var(--shine),transparent 67%),radial-gradient(ellipse at 65% -17%,var(--a) 4%,transparent 59%),linear-gradient(146deg,var(--b),var(--c))}
+button{--a:#ffe4a4;--b:#ffa230;--c:#ff9800;--shine:#ffe970}
+button:nth-of-type(2){--a:#f449ae;--b:#bd7dfa;--c:#d8a5ff;--shine:#efcdff}
+button:nth-of-type(3){--a:#f83b93;--b:#ff8185;--c:#ff935c;--shine:#ffdbb0}
+</style>
+</head>
+<body>
+<main><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter></svg><button><div class="art"></div><small>01</small>Explore<i></i><i></i></button><button><div class="art"></div><small>02</small>Prototype<i></i><i></i></button><button><div class="art"></div><small>03</small>Refine<i></i><i></i></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function fit(mx=12,my=6){
+ function resize(){
+  const ratio=Math.min(1,(innerWidth-2*mx)/main.offsetWidth,(innerHeight-2*my)/main.offsetHeight)
+  main.style.transform='scale('+Math.max(.05,ratio)+')'
+ }
+ resize();addEventListener('resize',resize);new ResizeObserver(resize).observe(main)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const cards=all('button')
+let timer,step=0,spread=0,active=-1
+const styles=cards.map((el,i)=>{
+ const d=i-1
+ let y=0,scale=1
+ function draw(){
+  el.style.transform='translate('+(d*(6+72*spread))+'px,'+(Math.abs(d)*12*spread+y)+'px) rotate('+(d*(3+9*spread))+'deg) scale('+scale+')'
+ }
+ const lift=spring(0,420,20,p=>{y=p;draw()})
+ const grow=spring(1,420,22,p=>{scale=p;draw()})
+ return {draw,lift,grow}
+})
+const fan=spring(0,220,18,p=>{spread=p;styles.forEach(s=>s.draw())})
+function select(open,index=-1,kick=false){
+ active=index;fan(+open)
+ styles.forEach((s,i)=>{
+  cards[i].style.zIndex=i===index?4:i===1?3:1
+  cards[i].setAttribute('aria-pressed',i===index)
+  s.lift(i===index?-22:0,kick&&i===index?-260:undefined)
+  s.grow(i===index?1.06:1)
+ })
+}
+function demo(){
+ const [open,i]=[[true,-1],[true,0],[true,1],[true,2],[true,-1],[false,-1]][step++%6]
+ select(open,i);timer=delay(demo,open?750:1400)
+}
+function leave(){
+ clearTimeout(timer);select(false);step=0
+ if(!reduced)timer=delay(demo,2000)
+}
+main.onpointerenter=()=>{clearTimeout(timer);select(true)}
+main.onpointerleave=e=>{if(e.pointerType==='mouse')leave()}
+main.onfocusout=e=>{if(!main.contains(e.relatedTarget))leave()}
+cards.forEach((el,i)=>{
+ el.onpointerenter=el.onfocus=()=>{clearTimeout(timer);select(true,i)}
+ el.onclick=()=>{clearTimeout(timer);select(true,i,true)}
+})
+styles.forEach(s=>s.draw());fit(12,10)
+if(!reduced)demo();else select(true)
+</script>
+</body>
+</html>
+```

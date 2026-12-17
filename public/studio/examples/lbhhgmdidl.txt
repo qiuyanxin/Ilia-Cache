@@ -1,0 +1,309 @@
+Integrate Access Requests as a local interactive component. An invitation bar stretches into a list of access requests. Open the bar and try a response. Changes stay in the demo.
+Use the complete implementation below, including the supplied lifecycle code. Keep the simulation offline, inside its own region. Do not add navigation, remote files, analytics, permissions, forms, storage or app-wide theme changes. Use system fonts. Preserve the attribution and licensing text in the output. There is no need to visit a reference or install dependencies.
+Return a single HTML file with inline CSS and a classic script. In a standalone page let html, body and the parent of #scene fill the viewport with margin 0 and background #efefef. Put an empty div with id="scene" inside this parent. Use the CSS below. Place the script after the div. For integration keep all existing content and host styles, size the parent to its allocated region, scope the selector to the instance and call dispose on unmount. The demo must run with only scripts allowed in the sandbox.
+Test at 600 by 375 and 340 by 213 CSS pixels. Verify the named action or animation, no horizontal scrolling, no external network requests and no interference with surrounding controls.
+CSS
+```css
+#scene{width:min(100%,106.383dvh);height:100%;margin:auto;display:grid;align-content:center;overflow:clip;min-height:0;min-width:0}
+```
+JavaScript
+```js
+/* LeiBox — BouncyAccessRequest
+
+Complete source files from this project's existing framework package. Preserve included notices and reference attribution.
+Retain source notices and design-reference attribution; no blanket license is assigned by the catalog.
+
+LeiBox component package
+ */
+/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nscripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/
+
+(()=>{
+"use strict";
+const fonts = /* @__PURE__ */ new Map();
+function createSurface(target, config, initial = {}) {
+  let options = { ...initial };
+  let destroyed = false;
+  let scale = 1;
+  const owner = target.ownerDocument;
+  const browser = owner.defaultView;
+  const element = owner.createElement("div");
+  element.dataset.motionSurface = "";
+  element.style.cssText = "display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;";
+  target.appendChild(element);
+  const root = element.attachShadow({ mode: "open" });
+  const style = owner.createElement("style");
+  style.textContent = `:host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}` + config.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g, "$1.motion-body").replace(/:root\b/g, ".motion-body").replace(/100(?:s|d|l)?vh/g, "var(--motion-height)").replace(/position\s*:\s*fixed/g, "position:absolute");
+  const frame = owner.createElement("div");
+  frame.className = "motion-frame";
+  const body = owner.createElement("div");
+  body.className = "motion-body";
+  body.innerHTML = config.markup;
+  frame.appendChild(body);
+  root.append(style, frame);
+  const frames = /* @__PURE__ */ new Set();
+  const deferredFrames = /* @__PURE__ */ new Set();
+  let painted = false;
+  const timeouts = /* @__PURE__ */ new Set();
+  const intervals = /* @__PURE__ */ new Set();
+  const observers = /* @__PURE__ */ new Set();
+  const cleanups = [];
+  for (const rule of config.css.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+    const name = rule[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim();
+    const source = rule[1].match(/src:\s*(url\([^)]*\))/)?.[1];
+    if (!name || !source) continue;
+    const key = `${name}:${source}`;
+    let cached = fonts.get(key);
+    if (!cached) {
+      const face = new FontFace(name, source, { weight: "100 900" });
+      owner.fonts.add(face);
+      void face.load().catch(() => {
+      });
+      cached = { face, users: 0 };
+      fonts.set(key, cached);
+    }
+    cached.users++;
+    cleanups.push(() => {
+      const entry = fonts.get(key);
+      if (entry && --entry.users === 0) {
+        owner.fonts.delete(entry.face);
+        fonts.delete(key);
+      }
+    });
+  }
+  const ready = [];
+  const listeners = [];
+  const on = (target2, type, listener, settings) => {
+    target2.addEventListener(type, listener, settings);
+    listeners.push({ target: target2, type, listener, options: settings });
+  };
+  const requestFrame = (callback) => {
+    if (destroyed) return 0;
+    if (owner.hidden || painted && reduced()) {
+      deferredFrames.add(callback);
+      return 0;
+    }
+    const id = browser.requestAnimationFrame((time) => {
+      frames.delete(id);
+      painted = true;
+      if (!destroyed) callback(time);
+    });
+    frames.add(id);
+    return id;
+  };
+  const cancelFrame = (id) => {
+    browser.cancelAnimationFrame(id);
+    frames.delete(id);
+  };
+  const timeout = (callback, ms) => {
+    const id = browser.setTimeout(() => {
+      timeouts.delete(id);
+      if (!destroyed) callback();
+    }, ms);
+    timeouts.add(id);
+    return id;
+  };
+  const interval = (callback, ms) => {
+    const id = browser.setInterval(() => {
+      if (!destroyed) callback();
+    }, ms);
+    intervals.add(id);
+    return id;
+  };
+  const clearTimeout = (id) => {
+    browser.clearTimeout(id);
+    timeouts.delete(id);
+  };
+  const clearInterval = (id) => {
+    browser.clearInterval(id);
+    intervals.delete(id);
+  };
+  const query = (selector) => selector === "body" || selector === "html" ? body : root.querySelector(selector);
+  const document = new Proxy(owner, {
+    get(original, key) {
+      if (key === "body" || key === "documentElement") return body;
+      if (key === "activeElement") return root.activeElement;
+      if (key === "getElementById") return (id) => root.getElementById(id);
+      if (key === "querySelector") return query;
+      if (key === "querySelectorAll") return (selector) => root.querySelectorAll(selector);
+      if (key === "addEventListener") return (type, listener, settings) => {
+        if (type === "DOMContentLoaded") ready.push(listener);
+        else on(owner, type, listener, settings);
+      };
+      if (key === "removeEventListener") return owner.removeEventListener.bind(owner);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    }
+  });
+  const reduced = () => options.reducedMotion ?? browser.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const resume = () => {
+    if (!owner.hidden && !reduced()) {
+      const callbacks = [...deferredFrames];
+      deferredFrames.clear();
+      callbacks.forEach(requestFrame);
+    }
+  };
+  on(owner, "visibilitychange", resume);
+  const matchMedia = (query2) => {
+    const media = browser.matchMedia(query2);
+    return new Proxy(media, { get(original, key) {
+      if (key === "matches" && query2.includes("prefers-reduced-motion")) return reduced();
+      if (key === "addEventListener") return (type, listener) => on(media, type, listener);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    } });
+  };
+  const window = new Proxy(browser, { get(original, key) {
+    if (key === "document") return document;
+    if (key === "innerWidth") return frame.offsetWidth;
+    if (key === "innerHeight") return config.height;
+    if (key === "requestAnimationFrame") return requestFrame;
+    if (key === "cancelAnimationFrame") return cancelFrame;
+    if (key === "setTimeout") return timeout;
+    if (key === "clearTimeout") return clearTimeout;
+    if (key === "setInterval") return interval;
+    if (key === "clearInterval") return clearInterval;
+    if (key === "matchMedia") return matchMedia;
+    if (key === "addEventListener") return (type, listener, settings) => on(browser, type, listener, settings);
+    const value = Reflect.get(original, key, original);
+    return typeof value === "function" ? value.bind(original) : value;
+  } });
+  const resize = () => {
+    const available = element.clientWidth || config.width;
+    scale = config.responsive ? 1 : Math.min(1, available / config.width);
+    const height = options.height ?? config.height;
+    element.style.setProperty("--motion-height", `${height}px`);
+    frame.style.width = `${config.responsive ? available : Math.max(config.width, available)}px`;
+    frame.style.height = config.responsive ? "auto" : `${height}px`;
+    frame.style.minHeight = config.responsive ? `${height}px` : "0";
+    frame.style.transform = `scale(${scale})`;
+    body.style.minHeight = `${height}px`;
+    element.style.height = config.responsive ? "auto" : `${height * scale}px`;
+    element.dataset.reducedMotion = String(reduced());
+  };
+  const resizeObserver = new browser.ResizeObserver(resize);
+  resizeObserver.observe(element);
+  resize();
+  const TrackedResizeObserver = class extends browser.ResizeObserver {
+    constructor(callback) {
+      super(callback);
+      observers.add(this);
+    }
+  };
+  const TrackedIntersectionObserver = class extends browser.IntersectionObserver {
+    constructor(callback, init) {
+      super(callback, init);
+      observers.add(this);
+    }
+  };
+  const controller = {
+    element,
+    root,
+    update(next) {
+      if (destroyed) return;
+      options = { ...options, ...next };
+      resize();
+      resume();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      frames.forEach((id) => browser.cancelAnimationFrame(id));
+      timeouts.forEach((id) => browser.clearTimeout(id));
+      intervals.forEach((id) => browser.clearInterval(id));
+      resizeObserver.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+      listeners.forEach(({ target: target2, type, listener, options: options2 }) => target2.removeEventListener(type, listener, options2));
+      cleanups.reverse().forEach((cleanup) => cleanup());
+      root.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+      element.remove();
+      frames.clear();
+      deferredFrames.clear();
+      timeouts.clear();
+      intervals.clear();
+    }
+  };
+  return {
+    ...controller,
+    controller,
+    body,
+    frame,
+    document,
+    window,
+    on,
+    reduced,
+    requestAnimationFrame: requestFrame,
+    cancelAnimationFrame: cancelFrame,
+    setTimeout: timeout,
+    clearTimeout,
+    setInterval: interval,
+    clearInterval,
+    ResizeObserver: TrackedResizeObserver,
+    IntersectionObserver: TrackedIntersectionObserver,
+    matchMedia,
+    addCleanup(cleanup) {
+      cleanups.push(cleanup);
+    },
+    ready() {
+      ready.splice(0).forEach((listener) => {
+        const event = new Event("DOMContentLoaded");
+        if (typeof listener === "function") listener.call(document, event);
+        else listener.handleEvent(event);
+      });
+    },
+    point(event) {
+      const rect = frame.getBoundingClientRect();
+      return { x: (event.clientX - rect.x) / scale, y: (event.clientY - rect.y) / scale };
+    },
+    rect(node) {
+      const rect = node.getBoundingClientRect();
+      const origin = frame.getBoundingClientRect();
+      return { x: (rect.x - origin.x) / scale, y: (rect.y - origin.y) / scale, left: (rect.left - origin.left) / scale, top: (rect.top - origin.top) / scale, right: (rect.right - origin.left) / scale, bottom: (rect.bottom - origin.top) / scale, width: rect.width / scale, height: rect.height / scale };
+    }
+  };
+}
+
+// Native DOM port of the preserved reference HTML. No iframe or runtime eval.
+
+function mountBouncyAccessRequest(target, options = {}) {
+const scope = createSurface(target, {"markup":"\n\n  <svg style=\"display: none;\">\n    <defs>\n      <g id=\"face-base\"><path d=\"M12 40C12 32 15.5 28 20 28C24.5 28 28 32 28 40\" fill=\"#fcd34d\"/><circle cx=\"20\" cy=\"18\" r=\"8\" fill=\"#fcd34d\"/></g>\n      <g id=\"glasses\"><rect x=\"13\" y=\"15\" width=\"5\" height=\"4\" rx=\"1\" fill=\"#1f2937\"/><rect x=\"22\" y=\"15\" width=\"5\" height=\"4\" rx=\"1\" fill=\"#1f2937\"/><path d=\"M18 17H22\" stroke=\"#1f2937\" stroke-width=\"2\"/></g>\n      <g id=\"beard\"><path d=\"M13 19C13 25 16 27 20 27C24 27 27 25 27 19C25 22 15 22 13 19Z\" fill=\"#78350f\"/></g>\n      <g id=\"hair-brown\"><path d=\"M11 18C11 11 14 9 20 9C26 9 29 11 29 18C29 14 26 12 20 12C14 12 11 14 11 18Z\" fill=\"#78350f\"/></g>\n      <g id=\"hair-black\"><path d=\"M11 18C11 11 14 9 20 9C26 9 29 11 29 18C29 14 26 12 20 12C14 12 11 14 11 18Z\" fill=\"#111827\"/></g>\n    </defs>\n  </svg>\n\n  <div class=\"widget-container\">\n    <div class=\"widget\" id=\"access-widget\">\n      \n      <div class=\"controls\">\n        <button class=\"icon-btn\" id=\"toggle-btn\" aria-label=\"Toggle View\">\n          <svg class=\"toggle-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n            <path d=\"M6 9l6 6 6-6\"/>\n          </svg>\n        </button>\n        <button class=\"icon-btn\" aria-label=\"Close\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n            <path d=\"M18 6L6 18M6 6l12 12\"/>\n          </svg>\n        </button>\n      </div>\n\n      <div class=\"collapsed-text\">\n        <div class=\"line-1\"><strong>@adityaSur11</strong> and <strong>4 others</strong></div>\n        <div class=\"line-2\">requested access</div>\n      </div>\n\n      <div class=\"header-text\">Access Request</div>\n\n      <div class=\"list-item item-louis\">\n        <div class=\"avatar-wrapper\">\n          <div class=\"avatar bg-red\"><svg class=\"avatar-svg\" viewBox=\"0 0 40 40\"><use href=\"#face-base\"/><use href=\"#hair-brown\"/><use href=\"#glasses\"/></svg></div>\n          <div class=\"badge\">2</div>\n        </div>\n        <div class=\"item-content\"><span class=\"user-name\">Louis Griffen</span><div class=\"actions\"><button class=\"btn-action\">Approve</button><button class=\"btn-action\">Reject</button></div></div>\n      </div>\n\n      <div class=\"list-item item-peter\">\n        <div class=\"avatar-wrapper\">\n          <div class=\"avatar bg-purple\"><svg class=\"avatar-svg\" viewBox=\"0 0 40 40\"><use href=\"#face-base\"/><use href=\"#hair-brown\"/><use href=\"#beard\"/></svg></div>\n        </div>\n        <div class=\"item-content\"><span class=\"user-name\">Peter Griffen</span><div class=\"actions\"><button class=\"btn-action\">Approve</button><button class=\"btn-action\">Reject</button></div></div>\n      </div>\n\n      <div class=\"list-item item-aditya\">\n        <div class=\"avatar-wrapper\">\n          <div class=\"avatar bg-yellow\"><svg class=\"avatar-svg\" viewBox=\"0 0 40 40\"><use href=\"#face-base\"/><use href=\"#hair-black\"/></svg></div>\n        </div>\n        <div class=\"item-content\"><span class=\"user-name\">Aditya sur</span><div class=\"actions\"><button class=\"btn-action\">Approve</button><button class=\"btn-action\">Reject</button></div></div>\n      </div>\n\n      <div class=\"list-item item-chris\">\n        <div class=\"avatar-wrapper\">\n          <div class=\"avatar bg-green\"><svg class=\"avatar-svg\" viewBox=\"0 0 40 40\"><use href=\"#face-base\"/><use href=\"#hair-black\"/></svg></div>\n        </div>\n        <div class=\"item-content\"><span class=\"user-name\">Chris Griffen</span><div class=\"actions\"><button class=\"btn-action\">Approve</button><button class=\"btn-action\">Reject</button></div></div>\n      </div>\n\n    </div>\n  </div>\n\n  \n","css":"/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nscripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/\n\n\n  \n\n  :root {\n    \n    --bg-page: #f1f1f1;\n    --bg-widget: #18181b;\n    --bg-btn: #27272a;\n    --bg-btn-hover: #3f3f46;\n    \n    --text-primary: #ffffff;\n    --text-secondary: #a1a1aa;\n    --color-badge: #ef4444;\n    \n    --av-red: #ef4444;\n    --av-purple: #a855f7;\n    --av-yellow: #eab308;\n    --av-green: #22c55e;\n\n    \n    --widget-width: 420px;\n    --widget-h-collapsed: 64px;\n    --widget-h-expanded: 296px;\n    --radius-collapsed: 32px;\n    --radius-expanded: 24px;\n    \n    \n    --spring-expand: cubic-bezier(0.34, 1.35, 0.45, 1);\n    --ease-collapse: cubic-bezier(0.32, 0.72, 0, 1);\n    \n    --duration-expand: 0.5s;\n    --duration-collapse: 0.35s;\n  }\n\n  * {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n    font-family: 'Inter', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  body {\n    background-color: var(--bg-page);\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    min-height: 100vh;\n  }\n\n  \n  .widget-container {\n    filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.12));\n  }\n\n  .widget {\n    background-color: var(--bg-widget);\n    width: var(--widget-width);\n    height: var(--widget-h-collapsed);\n    border-radius: var(--radius-collapsed);\n    position: relative;\n    cursor: pointer;\n    \n    \n    overflow: hidden;\n    -webkit-mask-image: -webkit-radial-gradient(white, black);\n    mask-image: radial-gradient(white, black);\n    \n    \n    transition: \n      height var(--duration-collapse) var(--ease-collapse),\n      border-radius var(--duration-collapse) var(--ease-collapse);\n  }\n\n  \n  .widget.is-expanded {\n    height: var(--widget-h-expanded);\n    border-radius: var(--radius-expanded);\n    cursor: default;\n    transition: \n      height var(--duration-expand) var(--spring-expand),\n      border-radius var(--duration-expand) var(--spring-expand);\n  }\n\n  \n  .controls {\n    position: absolute;\n    top: 16px;\n    right: 16px;\n    display: flex;\n    gap: 4px;\n    z-index: 20;\n  }\n\n  .icon-btn {\n    background: transparent;\n    border: none;\n    color: var(--text-secondary);\n    width: 32px;\n    height: 32px;\n    border-radius: 50%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    transition: color 0.2s, background 0.2s;\n  }\n\n  .icon-btn:hover {\n    color: var(--text-primary);\n    background: rgba(255, 255, 255, 0.08);\n  }\n\n  .icon-btn svg {\n    width: 20px;\n    height: 20px;\n  }\n\n  .toggle-icon {\n    transition: transform var(--duration-collapse) var(--ease-collapse);\n  }\n\n  .widget.is-expanded .toggle-icon {\n    transform: rotate(180deg);\n    transition: transform var(--duration-expand) var(--spring-expand);\n  }\n\n  \n  .collapsed-text {\n    position: absolute;\n    left: 90px;\n    top: 13px;\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n    opacity: 1;\n    transform: translateY(0);\n    pointer-events: none;\n    \n    transition: opacity 0.2s ease 0.1s, transform var(--duration-collapse) var(--ease-collapse);\n  }\n\n  .collapsed-text .line-1 { color: var(--text-primary); font-size: 14.5px; }\n  .collapsed-text .line-1 strong { font-weight: 500; }\n  .collapsed-text .line-2 { color: var(--text-secondary); font-size: 13px; }\n\n  .widget.is-expanded .collapsed-text {\n    opacity: 0;\n    transform: translateY(-8px);\n    \n    transition: opacity 0.15s ease, transform var(--duration-expand) var(--spring-expand);\n  }\n\n  .header-text {\n    position: absolute;\n    left: 20px;\n    top: 22px;\n    color: var(--text-primary);\n    font-size: 16px;\n    font-weight: 500;\n    opacity: 0;\n    transform: translateY(8px);\n    pointer-events: none;\n    \n    transition: opacity 0.15s ease, transform var(--duration-collapse) var(--ease-collapse);\n  }\n\n  .widget.is-expanded .header-text {\n    opacity: 1;\n    transform: translateY(0);\n    \n    transition: opacity 0.3s ease 0.1s, transform var(--duration-expand) var(--spring-expand);\n  }\n\n  \n  .list-item {\n    position: absolute;\n    top: 0; left: 0;\n    width: calc(100% - 40px);\n    height: 36px;\n    display: flex;\n    align-items: center;\n    gap: 12px;\n  }\n\n  /* Louis (Red) */\n  .item-louis { \n    transform: translate(36px, 14px); \n    z-index: 1; \n    transition: transform var(--duration-collapse) var(--ease-collapse);\n  }\n  .widget.is-expanded .item-louis { \n    transform: translate(20px, 72px); \n    z-index: 4; \n    transition: transform var(--duration-expand) var(--spring-expand);\n  }\n\n  /* Peter (Purple) */\n  .item-peter { \n    transform: translate(14px, 14px); \n    z-index: 2; \n    transition: transform var(--duration-collapse) var(--ease-collapse);\n  }\n  .widget.is-expanded .item-peter { \n    transform: translate(20px, 128px); \n    z-index: 3; \n    transition: transform var(--duration-expand) var(--spring-expand);\n  }\n\n  \n  .item-aditya { \n    transform: translate(20px, 192px); \n    opacity: 0; \n    pointer-events: none;\n    transition: transform var(--duration-collapse) var(--ease-collapse), opacity 0.1s ease;\n  }\n  .widget.is-expanded .item-aditya { \n    transform: translate(20px, 184px); \n    opacity: 1; \n    pointer-events: auto;\n    transition: transform var(--duration-expand) var(--spring-expand), opacity 0.3s ease 0.05s;\n  }\n\n  .item-chris { \n    transform: translate(20px, 248px); \n    opacity: 0; \n    pointer-events: none;\n    transition: transform var(--duration-collapse) var(--ease-collapse), opacity 0.1s ease;\n  }\n  .widget.is-expanded .item-chris { \n    transform: translate(20px, 240px); \n    opacity: 1; \n    pointer-events: auto;\n    transition: transform var(--duration-expand) var(--spring-expand), opacity 0.3s ease 0.08s;\n  }\n\n  \n  .avatar-wrapper {\n    position: relative;\n    flex-shrink: 0;\n    width: 36px;\n    height: 36px;\n  }\n\n  .avatar {\n    width: 100%;\n    height: 100%;\n    border-radius: 50%;\n    border: 2px solid var(--bg-widget);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n  }\n\n  .badge {\n    position: absolute;\n    top: -4px;\n    right: -6px;\n    background-color: var(--color-badge);\n    color: white;\n    font-size: 11px;\n    font-weight: 600;\n    width: 20px;\n    height: 20px;\n    border-radius: 50%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    border: 2px solid var(--bg-widget);\n    z-index: 5;\n    transform-origin: center;\n    \n    transform: scale(1);\n    opacity: 1;\n    transition: transform var(--duration-collapse) var(--ease-collapse), opacity 0.2s ease 0.1s;\n  }\n\n  .widget.is-expanded .badge {\n    transform: scale(0.2);\n    opacity: 0;\n    transition: transform var(--duration-expand) var(--spring-expand), opacity 0.2s ease;\n  }\n\n  .bg-red    { background-color: var(--av-red); }\n  .bg-purple { background-color: var(--av-purple); }\n  .bg-yellow { background-color: var(--av-yellow); }\n  .bg-green  { background-color: var(--av-green); }\n\n  .avatar-svg {\n    width: 100%;\n    height: 100%;\n    transform: translateY(4px);\n  }\n\n  \n  .item-content {\n    display: flex;\n    flex: 1;\n    align-items: center;\n    justify-content: space-between;\n    \n    \n    opacity: 0;\n    transform: translateX(8px);\n    transition: opacity 0.15s ease, transform var(--duration-collapse) var(--ease-collapse);\n    pointer-events: none;\n  }\n\n  .widget.is-expanded .item-content {\n    opacity: 1;\n    transform: translateX(0);\n    pointer-events: auto;\n  }\n\n  \n  .widget.is-expanded .item-louis .item-content { transition: opacity 0.3s ease 0.08s, transform var(--duration-expand) var(--spring-expand) 0.08s; }\n  .widget.is-expanded .item-peter .item-content { transition: opacity 0.3s ease 0.12s, transform var(--duration-expand) var(--spring-expand) 0.12s; }\n  .widget.is-expanded .item-aditya .item-content { transition: opacity 0.3s ease 0.16s, transform var(--duration-expand) var(--spring-expand) 0.16s; }\n  .widget.is-expanded .item-chris .item-content { transition: opacity 0.3s ease 0.20s, transform var(--duration-expand) var(--spring-expand) 0.20s; }\n\n  .user-name {\n    color: var(--text-primary);\n    font-size: 14.5px;\n    font-weight: 400;\n  }\n\n  .actions {\n    display: flex;\n    gap: 8px;\n  }\n\n  .btn-action {\n    background-color: var(--bg-btn);\n    color: var(--text-primary);\n    border: none;\n    padding: 6px 14px;\n    border-radius: 20px;\n    font-size: 13px;\n    font-weight: 500;\n    cursor: pointer;\n    transition: background-color 0.2s ease, transform 0.1s ease;\n  }\n\n  .btn-action:hover {\n    background-color: var(--bg-btn-hover);\n  }\n\n  .btn-action:active {\n    transform: scale(0.96);\n  }\n","width":500,"height":460,"responsive":false}, options);
+const { document, window, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval, ResizeObserver, IntersectionObserver, matchMedia } = scope;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const widget = document.getElementById('access-widget');
+      const toggleBtn = document.getElementById('toggle-btn');
+
+      widget.addEventListener('click', (e) => {
+        if (!widget.classList.contains('is-expanded') && e.target.closest('.icon-btn') === null) {
+          widget.classList.add('is-expanded');
+        }
+      });
+
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        widget.classList.toggle('is-expanded');
+      });
+      
+      document.querySelectorAll('.btn-action, .icon-btn:not(#toggle-btn)').forEach(btn => {
+        btn.addEventListener('click', (e) => e.stopPropagation());
+      });
+    });
+  
+
+scope.ready();
+return scope.controller;
+}
+
+const container=document.getElementById("scene");
+const instance=mountBouncyAccessRequest(container);
+const resize = () => {
+ const frame = instance.root.querySelector('.motion-frame');
+ const factor = frame && frame.offsetWidth ? frame.getBoundingClientRect().width / frame.offsetWidth : 1;
+ instance.update({height: Math.round(container.clientHeight / (factor || 1))});
+};
+const observer = new ResizeObserver(resize);
+observer.observe(container);
+resize();
+const dispose=()=>{observer?.disconnect(); instance.destroy()};
+window.addEventListener("pagehide", event => { if (!event.persisted) dispose() }, {once:true});
+})();
+```

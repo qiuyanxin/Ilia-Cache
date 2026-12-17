@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { readPageMedia } from './media.mjs';
 import { componentUsagePath } from './public/component-usage.mjs';
-import { designBookmarkCopyForRecord } from './public/designbookmark-copy.mjs';
+import { designBookmarkCopyForRecord, designBookmarkMotionPath, isDesignBookmarkSourcePreview } from './public/designbookmark-copy.mjs';
 import { publishedComponentMaterial, workbenchComponentHandoff } from './lib/workbench-component-handoff.mjs';
 import { renderComponentHandoffMarkdown } from './lib/component-handoff-markdown.mjs';
 const root = path.resolve(fileURLToPath(new URL('./public/', import.meta.url)));
@@ -169,10 +169,16 @@ const server = http.createServer(async (req,res)=>{
   }
   const target = path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
   if(!target.startsWith(root+path.sep)) return send(res,403,{error:'无法访问'});
-  const data = await readFile(target);
   const relativeFile = path.relative(root, target).split(path.sep).join('/').toLowerCase();
-  const preview = relativeFile.startsWith('component-public-previews/designbookmark/') && relativeFile.endsWith('.html');
-  const headers = preview ? previewHeaders : {
+  const publicPath = '/' + relativeFile;
+  const reviewed = isDesignBookmarkSourcePreview(publicPath);
+  if (relativeFile.startsWith('component-public-previews/designbookmark/') && !reviewed)
+   return send(res,404,{error:'页面不存在'});
+  const data = await readFile(target);
+  const slug = relativeFile.match(/^motion\/([a-z-]+)\.html$/)?.[1];
+  const preview = reviewed || (slug && designBookmarkMotionPath('builtin-' + slug) === publicPath) ||
+    /^studio\/examples\/(?:db[a-z]{8}|deck)\.html$/.test(relativeFile);
+  const headers = preview ? { ...previewHeaders } : {
    'Content-Type': mime[path.extname(target)] || 'application/octet-stream',
    'X-Content-Type-Options': 'nosniff'
   };

@@ -40,7 +40,7 @@ function originalMotionNotes(record, files) {
 }
 
 /** Mount the shared component directory, detail and theme controls for a host. */
-export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pull-cord.html', motionAssetPrefix, directoryInstaller = installComponentDirectory } = {}){
+export function installComponentWorkspace(h, { local, showImplementation = local?.showImplementation, showReference, pullCordUrl = '/motion/pull-cord.html', motionAssetPrefix, directoryInstaller = installComponentDirectory } = {}){
  const readonly=!local;
  const {getState,toast,copy}=h;
  const packages=createComponentPackageCache(local?.loadComponentPackage||h.loadComponentPackage);
@@ -76,7 +76,12 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   directory.refresh(h.readComponentFilters?.());
  }
  const mediaOptions={motionAssetPrefix,workbench: Boolean(local)};
- function thumbnail(record){return local?.generatedPreview(record,{card:true})||componentMedia(record,mediaOptions);}
+ function thumbnail(record){
+  const own=local?.generatedPreview(record,{card:true});
+  if(own)return own;
+  if(local?.preferPersonalPreview?.(record))return `<span class="component-source-preview">${t('component.no_live_demo')}</span>`;
+  return componentMedia(record,mediaOptions);
+ }
  const directory=directoryInstaller(sheet,{
   getRecords:()=>getState().resources,
   readonly,thumbnail,toast,playRecipe:h.playRecipe,
@@ -134,10 +139,17 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   const body=dialog.querySelector('#component-detail-content');
   if(detailSession!==session||!active||!dialog.open||!body||packages.read(active)!==entry)return;
   refreshDownload?.();
+  if(readonly && showReference){
+   const code=dialog.querySelector('[data-reference-code]');
+   if(code)renderSource(code,active);
+   const input=dialog.querySelector('#saved-component-prompt');
+   if(input)input.value=handoff(active);
+   // A package may also supply the preview that was waiting for its HTML.
+  }
   if(tab==='提示词'||tab==='源码'||(tab==='预览'&&body.hasAttribute('data-awaiting-source-preview')&&
    (hasOriginalMotionBundle(active)||entry.files.some(file=>file.name.endsWith('.html')))))renderDetailPanel(body,active);
  }
- async function openComponent(id,{fetchSource=true,tab:initialTab='预览'}={}){
+ async function openComponent(id,{fetchSource=true,tab:initialTab='预览', original=false}={}){
   const resource=getState().resources.find(r=>r.id===id);
   if(!resource||(readonly&&!isComponent(resource)))return;
   motionPreview.reset();
@@ -145,6 +157,13 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   const session={};
   detailSession=session;
   publishedMaterial=undefined;
+  if(!original && (readonly || initialTab==='预览') && showImplementation?.(dialog,resource,
+    ()=>openComponent(id,{fetchSource,original:true}),{tab:initialTab,onTab:h.onComponentDetailTab})){
+   active=resource;
+   tab=initialTab;
+   directory.pausePreviews();
+   return;
+  }
   if(local?.publishedMaterial && (!resource.upstreamUsage || !resource.filePackage)) {
    const material=await local.publishedMaterial(resource);
    if(detailSession!==session)return;
@@ -177,7 +196,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   const usageHref=readonly?h.componentUsageUrl?.(r.id,locale):componentUsagePath(r.id,locale);
   const note = readonly ? display.description : display.note || display.description;
   const tabs=componentDetailTabs({source:showSource});
-  if(!tabs.includes(tab))tab='预览';
+  if(!(showReference && readonly && tab==='参考素材')&&!tabs.includes(tab))tab='预览';
   const chrome=renderComponentDetailChrome({
    title:display.name,category:catalogLabel(readonly?componentCategory(r):componentBrowseCategory(r),locale),
    description:readonly&&typeof note==='string'?note:undefined,
@@ -219,6 +238,19 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
   };
   const sourceLabel=sourceTabLabel(r.upstreamUsage||publishedMaterial?.upstreamUsage,distributable(r)||publishedMaterial?.files?.length,
    interactiveComponentPreview(r)||originalDemoUrl(r),locale);
+  if(readonly && showReference){
+   const requested=tab;
+   tab='预览';
+   body.removeAttribute('role');
+   selectDetailTab=showReference(dialog,{
+    tab:requested, onTab:h.onComponentDetailTab, copy, record:r,
+    hasFiles:distributable(r), showSource,
+    renderPrompt:panel=>renderPrompt(panel,r),
+    renderCode:panel=>renderSource(panel,r),
+   });
+   renderDetailPanel(body,r);
+   return;
+  }
   selectDetailTab=installComponentDetailTabs(dialog.querySelector('.detail-tabs'),body,{tabs,sourceLabel,selected:tab,onSelect:h.onComponentDetailTab,render:name=>{
    tab=name;
    if(keptPreview){keptPreview=false;syncReplay(body);return;}
@@ -282,6 +314,17 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
     /^https:\/\/leibox\.pantoria\.cn\/assets\/motion\/[\w.-]+\.html$/.test(r.localSource.preview)&&r.localSource.preview;
    const status=r.previewStatus?.message;
    if(built)body.innerHTML=(r.preview.stale?`<p class="component-workspace-status">${esc(status||t('当前展示上次成功生成的预览。'))}</p>`:'')+built;
+   else if(local?.preferPersonalPreview?.(r)){
+    // A private upload can share its ID with a published example. Never
+    // substitute that example, its package or its source iframe here.
+    const own=r.files?.length?sourceDocument({...r,filePackage:undefined}):r.filePackage?.startsWith('local-')?src:'';
+    body.replaceChildren();
+    if(own&&distributable(r))appendSourceFrame(body,r,own);
+    else{
+     if(r.filePackage?.startsWith('local-')&&packages.read(r)?.status==='loading')body.setAttribute('data-awaiting-source-preview','');
+     body.innerHTML=`<div class="component-static-preview">${t('component.no_live_demo')}</div>`;
+    }
+   }
    else if(approved?.ratio&&approved.url.includes('/motion-prompt-preview/'))motionPreview.render(body,{title:r.name,...approved});
    else if(approved)body.innerHTML=renderOfficialFramePreview({title:localizedRecord(r,currentLocale()).name,url:approved.url});
    else if(nativePath||localLeiBox){
@@ -328,7 +371,13 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    else body.innerHTML=unavailable();
   }else if(tab==='提示词'){
    renderPrompt(body,r);
-  }else if((r.upstreamUsage||publishedMaterial?.upstreamUsage)&&!distributable(r)&&!publishedMaterial?.files?.length){
+  }else renderSource(body,r);
+  playback.restore(body);
+  syncReplay(body);
+ }
+ function renderSource(body,r){
+  const files=componentFiles(r);
+  if((r.upstreamUsage||publishedMaterial?.upstreamUsage)&&!distributable(r)&&!publishedMaterial?.files?.length){
    const usage=r.upstreamUsage||publishedMaterial.upstreamUsage;
    body.innerHTML=renderUpstreamUsage(usage,usage.sourceUrl!==sourcePage(r)&&componentWebUrl(usage.sourceUrl));
    bindUpstreamCopy(body,usage);
@@ -350,7 +399,7 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
    if(status==='error'){
     sourceContent.querySelector('[data-retry-source]').onclick=()=>{
      const entry=packages.load(r);
-     renderDetailPanel(body,r);
+     renderSource(body,r);
      body.focus();
      refreshAfterPackage(entry,detailSession);
     };
@@ -360,8 +409,6 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
     selected:fileIndex,copy,onSelect:index=>{fileIndex=index;},
    });
   }
-  playback.restore(body);
-  syncReplay(body);
  }
  function appendSourceFrame(body,r,src){
   const frame=document.createElement('iframe');
@@ -398,6 +445,12 @@ export function installComponentWorkspace(h, { local, pullCordUrl = '/motion/pul
  h.componentMedia=thumbnail;
  h.openComponent=openComponent;
  h.selectComponentDetailTab=name=>{
+  if(dialog.querySelector('[data-ilia-implementation]') && active){
+   if(readonly)dialog.querySelector('[data-ilia-implementation]').dispatchEvent(new CustomEvent('ilia:section',{detail:name}));
+   else if(name!=='预览')openComponent(active.id,{tab:name});
+   return;
+  }
+  if(readonly && showReference){selectDetailTab?.(name);return;}
   const references=dialog.querySelector('[data-editor-references]');
   if(local&&name==='参考素材'){
    if(references)references.open=true;

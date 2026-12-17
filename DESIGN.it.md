@@ -13,6 +13,12 @@ Queste linee guida riguardano l’interfaccia del sito. I componenti di terze pa
 - Mostra immagini e video nelle proporzioni originali, adattando il riquadro al contenuto.
 - Usa le animazioni per chiarire i cambiamenti di stato. Puoi animare la comparsa, il passaggio del puntatore e le transizioni. Mantieni fermi i contenuti durante la lettura.
 
+### Confronto con la versione originale
+
+1. Prima di creare un prototipo, modificare l’interfaccia o spiegare una scelta, apri la versione originale. Annota percorso, dimensioni della finestra, tema e azioni principali. Controlla gli stili calcolati sui controlli effettivi. Ad esempio, nel [foglio di stile](./public/global.css) il tema assegna a `--green` una tonalità di grigio.
+2. Mantieni invariati l’interfaccia e i comandi fuori dall’ambito richiesto. L’area di lavoro usa la navigazione verticale a sinistra su desktop e compatta sugli schermi stretti. Distingui la navigazione globale dai filtri. Conserva l’originale per il confronto e spiega l’impatto delle alternative.
+3. Confronta le schermate a parità di condizioni, includendo la navigazione e i contenuti vicini. Prova le azioni interessate. Distingui il comportamento originale, le richieste esplicite, le proposte e le omissioni del prototipo. Ripristina le modifiche involontarie o presentale separatamente come alternative. Documenta le fonti delle scelte di design.
+
 ## 2. Tipografia
 
 Usa `Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif` per l’interfaccia.

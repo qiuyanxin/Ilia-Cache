@@ -1,0 +1,135 @@
+Add a working Liquid Object interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Use a white surface in light mode and #121317 in dark mode. Fit a 480 by 312 logical stage centered in the available slot, scaling uniformly by min(slotWidth/480,slotHeight/312). A 960 by 624 backing canvas scaled by 2 works. Use a 2px focus outline inset 5px on this edge-to-edge surface. No surrounding text or frame. Show only a softly tapered six-panel object, around 226 by 184, centered in ample white space. The lower edge is a little wider than the top. In light mode color it near #202022 with a broad silver highlight at the top. In dark mode use pearl-gray panels with the same vivid chromatic edge light. Preserve tiny gaps between the panels and the two large concave junctions.
+
+Start with a brief blue reflection at the left edge, fading between 410 and 870ms. At rest use a very gentle six-second rock. Sweep a soft elliptical prism across the surface: white core, yellow, lime, turquoise, then transparent blue. Clip that moving glow to the bent panels. Press the nearest edge inward as the light crosses it. At the center gently shear individual lobes, maintaining their shared seams. A faint texture, less than 8 percent alpha noise, should keep the material from feeling flat. Exit or Escape restores the plain surface. Show no introductory sweep under reduced motion.
+
+Use the same state for hover, mouse drag and single-touch drag. Capture the active pointer. Convert relative client coordinates to logical stage units, x=(clientX−rect.left)×480/rect.width and y=(clientY−rect.top)×312/rect.height. Clamp to the stage. Track the target each frame with factor 1−exp(−dtMs/52) and an envelope soft, rising from 0 to 1 in 112ms and falling in 260ms. Hide on pointer exit, focus loss or cancel. A released touch holds the result for 1120ms. Make the canvas focusable. Space or Enter toggles at center, arrows shift the target by 24 units, Escape releases the effect. Snap directly with reduced motion.
+
+Draw a six-part form in normalized coordinates u,v ∈ [−1,1]. Each of three columns spans two thirds across, inset 0.008 on both sides. For top and bottom rows use v from sign×lip to sign×1 with sign −1 and +1. Adjacent inward-curved corners leave two four-point openings. For column k=0,1,2 let z=(u+1)×1.5−k−0.5. On the outer-left half of the first column or outer-right half of the last, lip=0.013. Else set s=clamp((abs(z)−0.012)/0.474,0,1), lip=0.013+0.412×(1−sqrt(1−s²)). Trace the curved edges at 42 steps per column and straight sides at 32 steps, projecting each point before path construction. Use elapsed phase a=2π×timeMs/6000 for a gentle six-second cycle. For reduced motion use phase zero and redraw only on input.
+Before the press, project X=240+112u(0.91+0.09v)+3v×cos(a), Y=157−6sin(a)+92v+9(v²−1)+2.4u×cos(a). For pointer P,Q compute influence f=soft×exp(−((X−P)²+(Y−Q)²)/2680). Add f×(0.265(240−P)+0.19(X−P)+10sin((Y−Q)/31)) to X and f×(0.106(156−Q)+0.13(Y−Q)−6sin((X−P)/45)) to Y. Generate a 104-unit radius radial light, rotate by 0.6 radians and scale the horizontal radius by 0.63. Center the light at (P+0.115(240−P),Q−5). Rotate by −0.6 on the right and +0.6 on the left. Multiply f by 0.47 for the opening preview, which samples (132,167).
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring inset within the canvas. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Sweep left to center, out toward the right, down and back to the left. Check the closest edge contracts, the bright glint stays inside the visible material, the outer white area stays clean and the sheet recovers with no holes in a panel.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquid Object</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+canvas{display:block;width:min(100vw,153.8461538dvh);height:auto;aspect-ratio:480 / 312;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}canvas[tabindex]:focus-visible{outline-offset:-5px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><canvas tabindex="0" width="960" height="624" role="application" aria-label="Liquid Object. Drag through the center and toward an edge. Use the arrow keys to shift the light."></canvas><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+
+const host=$('canvas'),c=host.getContext('2d');
+c.scale(2,2);
+const photo=null;
+function card(ctx,x=78,y=48,w=324,h=216,pic=photo){
+ ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.clip();ctx.drawImage(pic,x,y,w,h);ctx.restore()
+}
+function flat(){c.clearRect(0,0,480,312);card(c)}
+function buffer(w=480,h=312,d=2){let b=document.createElement('canvas');b.width=w*d;b.height=h*d;let g=b.getContext('2d');g.scale(d,d);return [b,g]}
+function pos(e){const r=host.getBoundingClientRect();return [clamp((e.clientX-r.left)*480/r.width,0,480),clamp((e.clientY-r.top)*312/r.height,0,312)]}
+let x=240,y=156,active=false,down=false,soft=0,tx=x,ty=y,frame=0,then=0,expiry=0;
+const wake=()=>{if(!frame)frame=requestAnimationFrame(loop)};
+function move(xx,yy){
+ if(!active||motion.matches){x=xx;y=yy}
+ tx=xx;ty=yy;active=true;expiry=0;wake()
+}
+function off(){active=false;expiry=0;wake()}
+function loop(t){
+ frame=0;let dt=clamp(t-then||16,4,48);then=t;
+ if(expiry&&t>expiry)off();
+ let step=motion.matches?1:1-Math.exp(-dt/52);
+ x+=(tx-x)*step;y+=(ty-y)*step;
+ const before=soft;
+ soft=motion.matches?Number(active):clamp(soft+(active?dt/112:-dt/260),0,1);
+ const more=render(t,dt);
+ if(more||expiry||(!motion.matches&&(Math.abs(tx-x)+Math.abs(ty-y)>.05||soft!==before)))wake()
+}
+host.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=true;host.setPointerCapture(e.pointerId);move(...pos(e))});
+host.addEventListener('pointermove',e=>{if(e.isPrimary&&(e.pointerType==='mouse'||down))move(...pos(e))});
+host.addEventListener('pointerup',e=>{if(!e.isPrimary)return;down=false;if(e.pointerType!=='mouse'){expiry=performance.now()+1120;wake()}});
+host.addEventListener('pointerleave',e=>{if(!down&&e.pointerType==='mouse')off()});
+host.addEventListener('pointercancel',()=>{down=false;off()});
+host.addEventListener('blur',off);
+host.addEventListener('keydown',e=>{
+ const v={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowDown:[0,24],ArrowUp:[0,-24]}[e.key];
+ if(v)move(clamp(tx+v[0],32,448),clamp(ty+v[1],26,286));
+ else if(e.key==='Escape')off();
+ else if(e.key===' '||e.key==='Enter')active?off():move(240,156);
+ else return;e.preventDefault()
+});
+motion.addEventListener('change',wake);dark.addEventListener('change',wake);
+
+function lip(u,k){
+ let z=(u+1)*1.5-k-.5;
+ if((k===0&&z<0)||(k===2&&z>0))return .013;
+ const s=clamp((Math.abs(z)-.012)/.474,0,1);
+ return .013+.412*(1-Math.sqrt(1-s*s))
+}
+let origin=-1;
+function angle(t){
+ if(origin===-1)origin=t;
+ return motion.matches?0:(t-origin)*Math.PI/3000
+}
+function mesh(point){
+ const outline=new Path2D();
+ for(let row of [-1,1])for(let k=0;k<3;k++){
+  let lo=-1+k*2/3+.008,hi=lo+2/3-.016;
+  for(let j=0;j<=42;j++){
+   const u=lo+(hi-lo)*j/42;
+   let p=point(u,row*lip(u,k));
+   if(j===0)outline.moveTo(...p);else outline.lineTo(...p)
+  }
+  for(let j=1;j<=32;j++)outline.lineTo(...point(hi,row*(lip(hi,k)+(1-lip(hi,k))*j/32)));
+  for(let j=1;j<=42;j++)outline.lineTo(...point(hi-(hi-lo)*j/42,row));
+  for(let j=1;j<=32;j++)outline.lineTo(...point(lo,row*(1-(1-lip(lo,k))*j/32)));
+  outline.closePath()
+ }
+ return outline
+}
+let preview=!motion.matches;
+function entry(t,px,py){
+ let glow=preview&&!active&&!motion.matches?clamp((870-(t-origin))/460,0,1):0;
+ if(active||motion.matches)preview=false;
+ return [glow?px:x,glow?py:y,glow||soft]
+}
+const [grain,gr]=buffer(260,216,1);
+let seed=486;for(let i=0;i<14500;i++){
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ gr.fillStyle=rnd()>.5?'#ffffff0d':'#0000000f';gr.fillRect(rnd()*260,rnd()*216,1,1)
+}
+function render(t){
+ c.clearRect(0,0,480,312);
+ const a=angle(t),[P,Q,z]=entry(t,132,167);
+ const shape=mesh((u,v)=>{
+  let X=240+112*u*(.91+.09*v)+3*v*Math.cos(a),Y=157-6*Math.sin(a)+92*v+9*(v*v-1)+2.4*u*Math.cos(a);
+  let dx=X-P,dy=Y-Q,f=z*(preview?.47:1)*Math.exp(-(dx*dx+dy*dy)/2680);
+  return [X+f*(.265*(240-P)+.19*dx+10*Math.sin(dy/31)),Y+f*(.106*(156-Q)+.13*dy-6*Math.sin(dx/45))]
+ });
+ c.save();c.clip(shape);
+ let shade=c.createRadialGradient(216+16*Math.sin(a),71,4,219,79,147);
+ shade.addColorStop(0,dark.matches?'#fafafa':'#929295');shade.addColorStop(.57,dark.matches?'#bbbdc1':'#414144');shade.addColorStop(1,dark.matches?'#85878b':'#1c1c1d');
+ c.fillStyle=shade;c.fillRect(100,36,280,247);c.drawImage(grain,110,49,260,216);
+ if(z>0){
+  c.save();c.translate(P+(240-P)*.115,Q-5);c.rotate(P>240?-.6:.6);c.scale(.63,1);
+  let g=c.createRadialGradient(0,0,0,0,0,104);
+  let stops=preview?['#effbff','#67ebff','#007affcc','#1735bd55','#00127f00']:['#ffffff','#fff7a8','#aff500ed','#00e5cf8f','#1567ff00'];
+  [0,.22,.39,.62,1].forEach((r,i)=>g.addColorStop(r,stops[i]));
+  c.globalAlpha=z;c.fillStyle=g;c.fillRect(-114,-114,228,228);
+  c.restore();
+  let white=c.createRadialGradient(P-16,Q-24,6,P-18,Q-32,50);white.addColorStop(0,'#ffffffdc');white.addColorStop(1,'#fff0');c.fillStyle=white;c.globalAlpha=z;c.fillRect(P-75,Q-95,130,180)
+ }
+ c.restore();c.strokeStyle=dark.matches?'#ffffff65':'#34344055';c.lineWidth=.65;c.stroke(shape);
+ return !motion.matches
+}
+wake();
+})();</script></body></html>
+```

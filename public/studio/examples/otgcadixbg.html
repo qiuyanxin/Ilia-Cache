@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glyph Rain</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+canvas{display:block;width:min(100vw,153.8461538dvh);height:auto;aspect-ratio:480 / 312;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}canvas[tabindex]:focus-visible{outline-offset:-5px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><canvas tabindex="0" width="960" height="624" role="button" aria-label="Glyph Rain. Tap or click to pause the rain. Press Space to resume and use arrows to step through it."></canvas><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+function paint(index){
+ const b=document.createElement('canvas'); b.width=648;b.height=432;
+ const c=b.getContext('2d',{willReadFrequently:true}); c.scale(2,2);
+ let seed=3124*(1+index);const R=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+ function grad(y,y1,...colors){const g=c.createLinearGradient(0,y,0,y1);colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g}
+ function fill(path,color){c.fillStyle=color;c.fill(new Path2D(path))}
+ function pen(x,y,x2,y2,w,color){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}
+ function layer(y,y1,...colors){c.fillStyle=grad(y,y1,...colors);c.fillRect(0,y,324,y1-y)}
+ function ridge(x,y,w,scale,brush,shades,slope=0){
+  const pts=shades.split(' ');
+  for(let j=0;j<brush;j++){
+   const a=R()*Math.PI*2,t=Math.sqrt(R()),dx=Math.cos(a)*t*w;
+   const xx=x+dx,yy=y+Math.sin(a)*t*scale+dx*slope;
+   pen(xx,yy,xx+R()*3+.15,yy+slope*2-R()*1.1,.3+R()*1.65,'#'+pts[Math.floor(R()*pts.length)])
+  }
+ }
+ function foliage(x,y,w,h,dark,mid,warm){
+  for(let k=0;k<46;k++){
+   let xx=x+(R()-.5)*w,yy=y+(R()-.5)*h;
+   ridge(xx,yy,w*.16,h*.14,52,dark+' '+mid);
+   ridge(xx-1,yy-h*.07,w*.12,h*.1,20,mid+' '+warm)
+  }
+ }
+ c.lineCap='round';
+
+ layer(0,216,'#bcc3ee','#e9effc','#6a6947');
+ for(let j=0;j<53;j++)ridge(3+R()*319,7+R()*52,14+R()*30,3.8+R()*4,140,'ffffff33 c2cbed17 fff9e61f',.05);
+ layer(95,216,'#9e825d','#445534','#4f6141','#806e58');
+ for(let j=0;j<201;j++)ridge(R()*324,95+R()*39,10,8,74,'78605272 c9a17778 99818674 e6ce9779');
+ for(let j=0;j<300;j++)ridge(R()*324,131+R()*82,15,4,42,'30372576 29382f5d 80874895 a08f5953 5b622776',.08);
+ fill('M190 154 Q217 157 229 178 Q246 197 288 216 H215 Q212 175 190 154Z',grad(144,215,'#6c5b41','#a58266'));
+ for(let j=0;j<99;j++){let r=R();ridge(194+r*50,156+r*60,12*r,2,21,'e2bd8a65 68402e59 d9b38657',1)}
+ for(let [x,y,w] of [[270,104,27],[197,109,26],[44,108,39],[1,119,36]]){
+  c.fillStyle='#58554c';c.fillRect(x,y,w*1.52,w*.72);
+  fill('M'+x+' '+y+'l'+w*.55+' '+(-w*.4)+'h'+w*1.1+'l'+w*.45+' '+(w*.42)+'h'+(-2*w)+'Z','#373640');
+  fill('M'+x+' '+y+'l'+w*.55+' '+(-w*.4)+'l'+w*.45+' '+(w*.4)+'v'+w*.72+'h'+(-w)+'Z',x<50?'#a6a397':'#8c8071');
+  for(let i=0;i<7;i++)pen(x,y+i*w*.1,x+w,y+i*w*.1,1,'#31323c78');
+  pen(x+w*.36,y+w*.26,x+w*.36,y+w*.4,w*.16,'#3d3d43')
+ }
+ for(let j=0;j<9;j++){let x=R()*315;foliage(x,136+R()*67,18,27,'554945','65585c','918269')}
+ for(let j=0;j<6;j++){
+  let x=217+R()*60;
+  pen(x,124,x+1,93,1,'#655340');foliage(x,112,9,28,'7c5c32','a8782d','c18556')
+ }
+ for(let i=0;i<88;i++){
+  let x=122+R()*167;
+  pen(x,139+(x-119)*.242,x+R()*7-3,157+(x-119)*.25,1,'#504147');
+  ridge(x,140+(x-119)*.247,8,7,19,'58484db7 968675ae 56423aae 42403ea7')
+ }
+ pen(108,184,110,102,3,'#5a402b');
+ for(let j=0;j<7;j++)foliage(106+R()*6,110+9*j,10+j*3,23,'8e4c1b','cd8321','edb630');
+ for(let j=0;j<77;j++)ridge(103+R()*15,104+R()*65,6,6,8,'edbc3e f7ca4f f0a32c')
+
+ const data=c.getImageData(0,0,648,432),p=data.data;
+ for(let k=0;k<p.length;k+=4){let t=(R()+R()-1)*16;p[k]+=t;p[k+1]+=t;p[k+2]+=t}
+ c.putImageData(data,0,0);
+ for(let i=0;i<29700;i++){
+   const x=R()*324,y=R()*216,k=4*(Math.floor(x*2)+648*Math.floor(y*2)),z=35*(R()-.5);
+   pen(x,y,x+R()*4.3-1.5,y+R()*3-1.75,R()*1.9+.35,'rgba('+(p[k]+z)+','+(p[k+1]+z)+','+(p[k+2]+z)+',.53)')
+ }
+ return b
+}
+const host=$('canvas'),c=host.getContext('2d');
+c.scale(2,2);
+const photo=paint(0);
+function card(ctx,x=78,y=48,w=324,h=216,pic=photo){
+ ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.clip();ctx.drawImage(pic,x,y,w,h);ctx.restore()
+}
+function flat(){c.clearRect(0,0,480,312);card(c)}
+function buffer(w=480,h=312,d=2){let b=document.createElement('canvas');b.width=w*d;b.height=h*d;let g=b.getContext('2d');g.scale(d,d);return [b,g]}
+
+
+let phase=0,tick=0,paused=motion.matches,now=0;
+const glyphs='ヌキヒクサウノトエサツカマヲリニ8=+*3@';
+const rows=[[11,490,134],[67,636,125],[111,562,141],[187,105,127],[218,180,131],[250,258,127],[281,72,107],[324,537,115],[338,103,132],[384,157,113],[396,48,129],[437,501,148]];
+const wake=()=>{if(!tick)tick=requestAnimationFrame(render)};
+function change(){host.setAttribute('aria-pressed',String(!paused));now=0;wake()}
+function render(t){
+ tick=0;if(!paused&&now)phase=(phase+Math.min(80,t-now))%6000;now=t;
+ flat();c.font='bold 15px monospace';c.textAlign='center';c.textBaseline='middle';
+ for(let [i,[x,offset,speed]] of rows.entries()){
+  let head=((phase/1000*speed+offset+94)%(speed*6))-94;
+  for(let j=0;j<18;j++){
+   let y=head-j*15;if(y< -9||y>321)continue;
+   let h=Math.abs(Math.sin((j+1)*54+i*173)*7534)%1;
+   let ch=glyphs[Math.floor(h*glyphs.length)];
+   c.save();c.translate(x,y);c.transform(h<.31?-1:1,0,.13*Math.sin(i+j),1,0,0);
+   c.globalAlpha=(j===0?.94:.76*Math.exp(-j*.221))*(.65+.35*h);
+   c.fillStyle=j===0?'#9dfdff':dark.matches?'#659bff':'#126af4';
+   if(j===0){c.shadowColor='#006eff';c.shadowBlur=6}
+   c.fillText(ch,0,0);c.restore()
+  }
+ }
+ if(!paused&&!motion.matches)wake()
+}
+function toggle(){if(motion.matches){phase=(phase+400)%6000;paused=true}else paused=!paused;change()}
+host.addEventListener('click',toggle);
+host.addEventListener('keydown',e=>{
+ if(e.key===' '||e.key==='Enter')toggle();
+ else if(e.key==='Home'){phase=0;paused=true;change()}
+ else if(e.key.startsWith('Arrow')){paused=true;phase=(phase+(/Left|Up/.test(e.key)?5600:400))%6000;change()}
+ else return;e.preventDefault()
+});
+motion.addEventListener('change',()=>{paused=motion.matches;change()});dark.addEventListener('change',wake);change();
+wake();
+})();</script></body></html>

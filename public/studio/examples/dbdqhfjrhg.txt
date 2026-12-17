@@ -1,0 +1,150 @@
+Implement “Morph island” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Place a #2c2c2c status capsule centered horizontally with its top at 18% of stage height. Radius half its height capped at 32. Use four 13 medium selector pills with 30 height, 72 above the bottom. Below 255 height move selectors to 16 from bottom to avoid collision. Idle 126 × 36. Timer 230 × 36 with orange stopwatch outline, Focus label and orange countdown starting at 04:59. Upload 290 × 56 with Uploading over a smaller filename, 32 green progress ring and green percentage advancing over 2400ms. Call 340 × 84 capped at width minus 24 with fictional 48px avatar and 44px gray × Decline and green handset Answer controls.
+
+Start Timer at 600ms and advance cyclically every 2.8s through Upload, Call, Idle, Timer. Pressing the capsule advances; either call response returns to idle. Any manual activation stops automatic cycling. Cancel previous countdown, upload frames and delayed content on state changes. Keep responses local.
+
+Animate width at 380/24 with speed distortion clamp(v/16000,−.05,.05). Height uses 300/22 on expansion, 390/22 on contraction. Press scale .96 at 520/18. Fade outgoing content to 6px blur in 140ms. Introduce new content after 90ms over 350ms with a 600ms scale from .9. Verify Timer countdown, Upload reaching 100%, call answer, capsule advance and call decline.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morph island</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:100%;height:100%}
+section{position:absolute;top:18%;left:50%;translate:-50% 0;background:#2c2c2c;color:white;width:126px;height:36px;border-radius:18px;overflow:hidden;touch-action:manipulation}
+#advance{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+#advance:focus-visible{outline-offset:-3px}
+div,article{position:absolute;inset:0;pointer-events:none}
+article{display:flex;align-items:center;padding:0 16px;gap:10px;white-space:nowrap}
+article span{flex:1;font-size:14px;font-weight:600}
+small{display:block;color:#b6b6b6;font-weight:400;font-size:12px;margin-top:2px}
+time{font-size:15px;font-variant-numeric:tabular-nums;color:#ff9f0a}
+i{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ffb578,#ae547a)}
+article button{pointer-events:auto;border-radius:50%;width:44px;height:44px;background:#ed5057}
+article button+button{background:#23b969}
+article button:first-of-type svg{rotate:135deg}
+footer{position:absolute;bottom:72px;width:100%;display:flex;justify-content:center;gap:7px}
+footer button{height:30px;border-radius:15px;background:var(--face);padding:0 13px;font-size:13px}
+footer button[aria-pressed=true]{background:var(--rev);color:var(--on)}
+@media(max-height:255px){footer{bottom:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+article{gap:8px;padding:0 14px}
+article:has(time) span{color:#ff9f0a}
+article b{color:#34d17a;font-weight:600;font-variant-numeric:tabular-nums}
+article svg:has(circle[stroke-dasharray]){border-radius:50%;background:radial-gradient(circle,#2c2c2c 55%,#ffffff20 56% 68%,transparent 69%)}
+article button:first-of-type{background:#ffffff24;font-size:21px}
+article button:last-of-type{background:#34d17a;color:#042012}
+article button:last-of-type svg{fill:currentColor}
+article i{background:radial-gradient(at 20% 20%,#fff4,transparent 63%),linear-gradient(125deg,#1da7b0,#32dd86)}
+
+</style>
+</head>
+<body>
+<main><section><button id="advance" aria-label="Advance status"></button><div></div></section><footer><button>Idle</button><button>Timer</button><button>Upload</button><button>Call</button></footer></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const shell=$('section'),content=$('div'),advance=$('#advance'),buttons=all('footer button')
+const dimensions=[[126,36],[230,36],[290,56],[340,84]]
+let current=0,cycle,pending,clock,cancel,auto=true,distort=1,scale=1
+function draw(){shell.style.scale=distort*scale+' '+scale}
+const w=spring(126,380,24,(p,v)=>{shell.style.width=p+'px';distort=1+clamp(v/16000,-.05,.05);draw()})
+const h=spring(36,300,22,p=>{shell.style.height=p+'px';shell.style.borderRadius=Math.min(32,p*.5)+'px'})
+const press=spring(1,520,18,p=>{scale=p;draw()})
+function node(i){
+ const article=document.createElement('article')
+ if(i===1){
+  let left=299
+  article.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#ff9f0a" stroke-width="1.7"><circle cx="10" cy="11" r="7"/><path d="M8 1h4M10 7v4l3 1"/></svg><span>Focus</span><time>04:59</time>'
+  clock=setInterval(()=>{left=Math.max(0,left-1);article.lastChild.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')},1000)
+ }else if(i===2){
+  article.innerHTML='<svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="14" stroke="#34d17a" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 16 16)"/></svg><span>Uploading<small>Coast.pdf</small></span><b>0%</b>'
+  cancel=progress(2400,p=>{article.querySelector('circle').style.strokeDashoffset=1-p;article.lastChild.textContent=Math.round(p*100)+'%'})
+ }else if(i===3){
+  const phone='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M5 3 9 3 11 8 8 11Q9 15 14 16L17 13 22 15V19Q22 22 17 21 4 18 3 6Q3 3 5 3Z"/></svg>'
+  article.innerHTML='<i></i><span>Rae Finch<small>Incoming call</small></span><button aria-label="Decline">×</button><button aria-label="Answer">'+phone+'</button>'
+  article.querySelectorAll('button').forEach(el=>el.onclick=()=>set(0,true))
+ }
+ content.append(article)
+ if(!reduced)article.animate([{opacity:0,filter:'blur(6px)',scale:'.9'},{opacity:1,filter:'blur(0)',scale:'.98',offset:.58},{opacity:1,filter:'blur(0)',scale:'1'}],{duration:600,easing:'ease-out'})
+}
+function set(i,manual=false){
+ if(manual)auto=false
+ clearTimeout(cycle);clearTimeout(pending);clearInterval(clock);cancel?.()
+ current=i;buttons.forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+ const old=content.lastElementChild
+ if(old){
+  old.inert=true
+  if(reduced)old.remove()
+  else {old.animate([{opacity:1},{opacity:0,filter:'blur(6px)'}],140);delay(()=>old.remove(),140)}
+ }
+ const [width,height]=dimensions[i]
+ w(Math.min(innerWidth-24,width));h(height,undefined,height<h.get()?390:300)
+ pending=delay(()=>node(i),reduced?0:90)
+ if(!reduced&&auto)cycle=delay(()=>set((i+1)%4),2800)
+}
+buttons.forEach((el,i)=>el.onclick=()=>set(i,true))
+advance.onclick=()=>set((current+1)%4,true)
+advance.onpointerdown=()=>press(.96);advance.onpointerup=advance.onpointercancel=advance.onpointerleave=()=>press(1)
+addEventListener('resize',()=>w(Math.min(innerWidth-24,dimensions[current][0])))
+buttons[0].setAttribute('aria-pressed',true)
+if(!reduced)cycle=delay(()=>set(1),600)
+</script>
+</body>
+</html>
+```

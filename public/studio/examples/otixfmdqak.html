@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquid Glass Playground</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{display:grid;place-items:center;background:light-dark(#efefef,#171a21)}
+main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:clamp(67px,18dvh,96px) 1fr 1fr;gap:5px;width:min(100vw,110dvh);height:100dvh;padding:5px;--frame:light-dark(#ffffff,#252934)}
+section{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--frame);min-width:0;min-height:0}
+h3{position:absolute;z-index:2;left:5px;top:4px;margin:0;text-transform:uppercase;font-size:clamp(7px,2.1dvh,10px);letter-spacing:.11em;font-weight:500;color:light-dark(#555,#c6cbd7);pointer-events:none}
+.profiles{display:grid;place-items:center;padding-top:8px;overflow:visible}
+.profiles>div{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1dvh,8px)}
+.profiles button{display:grid;place-items:center;background:#929fb3;color:#fff;width:clamp(25px,6dvh,37px);aspect-ratio:1;border-radius:50%;transition:background-color .12s linear}
+.profiles button[aria-pressed=true]{box-shadow:0 0 0 2px #7dbaff}
+.profiles button:hover,.profiles button:active{background:#69768b}
+button:focus-visible,input:focus-visible{outline:2px solid light-dark(#123b82,#d5f4ff);outline-offset:3px}
+.knobs{display:grid;grid-template-rows:repeat(3,1fr);padding:14px 8px 4px 4px;overflow:visible}
+label{display:grid;align-items:center;grid-template-columns:36% 1fr;gap:7px;font-size:clamp(9px,2.48dvh,11px);text-align:right;line-height:1.05}
+input[type=range]{--fraction:50%;margin:0;min-width:0;width:100%;height:100%;padding:0;appearance:none;background:transparent;touch-action:none;cursor:pointer;accent-color:#006cae}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(to right,#266ca3 var(--fraction),#aaa var(--fraction))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;background:#006cae;border-radius:50%}
+input[type=range]:active::-webkit-slider-thumb{background:#00456c}
+input[type=range]::-moz-range-track{height:2px;background:#aaa}
+input[type=range]::-moz-range-progress{background:#266ca3;height:2px}
+input[type=range]::-moz-range-thumb{border:0;width:14px;height:14px;background:#006cae;border-radius:50%}
+.map h3,.preview h3{color:#fff;text-shadow:0 1px 3px #10293d57}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.map{background:#808000}.preview{background:linear-gradient(140deg,#5dbdbb,#ddbfbc)}
+@media(max-height:275px),(max-width:399px){main{padding:2px;gap:3px;width:100vw;grid-template-rows:74px 1fr 1fr}.profiles button{width:clamp(26px,9.3vw,34px)}.profiles>div{gap:clamp(4px,1.9vw,8px)}.profiles svg{width:17px;height:17px}.knobs{padding:11px 6px 1px 2px}label{grid-template-columns:42% 1fr;gap:3px;font-size:8.5px}h3{top:2px;left:4px;font-size:7px;letter-spacing:.07em}.knobs input:focus-visible{outline-offset:0}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><main aria-label="Glass playground"><section class="profiles buttons"><h3>Surface</h3><div role="group" aria-label="Surface"><button type="button" aria-label="Convex Circle" title="Convex Circle" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20A16 16 0 0 1 20 4"/></svg></button><button type="button" aria-label="Convex Squircle" title="Convex Squircle" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C4 5 5 4 20 4"/></svg></button><button type="button" aria-label="Concave" title="Concave" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4A16 16 0 0 0 20 20"/></svg></button><button type="button" aria-label="Lip" title="Lip" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20Q3 1 7 5C11 5 14 18 21 18"/></svg></button></div></section><section class="knobs"><h3>Controls</h3><label><span>Bezel Width</span><input id="bevel" type="range" min="0" max="100" step="1" value="60"></label><label><span>Glass Thickness</span><input id="thickness" type="range" min="0" max="100" step="1" value="50"></label><label><span>Scale Ratio</span><input id="power" type="range" min="0" max="1" step="0.01" value="1"></label></section><section class="ray"><h3>Radius Simulation</h3><canvas id="ray" role="img" aria-label="Radius Simulation"></canvas></section><section class="map"><h3>Displacement Map</h3><canvas id="map" role="img" aria-label="Displacement Map"></canvas></section><section class="chart"><h3>Radius Displacements</h3><canvas id="chart" role="img" aria-label="Radius Displacements"></canvas></section><section class="preview"><h3>Preview</h3><canvas id="preview" role="img" aria-label="Preview"></canvas></section><output class="sr" aria-live="polite"></output></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+function elevation(which,t){
+ t=clamp(t,0,1);const u=1-t;
+ if(which===0)return Math.sqrt(1-u*u);
+ if(which===1)return Math.pow(1-u**4,.25);
+ if(which===2)return 1-Math.sqrt(1-u*u);
+ const q=clamp((t-.15)/.81,0,1),rise=(1-Math.max(0,1-2.41*t)**4)**.25;
+ return rise*(1-.904*q*q*(3-2*q))
+}
+function field(which,bevel,thick){
+ const values=new Float32Array(1001);
+ let peak=0;
+ for(let i=0;i<=1000;i++){
+  const t=i/1000,h=elevation(which,t);
+  const derivative=(elevation(which,t+.00001)-h)/.00001;
+  const incidence=Math.atan(derivative);
+  const angle=incidence-Math.asin(Math.sin(incidence)/1.5);
+  const shift=(thick+bevel*h)*Math.tan(angle);
+  values[i]=shift;peak=Math.max(peak,Math.abs(shift))
+ }
+ return {values,peak:peak||1}
+}
+const buttons=$$('.profiles button'), ranges=$$('input'), names=buttons.map(b=>b.getAttribute('aria-label'));
+let selected=0,raf=0,last=0,grid;
+function size(el,pixel=false){
+ const r=el.getBoundingClientRect(),scale=pixel?Math.min(1.5,window.devicePixelRatio||1):2;
+ el.width=Math.max(1,Math.round(r.width*scale));el.height=Math.max(1,Math.round(r.height*scale));
+ const c=el.getContext('2d'),H=264,W=H*el.width/el.height;
+ if(!pixel)c.scale(el.height/H,el.height/H);
+ return {c,W,H,w:el.width,h:el.height}
+}
+function line(c,x,y,X,Y,color,w=1.4){
+ c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.stroke()
+}
+function arrow(c,x,y,dx,dy,size,color){
+ c.fillStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(x-size*dx+size*.5*dy,y-size*dy-size*.5*dx);c.lineTo(x-size*dx-size*.5*dy,y-size*dy+size*.5*dx);c.closePath();c.fill()
+}
+function diagrams(bevel,thick,values,peak){
+ const ray=size($('#ray')),plot=size($('#chart'));
+ let c=ray.c,W=ray.W,k=.88,x=45,y=255,y0=y-k*(thick+bevel*elevation(selected,0));
+ c.fillStyle=dark.matches?'#59677c':'#dce2e9';c.strokeStyle=dark.matches?'#acb7cc':'#b9c5d1';c.lineWidth=1.6;
+ c.beginPath();c.moveTo(x,y);
+ for(let i=0;i<=144;i++){
+  const t=i/144;c.lineTo(x+bevel*k*t,y-k*(thick+bevel*elevation(selected,t)))
+ }
+ c.lineTo(W,y-k*(thick+bevel*elevation(selected,1)));c.lineTo(W,y);c.closePath();c.fill();c.stroke();
+ line(c,x,24,x,y0,'#06bec2',2.45);
+ const dx=bevel===0?0:values[0]*k,dir=dx<0?-1:1;
+ line(c,x,y0,x+dx,y,'#0681d8',2.6);
+ if(Math.abs(dx)>1){
+  const color=dark.matches?'#c3aaff':'#7c1eca';
+  line(c,x,y,x+dx,y,color,4.4);arrow(c,x+dx+dir*13,y,dir,0,15,color)
+ }
+ c=plot.c;W=plot.W;
+ const axis=dark.matches?'#727b89':'#bfc1c5',ink=dark.matches?'#dae0ea':'#696969';
+ const xa=W>560?47:31,xb=W-27;
+ line(c,xa,29,xa,238,axis);line(c,xa,238,xb,238,axis);arrow(c,xa,23,0,-1,9,axis);arrow(c,xb+2,238,1,0,9,axis);
+ c.setLineDash([3,3]);line(c,xa,132,xb,132,axis,1.1);c.setLineDash([]);
+ c.beginPath();for(let i=0;i<=1000;i++)c.lineTo(xa+(xb-xa)*i/1000,132-85*values[i]/peak);
+ c.lineWidth=Math.max(2.3,1.1*264/$('#chart').getBoundingClientRect().height);c.strokeStyle=ink;c.stroke();c.fillStyle=ink;c.font=Math.max(13,Math.round(6*264/$('#chart').getBoundingClientRect().height))+'px system-ui';c.textAlign='right';c.fillText('Distance to border',xb-7,256);
+ c.save();c.translate(xa-11,33);c.rotate(-Math.PI/2);c.fillText('Displacement',0,0);c.restore()
+}
+function mapping(bevel,power,values,peak){
+ const map=size($('#map'),true),preview=size($('#preview'),true),{c,w,h}=map;
+ const out=c.createImageData(w,h),X=new Float32Array(w*h),Y=new Float32Array(w*h),q=264/h,R=96.5;
+ const bw=Math.max(.7,.88*bevel);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const idx=j*w+i,a=(i+.5-w/2)*q,b=(j+.5-h/2)*q,r=Math.sqrt(a*a+b*b),depth=R-r;
+  const sample=depth>=0&&depth<bw?values[Math.min(1000,Math.floor(depth/bw*1000))]:0;
+  const dx=-sample*a/(r||1),dy=-sample*b/(r||1),off=idx*4;
+  out.data[off]=128+127*dx/peak;out.data[off+1]=128+127*dy/peak;
+  out.data[off+2]=0;out.data[off+3]=255;
+  X[idx]=a+.44*power*dx;Y[idx]=b+.44*power*dy
+ }
+ c.putImageData(out,0,0);
+ grid={X,Y,w,h,q,c:preview.c,p:preview.c.createImageData(w,h)};
+}
+function render(t=0){
+ if(!grid)return;
+ const {X,Y,w,h,q,c,p}=grid,d=p.data;
+ const step=26.4,s=motion.matches?0:t*.007;
+ for(let i=0;i<X.length;i++){
+  const a=X[i],b=Y[i];
+  const u=Math.abs((a+s)/step-Math.round((a+s)/step))*step,v=Math.abs((b+s)/step-Math.round((b+s)/step))*step;
+  const glint=clamp(1.04-Math.min(u,v)/Math.max(1.5,.79*q),0,1)*.59;
+  const z=clamp(.51+.41*(a/(q*w)+b/264),0,1),r=74+148*z,g=185+5*z;
+  d[i*4]=r+(255-r)*glint;d[i*4+1]=g+(255-g)*glint;d[i*4+2]=181+74*glint;d[i*4+3]=255
+ }
+ c.putImageData(p,0,0)
+}
+function loop(t){raf=0;if(motion.matches)return;if(t-last>32){render(t);last=t}raf=requestAnimationFrame(loop)}
+function update(){
+ const [bevel,thick,power]=ranges.map(r=>{
+  r.style.setProperty('--fraction',100*r.value/r.max+'%');return +r.value
+ });
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+ const {values,peak}=field(selected,bevel,thick);
+ diagrams(bevel,thick,values,peak);mapping(bevel,power,values,peak);render(performance.now());
+ $('output').value=names[selected]+'. Bezel '+bevel+'. Thickness '+thick+'. Ratio '+power.toFixed(2)+'.';
+ if(!motion.matches&&!raf)raf=requestAnimationFrame(loop)
+}
+buttons.forEach((b,i)=>{
+ b.onclick=()=>{selected=i;update()};
+ b.onkeydown=e=>{
+  if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();const next=(i+(/Right|Down/.test(e.key)?1:3))%4;
+  buttons[next].focus();buttons[next].click()
+ }
+});
+ranges.forEach(r=>r.addEventListener('input',update));
+motion.addEventListener('change',update);dark.addEventListener('change',update);
+new ResizeObserver(update).observe($('main'));update();
+})();</script></body></html>

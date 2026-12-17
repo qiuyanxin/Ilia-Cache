@@ -1,0 +1,189 @@
+Build Particles in my project. Render 200 soft white dots in a deep, slowly rotating volume. Start far away and ease the camera toward the cloud over 1.8s. Project using height, keeping the mobile crop sparse. Use gentle pointer parallax with a 350ms response and a short, outward pressure wave on a click. Keep the dots separate. Avoid connecting lines, star glyphs, other astronomy motifs, motion trails and sky gradients. Place it behind the page without blocking controls or scrolling.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 598px-high stage at desktop width and 538px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Compare the opening with the settled cloud, move left and right, tap, then pause and resume. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drifting particles</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #0b0b0c; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+  button {
+    position: fixed; right: 6px; bottom: 6px; width: 44px; height: 44px;
+    display: grid; place-items: center; border: 0; background: transparent; color: white;
+    cursor: pointer; opacity: 0; border-radius: 50%; transition: opacity .22s;
+  }
+  button::before { content: ''; box-sizing: border-box; width: 10px; height: 12px; border-inline: 3px solid; }
+  button[aria-label="Play particles"]::before {
+    border: 7px solid transparent; border-right: 0; border-left: 11px solid white; margin-left: 3px;
+  }
+  body:hover button, button:focus-visible { opacity: .58; }
+  button:hover, button:focus-visible { opacity: 1; }
+  @media (any-pointer: coarse) { button { opacity: .58; } }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<button type="button" aria-label="Pause particles"></button>
+<script>
+'use strict';
+const canvas = document.querySelector('canvas');
+const context = canvas.getContext('2d', { alpha: false });
+const toggle = document.querySelector('button');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let seed = 7549;
+function random() {
+  seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+const tau = 2 * Math.PI;
+const dots = Array.from({length: 200}, () => {
+  // Pick a direction on the sphere. A bias toward its centre keeps the edges open.
+  const tilt = 2 * random() - 1, angle = tau * random();
+  const spread = Math.pow(random(), .52);
+  const ring = Math.sqrt(1 - tilt * tilt) * spread;
+  return {
+    x: 10 * ring * Math.cos(angle), y: 10 * ring * Math.sin(angle), z: 100 * tilt * spread,
+    size: 21.6 + random() * 46, phase: tau * random(), rate: .6 + random() * 1.4,
+    delay: random() * .62
+  };
+});
+let width, height, dpr;
+let paused = motion.matches, visible = false, frame = 0, last = 0;
+let time = 0, entrance = paused ? 1 : 0;
+let targetX = 0, targetY = 0, offsetX = 0, offsetY = 0;
+const waves = [];
+const sprites = new Map();
+function resize() {
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  paint();
+}
+function light(radius) {
+  // Cache small radial stamps instead of building a gradient for every dot on every frame.
+  const n = Math.max(2, Math.round(radius * 4));
+  if (sprites.has(n)) return sprites.get(n);
+  const stamp = document.createElement('canvas');
+  const r = n / 4, extent = Math.ceil(r * 3.5 + 2), c = extent * 2;
+  stamp.width = stamp.height = 2 * c;
+  const paint = stamp.getContext('2d');
+  const g = paint.createRadialGradient(c,c,0,c,c,c);
+  g.addColorStop(0, '#fff');
+  g.addColorStop(Math.max(0,r-.5) / extent, '#fff');
+  g.addColorStop((r+.47)/extent, 'rgba(255,255,255,.108)');
+  g.addColorStop((1.92*r+1)/extent, 'rgba(255,255,255,.026)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  paint.fillStyle = g; paint.fillRect(0,0,2*c,2*c);
+  const sprite = {stamp,extent};
+  sprites.set(n,sprite);
+  return sprite;
+}
+function paint() {
+  context.globalAlpha = 1;
+  context.fillStyle = '#0b0b0c';
+  context.fillRect(0,0,width+1,height+1);
+  const lens = height * 3.8;
+  const angle = -.06 * time, sn = Math.sin(angle), cs = Math.cos(angle);
+  const slant = .15 * Math.cos(.05*time), lift = .1 * Math.sin(.02*time);
+  const focus = 20 + 70 * Math.pow(1-entrance, 3);
+  for (const p of dots) {
+    const phase = p.phase + p.rate * time;
+    const u = cs*p.x - sn*p.y, v = sn*p.x + cs*p.y;
+    const depth = focus - p.z + slant*u + lift*v;
+    if (depth < 2 || depth >= 100) continue;
+    const scale = lens/depth;
+    let x = width/2 + scale * (u + slant*p.z + offsetX + .82*Math.cos(phase*.059));
+    let y = height/2 + scale * (v + lift*p.z + offsetY + .84*Math.sin(p.phase*3+time*.054));
+    let impulse = 0;
+    for(const wave of waves) {
+      const dx=x-wave.x,dy=y-wave.y, dist=Math.hypot(dx,dy);
+      const age=(time-wave.start)/1.5;
+      const proximity=(dist-age*520)/48;
+      if(Math.abs(proximity)>2.5) continue;
+      const influence=Math.exp(-proximity*proximity) * (1-age)**2;
+      const offset=54*influence/Math.max(28,dist);
+      x+=dx*offset;y+=dy*offset;
+      impulse+=influence;
+    }
+    const radius = Math.min(14,p.size*(1+.61*impulse)/depth);
+    const margin=4*radius+3;
+    if(x<-margin || y<-margin || x>width+margin || y>height+margin) continue;
+    const opacity=Math.min(1,entrance*1.62-p.delay);
+    if(opacity<=0) continue;
+    const intensity=Math.min(1, .91+.09*Math.cos(phase)+impulse);
+    const falloff=Math.min(1,(100-depth)/10, (2*radius*dpr)**2);
+    context.globalAlpha=intensity*falloff*opacity*opacity;
+    const {stamp,extent}=light(radius);
+    context.drawImage(stamp,x-extent,y-extent,2*extent,2*extent);
+  }
+}
+function animate(now) {
+  const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+  last = now;
+  time += dt;
+  entrance = Math.min(1, entrance + dt / 1.8);
+  const ease = 1 - Math.exp(-dt / .35);
+  offsetX += (targetX - offsetX) * ease;
+  offsetY += (targetY - offsetY) * ease;
+  while (waves.length && time-waves[0].start >= 1.5) waves.shift();
+  if (Math.min(2, window.devicePixelRatio || 1) !== dpr) resize();
+  else paint();
+  frame = requestAnimationFrame(animate);
+}
+function sync() {
+  cancelAnimationFrame(frame);
+  last = 0;
+  toggle.setAttribute('aria-label', paused ? 'Play particles' : 'Pause particles');
+  if (!paused && visible && !document.hidden) frame = requestAnimationFrame(animate);
+}
+function setPause(value) {
+  paused = value;
+  if (paused) {
+    entrance = 1;
+    paint();
+  }
+  sync();
+}
+toggle.addEventListener('click', () => setPause(!paused));
+motion.addEventListener('change', () => setPause(motion.matches));
+canvas.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  targetX = 1 - 2 * event.clientX / width;
+  targetY = 1 - 2 * event.clientY / height;
+});
+function center() { targetX = targetY = 0; }
+canvas.addEventListener('pointerleave', center);
+canvas.addEventListener('pointercancel', center);
+canvas.addEventListener('pointerdown', burst);
+function burst(event) {
+  if (paused) return;
+  waves.push({x:event.clientX,y:event.clientY,start:time});
+  if (waves.length > 4) waves.shift();
+}
+document.addEventListener('visibilitychange', sync);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  sync();
+}).observe(canvas);
+window.addEventListener('resize', resize);
+resize();
+sync();
+</script>
+</body>
+</html>
+```

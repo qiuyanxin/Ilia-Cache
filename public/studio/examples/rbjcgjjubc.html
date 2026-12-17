@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass Icons · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(3,82px);gap:66px;position:absolute;transform:scale(var(--fit,.64))}
+button{width:82px;height:82px;position:relative;border-radius:25px;animation:enter .58s cubic-bezier(.17,.85,.31,1.13) calc(.055s*var(--n)) backwards}
+i,span{position:absolute;inset:0;border-radius:25px;transition:transform .33s cubic-bezier(.18,1.14,.27,1)}
+i,span:before{background:linear-gradient(105deg,#ffffff39,transparent 68%),var(--color)}
+i{transform:translate(26px,-14px) rotate(30deg)}
+span{display:grid;place-items:center;background:#363638;overflow:hidden;box-shadow:0 8px 19px #0005;isolation:isolate}
+span:before{content:'';position:absolute;inset:0;border-radius:23px;transform:translate(calc(26px + var(--x,0px)),calc(-13px + var(--y,0px))) rotate(30deg);filter:blur(1.7px) brightness(1.1);z-index:-1;transition:transform .31s}
+span:after{content:'';position:absolute;inset:0;border-radius:24px;background:linear-gradient(125deg,#ffffff21,transparent 63%);box-shadow:inset 1px 2px 3px #ffffff58,inset 5px 5px 9px -4px #fffa,inset -3px -4px 6px #ffffff1e,inset 2px -2px 12px #0004}
+small{position:absolute;top:100%;left:50%;translate:-50% 6px;font-size:13px;opacity:0;transition:opacity .23s,translate .3s}
+button:is(.over,:focus-visible) span{transform:translateY(-2.5px)}
+button:is(.over,:focus-visible) i{transform:translate(24px,-12px) rotate(27deg)}
+button.down span{transform:scale(.92)}
+button.down i{transform:translate(24px,-12px) rotate(30deg) scale(.92)}
+button:is(.over,:focus-visible) small{opacity:1;translate:-50% 10px}
+@keyframes enter{from{opacity:0;translate:0 14px;scale:.87}}
+@media(max-width:435px){.grid{grid-template-columns:repeat(2,82px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="grid"><button style="--color:#2366f1;--n:0"><i></i><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6Q2 3 6 3H9L12 7H18Q22 7 22 11V17Q22 21 18 21H6Q2 21 2 17Z"/></svg></span><small>Files</small></button><button style="--color:#9247db;--n:1"><i></i><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H6Q3 20 3 17V6Q3 3 6 3H20V17H6Q3 17 3 19M8 8H15M8 12H12"/></svg></span><small>Books</small></button><button style="--color:#ed2c59;--n:2"><i></i><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21Q-3 11 4 5Q8 2 12 7Q16 2 20 5Q27 11 12 21Z"/></svg></span><small>Health</small></button><button style="--color:#5753db;--n:3"><i></i><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19A5 5 0 0 1 6 9A6 6 0 0 1 18 11A4 4 0 0 1 18 19ZM6 9Q9 9 10 12"/></svg></span><small>Weather</small></button><button style="--color:#ff7310;--n:4"><i></i><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V6M12 2V6M16 2V6M7 4H17Q20 4 20 8V18Q20 22 17 22H7Q4 22 4 18V8Q4 4 7 4M8 11H15M8 15H12"/></svg></span><small>Notes</small></button><button style="--color:#0aa779;--n:5"><i></i><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3V21H22M8 13V21M13 10V21M18 13V21M3 7Q9 9 12 5Q14 4 17 7L21 8"/></svg></span><small>Stats</small></button></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const grid=$('.grid');
+function fit(){
+ const narrow=innerWidth<=435;
+ grid.style.setProperty('--fit',Math.min(1,innerWidth/(narrow?315:456),innerHeight/(narrow?448:305)))
+}
+document.onpointermove=e=>{
+ if(quiet.matches||e.pointerType==='touch')return;
+ grid.style.setProperty('--x',(e.clientX/innerWidth-.5)*5+'px');
+ grid.style.setProperty('--y',(e.clientY/innerHeight-.5)*5+'px')
+};
+$$('button').forEach(button=>{
+ button.onpointerenter=e=>{if(e.pointerType==='mouse')button.classList.add('over')};
+ button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button)return;
+  button.classList.add('down');button.setPointerCapture(e.pointerId)
+ };
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>button.classList.remove('down');
+ button.onpointerleave=()=>button.classList.remove('over')
+});
+new ResizeObserver(fit).observe(document.body);fit();
+</script>
+</body></html>

@@ -13,6 +13,12 @@ These guidelines apply to the website interface. Third-party components in the c
 - Show images and videos at their original aspect ratio, with their frames sized to fit.
 - Use motion to explain state. Entry, hover and transitions can animate. Keep content still while users read.
 
+### Comparing a redesign with the original
+
+1. Before prototyping, changing a UI or explaining a design choice, open the original version. Record the route, viewport, theme and key actions. Check computed styles on the actual controls. For example, the theme overrides `--green` in the [workbench stylesheet](./public/global.css) with a gray value.
+2. Preserve the interface and actions outside the requested scope. The workbench uses vertical navigation on the left on desktop and compact navigation on narrow screens. Distinguish global navigation from list filters. Keep the original available when exploring alternatives and describe their impact.
+3. Compare screenshots under matching conditions with navigation and adjacent content visible. Exercise affected actions. Distinguish existing behavior, explicit requirements, proposals and prototype omissions. Restore unintended changes or present them separately as alternatives. Cite evidence when attributing design decisions.
+
 ## 2. Typography
 
 Use `Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif` for the interface.

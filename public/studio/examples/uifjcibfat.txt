@@ -1,0 +1,51 @@
+Build a working Retro Press Button for my project. Adapt the included MIT component to the current stack and keep the supplied geometry, color stops, layer order and timing. Do not add headings, surrounding panels or extra controls.
+Use a real non-submit button. Keep its label and layered decorative elements. Match resting, hovered and pressed appearances, preserve keyboard activation and add a visible keyboard focus ring. Use the host action if specified. Do not invent a destination, purchase, file transfer or network operation.
+If a host project exists, scope every style and keyframe to this component and preserve unrelated content. Give each instance unique IDs and keep all label and SVG references in sync. If starting from an empty project, return a complete offline HTML document with inline CSS. Use a zero-margin, single grid body with centered items, min-height 100dvh, border-box, 16px padding, 16px system-ui, #191a20 text and a #f3f4f6 background. Disable animation and transitions for reduced motion while preserving the final states. Check at 600 × 375 and 340 × 213 with no clipping. Use no remote assets. Retain the attribution and MIT notice in the file.
+
+Component fragment
+<button>
+    ok
+</button>
+<style>
+/* From Uiverse.io by barisdogansutcu - Tags: button, active, retro */
+button {
+  font-family: inherit;
+  border: none;
+  outline: 1px dotted rgb(37, 37, 37);
+  outline-offset: -4px;
+  background: hsl(0deg 0% 75%);
+  box-shadow: inset -1px -1px #292929, inset 1px 1px #fff, inset -2px -2px rgb(158, 158, 158), inset 2px 2px #ffffff;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 5px 30px;
+}
+
+button:active {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #292929, inset -2px -2px #ffffff, inset 2px 2px rgb(158, 158, 158);
+}
+</style>
+
+Attribution and license
+barisdogansutcu · Uiverse Galaxy
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

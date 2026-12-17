@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Bento · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+body{display:block;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+main{margin:auto;min-height:100dvh;display:grid;align-content:center;width:min(760px,calc(100% - 32px))}
+button{position:relative;background:linear-gradient(#19181f,#111115);border-radius:20px;box-shadow:inset 0 0 0 1px #ffffff18,inset 0 1px 1px #ffffff15,0 14px 22px #0005;overflow:hidden;font:400 13px/1.5 system-ui;outline-offset:-3px}
+h2{margin:0;font-size:15px;line-height:20px;font-weight:600}
+p{color:#a4a3a7;margin:4px 0 0}
+
+main{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px;gap:12px}
+button{padding:17px;display:flex;flex-direction:column;text-align:left;animation:rise .5s}
+button:nth-child(3),button:nth-child(4){grid-column:span 2;grid-row:span 2}
+@media(max-width:730px){main{grid-template-columns:1fr 1fr}}
+@media(max-width:490px){main{grid-template-columns:1fr}button:nth-child(n){grid-column:1}}
+@keyframes rise{from{opacity:0;translate:0 18px}}
+button:before,button:after{position:absolute;content:'';pointer-events:none;inset:0;border-radius:inherit;background:radial-gradient(circle 300px at var(--x) var(--y),#ffffffb0,transparent);opacity:var(--lit,0);transition:opacity .35s;padding:1px;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+button:after{opacity:calc(var(--lit,0)*.08);mask:none}
+button>i{position:absolute;translate:-50% -50%;width:20px;height:20px;border-radius:50%;background:#fff2;pointer-events:none}
+p{margin-top:3px;line-height:19px}figure{width:100%;flex:1;display:grid;align-content:center;margin:0 0 12px;gap:8px}
+button:nth-child(-n+2) figure{display:block}
+b{font-size:15px;line-height:18px}small,code,time{font-size:11px;color:#aaa8ae}
+canvas,aside{margin-top:9px;display:flex;width:100%;height:82px;gap:5px;align-items:end}
+aside i{background:#ffffff2d;flex:1;border-radius:3px 3px 1px 1px;transform-origin:bottom;animation:grow .7s}
+@keyframes grow{from{scale:1 0}}
+aside i:hover{background:#fff7}aside i:nth-child(6){background:#f4f4f5}
+section{border-radius:10px;background:#ffffff08;border:1px solid #ffffff0e;padding:13px 15px 16px;height:184px;position:relative}
+hr{border:none;background:#ffffff18;border-radius:5px;height:6px;margin:10px 0}
+hr:first-child,hr:nth-child(5){margin-top:18px}
+ins{position:absolute;top:135px;left:16%;width:37%;height:14px;background:#fff2;border-right:1px solid white;animation:blink .8s infinite}
+@keyframes blink{50%{border-right-color:transparent}}
+mark{position:absolute;border-radius:6px;font-size:10px;padding:2px 7px;font-weight:600;background:#f4f4f5;color:#111;left:62%;top:58%;animation:travel 3.1s alternate infinite ease-in-out}
+mark:before{content:'➤';color:white;position:absolute;top:-13px;left:-14px;rotate:-130deg;font-size:15px;text-shadow:0 2px 4px black}
+mark:last-child{left:22%;top:37%;opacity:.67;animation-delay:-2s}
+@keyframes travel{to{translate:18px -17px}}
+label{display:block;box-shadow:0 5px 8px #0004,inset 0 1px 1px #fff3;background:linear-gradient(#393542,#292530);border-radius:10px;padding:7px 10px;line-height:16px}
+code{display:block}
+label+section{padding:0 12px;height:140px}
+section div{height:35px;display:flex;align-items:center;gap:10px;position:relative}
+section div:not(:last-child):after{content:'';position:absolute;background:#fff3;left:7px;top:24px;height:21px}
+time{margin-left:auto;opacity:0}
+section div:before{content:'✓';width:15px;line-height:15px;text-align:center;border-radius:50%;background:#f4f4f5;color:#18181a}
+.pending:before{content:'';height:13px;width:13px;background:none;border:1px dashed #fff6}
+div:not(.pending) time{opacity:1}
+nav{margin:auto;width:122px;height:88px;display:grid;align-items:center;grid-template-columns:1fr 34px 1fr;position:relative}
+nav:before,nav:after{position:absolute;content:'';width:100%;height:1px;background:#fff2;rotate:32deg}
+nav:after{rotate:-32deg}
+nav label{padding:5px;border-radius:8px;width:26px;text-align:center;position:relative;z-index:1}
+nav label:nth-child(3){grid-area:1/2/3/3;font-size:20px;padding:8px;width:34px}
+nav label:nth-child(2),nav label:last-child{justify-self:end}
+button:last-child label{padding:8px}
+button:last-child label:after{float:right;content:'';width:26px;height:16px;border-radius:10px;background:radial-gradient(circle at 18px,#141419 5px,white 6px);animation:flip .8s}
+label svg{vertical-align:-2px}
+@keyframes flip{0%,60%{background:radial-gradient(circle at 8px,#eee 5px,#ffffff22 6px)}82%{opacity:.5}}
+button:last-child label:last-child:after{animation-delay:.2s;animation-fill-mode:both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:731px){main{width:min(760px,calc(100% - 64px))}}
+</style>
+<body>
+<main class="grid"><button><figure><b>12.4k</b> <small>+18%</small><canvas></canvas></figure><h2>Analytics</h2><p>View user behavior</p></button><button><figure><b>$48.2k</b> <small>Weekly</small><aside><i style="height:44%"></i><i style="height:60%"></i><i style="height:51%"></i><i style="height:73%"></i><i style="height:65%"></i><i style="height:92%"></i><i style="height:80%"></i></aside></figure><h2>Dashboard</h2><p>Data at a glance</p></button><button><figure><section>Release notes<hr style="width:92%"><hr style="width:78%"><hr style="width:86%"><hr style="width:44%"><hr style="width:88%"><hr style="width:70%"><hr style="width:82%"><ins></ins><mark>Lea</mark><mark>Nika</mark></section></figure><h2>Collaboration</h2><p>Edit with teammates</p></button><button><figure><label>⌘　Push to main <code>　　1c209d8</code></label><section><div>Install<time>8s</time></div><div>Build<time>12s</time></div><div>Test<time>48s</time></div><div>Deploy<time>9s</time></div></section></figure><h2>Automation</h2><p>Speed up workflows</p></button><button><figure><nav><label>♧</label> <label>◈</label> <label>✧</label> <label>♢</label> <label>Ⓝ</label></nav></figure><h2>Integration</h2><p>Link favorite tools</p></button><button><figure><label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a6 6 0 1 1 3 3L6 22H2V18ZM17 7h.1"/></svg>　SSO</label><label>◎　2FA</label></figure><h2>Security</h2><p>Manage team access</p></button></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const grid=$('.grid'),panels=$$('button');
+function shine(x,y){
+ panels.forEach(panel=>{
+  const box=panel.getBoundingClientRect();
+  panel.style.setProperty('--x',x-box.left+'px');
+  panel.style.setProperty('--y',y-box.top+'px');
+ });
+ grid.style.setProperty('--lit',1);
+}
+function dim(){grid.style.setProperty('--lit',0)}
+grid.onpointermove=grid.onpointerdown=e=>shine(e.clientX,e.clientY);
+grid.onpointerleave=dim;document.addEventListener("scroll",dim,{passive:true});
+panels.forEach(panel=>{
+ panel.onfocus=()=>{if(panel.matches(':focus-visible')){const r=panel.getBoundingClientRect();shine(r.x+r.width/2,r.y+r.height/2)}};
+ panel.onblur=dim;
+ panel.onclick=e=>{
+  const r=panel.getBoundingClientRect(),x=e.detail?e.clientX:r.x+r.width/2,y=e.detail?e.clientY:r.y+r.height/2;
+  shine(x,y);
+  panel.dataset.click=x;
+  if(quiet.matches)return;
+  panel.getAnimations({subtree:true}).filter(a=>['grow','flip'].includes(a.animationName)).forEach(a=>a.currentTime=0);
+  if(panel===panels[3])restart();
+  if(panel===panels[0])plot();
+  const wave=document.createElement('i');
+  wave.style.left=x-r.left+'px';wave.style.top=y-r.top+'px';
+  panel.append(wave);wave.animate([{scale:0},{scale:28,opacity:0}],{duration:760,easing:'ease-out'}).onfinish=()=>wave.remove();
+ };
+});
+
+const chart=$('canvas'),g=chart.getContext('2d'),values=[1.9,2.8,2.4,4.1,3.7,5.1,4.9,6.6,6.4,8.1,9.5,12.4];
+let started=0,frame=0,scrub=-1;
+function at(x){
+ const n=Math.floor(x),f=x-n;
+ return (1-f)*values[n]+f*values[Math.min(n+1,11)]
+}
+function plot(){
+ started=performance.now();cancelAnimationFrame(frame);
+ function draw(t){
+  const w=chart.width=2*chart.clientWidth,h=chart.height=164;
+  if(!w)return;
+
+  const pos=t=>h-4*(at(clamp(11*t-.18,0,11))+at(11*t)+at(clamp(11*t+.18,0,11)));
+  const end=quiet.matches?1:clamp((t-started)/690);
+  g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();
+  for(let x=0;x<=w*end;x++)g.lineTo(x,pos(x/w));
+  g.stroke();g.lineTo(w*end,h);g.lineTo(0,h);g.fillStyle='#fff2';g.fill();
+  if(scrub>=0){g.fillStyle='#fff5';g.fillRect(scrub*w,0,1,h);g.beginPath();g.arc(scrub*w,pos(scrub),9,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle='#111';g.stroke()}
+  if(end<1)frame=requestAnimationFrame(draw)
+ }
+ chart.draw=()=>draw(performance.now());chart.draw()
+}
+new ResizeObserver(plot).observe(chart);
+function update(x){
+ scrub=x;const day=Math.round(11*x);
+ $('b').textContent=x<0?'12.4k':at(11*x).toFixed(1)+'k';$('small').textContent=x<0?'+18%':'Oct '+(day+1);
+ cancelAnimationFrame(frame);chart.draw?.()
+}
+const plotBox=chart.parentElement;
+plotBox.onpointerdown=plotBox.onpointermove=e=>{
+ const rect=chart.getBoundingClientRect();
+ if(rect.width)update(clamp((e.clientX-rect.x)/rect.width))
+};
+plotBox.onpointerleave=()=>update(-1);
+let seq=0;
+function restart(){
+ clearInterval(seq);let step=quiet.matches?4:0;
+ function show(){$$('section div').forEach((d,n)=>d.classList.toggle('pending',n>=step));if(step++===4)clearInterval(seq)}
+ show();if(!quiet.matches)seq=setInterval(show,540)
+}
+restart();
+</script>
+</body></html>

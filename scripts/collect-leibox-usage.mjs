@@ -1,10 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { iliaLeiBoxPreviews } from '../public/component-source-previews.mjs';
 import { isLibraryComponent } from '../public/component-taxonomy.mjs';
 
 const seedFile = new URL('../public/seed.json', import.meta.url);
 const origin = 'https://leibox.pantoria.cn';
-const composerId = 'leibox-deep-agent-composer';
-const composerUrl = origin + '/ai/packages/deep-agent-composer/react.json';
 const manifests = /^https:\/\/leibox\.pantoria\.cn\/ai\/components\/[a-z0-9-]+\.json$/;
 const seed = JSON.parse(await readFile(seedFile, 'utf8'));
 
@@ -14,13 +13,7 @@ async function readManifest(url) {
   return response.json();
 }
 
-function describePackage(row, manifest, sourceUrl) {
-  if (row.id === composerId) {
-    if (manifest.framework !== 'react' || manifest.slug !== 'deep-agent-composer') throw new Error(sourceUrl);
-    return { sourceUrl, dependencies: manifest.dependencies, files: manifest.files.map(file => file.path || file.name),
-      install: manifest.install, usage: 'Download the React package from ' + sourceUrl + ' and follow its usage example.',
-      howItWorks: 'LeiBox provides a React implementation of Deep Agent Composer.', licenseText: manifest.source.license };
-  }
+function describePackage(manifest, sourceUrl) {
   if (origin + manifest.detailPath !== sourceUrl || manifest.slug !== sourceUrl.split('/').at(-1).slice(0, -5)) {
     throw new Error('Manifest identity mismatch: ' + sourceUrl);
   }
@@ -43,13 +36,14 @@ function describePackage(row, manifest, sourceUrl) {
 
 let collected = 0;
 for (const row of seed.filter(isLibraryComponent)) {
-  const sourceUrl = row.id === composerId ? composerUrl : row.sourceDetail;
-  if (row.id !== composerId && !manifests.test(sourceUrl)) continue;
+  // Preserve attribution and source links without requesting the original packages.
+  if (iliaLeiBoxPreviews.has(row.id)) continue;
+  const sourceUrl = row.sourceDetail;
+  if (!manifests.test(sourceUrl)) continue;
   if (row.upstreamUsage && row.upstreamUsage.sourceUrl !== sourceUrl) continue;
-  const usage = describePackage(row, await readManifest(sourceUrl), sourceUrl);
+  const usage = describePackage(await readManifest(sourceUrl), sourceUrl);
   // Other reviewed materials and the original author's identity belong to the saved record.
   row.upstreamUsage = { ...row.upstreamUsage, ...usage };
-  if (row.id === composerId) row.sourceDetail = sourceUrl;
   collected++;
 }
 await writeFile(seedFile, JSON.stringify(seed, null, 2) + '\n');

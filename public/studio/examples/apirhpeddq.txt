@@ -1,0 +1,364 @@
+Implement A Very Wobbly Liquid SVG Button in the existing page with the licensed core below. Preserve the supplied geometry, timing, accessibility and API. Keep page-wide styles inside the example preview or map them to the host design tokens. Do not fetch assets or import arbitrary remote code. Use a local demo with no navigation, analytics or writes to shared storage. Check at 600 × 375, 340 × 213 and 800 × 500, including pointer, keyboard and touch. Honor reduced motion and preserve visible focus.
+
+Build the 256 × 56 lavender-stage button in the markup. Keep the two background shapes and local debug toggle. Use Nunito if installed, or the system rounded sans fallback. The authored curve uses 32 equally spaced SVG path samples, pointer coordinates transformed through the inverse screen matrix, 40px influence radius, .675 vertical displacement factor and 200ms release. Foreground interpolation .1 per frame, shadow .05. Use the included small native SVG, vector and spline adapters in place of external dependencies. The debug switch must toggle all control dots. Verify a pointer pass changes the path, the contour recovers, touch can deform it, keyboard activation works and debug dots align. If redistributing a locally bundled font, retain its own font license.
+
+Source credit: George Francis. George Francis, CodePen georgedoescode pen yLgExbV, 2021-04-16. The adaptation replaces third-party runtime imports with native helpers, adds touch, keyboard and reduced-motion support and retains the original MIT notice. The standalone preview embeds Nunito with the SIL Open Font License.
+
+Keep the following license and attribution requirements with the implementation.
+
+MIT License
+
+Copyright (c) 2021 George Francis (CodePen, georgedoescode, pen yLgExbV)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Markup
+
+```html
+<button class="wobble">
+  Liquid SVG Button 💛
+  <svg width="256" height="56" viewBox="0 0 256 56" fill="none">
+    <defs>
+      <linearGradient id="gradient" gradientTransform="rotate(90)">
+        <stop offset="5%" stop-color="#7C3AED" />
+        <stop offset="95%" stop-color="#8B5CF6" />
+      </linearGradient>
+      <filter id="shadow" filterUnits="userSpaceOnUse" height="200" width="512" y="0">
+        <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#7C3AED" flood-opacity="0.3" />
+      </filter>
+    </defs>
+    <path id="baseBtnPath" d="M0 28C0 12.536 12.536 0 28 0H228C243.464 0 256 12.536 256 28C256 43.464 243.464 56 228 56H28C12.536 56 0 43.464 0 28Z" fill="transparent" />
+  </svg>
+</button>
+<svg viewBox="0 0 200 200" class="blob">
+  <path fill="#FF0066" d="M60.7,-18.7C68.8,5.1,58.6,35.9,36.5,52.6C14.3,69.3,-19.9,71.9,-42.9,55.9C-65.9,40,-77.7,5.4,-68.7,-19.7C-59.7,-44.9,-29.8,-60.7,-1.8,-60.2C26.3,-59.6,52.6,-42.6,60.7,-18.7Z" transform="translate(100 100)" />
+</svg>
+
+<svg viewBox="0 0 200 200" class="blob">
+  <path fill="#C4B5FD" d="M43,-45.3C54.5,-31.4,61.9,-15.7,64.4,2.5C66.9,20.7,64.4,41.3,52.9,54.9C41.3,68.4,20.7,74.9,4.3,70.7C-12.1,66.4,-24.2,51.3,-40.5,37.7C-56.9,24.2,-77.5,12.1,-83.1,-5.6C-88.7,-23.3,-79.3,-46.6,-63,-60.5C-46.6,-74.3,-23.3,-78.7,-3.8,-74.9C15.7,-71.1,31.4,-59.1,43,-45.3Z" transform="translate(100 100)" />
+</svg>
+<button type="button" class="debug-text" aria-pressed="false">Toggle Debug Mode</button>
+```
+
+Styles
+
+```css
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { overflow: hidden; }
+
+body {
+  position: relative;
+  display: grid;
+  height: 100vh;
+  place-items: center;
+  background: #ede9fe;
+  overflow: hidden;
+  color: #4c1d95;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+svg {
+  overflow: visible;
+}
+
+.wobble {
+  position: relative;
+  width: 256px;
+  height: 56px;
+  background: none;
+  border: none;
+  color: #f5f3ff;
+  cursor: pointer;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  overflow: visible;
+  outline: none;
+}
+
+.wobble svg {
+  /*   filter: drop-shadow(0px 8px 16px rgba(139, 92, 246, 0.75)); */
+  overflow: visible;
+}
+
+.wobble #btnPath {
+  stroke: transparent;
+  stroke-width: 3;
+}
+
+.wobble > * {
+  pointer-events: none !important;
+}
+
+.wobble:focus #btnPath {
+  stroke-width: 3;
+  stroke: #fcd34d;
+}
+
+.wobble svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.toggle-points {
+}
+
+.blob {
+  position: absolute;
+  bottom: -25%;
+  right: -25%;
+  width: 50vw;
+}
+
+.blob path {
+  fill: #ddd6fe;
+}
+
+.blob:nth-of-type(2) {
+  top: -25%;
+  left: -25%;
+  bottom: auto;
+  right: auto;
+}
+
+.debug-text {
+  font-family: "Nunito", sans-serif;
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  cursor: pointer;
+}
+
+.debug-dot {
+  opacity: 0;
+}
+
+.debug .debug-dot {
+  opacity: 1 !important;
+}
+
+
+.debug-text {border:0;background:transparent;color:inherit;font-size:1rem;font-weight:600}
+.debug-text:focus-visible {outline:2px solid currentColor;outline-offset:5px}
+.wobble {touch-action:none}
+@media (max-width:280px){.wobble{scale:.8}}
+```
+
+Classic script 1
+
+```js
+// Native browser adapters. Reproduce the source's closed tension-1 spline and SVG helpers.
+class Vector2D {
+  constructor(x,y){this.x=x;this.y=y}
+  static sub(a,b){return new Vector2D(a.x-b.x,a.y-b.y)}
+  sub(b){this.x-=b.x;this.y-=b.y;return this}
+}
+function spline(points,tension,closed){
+  const n=points.length
+  let out='M'+points[0].x+' '+points[0].y
+  for(let i=0;i<n;i++){
+    const a=points[(i+n-1)%n], b=points[i], c=points[(i+1)%n], d=points[(i+2)%n]
+    const s=tension/6
+    out+=' C'+[b.x+(c.x-a.x)*s,b.y+(c.y-a.y)*s,c.x-(d.x-b.x)*s,c.y-(d.y-b.y)*s,c.x,c.y].join(' ')
+  }
+  return out+(closed?' Z':'')
+}
+function SVG(node){
+  function add(tag){
+    const child=document.createElementNS(node.namespaceURI,tag)
+    node.append(child)
+    return {
+      attr(name,value){child.setAttribute(name,value);return this},
+      fill(c){return this.attr('fill',c)},
+      cx(x){return this.attr('cx',x)},
+      cy(y){return this.attr('cy',y)}
+    }
+  }
+  return {node,path:d=>add('path').attr('d',d),circle:d=>add('circle').attr('r',d/2)}
+}
+function debounce(fn,ms){
+  let task
+  return ()=>{clearTimeout(task);task=setTimeout(fn,ms)}
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)')
+let mousePos = new Vector2D(0, 0);
+window.mouseHasMoved = false;
+
+const svg = SVG(document.querySelector("svg"));
+const path = document.getElementById("baseBtnPath");
+
+const pointOrigins = pointsInPath(path, 32);
+const points = pointsInPath(path, 32);
+const bgPoints = pointsInPath(path, 32);
+
+let btnPathData = spline(points, 1, true);
+let bgPathData = spline(bgPoints, 1, true);
+
+const bgPath = svg
+  .path(btnPathData)
+  .fill("#A78BFA")
+  .attr("id", "bgPath")
+  .attr("filter", "url(#shadow)");
+const btnPath = svg
+  .path(btnPathData)
+  .fill("url(#gradient)")
+  .attr("id", "btnPath");
+
+const circles = [];
+
+points.forEach((p) => {
+  circles.push(
+    svg.circle(4).cx(p.x).cy(p.y).fill("#4C1D95").attr("class", "debug-dot")
+  );
+});
+
+function pointsInPath(path, numPoints = 10) {
+  const pathLength = path.getTotalLength();
+  const step = pathLength / numPoints;
+  const points = [];
+
+  for (let i = 0; i < pathLength; i += step) {
+    points.push(path.getPointAtLength(i));
+  }
+
+  return points;
+}
+
+const pt = svg.node.createSVGPoint();
+function transformCoords(evt) {
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+
+  return pt.matrixTransform(svg.node.getScreenCTM().inverse());
+}
+
+const range = 40;
+
+(function animate() {
+  if (window.mouseHasMoved) {
+    points.forEach((p, index) => {
+      const point = new Vector2D(pointOrigins[index].x, pointOrigins[index].y);
+      const d = Vector2D.sub(point, mousePos);
+      const l = Math.hypot(d.x, d.y);
+      let y;
+
+      if (l < range && !p.reset) {
+        point.sub(new Vector2D(d.x, -(d.y * 0.675)));
+        y = point.y;
+      } else {
+        y = pointOrigins[index].y;
+      }
+
+      p.y += (y - p.y) * 0.1;
+
+      circles[index].attr("cy", p.y);
+    });
+
+    bgPoints.forEach((p, index) => {
+      const point = new Vector2D(pointOrigins[index].x, pointOrigins[index].y);
+      const d = Vector2D.sub(point, mousePos);
+      const l = Math.hypot(d.x, d.y);
+      let y;
+
+      if (l < range && !p.reset) {
+        point.sub(new Vector2D(d.x, -(d.y * 0.675)));
+        y = point.y;
+      } else {
+        y = pointOrigins[index].y;
+      }
+
+      p.y += (y - p.y) * 0.05;
+    });
+  }
+
+  bgPathData = spline(bgPoints, 1, true);
+  bgPath.attr("d", bgPathData);
+
+  btnPathData = spline(points, 1, true);
+  btnPath.attr("d", btnPathData);
+
+  requestAnimationFrame(animate);
+})();
+
+function wobbleAt(e) {
+  if(reduceMotion.matches)return
+  const { x, y } = transformCoords(e);
+
+  mousePos.x = x;
+  mousePos.y = y;
+
+  window.mouseHasMoved = true;
+
+  points.forEach((p, index) => {
+    const point = new Vector2D(pointOrigins[index].x, pointOrigins[index].y);
+    const d = Vector2D.sub(point, mousePos);
+    const l = Math.hypot(d.x, d.y);
+
+    if (l < range) {
+      p.reset = false;
+      debounce(() => {
+        p.reset = true;
+      }, 200)();
+    } else {
+      p.reset = false;
+    }
+  });
+
+  bgPoints.forEach((p, index) => {
+    const point = new Vector2D(pointOrigins[index].x, pointOrigins[index].y);
+    const d = Vector2D.sub(point, mousePos);
+    const l = Math.hypot(d.x, d.y);
+
+    if (l < range) {
+      p.reset = false;
+      debounce(() => {
+        p.reset = true;
+      }, 200)();
+    } else {
+      p.reset = false;
+    }
+  });
+}
+window.addEventListener("pointermove",wobbleAt)
+window.addEventListener("pointerdown",wobbleAt)
+document.querySelector(".wobble").addEventListener("click",event=>{
+  if(event.detail)return
+  const rect=event.currentTarget.getBoundingClientRect()
+  wobbleAt({clientX:rect.left+rect.width/2,clientY:rect.top+7})
+})
+
+document.querySelector(".debug-text").addEventListener("click", (e) => {
+  e.currentTarget.setAttribute("aria-pressed", !document.body.classList.contains("debug"));
+  if (document.body.classList.contains("debug")) {
+    document.body.classList.remove("debug");
+  } else {
+    document.body.classList += "debug";
+  }
+});
+```

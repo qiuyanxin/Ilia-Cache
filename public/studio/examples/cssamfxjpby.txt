@@ -1,0 +1,167 @@
+Build a working 7.css Buttons inside my project. A glossy desktop button with a soft blue hover state. Hover, press, and tab to the button. Keep the native button semantics and type=button. Maintain hover, keyboard focus and pressed states, and never fabricate a destination or payment. Keep disabled buttons inactive.
+With no existing project, return one complete offline HTML file with no other UI. Use a margin-free grid body with centered items, minimum height 100dvh, 16px system-ui text colored #191a20, and a solid #f3f4f6 background. Use the component as a direct child. Preserve native sizing and the supplied styles with no universal reset. Stop transitions and pause loops for reduced motion. Check the result at 600 × 375 and 340 × 213 including keyboard or touch as applicable. Do not fetch any dependencies or media.
+When integrating into a host page, use the local stack and scope selectors, custom properties, animations and IDs to each instance. Preserve unrelated host styles and working actions. Keep all included attribution and license notices in the file.
+
+Component markup
+<button type="button">Click me</button>
+
+Scoped style source
+
+:root {
+  --w7-font: 9pt "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
+  --w7-surface: #f0f0f0;
+  --w7-el-bg: #f2f2f2;
+  --w7-el-bg-d: #f4f4f4;
+  --w7-el-bg-s-1: #ebebeb; 
+  --w7-el-bg-s-2: #cfcfcf; 
+  --w7-el-sd: inset 0 0 0 1px #fffc;
+  --w7-el-sd-a: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001;
+  --w7-el-bd: #8e8f8f;
+  --w7-el-bd-h: #3c7fb1;
+  --w7-el-bd-a: #6d91ab;
+  --w7-el-bd-d: #adb2b5;
+  --w7-el-bdr: 3px; 
+  --w7-el-c: #000000;
+  --w7-el-c-d: #838383;
+  --w7-el-grad: linear-gradient(var(--w7-el-bg) 45%, var(--w7-el-bg-s-1) 45%, var(--w7-el-bg-s-2));
+  --w7-el-grad-h: linear-gradient(#eaf6fd 45%, #bee6fd 45%, #a7d9f5);
+  --w7-el-grad-a: linear-gradient(#e5f4fc, #c4e5f6 30% 50%, #98d1ef 50%, #68b3db);
+  --w7-li-bd-hl: #aaddfa;
+  --w7-li-bg-hl: linear-gradient(#fff9, #e6ecf5cc 90%, #fffc);
+}
+button,
+[role="button"],
+input[type="file"]::file-selector-button {
+  font: var(--w7-font);
+  box-sizing: border-box;
+  border: 1px solid var(--w7-el-bd);
+  border-radius: var(--w7-el-bdr);
+  box-shadow: var(--w7-el-sd);
+  color: #222;
+  min-width: 75px;
+  min-height: 23px;
+  padding: 0 12px;
+  text-align: center;
+  background: var(--w7-el-grad);
+  position: relative;
+  z-index: 0;
+}
+button,
+[role="button"] {
+  &::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    top: 0;
+    left: 0;
+    border-radius: var(--w7-el-bdr);
+    box-shadow: var(--w7-el-sd);
+    background: var(--w7-el-grad-h);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: -1;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    top: 0;
+    left: 0;
+    box-shadow: var(--w7-el-sd-a);
+    border-radius: 2px;
+    background: var(--w7-el-grad-a);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: -1;
+  }
+  &:disabled {
+    background: var(--w7-el-bg-d);
+    border-color: var(--w7-el-bd-d);
+    color: var(--w7-el-c-d);
+  }
+  &:not(:disabled) {
+    &:hover {
+      border-color: var(--w7-el-bd-h);
+      transition: border-color 0.3s;
+      &::before {
+        opacity: 1;
+        transition: opacity 0.3s;
+      }
+    }
+    &:not(:hover) {
+      border-color: var(--w7-el-bd);
+      transition: border-color 1s linear;
+      &::before {
+        opacity: 0;
+        transition: opacity 1s linear;
+      }
+    }
+    &:active,
+    &.active {
+      border-color: var(--w7-el-bd-a);
+      transition: border-color 0.3s;
+      &::after {
+        opacity: 1;
+        transition: opacity 0.3s;
+      }
+    }
+  }
+  &:focus-visible,
+  &.focused {
+    box-shadow: inset 0 0 0 2px #98d1ef;
+    outline: 1px dotted #000;
+    outline-offset: -4px;
+  }
+  &.default,
+  &:focus,
+  &.focused {
+    border-color: #5586a3;
+    background-image: var(--w7-el-grad-h);
+    animation: 1s ease infinite alternate pulse-anim;
+  }
+}
+label[role="button"] {
+  display: inline-flex;
+  align-items: center;
+  > input[type="file"] {
+    display: none;
+  }
+}
+@keyframes pulse-anim {
+  from {
+    box-shadow: inset 0 0 3px 1px #34deffdd;
+  }
+  to {
+    box-shadow: inset 0 0 1px 1px #34deffdd;
+  }
+}
+
+Attribution and license
+Khang Nguyen · 7.css Buttons
+MIT License
+
+Copyright (c) 2021 Khang Nguyen Duy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

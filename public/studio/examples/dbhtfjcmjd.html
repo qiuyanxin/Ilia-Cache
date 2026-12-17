@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star rating</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(300px,100vw - 48px);height:151px;border-radius:24px;background:var(--face);display:grid;align-content:center;justify-items:center;gap:12px;font-size:15px}
+section{display:flex;gap:6px;margin-top:4px}
+button{width:40px;height:40px;border-radius:10px}
+svg{scale:.78;fill:currentColor;stroke:none;color:color-mix(in srgb,#ffd23f var(--p,0%),var(--f14))}
+output{height:20px;overflow:hidden;line-height:20px;text-align:center;font-size:14px;color:var(--soft)}
+output span{display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><div>How did the session go?</div><section role="radiogroup" aria-label="Rate the session"><button role="radio" aria-checked="false" aria-label="1 star"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" ><path  d="M12 2 15.2 8.6 22.4 9.4 17 14.5 18.5 22 12 18.2 5.5 22 7 14.5 1.6 9.4 8.8 8.6Z"/></svg></button><button role="radio" aria-checked="false" aria-label="2 stars"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" ><path  d="M12 2 15.2 8.6 22.4 9.4 17 14.5 18.5 22 12 18.2 5.5 22 7 14.5 1.6 9.4 8.8 8.6Z"/></svg></button><button role="radio" aria-checked="false" aria-label="3 stars"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" ><path  d="M12 2 15.2 8.6 22.4 9.4 17 14.5 18.5 22 12 18.2 5.5 22 7 14.5 1.6 9.4 8.8 8.6Z"/></svg></button><button role="radio" aria-checked="false" aria-label="4 stars"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" ><path  d="M12 2 15.2 8.6 22.4 9.4 17 14.5 18.5 22 12 18.2 5.5 22 7 14.5 1.6 9.4 8.8 8.6Z"/></svg></button><button role="radio" aria-checked="false" aria-label="5 stars"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" ><path  d="M12 2 15.2 8.6 22.4 9.4 17 14.5 18.5 22 12 18.2 5.5 22 7 14.5 1.6 9.4 8.8 8.6Z"/></svg></button></section><output><span>Choose a rating<br>Difficult<br>Could be better<br>Just fine<br>Very good<br>Outstanding</span></output></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function roll(el,idx,h=18){
+ const s=spring(0,260,20,p=>el.style.transform='translateY('+(-p*h)+'px)')
+ s.reset(idx);return s
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const row=$('section'),items=all('button'),caption=roll($('output span'),0,20)
+let active=0,shown=0,step=0,hoverTimer
+const stars=items.map((el,i)=>{
+ let timer
+ el.tabIndex=i===0?0:-1
+ const pop=spring(1,520,13,p=>el.style.scale=p)
+ const fill=spring(0,300,24,p=>el.style.setProperty('--p',100*clamp(p)+'%'))
+ el.onpointerenter=e=>{if(e.pointerType==='mouse'){pause(6000);preview(i+1);clearTimeout(hoverTimer);hoverTimer=delay(()=>preview(active),6000)}}
+ el.onclick=()=>{
+  clearTimeout(hoverTimer);pause(8000);active=i+1
+  items.forEach((b,j)=>{b.tabIndex=j===i?0:-1;b.setAttribute('aria-checked',i===j)})
+  preview(active)
+ }
+ el.onkeydown=e=>{
+  const j={ArrowRight:(i+1)%5,ArrowLeft:(i+4)%5,ArrowDown:(i+1)%5,ArrowUp:(i+4)%5}[e.key]
+  if(j!=null){e.preventDefault();items[j].focus();items[j].click()}
+ }
+ return lit=>{
+  clearTimeout(timer)
+  if(!lit){fill.reset(0);pop.reset(1);return}
+  timer=delay(()=>{fill(1);pop.reset(.7);pop(1,7)},reduced?0:i*50)
+ }
+})
+function preview(n){
+ stars.forEach((set,i)=>{if((i<shown)!==(i<n))set(i<n)})
+ shown=n;caption(n,undefined,260,22);$('output').setAttribute('aria-label',n+' stars')
+}
+row.onpointerleave=e=>{if(e.pointerType==='mouse'){clearTimeout(hoverTimer);preview(active)}}
+loop(1300,()=>preview([2,4,3,5,5,0][step++%6]))
+</script>
+</body>
+</html>

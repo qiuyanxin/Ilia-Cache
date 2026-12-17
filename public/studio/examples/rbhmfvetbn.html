@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flying Button</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{width:98px;height:44px;position:absolute;bottom:6px;border-radius:22px}
+.craft,.shell{position:absolute;inset:0;border-radius:22px}
+.craft{pointer-events:none;transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0))}
+.shell{display:grid;place-items:center;background:linear-gradient(#3d3d40,#262629 70%);font-weight:550;box-shadow:inset 0 1px 1px #ffffff23,0 4px 10px #0003}
+.active .shell{background:linear-gradient(#414145,#29292d 45%,#485767)}
+canvas{position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none}
+.active .craft::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:21px;background:white;clip-path:polygon(0 0,100% 65%,62% 65%,88% 95%,64% 100%,39% 72%,0 100%);filter:drop-shadow(0 0 1px #000)}
+@media(hover:hover){.active{cursor:none}}
+@media(pointer:coarse),(prefers-reduced-motion:reduce){.active .craft::after{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas width="640" height="460" aria-hidden="true"></canvas>
+<button><span class="craft"><span class="shell">Take off</span></span></button>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const trigger=$('button'),craft=$('.craft');
+const paint=$('canvas').getContext('2d');
+paint.canvas.style.width='320px';paint.canvas.style.height='230px';
+paint.scale(2,2);
+let start=-1,aim=0,dx=0;
+function launch(){
+ if(start>=0)return;
+ start=performance.now();
+ trigger.classList.add('active');
+ requestAnimationFrame(tick);
+}
+function flow(x,y,t,h) {
+ const c=paint;
+ // Curl a narrow jet into expanding rolls of vapor around the launch point.
+ for(const side of [-1,1]){
+  const nozzle=160+x+side*29;
+  const length=230-y;
+  for(let j=62;j>=0;j--){
+   let u=(j/63+t*2.7)%1;
+   const n=t*9-j*12.4,sy=y+u*length;
+   const w=3+18*u*u, sway=Math.sin(n*.3)*w*.41;
+   const sx=nozzle+sway+Math.cos(8*u+t*5)*u*4;
+   const g=c.createRadialGradient(sx,sy,0,sx,sy,w*1.39);
+   g.addColorStop(0,'rgba(250,252,255,'+(.88-.62*u)+')');
+   g.addColorStop(.53,'rgba(211,222,239,'+(.53-.21*u)+')');
+   g.addColorStop(1,'rgba(179,185,203,0)');
+   c.fillStyle=g;c.fillRect(sx-2*w,sy-2*w,w*4,w*4);
+  }
+  for(let j=0;j<24;j++){
+   let z=(j/24+t*.86)%1;
+   let sx=nozzle+side*(64*z+Math.sin(j*32)*6);
+   let sy=232-Math.sin(z*Math.PI)*Math.min(60,h*.35)*(1+.28*Math.sin(j*15));
+   const r=10+z*23;
+   const puff=c.createRadialGradient(sx-6,sy-r*.47,0,sx,sy,r);
+   puff.addColorStop(0,'#e7eaf2');puff.addColorStop(.48,'#a7abb8');puff.addColorStop(.72,'#858b99bc');puff.addColorStop(1,'#66697800');
+   c.save();c.globalAlpha*=.83*(1-z**3);
+   c.fillStyle=puff;c.fillRect(sx-r,sy-r,r*2,r*2);c.restore();
+  }
+  c.save();c.shadowColor='#88c6ff';c.shadowBlur=10;c.fillStyle='white';c.beginPath();
+  c.moveTo(nozzle-3,y);c.lineTo(nozzle+3,y);c.lineTo(nozzle,y+22+5*Math.cos(t*38));c.closePath();c.fill();c.restore();
+ }
+}
+function tick(now){
+ const t=(now-start)/1000;
+ const f=clamp((t-.65)/.61),back=clamp((t-3.65)/.55);
+ const lift=f*f*(3-2*f)*(1-back**2);
+ const h=Math.max(0,Math.min(170,trigger.getBoundingClientRect().top-11));
+ dx+=(aim-dx)*.14;
+ paint.clearRect(0,0,320,230);
+ if(!quiet.matches){
+  const x=lift*(dx+Math.cos(t*10)*1.9),y=lift*(-h+Math.sin(t*16)*1.7);
+  craft.style.setProperty('--x',x+'px');craft.style.setProperty('--y',y+'px');
+  craft.style.setProperty('--r',(lift*(Math.sin(t*14)*1.5+dx*.08))+'deg');
+  paint.globalAlpha=clamp((t-.14)*3)*(1-back);
+  flow(x,226+y,t,-y);
+ }
+ if(t>=4.1)trigger.classList.remove('active');
+ if(t<4.2)requestAnimationFrame(tick);
+ else{start=-1;craft.removeAttribute('style');dx=0;paint.clearRect(0,0,320,230)}
+}
+trigger.onpointerenter=e=>{if(e.pointerType==='mouse')launch()};
+trigger.onclick=launch;
+document.onpointermove=e=>{aim=clamp((e.clientX-innerWidth/2)*.2,-32,32)};
+</script>
+</body>
+</html>

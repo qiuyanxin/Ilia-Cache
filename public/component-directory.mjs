@@ -37,7 +37,10 @@ function createDirectorySearch(records, readonly) {
 
 function card(record, { readonly, hasInCart, thumbnail, getCollection, mode }) {
   const accountCollection = getCollection?.(record);
-  const display = localizedRecord(record, currentLocale());
+  // Category and source matching must use the saved names in both languages.
+  const display = readonly && currentLocale() === 'en' && record.iliaExample
+    ? { name: record.iliaExample.title, description: record.iliaExample.description }
+    : localizedRecord(record, currentLocale());
   const preview = record.catalogPreview && displayedComponentPreview(record);
   return renderComponentCard({
     id: record.id, title: display.name,

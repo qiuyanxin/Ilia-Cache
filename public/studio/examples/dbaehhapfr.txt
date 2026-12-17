@@ -1,0 +1,290 @@
+Implement “Pagination dots” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original procedural Canvas artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Build a centered 300-wide, 256-tall carousel capped at available width minus 48. Clip a 220-high view at radius 24. Draw a five-part series of original, fine-grained grassy landscapes in Canvas with realistic depth, textured grass, alternating shafts of warm sunlight and deep forest green shadows. Use a consistent 464 × 344 pixel illustration cropped to cover each slide. Morning shows a towering cauliflower cloud in rich blue sky with a low green foreground. Noon has close folding hills with a sliver of turquoise sky. Evening centers one compact white cloud on a rounded green summit. Dusk is a cyan panorama over six layers of grass. Night features a solitary cloud, navy sky and a field in low light. Build clouds from softly blended overlapping noisy ellipsoids with warm upper-left light and cool bottom shadows. Use layered sinusoidal ridges with fine noise at their slopes. Render each image once and keep all motion on the slide strip. Shade the bottom 45% and set a white 17 semibold time label 16 from left, 14 above bottom. On short screens reduce the scene height to stage height minus 48, cropping scenery without distorting figures.
+
+After 16 vertical space place a 20-high row of five 22-wide named buttons with centered 8px dots. Position an inverse 20 × 8 marker over the active dot. For index i target left=1+22i and right=21+22i. Moving right, spring right edge at 520/34 and left at 140/18. Reverse roles when moving left. Keep width at least 8. Spring the horizontal strip to −100i percent at 170/22.
+
+Start on first, then auto advance every 1.8s wrapping after fifth. Dot click, Enter or touch changes scene and pauses auto for 7s. No dragging. Test fourth then first and confirm time label, aria-current and marker match the visible scene.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pagination dots</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(300px,100vw - 48px)}
+section{height:min(220px,100dvh - 48px);overflow:hidden;border-radius:24px}
+div{display:flex;height:100%}
+article{position:relative;flex:0 0 100%}
+article:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#0007)}
+canvas{width:100%;height:100%;display:block;object-fit:cover}
+span{position:absolute;left:16px;bottom:14px;color:white;font-size:17px;font-weight:600;z-index:1}
+nav{display:flex;width:max-content;height:20px;position:relative;margin:16px auto 0}
+button{width:22px;height:20px;border-radius:10px}
+button:before{content:"";display:block;height:8px;width:8px;border-radius:50%;background:var(--f14)}
+i{position:absolute;top:6px;height:8px;background:var(--rev);border-radius:9px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><section><div><article><canvas aria-hidden="true"></canvas><span>Morning</span></article><article><canvas aria-hidden="true"></canvas><span>Noon</span></article><article><canvas aria-hidden="true"></canvas><span>Evening</span></article><article><canvas aria-hidden="true"></canvas><span>Dusk</span></article><article><canvas aria-hidden="true"></canvas><span>Night</span></article></div></section><nav aria-label="Time of day"><button aria-label="Morning"></button><button aria-label="Noon"></button><button aria-label="Evening"></button><button aria-label="Dusk"></button><button aria-label="Night"></button><i></i></nav></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+function paintHills(canvas,index) {
+  const W=464,H=344,S=2;
+  canvas.width=W;
+  canvas.height=H;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.scale(S,S);
+  let seed=12021+index*203;
+  function random() {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  const noiseGrid=Float32Array.from({length:65536},random);
+  const sat=x=>Math.max(0,Math.min(1,x));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  function noise(x,y) {
+    const i=Math.floor(x),j=Math.floor(y);
+    const x0=i&255,x1=(i+1)&255,y0=(j&255)*256,y1=((j+1)&255)*256;
+    const u=smooth(x-i),v=smooth(y-j);
+    return mix(mix(noiseGrid[x0+y0],noiseGrid[x1+y0],u),mix(noiseGrid[x0+y1],noiseGrid[x1+y1],u),v)-.5;
+  }
+  function fbm(x,y) {
+    return noise(x,y)+.5*noise(2.1*x+3,2.1*y)+.25*noise(4.3*x,4.3*y+11)+.125*noise(8.8*x+19,8.8*y);
+  }
+  const rgb=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  function ramp(...colors) {
+    const stops=colors.map(rgb);
+    return Array.from({length:256},(_,i)=>{
+      const p=i/255*(stops.length-1),j=Math.min(Math.floor(p),stops.length-2);
+      return stops[j].map((c,k)=>mix(c,stops[j+1][k],p-j));
+    });
+  }
+  const plane=ctx.createImageData(W,H),data=plane.data;
+  function shade(i,palette,t,grain=0) {
+    const col=palette[Math.round(sat(t)*255)];
+    data[i]=col[0]+grain;
+    data[i+1]=col[1]+grain;
+    data[i+2]=col[2]+grain;
+    data[i+3]=255;
+  }
+  function overlay(i,col,t) {
+    for(let c=0;c<3;c++) data[i+c]=mix(data[i+c],col[c],sat(t));
+  }
+  function field(fn) {
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)fn(x/S,y/S,4*(x+y*W));
+  }
+  function sky(h,colors,streak=0) {
+    const pal=ramp(...colors);
+    field((x,y,i)=>{
+      const v=fbm(x*.012,y*.026);
+      shade(i,pal,y/h+x*.00055+v*.05);
+      if(streak)overlay(i,[255,250,237],streak*sat(fbm(x*.019+18,(y+x*.14)*.21)+v*.6-.19));
+    });
+  }
+  function sun(x,y,r,color,halo) {
+    field((u,v,i)=>{
+      const d=Math.hypot(u-x,v-y);
+      overlay(i,halo,.68*Math.exp(-d/(3*r)));
+      overlay(i,color,r+.55-d);
+    });
+  }
+  function cumulus() {
+    const heights=new Float32Array(W*H).fill(-120);
+    function puff(cx,cy,cz,r,ry,level) {
+      const ix=Math.max(0,Math.floor(S*(cx-r))),jx=Math.min(W,Math.ceil(S*(cx+r)));
+      const iy=Math.max(0,Math.floor(S*(cy-ry))),jy=Math.min(H,Math.ceil(S*(cy+ry)));
+      for(let y=iy;y<jy;y++)for(let x=ix;x<jx;x++) {
+        const m=1-((x/S-cx)/r)**2-((y/S-cy)/ry)**2;
+        if(m<=0)continue;
+        const i=x+y*W,p=heights[i],q=cz+Math.sqrt(m)*r*.88;
+        heights[i]=Math.max(p,q)+Math.max(0,3-Math.abs(p-q))**2/12;
+      }
+      if(level===0)return;
+      const n=level===2?9:5;
+      for(let j=0;j<n;j++) {
+        const theta=2*Math.PI*(j+random())/n;
+        const f=.72+random()*.28,a=r*(.2+random()*.27);
+        puff(cx+f*r*Math.cos(theta),cy+f*ry*Math.sin(theta),cz+r*(.19+random()*.28),a,a*(.68+random()*.52),level-1);
+      }
+    }
+    const lobes=[
+      [111,36,5,19,19],[107,57,9,35,22],[141,76,8,28,25],
+      [115,91,14,42,30],[72,100,4,33,26],[148,115,0,46,32],
+      [49,122,10,42,25],[141,94,24,28,23],[93,78,12,23,16],
+      [101,111,18,22,29],[134,61,8,15,19],[178,124,3,23,15]
+    ];
+    const size=[1.32,.22,.68,0,.62][index];
+    const base=[-34,19,7,0,29][index];
+    for(const [x,y,z,r,h] of lobes)puff(116+(x-116)*size,base+y*size,z*size,r*size,h*size,2);
+    const Z=new Float32Array(W*H).fill(-120);
+    for(let y=20;y<146*S;y++)for(let x=0;x<W;x++) {
+      const a=x/S,b=y/S;
+      const dx=fbm(a*.08,b*.08)*4.2+fbm(a*.45,b*.45)*.85;
+      const dy=fbm(a*.08+47,b*.08)*4.2+fbm(a*.45,b*.45+11)*.85;
+      const u=Math.max(0,Math.min(W-1,Math.round(x+S*dx)));
+      const depth=heights[u+W*Math.round(y+S*dy)];
+      if(depth>-100)Z[x+y*W]=depth+fbm(a*.13,b*.13)*1.9+fbm(a*.62+7,b*.62)*.5;
+    }
+    const pal=ramp(...(index===4?['17334d','476689','a1b1c6','fff1dc']:['3e556e','95aabd','d3d5d2','fff8eb','fffcf3']));
+    const smoothed=Z.slice();
+    for(let pass=1;pass<=2;pass++){
+      for(let i=W*12;i<W*H-W*12;i++) {
+        if(Z[i]<-100)continue;
+        let sum=0,w=0;
+        for(let j=-3;j<=3;j++) {
+          const val=Z[i+j*(pass===1?1:W)];
+          if(val>-100){sum+=val;w++}
+        }
+        smoothed[i]=sum/w;
+      }
+      Z.set(smoothed);
+    }
+    for(let y=20;y<146*S;y++)for(let x=0;x<W;x++) {
+      const i=x+y*W,z=Z[i];
+      if(z<-100)continue;
+      const a=(Z[i+2]-Z[i-2])*.5,b=(Z[i+W*2]-Z[i-W*2])*.5;
+      const diffuse=sat((.49*a+.76*b+.44)/Math.sqrt(1+a*a+b*b));
+      let shadow=0;
+      for(let t=2;t<138;t+=1+Math.floor(.32*t)) {
+        const u=x-Math.round(.65*t),v=y-t;
+        if(u<0||v<0)break;
+        const block=Z[u+v*W]-z-t*.25;
+        shadow=Math.max(shadow,sat(block/(t*.26+1.25)));
+      }
+      const light=.36+.46*diffuse-.29*shadow+(91-y/S)*.0025+noise(x*.01,y*.01)*.09;
+      const density=sat((137-y/S)/21);
+      overlay(i*4,pal[Math.round(sat(light)*255)],density);
+    }
+  }
+  function ridge(profile,colors,rough,light,texture=.07) {
+    const pal=ramp(...colors);
+    for(let a=0;a<W;a++) {
+      const x=a/S;
+      const edge=profile(x)+rough*fbm(x*.14+3,index*3)+rough*.45*noise(x*.8,7);
+      for(let b=Math.max(0,Math.ceil(S*edge));b<H;b++) {
+        const y=b/S,d=y-edge;
+        const t=light(x,y,d)+texture*(fbm(x*.067,y*.21)+noise(x*.4,y*.84));
+        shade((a+b*W)*4,pal,t);
+      }
+    }
+  }
+  const sin=Math.sin,cos=Math.cos;
+
+  // Broad light rolls across each hill. Fine brush marks follow its slope.
+  const turf = index===4?['101f26','244138','455739','96834b']:['0a2324','1c4e40','48724a','9eaa5e','e9db86'];
+  function hill(base,tilt,amp,phase,lit,hue=turf,freq=.025) {
+    const edge=x=>base+amp*sin(x*freq+phase)+tilt*(x-116);
+    ridge(edge,hue,.36,(x,y,d)=>{
+      const turn=amp*freq*cos(x*freq+phase)+tilt;
+      return sat(lit+.39*turn+.13*cos(x*.043+y*.056+phase)+.18*Math.exp(-d/6)-.007*d);
+    },.165);
+  }
+  if(index===0){
+    sky(151,['005184','06699e','3d9bc1']);
+    cumulus();
+    hill(135,-.04,10,1.1,.63);
+    hill(155,.07,15,2.95,.54);
+    hill(175,-.07,8,1,.36);
+  }else if(index===1){
+    sky(90,['009ad0','5cc2d4']);
+    cumulus();
+    hill(29,.02,8,-1,.53);
+    hill(62,.14,21,2.8,.42);
+    hill(89,-.09,18,1.48,.48);
+    hill(105,-.23,14,.52,.52);
+    hill(144,.48,11,3.41,.62);
+  }else if(index===2){
+    sky(120,['037bbb','249bd0','91c8dc']);
+    cumulus();
+    hill(97,-.03,18,1.77,.31);
+    hill(152,.12,13,2.26,.26);
+  }else if(index===3){
+    sky(88,['008bc3','1bb3d8','c5dae8'],.31);
+    for(let n=0;n<6;n++)hill(86+n*n*2.8,.04*sin(n),2+n*2,n*1.87,.59,undefined,.08-.01*n);
+  }else if(index===4){
+    sky(128,['05233d','214768','7b8690'],.16);cumulus();
+    hill(107,-.12,7,0,.3);
+    hill(121,.02,13,2.1,.34);
+    hill(153,-.1,6,.3,.51);
+  }
+  ctx.putImageData(plane,0,0);
+  const result=ctx.getImageData(0,0,W,H);
+  for(let i=0;i<result.data.length;i+=4) {
+    const grain=(random()+random()+random()-1.5)*13;
+    for(let j=0;j<3;j++)result.data[i+j]+=grain;
+  }
+  ctx.putImageData(result,0,0);
+}
+all('canvas').forEach((c,i)=>paintHills(c,i))
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const bar=$('div'),dots=all('button'),scenes=all('article'),pill=$('i')
+let index=0,l=1,r=21
+function draw(){pill.style.left=l+'px';pill.style.width=Math.max(8,r-l)+'px'}
+const left=spring(1,140,18,p=>{l=p;draw()}),right=spring(21,520,34,p=>{r=p;draw()})
+const slide=spring(0,170,22,p=>bar.style.translate=-100*clamp(p,0,4)+'% 0')
+function pick(i){
+ const forward=i>index;index=i
+ dots.forEach((el,j)=>{el.setAttribute('aria-current',i===j);scenes[j].setAttribute('aria-hidden',i!==j)})
+ left(1+22*i,undefined,forward?140:520,forward?18:34)
+ right(21+22*i,undefined,forward?520:140,forward?34:18)
+ slide(i)
+}
+dots.forEach((el,i)=>el.onclick=()=>{pause();pick(i)})
+draw();pick(0);loop(1800,()=>pick((index+1)%5),false)
+</script>
+</body>
+</html>
+```

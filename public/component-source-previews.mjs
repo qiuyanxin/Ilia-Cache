@@ -1,22 +1,36 @@
-// Locally built source previews reviewed against the exact upstream component.
+// Bind each local preview to its reviewed catalog ID and original source URL.
 import { designBookmarkCopyForRecord, isDesignBookmarkSourcePreview } from './designbookmark-copy.mjs';
 import { leiboxPorts } from './leibox-source-packages.mjs';
+
+// Keep existing detail URLs stable. These eight routes render only Ilia's own
+// offline examples. The source fields identify and credit the original work.
+export const iliaLeiBoxPreviews = new Map([
+  ["leibox-otp-verification", {"source": "https://x.com/bestsaasdesigns/status/2111020282551132539/video/1", "url": "/component-public-previews/catalog/otp-verification.html"}],
+  ["leibox-share-invite", {"source": "https://x.com/sucodeee/status/2111061993599713612/video/1", "url": "/component-public-previews/catalog/share-invite.html"}],
+  ["leibox-metaball-menu", {"source": "https://github.com/leishifu666/LeiBox", "url": "/component-public-previews/catalog/metaball-menu.html"}],
+  ["leibox-ai-brand-cover-cards", {source: "https://leibox.pantoria.cn/docs/animations/ai-brand-cover-cards", url: "/component-public-previews/leibox/ai-brand-cover-cards.html"}],
+  ["leibox-album-cover-tunnel", {source: "https://leibox.pantoria.cn/docs/animations/album-cover-tunnel", url: "/component-public-previews/leibox/album-cover-tunnel.html"}],
+  ["leibox-reasoning-effort-slider", {source: "https://github.com/leishifu666/LeiBox", url: "/component-public-previews/leibox/reasoning-effort-slider.html"}],
+  ["leibox-deep-agent-composer", {source: "https://github.com/leishifu666/LeiBox", url: "/component-public-previews/leibox/deep-agent-composer.html"}],
+  ["b8c03de3-a582-4489-a7a0-def7eca7afb1", {"source":"https://x.com/Lattice_Node/status/2119392949813555224/video/1","url":"/component-public-previews/leibox-focus-switch.html"}],
+]);
+
 const entries = new Map([
+  ...iliaLeiBoxPreviews,
+  ['leibox-ascii-object', {
+    source: 'https://canvasui.dev/docs/components/ascii-object',
+    url: '/component-public-previews/ilia/ascii.html',
+  }],
   ['interaction-argyle-switch', {
     source: 'https://web.dev/articles/building/a-switch-component',
     url: '/component-public-previews/standards/argyle-switch.html',
   }],
   ["paper-shaders", {source:"https://github.com/paper-design/shaders", url:"/component-public-previews/paper/mesh-gradient.html"}],
   ...leiboxPorts,
-  ["leibox-album-cover-tunnel", {source: "https://leibox.pantoria.cn/docs/animations/album-cover-tunnel", url: "/component-public-previews/leibox/album-cover-tunnel.html"}],
-  ["leibox-ai-brand-cover-cards", {source: "https://leibox.pantoria.cn/docs/animations/ai-brand-cover-cards", url: "/component-public-previews/leibox/ai-brand-cover-cards.html"}],
-  ["leibox-reasoning-effort-slider", {source: "https://github.com/leishifu666/LeiBox", url: "/component-public-previews/leibox/reasoning-effort-slider.html"}],
-  ["leibox-deep-agent-composer", {source: "https://github.com/leishifu666/LeiBox", url: "/component-public-previews/leibox/deep-agent-composer.html"}],
   ['interaction-research-zachleat-color', {
     source: 'https://www.zachleat.com/web/two-state-dark-mode-toggle/',
     url: '/component-public-previews/standards/solar-eclipse-toggle.html',
   }],
-  ["b8c03de3-a582-4489-a7a0-def7eca7afb1", {"source":"https://x.com/Lattice_Node/status/2119392949813555224/video/1","url":"/component-public-previews/leibox-focus-switch.html"}],
   ["interaction-research-mike-x-glass", {"source":"https://x.com/bbssppllvv/status/1932325303273271727","url":"/component-public-previews/codepen/mike-liquid-glass.html"}],
   ["interaction-research-george-wobbly", {"source":"https://codepen.io/georgedoescode/pen/yLgExbV","url":"/component-public-previews/catalog/george-wobbly.html"}],
   ["interaction-research-aaron-neumorphism", {"source":"https://codepen.io/aaroniker/pen/qBdZEjQ","url":"/component-public-previews/catalog/aaron-pen.html"}],
@@ -26,9 +40,6 @@ const entries = new Map([
   ["interaction-mahozad-theme", {"source":"https://mahozad.ir/theme-switch/","url":"/component-public-previews/standards/mahozad-theme-switch.html"}],
   ["interaction-research-svisciano-wordpress", {"source":"https://wordpress.org/plugins/svisciano-light-dark-theme-mode/","url":"/component-public-previews/catalog/wordpress-theme-toggle.html"}],
   ["interaction-research-nikdelvin-liquid-button", {"source":"https://github.com/nikdelvin/liquid-glass","url":"/component-public-previews/catalog/nikita-glass.html"}],
-  ["leibox-otp-verification", {"source": "https://x.com/bestsaasdesigns/status/2111020282551132539/video/1", "url": "/component-public-previews/catalog/otp-verification.html"}],
-  ["leibox-share-invite", {"source": "https://x.com/sucodeee/status/2111061993599713612/video/1", "url": "/component-public-previews/catalog/share-invite.html"}],
-  ["leibox-metaball-menu", {"source": "https://github.com/leishifu666/LeiBox", "url": "/component-public-previews/catalog/metaball-menu.html"}],
   ["interaction-research-dpawlikowski-liquid-glass", {"source": "https://github.com/dpawlikowski/liquid-glass", "url": "/component-public-previews/catalog/layered-glass.html"}],
   ["interaction-research-nordify-refraction", {"source": "https://github.com/nordify/css-liquid-glass", "url": "/component-public-previews/catalog/refracting-glass.html"}],
   ["interaction-research-lumber-loadersz", {"source": "https://github.com/lumberjacque/loadersz-core", "url": "/component-public-previews/catalog/loadersz.html"}],

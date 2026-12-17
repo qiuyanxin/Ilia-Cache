@@ -1,7 +1,7 @@
 import { isMotionPromptRecord, motionPreviewForRecord } from './motion-prompt-preview/index.mjs';
 import { designBookmarkCopyForRecord } from './designbookmark-copy.mjs';
 import { verifiedComponentFrame } from './component-iframe-verified.mjs';
-import { isReviewedSourcePreview, reviewedSourcePreview } from './component-source-previews.mjs';
+import { iliaLeiBoxPreviews, isReviewedSourcePreview, reviewedSourcePreview } from './component-source-previews.mjs';
 
 // Dedicated upstream frames verified to render with sandbox="allow-scripts".
 const smoothPreviews = new Map([
@@ -193,6 +193,8 @@ export function interactiveComponentPreview(record, options) {
 // Older catalog snapshots opened DesignBookmark in a new tab or loaded the
 // workbench proxy. Use the reviewed on-disk files for these entries too.
 export function displayedComponentPreview(record, options) {
+  if ((record.id === 'leibox-ascii-object' || iliaLeiBoxPreviews.has(record.id)) && reviewedSourcePreview(record))
+    return interactiveComponentPreview(record, options);
   if (record.catalogPreview && !designBookmarkCopyForRecord(record)) return record.catalogPreview;
   return interactiveComponentPreview(record, options);
 }

@@ -1,0 +1,75 @@
+Build an original blog theme switch example. A crescent toggles a journal between a bright red heading and a dark reading palette. Press the moon in the upper-right corner to switch the whole journal, then press it again to return.
+
+Supply a single self-contained HTML document using native HTML, CSS, JavaScript and hand-drawn local graphics. It must work offline in a sandbox that allows scripts only. Use system fonts, local state and no network requests, storage, tracking or navigation. Fit 600 by 375 and 340 by 213 CSS pixels with no horizontal scrolling. Show the working example itself, without a surrounding demo toolbar.
+
+Build a small working journal page with an oversized article heading. Place a 41px tall purple #493e8b header across the top. At the center hang an original red 48px circular FIELD NOTES mark with compact white lettering. Add a row of five evenly spaced short editorial section names below it. Place a 37px square button flush to the upper-right corner. Draw a simple crescent moon inside it with a 24px viewBox and 2px white outline. Label it Toggle dark mode and expose the current state with aria-pressed.
+
+On #fafafa paper, use a heavy 32px red #e81142 headline reading “Finding color on a night walk”, 18px horizontal padding, two lines of small publication metadata, a horizontal rule and original short text about evening window light. At 340px use a 27px headline and smaller margins. The top-right icon must remain on screen. Start from the system color preference. Clicking immediately changes the paper to #181818, header to #333, headline to #f98144 and body copy to #e6e3e4. The button becomes pale gray with a filled near-black crescent and a fine inset focus outline. Keep the crescent in both modes. A second click restores the bright reading palette. Support system preference changes until a reader makes an explicit selection. Preserve scroll position and typography during each switch.
+
+Use this small implementation excerpt to guide the behavior. Define the surrounding state and helpers inside the component.
+
+const dark=choice??preference.matches;
+ document.body.toggleAttribute('data-dark',dark);
+ toggle.setAttribute('aria-pressed',String(dark));
+
+Use accessible names, visible keyboard focus, pointer and touch input and native button activation. Respect reduced motion, keeping every resulting state accessible. Verify both directions of the change, quick repeated activations and narrow-screen layout. In an existing app implement this in its framework, scope the styles to the instance, replace sample content with the host content, bind changes to the app's existing theme state, and remove listeners and animation resources on unmount. Keep persistence optional and separate from the demonstration.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog Theme Switch</title>
+<style>
+*{box-sizing:border-box}
+:root{font:400 14px/1.4 system-ui,sans-serif;color-scheme:light}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button svg{display:block}
+[hidden]{display:none!important}
+body{--paper:#fafafa;--bar:#493e8b;--accent:#e81142;--badge:#e81142;--text:#535353;--link:#171717;--rule:#cfcfcf;--button:transparent;--moon:white;background:var(--paper);color:var(--text);min-height:100dvh;overflow-x:clip;font-family:system-ui,sans-serif}
+body[data-dark]{--paper:#181818;--bar:#333;--accent:#f98144;--badge:#d54a0b;--text:#e6e3e4;--link:white;--rule:#bababa;--button:#b9b9b9;--moon:#090909;color-scheme:dark}
+header{position:relative;background:var(--bar);height:41px;border-bottom:1px solid #888}
+.brand{position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-11deg);width:48px;height:48px;background:var(--badge);border-radius:50%;display:grid;place-content:center;color:white;font-size:10px;font-weight:900;text-align:center;line-height:1.04;letter-spacing:.04em}
+#mode{position:absolute;top:0;right:0;display:grid;place-items:center;background:var(--button);color:var(--moon);width:37px;height:37px;outline-offset:-3px}
+#mode:focus{outline:1px solid currentColor}
+[data-dark] #mode svg{fill:currentColor}
+.sections{padding:32px 18px 0;display:flex;align-items:center;justify-content:space-between;font-size:clamp(12px,3.6vw,14px);font-weight:550;color:var(--link)}
+main{max-width:760px;margin:0 auto;padding:0 18px 18px}
+h1{font-size:clamp(28px,8.8vw,32px);letter-spacing:-.042em;line-height:1.16;max-width:25ch;margin:38px 0 18px;color:var(--accent);font-weight:830}
+.meta{font-size:13px;font-weight:520;line-height:1.7}
+p{margin:29px 0 0;padding-top:17px;border-top:1px solid var(--rule);font-size:clamp(17px,3.7vw,20px);font-weight:500;line-height:1.54}
+@media(max-width:420px){h1{margin-top:24px;font-size:27px}.sections{padding-top:29px}.meta{font-size:12px}p{margin-top:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">FIELD<br>NOTES</div><button id="mode" type="button" aria-label="Toggle dark mode" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.9 3A9 9 0 1 0 21 13.35a7.4 7.4 0 0 1-10.1-10.35Z"/></svg></button></header>
+<div class="sections"><span>Notes</span><span>Letters</span><span>Studio</span><span>Field trips</span><span>Index</span></div>
+<main><h1>Finding color on a night walk</h1><div class="meta">Published on MAY 6, 2025 in field notes<br>by Lina West</div><p>Just after sunset, the windows on our street begin to glow. Each one adds a new shade of amber to the evening.</p></main>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const $$=selector=>Array.from(document.querySelectorAll(selector));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const preference=matchMedia('(prefers-color-scheme: dark)');
+const toggle=$('#mode');
+let choice=null;
+function refresh(){
+ const dark=choice??preference.matches;
+ document.body.toggleAttribute('data-dark',dark);
+ toggle.setAttribute('aria-pressed',String(dark));
+}
+toggle.onclick=()=>{choice=!document.body.hasAttribute('data-dark');refresh()};
+preference.onchange=refresh;
+refresh();
+</script>
+</body>
+</html>
+```

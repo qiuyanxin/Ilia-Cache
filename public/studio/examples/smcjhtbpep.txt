@@ -1,0 +1,436 @@
+Integrate the SmoothUI Exposure Slider example in an existing React page. Deliver working client-side TypeScript and styles. Keep the page's existing navigation, content and layout intact. Build the controls from the supplied files with react 19, react-dom 19, motion, Tailwind CSS 4, clsx and tailwind-merge. Use the automatic JSX runtime and the project's existing Tailwind build. Include these TSX files in its source scan. Install any missing dependencies with the project's own package manager. Serve the finished component locally with no runtime CDN, frames, remote fonts, media URLs, permissions or external requests.
+
+Center a 75px circular readout over a 40px masked ticker, separated by 24px. Start at zero and allow −20 through +20 in single-unit steps. Build 41 notches, 3px wide with 5px padding on each side. Dragging left raises the value. Snap the offset to multiples of 13px on release or cancellation. Use the supplied spring with stiffness 300, damping 30 and mass 0.5. The central notch is tall and rose, its neighbors shorten and fade. Positive and negative readings fill the ring from noon clockwise and counterclockwise respectively.
+
+Put the files below in one folder. Import Demo from its demo.tsx, import the CSS once after the Tailwind entry, and render <div className="ilia-stage"><Demo /></div> in the target section. Keep the flex and grid wrappers. For an isolated preview center this stage on #f3f4f6 in light mode or #17191d in dark mode. Give the preview 16px of padding, 8px inline below 361px width and 4px vertically below 301px height. Keep the section background transparent when embedded. Test at 600×375 desktop, 340×213 touch and 800×500 poster size. Follow prefers-color-scheme. Preserve native tab order and visible keyboard focus. Respect prefers-reduced-motion in CSS and Motion, keeping state changes available. Do not apply the preview dimensions or page resets globally.
+
+Check a 78px drag left from zero ends on 6 and fills 30% of the positive arc. Arrow keys move by one. Home and End hit −20 and +20 without wrap. Verify aria-valuenow follows the readout, pointer cancellation stops dragging, vertical scrolling still works, and reduced motion uses raw displacement.
+
+The component and example shown below are adapted from SmoothUI by Eduardo Calvo, commit 3f7b18f4ecf979e0b614c8636739fc512b9fa6c3. Preserve this notice and the MIT license in distributed copies or substantial portions. Retain the installed runtime packages' license notices in any bundle.
+
+MIT License
+
+Copyright (c) 2024 Eduardo Calvo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+utils.ts
+```ts
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...values: ClassValue[]) {
+  return twMerge(clsx(values));
+}
+```
+
+exposure-slider/index.tsx
+```tsx
+"use client";
+
+import { cn } from "../utils";
+import {
+  type MotionValue,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { useCallback, useEffect, useRef } from "react";
+
+export interface ExposureSliderProps {
+  /** Accent color for the active notch and progress ring (CSS color value) */
+  accentColor?: string;
+  /** Additional CSS classes */
+  className?: string;
+  /** Initial value */
+  defaultValue?: number;
+  /** Maximum value */
+  max?: number;
+  /** Minimum value */
+  min?: number;
+  /** Callback fired when the value changes */
+  onChange?: (value: number) => void;
+  /** Show the circular progress indicator with the current value */
+  showIndicator?: boolean;
+  /** Step size between values */
+  step?: number;
+}
+
+const NOTCH_WIDTH = 13; // px per notch (3px notch + 10px gap)
+const SPRING_CONFIG = { damping: 30, mass: 0.5, stiffness: 300 };
+
+const DEFAULT_ACCENT = "var(--color-brand, oklch(0.65 0.25 12))";
+
+const ExposureSlider = ({
+  min = -20,
+  max = 20,
+  step = 1,
+  defaultValue = 0,
+  onChange,
+  showIndicator = true,
+  accentColor,
+  className,
+}: ExposureSliderProps) => {
+  const shouldReduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+
+  const count = Math.floor((max - min) / step) + 1;
+  const centerIndex = Math.floor((defaultValue - min) / step);
+
+  // Raw drag offset and spring-smoothed version
+  const rawX = useMotionValue(0);
+  const smoothed = useSpring(rawX, SPRING_CONFIG);
+  const x = shouldReduceMotion ? rawX : smoothed;
+
+  // Current value derived from offset
+  const currentValue = useTransform(x, (latest) => {
+    const indexOffset = Math.round(-latest / NOTCH_WIDTH);
+    const val = Math.max(
+      min,
+      Math.min(max, (centerIndex + indexOffset) * step + min)
+    );
+    return val;
+  });
+
+  // Track value for circle and display
+  const displayValue = useTransform(currentValue, (v) => Math.round(v));
+  const normalizedValue = useTransform(currentValue, [min, max], [-1, 1]);
+
+  const snapToNearest = useCallback(() => {
+    const current = rawX.get();
+    const snapped = Math.round(current / NOTCH_WIDTH) * NOTCH_WIDTH;
+    rawX.set(snapped);
+  }, [rawX]);
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0 || isDragging.current) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      isDragging.current = true;
+      const startX = e.clientX;
+      const startOffset = rawX.get();
+
+      const handleMove = (moveEvent: PointerEvent) => {
+        if (moveEvent.pointerId !== e.pointerId) return;
+        const delta = moveEvent.clientX - startX;
+        const newOffset = startOffset + delta;
+        // Clamp to bounds
+        const maxOffset = (count - 1 - centerIndex) * NOTCH_WIDTH;
+        const minOffset = -centerIndex * NOTCH_WIDTH;
+        rawX.set(Math.max(-maxOffset, Math.min(-minOffset, newOffset)));
+
+        // Fire onChange
+        const indexOffset = Math.round(-rawX.get() / NOTCH_WIDTH);
+        const val = Math.max(
+          min,
+          Math.min(max, (centerIndex + indexOffset) * step + min)
+        );
+        onChange?.(Math.round(val));
+      };
+
+      const handleUp = (end: PointerEvent) => {
+        if (end.pointerId !== e.pointerId) return;
+        isDragging.current = false;
+        snapToNearest();
+        // Fire final onChange
+        const indexOffset = Math.round(-rawX.get() / NOTCH_WIDTH);
+        const val = Math.max(
+          min,
+          Math.min(max, (centerIndex + indexOffset) * step + min)
+        );
+        onChange?.(Math.round(val));
+        window.removeEventListener("pointermove", handleMove);
+        window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleUp);
+      };
+
+      window.addEventListener("pointermove", handleMove);
+      window.addEventListener("pointerup", handleUp);
+      window.addEventListener("pointercancel", handleUp);
+    },
+    [rawX, centerIndex, count, min, max, step, onChange, snapToNearest]
+  );
+
+  useEffect(() => {
+    const stop = displayValue.on("change", v => {
+      containerRef.current?.setAttribute("aria-valuenow", String(v));
+    });
+    return () => { stop(); };
+  }, [displayValue]);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const current = centerIndex + Math.round(-rawX.get() / NOTCH_WIDTH);
+    const targets: Record<string, number> = {
+      Home: 0, End: count - 1, ArrowRight: current + 1, ArrowUp: current + 1,
+      ArrowLeft: current - 1, ArrowDown: current - 1,
+    };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    const index = Math.max(0, Math.min(count - 1, targets[event.key]));
+    rawX.set((centerIndex - index) * NOTCH_WIDTH);
+    onChange?.(Math.round(min + step * index));
+  };
+
+  const items = Array.from({ length: count }, (_, i) => i);
+
+  return (
+    <div
+      className={cn(
+        "flex w-full max-w-[500px] flex-col items-center gap-6 text-foreground",
+        className
+      )}
+      style={
+        { "--es-accent": accentColor ?? DEFAULT_ACCENT } as React.CSSProperties
+      }
+    >
+      {/* Progress circle */}
+      {showIndicator ? (
+        <ProgressCircle
+          displayValue={displayValue}
+          normalizedValue={normalizedValue}
+        />
+      ) : null}
+
+      {/* Ticker slider */}
+      <div
+        className="relative flex h-10 w-full items-center justify-center"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)",
+        }}
+      >
+        <div
+          className="relative h-full w-full cursor-grab select-none active:cursor-grabbing"
+          role="slider" tabIndex={0} aria-label="Exposure" aria-valuemin={min}
+          aria-valuemax={max} aria-valuenow={displayValue.get()} onKeyDown={onKeyDown}
+          onPointerDown={handlePointerDown}
+          ref={containerRef}
+          style={{
+            padding: `0 calc(50% - ${NOTCH_WIDTH / 2}px)`,
+            touchAction: "pan-y",
+          }}
+        >
+          <motion.ul
+            className="relative m-0 flex h-full list-none items-center p-0"
+            style={{ marginLeft: -centerIndex * NOTCH_WIDTH, x }}
+          >
+            {items.map((i) => (
+              <Notch centerIndex={centerIndex} index={i} key={i} x={x} />
+            ))}
+          </motion.ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** Individual notch mark in the ticker */
+const Notch = ({
+  index,
+  centerIndex,
+  x,
+}: {
+  index: number;
+  centerIndex: number;
+  x: MotionValue<number>;
+}) => {
+  // Distance from center in notch units
+  const distance = useTransform(x, (latest) => {
+    const currentCenter = centerIndex + -latest / NOTCH_WIDTH;
+    return Math.abs(index - currentCenter);
+  });
+
+  const opacity = useTransform(distance, [0, 1, 3], [1, 0.6, 0.3]);
+  const clipTop = useTransform(distance, [0, 1, 2], [0, 30, 50]);
+  const clipPath = useTransform(clipTop, (v) => `inset(${v}% 0px 0px)`);
+
+  const isCenter = useTransform(distance, (d) => d < 0.5);
+  const bg = useTransform(isCenter, (center) =>
+    center ? "var(--es-accent)" : "currentColor"
+  );
+
+  return (
+    <li
+      className="relative flex-shrink-0 flex-grow-0"
+      style={{ height: "fit-content" }}
+    >
+      <div style={{ padding: "0 5px" }}>
+        <motion.div
+          className="rounded-sm"
+          style={{
+            backgroundColor: bg,
+            clipPath,
+            height: 40,
+            opacity,
+            width: 3,
+            willChange: "clip-path, opacity",
+          }}
+        />
+      </div>
+    </li>
+  );
+};
+
+/** SVG progress ring showing positive/negative value */
+const ProgressCircle = ({
+  normalizedValue,
+  displayValue,
+}: {
+  normalizedValue: MotionValue<number>;
+  displayValue: MotionValue<number>;
+}) => {
+  // Positive arc (right side, 0 to 1)
+  const positiveDash = useTransform(normalizedValue, (v) =>
+    v > 0 ? `${v} ${1 - v}` : "0 1"
+  );
+
+  // Negative arc (left side, mirrored)
+  const negativeDash = useTransform(normalizedValue, (v) =>
+    v < 0 ? `${-v} ${1 + v}` : "0 1"
+  );
+
+  // Color: accent when non-zero, foreground when zero
+  const color = useTransform(normalizedValue, (v) =>
+    Math.abs(v) > 0.01 ? "var(--es-accent)" : "currentColor"
+  );
+
+  return (
+    <div className="relative flex h-[75px] w-[75px] items-center justify-center">
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100">
+        {/* Background ring */}
+        <circle
+          cx="50"
+          cy="50"
+          fill="currentColor"
+          fillOpacity={0.067}
+          r="48"
+          stroke="currentColor"
+          strokeOpacity={0.3}
+          strokeWidth="3"
+        />
+        {/* Positive indicator */}
+        <motion.circle
+          cx="50"
+          cy="50"
+          fill="none"
+          pathLength={1}
+          r="48"
+          stroke="var(--es-accent)"
+          strokeDasharray={positiveDash}
+          strokeDashoffset={0}
+          strokeWidth="3"
+          style={{
+            transform: "rotate(-90deg)",
+            transformBox: "fill-box",
+            transformOrigin: "50% 50%",
+          }}
+        />
+        {/* Negative indicator */}
+        <motion.circle
+          cx="50"
+          cy="50"
+          fill="none"
+          pathLength={1}
+          r="48"
+          stroke="var(--es-accent)"
+          strokeDasharray={negativeDash}
+          strokeDashoffset={0}
+          strokeWidth="3"
+          style={{
+            transform: "scaleX(-1) rotate(-90deg)",
+            transformBox: "fill-box",
+            transformOrigin: "50% 50%",
+          }}
+        />
+      </svg>
+      <motion.span className="absolute font-semibold text-lg" style={{ color }}>
+        {displayValue}
+      </motion.span>
+    </div>
+  );
+};
+
+export default ExposureSlider;
+```
+
+demo.tsx
+```tsx
+"use client";
+
+import ExposureSlider from "./exposure-slider";
+
+const ExposureSliderDemo = () => (
+  <div className="flex min-h-[300px] items-center justify-center rounded-xl p-8">
+    <ExposureSlider />
+  </div>
+);
+
+export default ExposureSliderDemo;
+```
+
+stage.css
+```css
+@theme inline{
+ --color-background:var(--background);
+ --color-foreground:var(--foreground);
+ --color-muted:var(--muted);
+ --color-muted-foreground:var(--muted-foreground);
+ --color-brand:var(--brand);
+ --color-ring:var(--ring);
+ --color-border:var(--border);
+ --color-destructive:var(--destructive);
+ --color-green:var(--green);
+}
+.ilia-stage{
+ --background:light-dark(#f8fafc,#17191d);
+ --foreground:light-dark(#15171b,#f8fafc);
+ --muted:light-dark(#e8e9ee,#303138);
+ --muted-foreground:light-dark(#51545d,#c9cad2);
+ --border:light-dark(#15171b26,#f8fafc28);
+ --ring:light-dark(#2853c1,#93bcff);
+ --brand:#bc5894;
+ --destructive:light-dark(#a62121,#f58e8e);
+ --green:light-dark(oklch(.7 .17 152),oklch(.73 .16 152));
+ color:var(--foreground);
+ color-scheme:light dark;
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ place-items:center;
+ width:min(100%,40rem);
+ min-width:0;
+ font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.ilia-stage > *{min-width:0;max-width:100%}
+.ilia-stage :focus-visible{outline:2px solid var(--ring)!important;outline-offset:3px}
+.ilia-stage button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ilia-stage button:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){
+ .ilia-stage *,.ilia-stage *::before,.ilia-stage *::after{animation:none!important;transition:none!important}
+}
+.ilia-stage [style*="mask-image"]{overflow:clip}
+.ilia-stage .cursor-grab:focus-visible{outline-offset:-2px}
+@media(max-height:315px){
+ .ilia-stage > .p-8{min-height:0;padding-block:4px}
+}
+```

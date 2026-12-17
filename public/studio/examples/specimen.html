@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bodoni Moda</title>
+<style>
+@font-face{font-family:Bodoni;src:url(../fonts/Bodoni.ttf)}
+@font-face{font-family:Bodoni;font-style:italic;src:url(../fonts/Italic.ttf)}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:#f8e2db;color:#661b2d;padding:5% 6%;display:flex;flex-direction:column;justify-content:space-between;font:500 max(12px,2vw) Arial,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{letter-spacing:.1em;text-transform:uppercase}
+input{min-width:0;width:100%;background:none;color:inherit;border:none;font:italic 19vw/1.5 Bodoni,Didot,Georgia,serif;letter-spacing:-.07em;text-align:center;padding-inline:2%;border-radius:6px}
+button{color:inherit;border:1px solid transparent;font:inherit;padding:.45em .9em;min-height:36px;border-radius:40px;background:transparent;cursor:pointer}
+button[aria-pressed=true]{border-color:currentColor}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+footer{border-top:1px solid #661b2d66;padding-top:1.6vw}
+@media(max-width:420px){body{padding:3vw 5vw}button{padding:.3em .5em}}
+</style>
+<header><span>Bodoni Moda</span><span>Owen Earl</span></header>
+<input aria-label="Try your own text" maxlength="32" value="Élan" placeholder="Type here" spellcheck="false">
+<footer><span>Type to try</span><div><button aria-pressed="false">Regular</button><button aria-pressed="true">Italic</button></div></footer>
+<script>
+const sample=document.querySelector('input'),buttons=document.querySelectorAll('button')
+function fit(){
+ sample.style.fontSize='21vw'
+ if(sample.scrollWidth<=sample.clientWidth)return
+ let lo=.25,hi=21
+ for(let i=0;i<9;i++){
+  const mid=(lo+hi)/2
+  sample.style.fontSize=mid+'vw'
+  if(sample.scrollWidth>sample.clientWidth)hi=mid
+  else lo=mid
+ }
+ sample.style.fontSize=lo+'vw'
+}
+sample.onfocus=()=>sample.select()
+sample.oninput=fit
+buttons.forEach((el,i)=>el.onclick=()=>{
+ buttons.forEach(b=>b.ariaPressed=String(el===b))
+ sample.style.fontStyle=i?'italic':'normal';fit()
+})
+document.fonts.addEventListener('loadingdone',fit)
+document.fonts.ready.then(fit)
+window.onresize=fit
+</script></html>

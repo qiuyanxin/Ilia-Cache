@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dot Grid · Ilia</title>
+<style>
+  html, body {height:100%; margin:0; background:#0b0b0c; overflow:hidden}
+  canvas {display:block;width:100%;height:100%;touch-action:none}
+  canvas:focus-visible {outline:2px solid #fff;outline-offset:-4px}
+</style>
+<canvas tabindex="0" role="group" aria-label="Dot Grid. Sweep across the dots or click to send a spring impulse."></canvas>
+<script>
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+const waves=[];
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function burst(x,y){
+ if(waves.length>6)waves.shift();
+ waves.push({x,y,t:t-(quiet.matches?.33:0)});
+ 
+}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ while(waves.length&&t-waves[0].t>4)waves.shift();
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(1);
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ if(typeof setup==='function')setup();
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;p.sx=p.tx;p.sy=p.ty;
+ burst(p.tx,p.ty);
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+let dots=[];
+function setup(){
+ dots=[];
+ const pitch=23;
+ const nx=floor((W-5)/pitch),ny=floor((H-5)/pitch);
+ for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){
+  const x=W/2+(i-nx/2)*pitch,y=H/2+(j-ny/2)*pitch;
+  dots.push({x,y,delay:hypot(x-W/2,y-H/2)/(.7*max(W,H)),u:0,v:0,dx:0,dy:0});
+ }
+}
+function draw(){
+ clear();g.lineCap='round';
+ const steps=max(1,Math.ceil(dt*90)),h=dt/steps;
+ for(const a of dots){
+  const x=a.x-p.x*W,y=a.y-p.y*H,d=hypot(x,y);
+  const f=p.w*(1-smooth(d/140));
+  const reveal=quiet.matches?1:smooth((t-a.delay)/.21);
+  const launch=quiet.matches?0:exp(-((t-a.delay-.135)**2)*130);
+  const rush=quiet.matches?0:clamp(hypot((p.tx-p.x)*W,(p.ty-p.y)*H)/62);
+  let shiftX=x*f*rush*.6,shiftY=y*f*rush*.6,flare=0,angle=atan2(y,x);
+  for(const w of waves){
+   const dx=a.x-W*w.x,dy=a.y-H*w.y,r=hypot(dx,dy);
+   const age=t-w.t;
+   const wave=exp(-(((r-age*712)/41)**2))*smooth((320-r)/75);
+   const force=wave*10/max(1,r);
+   shiftX+=dx*force;shiftY+=dy*force;
+   if(wave>flare){flare=wave;angle=atan2(dy,dx)}
+  }
+  if(quiet.matches){a.u=a.v=a.dx=a.dy=0}
+  else for(let j=0;j<steps;j++){
+   a.dx+=((shiftX-a.u)*440-a.dx*26)*h;
+   a.dy+=((shiftY-a.v)*440-a.dy*26)*h;
+   a.u+=a.dx*h;a.v+=a.dy*h;
+  }
+  const speed=hypot(a.dx,a.dy);
+  const k=clamp(.5*f+speed*.0014+1.13*flare+launch);
+  const stretch=clamp(speed/335+flare),r=2.5*(1+.51*k);
+  const along=angle,xx=a.x+a.u,yy=a.y+a.v;
+  const u=3.5*stretch*cos(along),v=3.5*stretch*sin(along);
+  g.globalAlpha=reveal;
+  g.strokeStyle='rgb('+(58+k*197)+','+(52+k*203)+','+(70+k*185)+')';
+  g.shadowColor='rgba(255,250,255,'+.40*k+')';
+  g.shadowBlur=k>.18?9*k:0;
+  g.lineWidth=r*2;g.beginPath();g.moveTo(xx-u,yy-v);g.lineTo(xx+u+.001,yy+v);g.stroke();
+ }
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+mountBackground(document.querySelector('canvas'));
+</script>
+</html>

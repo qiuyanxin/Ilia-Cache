@@ -5,11 +5,21 @@ const messages = { 'zh-CN': zh, en };
 // Current UI callers can still pass a Chinese label while migrating to message IDs.
 const legacyKeys = new Map(Object.entries(zh).map(([key, label]) => [label, key]));
 
-export const locales = { 'zh-CN': '简体中文', en: 'English' };
+export const locales = { en: 'English', 'zh-CN': '简体中文' };
 const storageKey = 'ilia-workspace-locale';
 
+function supportedLocale(value) {
+  if (value === 'zh') return 'zh-CN';
+  return Object.hasOwn(locales, value) ? value : undefined;
+}
+
+// Published Markdown URLs without a language parameter still denote Chinese.
 export function resolveWorkspaceLocale(requested, saved) {
-  return [requested, saved].find(locale => Object.hasOwn(locales, locale)) || 'zh-CN';
+  return supportedLocale(requested) ?? supportedLocale(saved) ?? 'zh-CN';
+}
+
+export function initialWorkspaceLocale(requested, saved) {
+  return supportedLocale(requested) ?? supportedLocale(saved) ?? 'en';
 }
 
 export function currentLocale() {
@@ -38,7 +48,7 @@ export function initializeWorkspaceLocale() {
   const params = new URL(location.href).searchParams;
   let saved;
   try { saved = localStorage.getItem(storageKey); } catch {}
-  const locale = resolveWorkspaceLocale(params.get('lang'), saved);
+  const locale = initialWorkspaceLocale(params.get('lang'), saved);
   document.documentElement.lang = locale;
 
   for (const node of document.querySelectorAll('[data-i18n]')) {

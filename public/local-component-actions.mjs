@@ -1,4 +1,5 @@
 import { t } from './i18n.mjs';
+import { personalWorkbenchVariant, preferPersonalPreview } from './workbench-examples.mjs';
 import {
   bindComponentCategoryField, componentRequest, generatedPreview, openComponentForm, renderComponentCategoryField, renderLocalPreviewCandidates,
 } from './local-component-editor.mjs';
@@ -82,7 +83,7 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   const publishedMaterials = new Map();
   async function publishedMaterial(record) {
     const source=sourcePage(record);
-    if (!source || record.componentRevision || record.customFiles || record.files?.length) return;
+    if (!source || record.componentRevision || record.customFiles || record.files?.length || personalWorkbenchVariant(record)) return;
     const query=new URLSearchParams({id:record.id,source}).toString();
     if (publishedMaterials.has(query)) return publishedMaterials.get(query);
     try {
@@ -105,7 +106,7 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   }
 
   function shouldReadSource(record) {
-    return !record.sourcePolicy && !record.filePackage && !record.files?.length &&
+    return !personalWorkbenchVariant(record) && !record.sourcePolicy && !record.filePackage && !record.files?.length &&
       !record.sourceNotice && /leibox\.pantoria\.cn\/docs\//.test(record.url);
   }
 
@@ -282,7 +283,7 @@ export function createLocalComponentActions(host, acknowledgeResource) {
   }
 
   return {
-    legacyPreviews,
+    legacyPreviews, preferPersonalPreview,
     adopt, saveRecord, publishedMaterial, loadComponentPackage, shouldReadSource, readSource,
     openComponentForm, openLegacyEditor, mountManage, mountPromptActions, generatedPreview,
     mountEditorReferences,

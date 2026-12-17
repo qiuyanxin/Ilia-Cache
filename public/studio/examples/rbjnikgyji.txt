@@ -1,0 +1,132 @@
+Build an interactive flowing menu in the current project. Set four equal full-width rows with centered California place names on a dark stage. Introduce them with a white sweep, then rest on the plain names.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 598px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Enter a row from above and below. A white band should stretch in from that side in .5s and reveal a continuous leftward stream of words and pill-shaped monochrome landscapes at 60px/s. Tap adjacent rows or focus with Tab.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flowing Menu · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+nav{width:100%;height:100dvh;display:grid;grid-template-rows:repeat(4,1fr)}
+button{position:relative;overflow:hidden;outline-offset:-4px;font-size:min(10dvh,17vw);font-weight:500;letter-spacing:-.045em}
+button+button{border-top:1px solid #ffffff1a}
+span{display:block;transition:translate .25s ease-out}
+.strip{position:absolute;inset:0;background:white;color:#120f17;display:flex;align-items:center;pointer-events:none;transform:translateY(-101%)}
+.loop{width:max-content;display:flex;align-items:center;animation:stream var(--time,30s) linear infinite;transition:transform .35s ease-out}
+b{letter-spacing:-.04em;font-size:.95em;font-weight:400;margin:0 .4em;line-height:1}
+img{display:block;width:3.08em;height:1.4em;object-fit:cover;border-radius:3em;filter:grayscale(1);flex:none}
+@keyframes stream{to{translate:-50% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<nav><button><span>Malibu</span></button><button><span>Pomona</span></button><button><span>Pasadena</span></button><button><span>Ventura</span></button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+function view(id,n=300){
+ const c=document.createElement('canvas');c.width=c.height=n;
+ const p=c.getContext('2d'),z=p.createImageData(n,n),d=z.data;
+ let seed=18731+id*7741;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+ const v=Float32Array.from({length:65536},()=>rand()-.5);
+ function noise(x,y){
+  const a=Math.floor(x),b=Math.floor(y),j=(a+b*353)&65535;
+  x-=a;y-=b;x*=x*(3-2*x);y*=y*(3-2*y);
+  return ((1-x)*v[j]+x*v[j+1&65535])*(1-y)+((1-x)*v[j+353&65535]+x*v[j+354&65535])*y
+ }
+ function fract(x,y){
+  let a=0,k=1;
+  for(let i=0;i<6;i++){a+=k*noise(x,y);k*=.63;let w=x;x=x*1.73+y*1.01;y=y*1.73-w*1.01}
+  return a
+ }
+ const white=id===2||id===5,water=id===0||id===1||id===7,green=id===6||id===9;
+ for(let j=0;j<n*n;j++){
+  const x=j%n/n,y=(j/n|0)/n,k=fract(x*5,y*7),a=fract(x*12-y*9,y*21);
+  let t=clamp(.73+.51*y+k*.41+.11*a);
+  const xx=Math.abs(x-.5);
+  for(let layer=0;layer<4;layer++){
+   let top=.24+.094*layer-.22*xx+.17*fract(x*4,layer*5+4)+.041*k;
+   if(white)top=.36+.1*layer+.055*k;
+   if(id===1)top=.38-.27*x+.08*layer+.14*noise(x*3,0)-.065*rand();
+   if(id===0)top=.29+.07*layer+.28*(y-.35)*Math.sign(.5-x)+.038*k;
+   if(y>top){
+    let u=clamp(.69-layer*.154+.24*k+.24*a+.4*noise(x*32+y*9,y*7)+(rand()-.5)*.22);
+    if(white)u+=.23-.12*layer/4;
+    if(id===1)u*=.39;
+    if(water&&y>.32){
+     let q=id===0?Math.abs(x-.49-.12*Math.sin((y-.3)*8)):.08;
+     if((id===0&&q<.04+.2*(y-.3)+.059*k)||(id!==0&&y>.55-.18*x))u=.32+.09*k+.04*noise(x*4,y*489)+.31*x-(y-.33)*.26
+    }
+    if(green){
+     u*=.56;
+     if(Math.abs(x-.5-.12*Math.sin(8*y)+.032*k)<.028+.072*y&&y>.27&&y<.79)u=.83+.18*noise(x*53,y*2)+.18*a
+    }
+    t=clamp(u)
+   }
+  }
+  const hue=green?[105,154,48]:water?[155,184,191]:white?[249,230,202]:[148,134,117];
+  for(let h=0;h<3;h++)d[j*4+h]=t*(y<.25?[175,211,235][h]:hue[h])+12+(rand()-.5)*16;
+  d[j*4+3]=255
+ }
+ p.putImageData(z,0,0);p.scale(n/400,n/400);
+ return c
+}
+const rows=$$('button');
+let current=null;
+rows.forEach((row,i)=>{
+ const label=row.textContent,src=view(i+5,207).toDataURL();
+ const wrap=document.createElement('div');
+ wrap.className='strip';wrap.setAttribute('aria-hidden',true);
+ wrap.innerHTML='<div class="loop">'+('<b>'+label+'</b><img alt="" src="'+src+'">').repeat(8)+'</div>';
+ row.append(wrap);
+ if(!quiet.matches){
+  const intro=wrap.animate([{transform:'translateY(-120%) scaleY(1.35)'},{transform:'none',offset:.42},{transform:'none',offset:.55},{transform:'translateY(120%) scaleY(1.35)'}],{delay:170+i*293,duration:830,easing:'ease-in-out'});
+  row.onpointerdown=()=>intro.cancel()
+ }
+});
+function travel(row,enter,y){
+ const strip=row.querySelector('.strip'),box=row.getBoundingClientRect();
+ const direction=y<box.top+box.height/2?-1:1;
+ const outside='translateY('+direction*132+'%) scaleY(1.6)';
+ const initial=getComputedStyle(strip).transform;
+ strip.style.transform=enter?'none':outside;
+ strip.getAnimations().forEach(m=>m.cancel());
+ if(!quiet.matches)strip.animate([{transform:enter?outside:initial},{transform:enter?'none':outside}],{duration:500,easing:'cubic-bezier(.2,.8,.25,1)'});
+ row.setAttribute('aria-pressed',String(enter));
+ current=enter?row:null;
+}
+rows.forEach(row=>{
+ const loop=row.querySelector('.loop');
+ new ResizeObserver(()=>loop.style.setProperty('--time',loop.scrollWidth/2/60+'s')).observe(loop);
+ row.onpointerenter=e=>{if(e.pointerType==='mouse')travel(row,true,e.clientY)};
+ row.onpointerleave=e=>{if(e.pointerType==='mouse'){travel(row,false,e.clientY);row.querySelector('span').style.translate='none'}};
+ row.onpointermove=e=>{
+  if(quiet.matches)return;
+  const b=row.getBoundingClientRect();
+  row.querySelector('span').style.translate=(e.clientX-b.width/2)*.25*.15+'px 0';
+  row.querySelector('.loop').style.transform='translateY('+((e.clientY-b.top)/b.height-.5)*b.height*.4*.35+'px)';
+ };
+ row.onfocus=()=>{if(row.matches(':focus-visible'))travel(row,true,0)};
+ row.onblur=()=>{if(current===row)travel(row,false,innerHeight)};
+ row.onclick=e=>{
+  if(e.pointerType==='mouse')return;
+  if(current&&current!==row)travel(current,false,innerHeight);
+  travel(row,current!==row,0);
+ };
+ row.onkeydown=e=>{if(e.key==='Escape')travel(row,false,innerHeight)};
+});
+</script>
+</body></html>
+```

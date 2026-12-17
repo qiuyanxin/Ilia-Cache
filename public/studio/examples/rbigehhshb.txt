@@ -1,0 +1,98 @@
+Build Slosh Gauge in my project. Build a vertical liquid volume gauge starting at 60%. Set the 112 by 220 glass to near black with muted slate-blue water. Show four percentage presets below the tank, major and minor ticks near its right edge and the amount in the lower left. Layer two damped waves during a drag.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Check the 0% and 100% presets, drag up to add volume, then decrease by one with the keyboard. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slosh Gauge</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .meter{display:grid;justify-items:center;gap:clamp(12px,100dvh - 298px,53px);padding-top:clamp(0px,100dvh - 345px,41px)}
+.tube{position:relative;width:112px;height:min(220px,100dvh - 66px);border-radius:24px;background:#1d1d20;touch-action:none;cursor:ns-resize}
+.tube:focus{outline:1px solid #ffffff90;outline-offset:4px}
+svg{position:absolute;width:100%;height:100%;inset:0;border-radius:24px;overflow:hidden}
+output{position:absolute;left:14px;bottom:12px;font-size:26px;letter-spacing:-.05em;font-weight:550;font-variant-numeric:tabular-nums}
+output:after{content:'%';font-size:14px;color:#ffffffaa;margin-left:3px}
+.presets{display:flex;gap:3px;padding:4px;background:#161618;border-radius:14px}
+button{height:30px;min-width:48px;padding:0 8px;border-radius:10px;color:#aaaab0;font-size:12px}
+[aria-pressed=true],button:hover{background:#252528;color:#fafafa}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="meter"><div class="tube" role="slider" aria-label="Fill level" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" tabindex="0">
+<svg viewBox="0 0 100 208" preserveAspectRatio="none" aria-hidden="true"><path id="undertow" fill="#344050"/><path id="waterline" fill="#566d89"/><path d="M93 8.32h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 16.64h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 24.96h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 33.28h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 41.6h-11" stroke="#ffffff" stroke-opacity=".72" stroke-width="1"/><path d="M93 49.92h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 58.24h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 66.56h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 74.88h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 83.2h-11" stroke="#ffffff" stroke-opacity=".72" stroke-width="1"/><path d="M93 91.52000000000001h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 99.84h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 108.16h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 116.48h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 124.80000000000001h-11" stroke="#ffffff" stroke-opacity=".72" stroke-width="1"/><path d="M93 133.12h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 141.44h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 149.76h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 158.08h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 166.4h-11" stroke="#ffffff" stroke-opacity=".72" stroke-width="1"/><path d="M93 174.72h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 183.04000000000002h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 191.36h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/><path d="M93 199.68h-5" stroke="#ffffff" stroke-opacity=".32" stroke-width="1"/></svg>
+<output>60</output></div><div class="presets"></div></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const tube=$('.tube'),path=$('#waterline');
+const viscosity=.35,tilt=.3,splash=.2;
+let level=60,velocity=0,angle=0,frame=0,last=0,drag=null;
+function draw(){
+ const h=208*(1-level/100);
+ const a=clamp(angle,-Math.min(h,208-h),Math.min(h,208-h));
+ const wave=a*splash;
+ $('#undertow').setAttribute('d','M0 '+(h+a*.85)+'Q35 '+(h-a*1.4)+' 70 '+(h-a*.45)+'T100 '+(h-a)+'V208H0Z');
+ path.setAttribute('d','M0 '+(h-a)+'C31 '+(h-a-wave)+' 69 '+(h+a+wave)+' 100 '+(h+a)+'V208H0Z');
+}
+function tick(now){
+ const dt=clamp((now-last)/1000,0,.04);last=now;
+ velocity+=(-angle*150-viscosity*24*velocity)*dt;
+ angle+=velocity*dt;
+ if(quiet.matches||Math.abs(angle)+Math.abs(velocity)<.15){angle=velocity=frame=0}
+ else frame=requestAnimationFrame(tick);
+ draw();
+}
+function choose(n){
+ const before=level;
+ level=clamp(Math.round(n),0,100);
+ velocity=clamp(velocity+(level-before)*tilt*39,-350,350);
+ if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+ tube.setAttribute('aria-valuenow',level);$('output').textContent=level;
+ $$('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.value)===level)));
+ if(level===0||level===100)velocity=angle=0;
+ draw();
+}
+function fromPointer(e){
+ const box=$('svg').getBoundingClientRect();
+ choose((box.bottom-e.clientY)/box.height*100);
+}
+tube.onpointerdown=e=>{if(e.isPrimary&&e.button===0){tube.focus({preventScroll:true});drag=e.pointerId;tube.setPointerCapture(drag);fromPointer(e)}};
+tube.onpointermove=e=>{if(e.pointerId===drag)fromPointer(e)};
+tube.onlostpointercapture=()=>drag=null;
+tube.onkeydown=e=>{
+ const n={ArrowUp:level+1,ArrowDown:level-1,Home:0,End:100}[e.key];
+ if(n!==undefined){e.preventDefault();choose(n)}
+};
+[0,25,60,100].forEach(n=>{
+ const button=document.createElement('button');
+ button.value=n;button.textContent=n+'%';button.onclick=()=>choose(n);
+ $('.presets').append(button);
+});
+choose(60);
+</script>
+</body>
+</html>
+```

@@ -1,83 +1,121 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { designBookmarkCopyForRecord, designBookmarkMotionPath } from '../public/designbookmark-copy.mjs';
+import { items } from '../public/studio/items.mjs';
 
-const fixtures = fileURLToPath(new URL('./preview-fixtures/designbookmark-html/', import.meta.url));
-const output = fileURLToPath(new URL('../public/component-public-previews/designbookmark/', import.meta.url));
-const fontLinks = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link href="https:\/\/fonts\.googleapis\.com\/css2\?family=(Inter|Geist\+Mono):wght@(400;500;600|400;500|100\.\.900)&display=swap" rel="stylesheet">/;
-const fontFiles = { Inter: 'Inter', 'Geist+Mono': 'GeistMono' };
-const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+const root = new URL('../public/', import.meta.url);
+const originalDirectory = new URL('component-public-previews/designbookmark', root);
+const independentDirectory = new URL('component-public-previews/ilia/designbookmark', root);
+const retiredFixtures = new URL('preview-fixtures/designbookmark-html', import.meta.url);
 
-function verify(bytes, entry) {
-  const actual = createHash('sha256').update(bytes).digest('hex');
-  if (actual !== entry.sha256) throw new Error(`来源内容变更，请复查 ${entry.url}，目前 SHA-256 为 ${actual}`);
-  return bytes;
+async function existing(path) {
+  try { return await lstat(path); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 
-async function download(entry) {
-  const headers = new URL(entry.url).hostname === 'api.github.com' ? { Accept: 'application/vnd.github.raw+json' } : {};
-  const response = await fetch(entry.url, { headers, redirect: 'error', signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw new Error(`${entry.url} HTTP ${response.status}`);
-  return verify(Buffer.from(await response.arrayBuffer()), entry);
+async function checkOrWrite(path, html, check) {
+  const target = new URL(path.slice(1), root);
+  const file = await existing(target);
+  if (file && !file.isFile()) throw new Error('非法预览路径 ' + path);
+  if (file && await readFile(target, 'utf8') === html) return;
+  if (check) throw new Error('请重新生成 Ilia 预览 ' + path);
+  await writeFile(target, html);
 }
 
-function render(html, source, assets, bytes) {
-  const links = html.match(fontLinks);
-  if (!links) throw new Error('需要复查字体依赖：' + source.url);
-  const [, family, weights] = links;
-  const font = fontFiles[family];
-  const fontUrl = 'data:font/woff2;base64,' + bytes.get(font + '.woff2').toString('base64');
-  const fontName = family.replace('+', ' ');
-  const fontNotice = bytes.get(font + '-OFL.txt').toString();
-  // Google Fonts serves the same variable file for the weights used by each demo.
-  const range = weights.split(/;|\.\./);
-  const style = `@font-face{font-family:"${fontName}";font-style:normal;font-weight:${range[0]} ${range.at(-1)};font-display:swap;src:url("${fontUrl}") format("woff2")}`;
-  const metadata = [
-    `<meta name="ilia-source" content="${source.url}">`,
-    `<meta name="ilia-source-sha256" content="${source.sha256}">`,
-    `<meta http-equiv="Content-Security-Policy" content="${policy}">`,
-    `<style data-ilia-font="${fontName}">\n/* ${fontNotice} */\n${style}\n</style>`,
-  ].join('\n');
-  let result = html.replace(links[0], () => metadata);
-  for (const [name, asset] of Object.entries(assets)) {
-    if (name.endsWith('.webp') && result.includes(asset.url)) {
-      result = result.replaceAll(asset.url, 'data:image/webp;base64,' + bytes.get(name).toString('base64'));
-    }
-  }
-  return result;
+// The small workspace iframe shares the studio lamp, but never runs its timed demo.
+// Receive the parent theme without echoing it, and notify only on a user pull.
+function workspaceCord(html) {
+  if (!html.includes(';loop(4200,simulate)') || !html.includes('</body>'))
+    throw new Error('拉绳交互已改变，请重新核对工作台主题切换');
+  return html.replace(';loop(4200,simulate)', '').replace('</head>', `<meta name="ilia-implementation" content="workspace-pull-cord-v1">
+<style>
+/* Keep the same color scheme as the parent. Browsers paint an opaque canvas across schemes. */
+:root,body{background:transparent}
+[data-workspace] main>i{display:none}
+[data-workspace] button{z-index:3}
+[data-workspace] button:after{content:"";position:absolute;inset:-211px -83px -46px -140px}
+[data-workspace] button:focus-visible{outline-width:9px;outline-offset:6px}
+[data-workspace] main:not(.on){--shade:#646466}
+</style>
+</head>`).replace('</body>', `<script>
+// A hidden shell can report zero height while the iframe is initializing.
+// Recompute after its first real layout, including an unhide without a window resize.
+new ResizeObserver(() => { if (innerHeight > 0) resize() }).observe(main)
+let appliedTheme
+addEventListener('message',event=>{
+ if(event.source!==parent||parent===window)return
+ const data=event.data
+ if(data?.type==='ilia:release-cord'&&drag&&data.pointerId===drag.id)release()
+ if(data?.type!=='motion:theme'||!['dark','light'].includes(data.theme))return
+ document.documentElement.dataset.workspace=''
+ document.documentElement.dataset.theme=data.theme
+ appliedTheme=light=data.theme==='light'
+ main.classList.toggle('on',light)
+ clearTimeout(signal)
+ bead.setAttribute('aria-checked',String(light))
+})
+new MutationObserver(()=>{
+ if(appliedTheme===undefined||light===appliedTheme)return
+ appliedTheme=light
+ parent.postMessage({type:'ilia:theme',light},'*')
+}).observe(main,{attributes:true,attributeFilter:['class']})
+</script>
+</body>`);
 }
 
+// Only materialize reviewed local examples. Never download or package upstream HTML.
 export async function buildDesignBookmarkHtmlPreviews({ check = false, refresh = false } = {}) {
-  const manifest = JSON.parse(await readFile(join(fixtures, 'manifest.json'), 'utf8'));
-  const assets = Object.entries(manifest.assets).map(([name, info]) => ({ ...info, name, path: join(fixtures, 'assets', name) }));
-  const sources = Object.entries(manifest.components).map(([slug, info]) => ({
-    name: slug + '.html', path: join(fixtures, 'sources', slug + '.html'), url: info.copyUrl, sha256: info.sha256,
-  }));
-  const entries = [...assets, ...sources];
-  const bytes = new Map();
-  for (let offset = 0; offset < entries.length; offset += 5) {
-    await Promise.all(entries.slice(offset, offset + 5).map(async entry => {
-      bytes.set(entry.name, refresh ? await download(entry) : verify(await readFile(entry.path), entry));
-    }));
+  if (refresh) throw new Error('独立预览不支持下载上游文件');
+  if (await existing(retiredFixtures)) throw new Error('请将 DesignBookmark 旧原件移出项目后再构建');
+  for (const name of ['studio', 'studio/examples', 'motion', 'component-public-previews',
+    'component-public-previews/ilia', 'component-public-previews/ilia/designbookmark']) {
+    const dir = new URL(name, root);
+    const info = await existing(dir);
+    if (!info && !check && !name.startsWith('studio')) await mkdir(dir);
+    else if (!info?.isDirectory()) throw new Error('非法预览目录 ' + name);
   }
-  // A changed upstream file must be reviewed before any local fixture is replaced.
-  if (refresh) for (const entry of entries) await writeFile(entry.path, bytes.get(entry.name));
-  if (!check) await mkdir(output, { recursive: true });
-  for (const entry of sources) {
-    const html = render(bytes.get(entry.name).toString(), entry, manifest.assets, bytes);
-    const target = join(output, entry.name);
-    if (!check) await writeFile(target, html);
-    else if (await readFile(target, 'utf8') !== html) throw new Error('源码预览需要重建：' + entry.name);
+  const original = await existing(originalDirectory);
+  if (original) {
+    if (!original.isDirectory()) throw new Error('非法原件目录');
+    const files = await readdir(originalDirectory, { withFileTypes: true });
+    if (files.some(file => !file.isFile() || file.name !== 'command-button.html'))
+      throw new Error('DesignBookmark 原件目录只允许保留已授权的 Command Button');
   }
-  return sources.length;
+  const seed = JSON.parse(await readFile(new URL('seed.json', root), 'utf8'));
+  const examples = new Map(items.map(item => [item.id, item]));
+  const previews = new Map();
+  const aliases = new Map();
+  for (const row of seed) {
+    const copy = designBookmarkCopyForRecord(row);
+    if (!copy?.independentPreview) continue;
+    const item = examples.get(row.id);
+    const deck = row.id === 'builtin-swipe-deck';
+    // The seed keeps the collection anchor. The deck links to its dedicated detail page.
+    const sourceUrl = deck ? 'https://designbookmark.com/motion/swipe-deck' : copy.sourceUrl;
+    if (row.sourcePolicy !== 'source-link-only' || !item || item.url !== sourceUrl ||
+        (deck ? item.key !== 'deck' : !/^db[a-z]{8}$/.test(item.key)))
+      throw new Error('无法核对 Ilia 独立示例 ' + row.id);
+    const source = new URL('studio/examples/' + item.key + '.html', root);
+    if (!(await lstat(source)).isFile()) throw new Error('非法示例路径 ' + row.id);
+    const html = await readFile(source, 'utf8');
+    if (!html.trim() || /ilia-source-sha256|designbookmark\.com|motion-src|<script\b[^>]*\bsrc=/i.test(html))
+      throw new Error('请复查示例内容 ' + row.id);
+    previews.set(copy.previewPath, html);
+    const alias = designBookmarkMotionPath(row.id);
+    if (alias) aliases.set(alias, row.id === 'builtin-pull-cord' ? workspaceCord(html) : html);
+  }
+  if (previews.size !== 55 || aliases.size !== 7) throw new Error('DesignBookmark 独立示例清单不完整');
+  for (const entry of await readdir(independentDirectory, { withFileTypes: true })) {
+    if (!entry.isFile() || !previews.has('/component-public-previews/ilia/designbookmark/' + entry.name))
+      throw new Error('未登记的预览文件 ' + entry.name);
+  }
+  for (const [path, html] of [...previews, ...aliases]) await checkOrWrite(path, html, check);
+  return previews.size;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const flag = process.argv[2];
-  if (process.argv.length > 3 || (flag && !['--check', '--refresh'].includes(flag))) {
-    throw new Error('用法：node scripts/build-designbookmark-previews.mjs [--check | --refresh]');
-  }
-  const count = await buildDesignBookmarkHtmlPreviews({ check: flag === '--check', refresh: flag === '--refresh' });
-  console.log(`DesignBookmark 的 ${count} 份独立 HTML 已${flag === '--check' ? '核对' : '构建'}。`);
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 1 || args[0] !== '--check'))
+    throw new Error('用法：node scripts/build-designbookmark-previews.mjs [--check]');
+  console.log('Ilia 独立预览 ' + await buildDesignBookmarkHtmlPreviews({ check: args.includes('--check') }));
 }

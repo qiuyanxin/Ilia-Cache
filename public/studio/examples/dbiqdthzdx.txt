@@ -1,0 +1,114 @@
+Implement “Hold to publish” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Make one centered Hold to publish capsule 220 × 56 with 28 radius. Use the surface fill, 14 medium with −.01em spacing, an 18 upload arrow and an 8 gap. Layer an identical inverse copy above it, clipped by inset(0 (1−p)×100% 0 0 round 28px). At partial progress the white area has rounded ends on both sides. Keep the two text layers registered so the label stays still during the sweep. Hide duplicates from assistive technology.
+
+Start one hold on primary pointer down with pointer capture or non-repeating Space/Enter down. Track only that input. Keep p=clamp((elapsed ms)/1200,0,1) linear even with reduced motion. Press to scale .96 at 520/20. If released or canceled early, including lost capture and window blur, cancel the frame, spring p to 0 at 260/14 and shake horizontally with a 700/9 spring kicked at 150. On completion ignore further starts, hide fill, fade and blur text to 4 over 200ms, set the accessible name to Published, change to green, contract to 56 at 320/20 and restore scale with velocity +2.5. Show a centered dark 26 tick after 120ms; draw a pathLength=1 stroke by animating dash offset 1 to 0 over 450ms starting 160ms after completion. After 1700ms reopen at 256/20 and restore the initial name and fill. This is a local confirmation only.
+
+Release at 560ms to verify cancellation. Holding must remain pending at 1168ms and read Published by 1552ms. Test reset and another Space hold.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold to publish</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+button{position:relative;width:220px;height:56px;border-radius:28px;background:var(--face);letter-spacing:-.01em;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+span{width:220px;height:56px;display:flex;position:absolute;gap:8px;align-items:center;justify-content:center;transition:opacity .2s,filter .2s}
+span+span{background:var(--rev);color:var(--on);clip-path:inset(0 100% 0 0 round 28px)}
+button>svg{opacity:0;color:var(--deep);stroke-dasharray:1;stroke-dashoffset:1}
+.done{background:var(--ok)}
+.done span{opacity:0;filter:blur(4px)}
+.done span+span{display:none}
+.done>svg{opacity:1;stroke-dashoffset:0;transition:opacity .1s .12s,stroke-dashoffset .45s .16s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><button aria-label="Hold to publish"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M12 3V16 M6 9 12 3 18 9 M4 15V19Q4 21 6 21H18Q20 21 20 19V15"/></svg>Hold to publish</span><span aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M12 3V16 M6 9 12 3 18 9 M4 15V19Q4 21 6 21H18Q20 21 20 19V15"/></svg>Hold to publish</span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" ><path pathLength=1 d="M4 12.5 9.5 18 20 6"/></svg></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const btn=$('button'),mask=$('span+span')
+let owner=null,done=false,stop,scale=1,x=0
+function draw(){btn.style.transform='translateX('+x+'px) scale('+scale+')'}
+const width=spring(220,320,20,p=>btn.style.width=p+'px')
+const size=spring(1,520,20,p=>{scale=p;draw()})
+const shake=spring(0,700,9,p=>{x=p;draw()})
+const fill=spring(0,260,14,p=>mask.style.clipPath='inset(0 '+100*(1-clamp(p))+'% 0 0 round 28px)')
+function begin(id){
+ if(done||owner!==null)return
+ owner=id;size(.96);shake.reset(0);fill.reset(0)
+ stop=progress(1200,p=>fill.reset(p),()=>{
+  owner=null;done=true;btn.className='done';btn.setAttribute('aria-label','Published')
+  width(56,0,320);size(1,2.5)
+  delay(()=>{fill.reset(0);btn.className='';btn.setAttribute('aria-label','Hold to publish');width(220,0,256);done=false},1700)
+ })
+}
+function cancel(id){
+ if(owner===null||owner!==id)return
+ owner=null;stop();size(1);fill(0);shake(0,150)
+}
+btn.onpointerdown=e=>{if(e.button||done||owner!==null)return;btn.setPointerCapture(e.pointerId);begin(e.pointerId)}
+btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=e=>cancel(e.pointerId)
+btn.oncontextmenu=e=>e.preventDefault()
+btn.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)begin(e.key)}}
+btn.onkeyup=e=>cancel(e.key)
+btn.onblur=()=>{if(typeof owner==='string')cancel(owner)}
+addEventListener('blur',()=>cancel(owner))
+</script>
+</body>
+</html>
+```

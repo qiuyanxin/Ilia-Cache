@@ -1,0 +1,125 @@
+Implement “Ghost suggestion” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Build a noneditable Notes simulation on a 380 × 114 surface capped at width minus 48, radius 20, horizontal padding 18. A 12 medium header includes a small muted Suggestions badge. Use 17 body text with 1.5 leading and −.01em tracking, a 2px caret between prefix and completion, and a small Tab keycap after the suggestion. Keep words together by grouping animated glyphs into inline-block word wrappers separated by normal spaces.
+
+Cycle three original short notes, each split between a prefix and a completion. Start the prefix after 300ms at 45ms per character. After its final letter wait 450ms and reveal dim completion glyphs 8ms apart at 300/30. Pop Tab from .6 at 520/24. Accept on click, plain Tab only while offered, or after 1.5s. Hide keycap immediately and spring back at −9 velocity. Brighten each letter in 180ms, 16ms apart, with a 520/16 upward hop kicked at −70px/s. Move caret after the suggestion when the wave finishes. Fade out after 1.7s, then begin the next note at 2.2s. With reduced motion offer a complete suggestion for manual acceptance.
+
+Press Tab before the first timeout. Verify key vanishes, letters brighten in sequence, caret reaches end and Tab afterward moves focus normally. Click to accept the next offer.
+
+Use the badge “Suggestions on”. Give each note a 19–21 character prefix and 27–32 character completion. Let each suggestion continue onto a second line at desktop size. Use a fine gray keyboard focus line.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost suggestion</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(380px,100vw - 48px);height:114px;background:var(--face);border-radius:20px;padding:16px 18px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--soft);margin-bottom:8px}
+small{font-size:11px;color:var(--mute);background:var(--f5);border-radius:6px;padding:3px 6px}
+button{display:block;width:100%;font-size:17px;line-height:1.5;letter-spacing:-.01em;text-align:left;white-space:normal;font-weight:400;transition:opacity .3s}
+i{display:inline-block;width:2px;height:1.05em;vertical-align:-.17em;background:currentColor}
+em{font-style:normal}
+b,u{display:inline-block;font-weight:inherit;text-decoration:none}
+u{opacity:0;color:var(--mute);transition:color .18s}
+kbd{display:inline-block;font:500 11px/16px system-ui;padding:1px 5px;margin-left:5px;background:var(--f9);border-radius:5px;color:var(--soft);vertical-align:2px;opacity:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+button:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<main><header>Notes<small>Suggestions on</small></header><button aria-label="Accept suggestion"><span></span><i></i><em></em><kbd>Tab</kbd></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const btn=$('button'),prefix=$('button span'),caret=$('i'),suggestion=$('em'),key=$('kbd')
+const notes=[['A simple sketch shows',' how to read the whole page.'],['The courtyard needs',' a little shade in the afternoon.'],['We could add a bench',' along the edge of the garden.']]
+let index=0,offered=false,timers=[],accepted=false
+const pop=spring(.6,520,24,p=>key.style.scale=p)
+function later(fn,ms){timers.push(delay(fn,ms))}
+function offer(){
+ offered=true;key.style.display='inline-block';key.style.opacity=1;pop.reset(.6);pop(1)
+ for(const word of notes[index][1].trim().split(' ')){
+  const token=document.createElement('b');suggestion.append(' ',token)
+  for(const ch of word){const el=document.createElement('u');el.textContent=ch;token.append(el)}
+ }
+ suggestion.lastElementChild.append(key)
+ all('u').forEach((el,i)=>{
+  const fade=spring(0,300,30,p=>el.style.opacity=p)
+  later(()=>fade(1),reduced?0:8*i)
+ })
+ btn.setAttribute('aria-label','Accept: '+notes[index].join(''))
+ if(!reduced)later(accept,1500)
+}
+function accept(){
+ if(!offered){if(reduced&&accepted)start();return}
+ offered=false;accepted=true;key.style.opacity=0;pop(.6,-9)
+ const letters=all('u')
+ letters.forEach((el,i)=>later(()=>{
+  el.style.color='var(--ink)'
+  const hop=spring(0,520,16,p=>el.style.translate='0 '+p+'px');hop(0,-70)
+ },reduced?0:i*16))
+ btn.setAttribute('aria-label',notes[index].join(''))
+ const end=reduced?0:letters.length*16
+ later(()=>{suggestion.after(key);suggestion.after(caret);key.style.display='none'},end)
+ if(!reduced){later(()=>btn.style.opacity=0,end+1700);later(start,end+2200)}
+}
+function start(){
+ timers.forEach(clearTimeout);timers=[]
+ if(accepted)index=(index+1)%notes.length
+ accepted=false;btn.style.opacity=1;prefix.textContent='';prefix.after(caret);suggestion.after(key);suggestion.replaceChildren()
+ const s=notes[index][0]
+ btn.setAttribute('aria-label','Notes')
+ if(reduced){prefix.textContent=s;offer();return}
+ Array.from(s).forEach((c,i)=>later(()=>prefix.textContent+=c,300+i*45))
+ later(offer,300+(s.length-1)*45+450)
+}
+btn.onclick=accept
+document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&offered){e.preventDefault();accept()}})
+start()
+</script>
+</body>
+</html>
+```

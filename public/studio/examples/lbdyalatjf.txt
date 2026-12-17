@@ -1,0 +1,437 @@
+Integrate Gradient Cover Wall as a local interactive component. A gallery of illustrated covers reacts to the pointer. Hover over a cover to change its lighting.
+Use the complete implementation below, including the supplied lifecycle code. Keep the simulation offline, inside its own region. Do not add navigation, remote files, analytics, permissions, forms, storage or app-wide theme changes. Use system fonts. Preserve the attribution and licensing text in the output. There is no need to visit a reference or install dependencies.
+Return a single HTML file with inline CSS and a classic script. In a standalone page let html, body and the parent of #scene fill the viewport with margin 0 and background #fff. Put an empty div with id="scene" inside this parent. Use the CSS below. Place the script after the div. For integration keep all existing content and host styles, size the parent to its allocated region, scope the selector to the instance and call dispose on unmount. The demo must run with only scripts allowed in the sandbox.
+Test at 600 by 375 and 340 by 213 CSS pixels. Verify the named action or animation, no horizontal scrolling, no external network requests and no interference with surrounding controls.
+CSS
+```css
+#scene{width:min(100%,160.0dvh);height:100%;margin:auto;display:grid;align-content:center;overflow:clip;min-height:0;min-width:0}
+```
+JavaScript
+```js
+/* LeiBox — GradientCoverWall
+
+Complete source files from this project's existing framework package. Preserve included notices and reference attribution.
+Retain source notices and design-reference attribution; no blanket license is assigned by the catalog.
+
+LeiBox component package
+ */
+/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nscripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/
+
+(()=>{
+"use strict";
+const helper = document.createElement('div');
+helper.innerHTML = '<svg></svg>';
+const svgNamespace = helper.firstChild.namespaceURI;
+const fonts = /* @__PURE__ */ new Map();
+function createSurface(target, config, initial = {}) {
+  let options = { ...initial };
+  let destroyed = false;
+  let scale = 1;
+  const owner = target.ownerDocument;
+  const browser = owner.defaultView;
+  const element = owner.createElement("div");
+  element.dataset.motionSurface = "";
+  element.style.cssText = "display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;";
+  target.appendChild(element);
+  const root = element.attachShadow({ mode: "open" });
+  const style = owner.createElement("style");
+  style.textContent = `:host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;container-type:inline-size;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}` + config.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g, "$1.motion-body").replace(/:root\b/g, ".motion-body").replace(/100(?:s|d|l)?vh/g, "var(--motion-height)").replace(/position\s*:\s*fixed/g, "position:absolute");
+  const frame = owner.createElement("div");
+  frame.className = "motion-frame";
+  const body = owner.createElement("div");
+  body.className = "motion-body";
+  body.innerHTML = config.markup;
+  frame.appendChild(body);
+  root.append(style, frame);
+  const frames = /* @__PURE__ */ new Set();
+  const deferredFrames = /* @__PURE__ */ new Set();
+  let painted = false;
+  const timeouts = /* @__PURE__ */ new Set();
+  const intervals = /* @__PURE__ */ new Set();
+  const observers = /* @__PURE__ */ new Set();
+  const cleanups = [];
+  for (const rule of config.css.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+    const name = rule[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim();
+    const source = rule[1].match(/src:\s*(url\([^)]*\))/)?.[1];
+    if (!name || !source) continue;
+    const key = `${name}:${source}`;
+    let cached = fonts.get(key);
+    if (!cached) {
+      const face = new FontFace(name, source, { weight: "100 900" });
+      owner.fonts.add(face);
+      void face.load().catch(() => {
+      });
+      cached = { face, users: 0 };
+      fonts.set(key, cached);
+    }
+    cached.users++;
+    cleanups.push(() => {
+      const entry = fonts.get(key);
+      if (entry && --entry.users === 0) {
+        owner.fonts.delete(entry.face);
+        fonts.delete(key);
+      }
+    });
+  }
+  const ready = [];
+  const listeners = [];
+  const on = (target2, type, listener, settings) => {
+    target2.addEventListener(type, listener, settings);
+    listeners.push({ target: target2, type, listener, options: settings });
+  };
+  const requestFrame = (callback) => {
+    if (destroyed) return 0;
+    if (owner.hidden || painted && reduced()) {
+      deferredFrames.add(callback);
+      return 0;
+    }
+    const id = browser.requestAnimationFrame((time) => {
+      frames.delete(id);
+      painted = true;
+      if (!destroyed) callback(time);
+    });
+    frames.add(id);
+    return id;
+  };
+  const cancelFrame = (id) => {
+    browser.cancelAnimationFrame(id);
+    frames.delete(id);
+  };
+  const timeout = (callback, ms) => {
+    const id = browser.setTimeout(() => {
+      timeouts.delete(id);
+      if (!destroyed) callback();
+    }, ms);
+    timeouts.add(id);
+    return id;
+  };
+  const interval = (callback, ms) => {
+    const id = browser.setInterval(() => {
+      if (!destroyed) callback();
+    }, ms);
+    intervals.add(id);
+    return id;
+  };
+  const clearTimeout = (id) => {
+    browser.clearTimeout(id);
+    timeouts.delete(id);
+  };
+  const clearInterval = (id) => {
+    browser.clearInterval(id);
+    intervals.delete(id);
+  };
+  const query = (selector) => selector === "body" || selector === "html" ? body : root.querySelector(selector);
+  const document = new Proxy(owner, {
+    get(original, key) {
+      if (key === "body" || key === "documentElement") return body;
+      if (key === "activeElement") return root.activeElement;
+      if (key === "getElementById") return (id) => root.getElementById(id);
+      if (key === "querySelector") return query;
+      if (key === "querySelectorAll") return (selector) => root.querySelectorAll(selector);
+      if (key === "addEventListener") return (type, listener, settings) => {
+        if (type === "DOMContentLoaded") ready.push(listener);
+        else on(owner, type, listener, settings);
+      };
+      if (key === "removeEventListener") return owner.removeEventListener.bind(owner);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    }
+  });
+  const reduced = () => options.reducedMotion ?? browser.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const resume = () => {
+    if (!owner.hidden && !reduced()) {
+      const callbacks = [...deferredFrames];
+      deferredFrames.clear();
+      callbacks.forEach(requestFrame);
+    }
+  };
+  on(owner, "visibilitychange", resume);
+  const matchMedia = (query2) => {
+    const media = browser.matchMedia(query2);
+    return new Proxy(media, { get(original, key) {
+      if (key === "matches" && query2.includes("prefers-reduced-motion")) return reduced();
+      if (key === "addEventListener") return (type, listener) => on(media, type, listener);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    } });
+  };
+  const window = new Proxy(browser, { get(original, key) {
+    if (key === "document") return document;
+    if (key === "innerWidth") return frame.offsetWidth;
+    if (key === "innerHeight") return config.height;
+    if (key === "requestAnimationFrame") return requestFrame;
+    if (key === "cancelAnimationFrame") return cancelFrame;
+    if (key === "setTimeout") return timeout;
+    if (key === "clearTimeout") return clearTimeout;
+    if (key === "setInterval") return interval;
+    if (key === "clearInterval") return clearInterval;
+    if (key === "matchMedia") return matchMedia;
+    if (key === "addEventListener") return (type, listener, settings) => on(browser, type, listener, settings);
+    const value = Reflect.get(original, key, original);
+    return typeof value === "function" ? value.bind(original) : value;
+  } });
+  const resize = () => {
+    const available = element.clientWidth || config.width;
+    scale = config.responsive ? 1 : Math.min(1, available / config.width);
+    const height = options.height ?? config.height;
+    element.style.setProperty("--motion-height", `${height}px`);
+    frame.style.width = `${config.responsive ? available : Math.max(config.width, available)}px`;
+    frame.style.height = config.responsive ? "auto" : `${height}px`;
+    frame.style.minHeight = config.responsive ? `${height}px` : "0";
+    frame.style.transform = `scale(${scale})`;
+    body.style.minHeight = `${height}px`;
+    element.style.height = config.responsive ? "auto" : `${height * scale}px`;
+    element.dataset.reducedMotion = String(reduced());
+  };
+  const resizeObserver = new browser.ResizeObserver(resize);
+  resizeObserver.observe(element);
+  resize();
+  const TrackedResizeObserver = class extends browser.ResizeObserver {
+    constructor(callback) {
+      super(callback);
+      observers.add(this);
+    }
+  };
+  const TrackedIntersectionObserver = class extends browser.IntersectionObserver {
+    constructor(callback, init) {
+      super(callback, init);
+      observers.add(this);
+    }
+  };
+  const controller = {
+    element,
+    root,
+    update(next) {
+      if (destroyed) return;
+      options = { ...options, ...next };
+      resize();
+      resume();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      frames.forEach((id) => browser.cancelAnimationFrame(id));
+      timeouts.forEach((id) => browser.clearTimeout(id));
+      intervals.forEach((id) => browser.clearInterval(id));
+      resizeObserver.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+      listeners.forEach(({ target: target2, type, listener, options: options2 }) => target2.removeEventListener(type, listener, options2));
+      cleanups.reverse().forEach((cleanup) => cleanup());
+      root.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+      element.remove();
+      frames.clear();
+      deferredFrames.clear();
+      timeouts.clear();
+      intervals.clear();
+    }
+  };
+  return {
+    ...controller,
+    controller,
+    body,
+    frame,
+    document,
+    window,
+    on,
+    reduced,
+    requestAnimationFrame: requestFrame,
+    cancelAnimationFrame: cancelFrame,
+    setTimeout: timeout,
+    clearTimeout,
+    setInterval: interval,
+    clearInterval,
+    ResizeObserver: TrackedResizeObserver,
+    IntersectionObserver: TrackedIntersectionObserver,
+    matchMedia,
+    addCleanup(cleanup) {
+      cleanups.push(cleanup);
+    },
+    ready() {
+      ready.splice(0).forEach((listener) => {
+        const event = new Event("DOMContentLoaded");
+        if (typeof listener === "function") listener.call(document, event);
+        else listener.handleEvent(event);
+      });
+    },
+    point(event) {
+      const rect = frame.getBoundingClientRect();
+      return { x: (event.clientX - rect.x) / scale, y: (event.clientY - rect.y) / scale };
+    },
+    rect(node) {
+      const rect = node.getBoundingClientRect();
+      const origin = frame.getBoundingClientRect();
+      return { x: (rect.x - origin.x) / scale, y: (rect.y - origin.y) / scale, left: (rect.left - origin.left) / scale, top: (rect.top - origin.top) / scale, right: (rect.right - origin.left) / scale, bottom: (rect.bottom - origin.top) / scale, width: rect.width / scale, height: rect.height / scale };
+    }
+  };
+}
+
+// Native DOM port of the preserved reference HTML. No iframe or runtime eval.
+
+function mountGradientCoverWall(target, options = {}) {
+const scope = createSurface(target, {"markup":"\n<main class=\"cover-wall\" aria-label=\"Six softly moving gradient covers\">\n  <article class=\"cover\" data-theme=\"sunset\" tabindex=\"0\" aria-label=\"Product Teardowns\">\n    <div class=\"colour-field\" aria-hidden=\"true\"><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i></div>\n    <canvas class=\"grain\" aria-hidden=\"true\"></canvas><div class=\"soft-light\" aria-hidden=\"true\"></div>\n    <h2 class=\"cover-title\"><span>Product</span><span>Teardowns</span></h2>\n  </article>\n  <article class=\"cover\" data-theme=\"earth\" tabindex=\"0\" aria-label=\"Indie Builders Weekly\">\n    <div class=\"colour-field\" aria-hidden=\"true\"><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i></div>\n    <svg class=\"pattern\" data-pattern=\"rays\" viewBox=\"0 0 320 320\" aria-hidden=\"true\" focusable=\"false\"></svg>\n    <canvas class=\"grain\" aria-hidden=\"true\"></canvas><div class=\"soft-light\" aria-hidden=\"true\"></div>\n    <h2 class=\"cover-title\"><span>Indie Builders</span><span>Weekly</span></h2>\n  </article>\n  <article class=\"cover\" data-theme=\"ocean\" tabindex=\"0\" aria-label=\"AI Workflow Handbook\">\n    <div class=\"colour-field\" aria-hidden=\"true\"><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i></div>\n    <svg class=\"pattern\" data-pattern=\"contours\" viewBox=\"0 0 320 320\" aria-hidden=\"true\" focusable=\"false\"></svg>\n    <canvas class=\"grain\" aria-hidden=\"true\"></canvas><div class=\"soft-light\" aria-hidden=\"true\"></div>\n    <h2 class=\"cover-title\"><span>AI Workflow</span><span>Handbook</span></h2>\n  </article>\n  <article class=\"cover\" data-theme=\"forest\" tabindex=\"0\" aria-label=\"Design Notes\">\n    <div class=\"colour-field\" aria-hidden=\"true\"><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i></div>\n    <svg class=\"pattern\" data-pattern=\"waves\" viewBox=\"0 0 320 320\" aria-hidden=\"true\" focusable=\"false\"></svg>\n    <canvas class=\"grain\" aria-hidden=\"true\"></canvas><div class=\"soft-light\" aria-hidden=\"true\"></div>\n    <h2 class=\"cover-title\"><span>Design</span><span>Notes</span></h2>\n  </article>\n  <article class=\"cover\" data-theme=\"violet\" tabindex=\"0\" aria-label=\"Late Night Shipping\">\n    <div class=\"colour-field\" aria-hidden=\"true\"><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i></div>\n    <svg class=\"pattern\" data-pattern=\"dots\" viewBox=\"0 0 320 320\" aria-hidden=\"true\" focusable=\"false\"></svg>\n    <canvas class=\"grain\" aria-hidden=\"true\"></canvas><div class=\"soft-light\" aria-hidden=\"true\"></div>\n    <h2 class=\"cover-title\"><span>Late Night</span><span>Shipping</span></h2>\n  </article>\n  <article class=\"cover\" data-theme=\"ember\" tabindex=\"0\" aria-label=\"Build in Public\">\n    <div class=\"colour-field\" aria-hidden=\"true\"><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i><i class=\"bloom\"></i></div>\n    <svg class=\"pattern\" data-pattern=\"lenses\" viewBox=\"0 0 320 320\" aria-hidden=\"true\" focusable=\"false\"></svg>\n    <canvas class=\"grain\" aria-hidden=\"true\"></canvas><div class=\"soft-light\" aria-hidden=\"true\"></div>\n    <h2 class=\"cover-title\"><span>Build in</span><span>Public</span></h2>\n  </article>\n</main>\n\n","css":"\n/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nscripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/\n\n*{box-sizing:border-box}\nhtml{background:#fbfbf9}\nbody{margin:0;min-height:100vh;display:grid;place-items:center;padding:48px 32px;background:#fbfbf9;font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}\n.cover-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;width:min(992px,100%);margin:auto}\n.cover{position:relative;aspect-ratio:1;min-width:0;border-radius:20px;overflow:hidden;isolation:isolate;container-type:inline-size;outline:none;background:linear-gradient(180deg,var(--top) 0%,var(--bottom) 100%);--spring-x:0;--spring-y:0;--shine:0;--glow-x:50%;--glow-y:50%}\n.cover::after{content:\"\";position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgb(0 0 0 / .14)}\n.cover:focus-visible{outline:2px solid #333;outline-offset:5px}\n.colour-field{position:absolute;inset:-12%;transform:translate3d(calc(var(--spring-x)*1px),calc(var(--spring-y)*1px),0);pointer-events:none}\n.bloom{position:absolute;width:102%;height:102%;border-radius:50%;background:radial-gradient(ellipse at center,var(--colour) 0%,transparent 68%);opacity:.85;animation:colour-drift var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay);will-change:transform}\n.bloom:nth-child(1){left:-29%;top:-29%;--colour:var(--a);--duration:24s;--delay:-4s}\n.bloom:nth-child(2){right:-24%;top:-20%;--colour:var(--b);--duration:28s;--delay:-9s;animation-direction:alternate-reverse}\n.bloom:nth-child(3){left:-24%;bottom:-28%;--colour:var(--c);--duration:20s;--delay:-5s;animation-direction:alternate-reverse}\n.bloom:nth-child(4){right:-21%;bottom:-27%;--colour:var(--d);--duration:26s;--delay:-12s}\n.cover[data-theme=\"sunset\"]{--top:#9993bc;--bottom:#d48c55;--a:#969ac6;--b:#bd82ac;--c:#e56d56;--d:#f4c164}\n.cover[data-theme=\"earth\"]{--top:#95acb2;--bottom:#2d151a;--a:#8aa5ad;--b:#759399;--c:#efca81;--d:#df6a38}\n.cover[data-theme=\"earth\"] .bloom:nth-child(3){bottom:13%;left:-40%;width:110%;height:90%}\n.cover[data-theme=\"earth\"] .bloom:nth-child(4){bottom:0;right:-37%;width:115%;height:80%}\n.cover[data-theme=\"ocean\"]{--top:#b9c6cf;--bottom:#062630;--a:#b2c5ce;--b:#b8c7d2;--c:#72ad9c;--d:#155f70}\n.cover[data-theme=\"ocean\"] .bloom:nth-child(3){bottom:15%;left:-38%;height:78%}\n.cover[data-theme=\"forest\"]{--top:#b5c5cc;--bottom:#11280d;--a:#a6b6b0;--b:#b6c9d1;--c:#a6ad54;--d:#304d1c}\n.cover[data-theme=\"forest\"] .bloom:nth-child(3){bottom:-3%;left:-27%}\n.cover[data-theme=\"violet\"]{--top:#aba0c9;--bottom:#1d0b25;--a:#b4a7d1;--b:#b397bf;--c:#743682;--d:#cc7ca5}\n.cover[data-theme=\"violet\"] .bloom:nth-child(4){bottom:1%;right:-39%;width:120%;height:110%}\n.cover[data-theme=\"violet\"] .bloom:nth-child(3){bottom:4%;left:-30%;width:105%;height:90%}\n.cover[data-theme=\"ember\"]{--top:#b9c5cd;--bottom:#913d2d;--a:#bac6cd;--b:#c9c7c0;--c:#f16d4c;--d:#e9b27d}\n.cover[data-theme=\"ember\"] .bloom:nth-child(3){left:-36%;bottom:-8%}\n.cover[data-theme=\"ember\"] .bloom:nth-child(4){right:-29%;bottom:6%;width:114%;height:90%}\n.cover:is([data-theme=\"earth\"],[data-theme=\"ocean\"],[data-theme=\"forest\"],[data-theme=\"violet\"])::before{content:\"\";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 38%,rgb(0 0 0 / .28) 100%)}\n.pattern{position:absolute;inset:0;width:100%;height:100%;z-index:2;fill:none;stroke:#fff;stroke-width:.8;opacity:.3;pointer-events:none;transform:translate3d(calc(var(--spring-x)*-.5px),calc(var(--spring-y)*-.5px),0);mask-image:radial-gradient(ellipse 42% 35% at 50% 50%,transparent 7%,rgb(0 0 0 / .12) 35%,#000 100%);-webkit-mask-image:radial-gradient(ellipse 42% 35% at 50% 50%,transparent 7%,rgb(0 0 0 / .12) 35%,#000 100%)}\n.pattern *{vector-effect:non-scaling-stroke}\n.grain{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;mix-blend-mode:overlay;opacity:.4}\n.soft-light{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:var(--shine);background:radial-gradient(circle at var(--glow-x) var(--glow-y),rgb(255 255 255 / .25),rgb(255 255 255 / .07) 22%,transparent 52%);mix-blend-mode:soft-light}\n.cover-title{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:10%;color:#fff;font-family:Inter,Arial,sans-serif;font-size:8cqw;font-weight:400;line-height:1.13;letter-spacing:-.015em;text-align:center;pointer-events:none}\n.cover-title span{display:block}\n.cover[data-in-view=\"false\"] .bloom,.wall-paused .bloom{animation-play-state:paused}\n:host([data-reduced-motion=\"true\"]) .colour-field,:host([data-reduced-motion=\"true\"]) .pattern{transform:none!important}\n:host([data-reduced-motion=\"true\"]) .soft-light{opacity:0!important}\n@keyframes colour-drift{from{transform:translate3d(-4%,-3%,0) scale(1.03)}to{transform:translate3d(5%,5%,0) scale(1.13)}}\n@container (max-width:720px){body{padding:32px 24px}.cover-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}\n@container (max-width:440px){body{padding:28px 24px}.cover-wall{grid-template-columns:minmax(0,1fr);gap:18px}}\n@media(prefers-reduced-motion:reduce){.bloom{animation:none!important;will-change:auto}.colour-field,.pattern{transform:none!important}.soft-light{opacity:0!important}}\n","width":1200,"height":750,"responsive":false}, options);
+const { document, window, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval, ResizeObserver, IntersectionObserver, matchMedia } = scope;
+
+(() => {
+  'use strict';
+  const cards = [...document.querySelectorAll('.cover')];
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const omega = Math.sqrt(70), damping = .86, decay = damping * omega;
+  const frequency = omega * Math.sqrt(1 - damping * damping);
+  let frame = 0, previousTime = 0, noiseDpr = 0, tile = null;
+  const states = cards.map(card => ({card, x:0, y:0, vx:0, vy:0, light:0, vl:0, tx:0, ty:0, tl:0, hover:false, focus:false, visible:true}));
+
+  // Exact underdamped spring solution: mass 1, stiffness 70, damping ratio .86.
+  function spring(value, velocity, target, dt) {
+    const offset = value - target, fade = Math.exp(-decay * dt);
+    const c = Math.cos(frequency * dt), s = Math.sin(frequency * dt);
+    return [target + fade * (offset * c + (velocity + decay * offset) / frequency * s),
+      fade * (velocity * c - (decay * velocity + 70 * offset) / frequency * s)];
+  }
+  function paint(state) {
+    state.card.style.setProperty('--spring-x', state.x.toFixed(4));
+    state.card.style.setProperty('--spring-y', state.y.toFixed(4));
+    state.card.style.setProperty('--shine', Math.max(0,Math.min(1,state.light)).toFixed(4));
+  }
+  function animate(now) {
+    frame = 0;
+    if(media.matches || document.hidden) return;
+    const dt = previousTime ? Math.min((now - previousTime) / 1000,.05) : 1/60;
+    previousTime = now;
+    let moving = false;
+    for(const state of states) {
+      [state.x,state.vx] = spring(state.x,state.vx,state.tx,dt);
+      [state.y,state.vy] = spring(state.y,state.vy,state.ty,dt);
+      [state.light,state.vl] = spring(state.light,state.vl,state.tl,dt);
+      const settled = Math.abs(state.x-state.tx)+Math.abs(state.y-state.ty)+Math.abs(state.vx)+Math.abs(state.vy)+Math.abs(state.light-state.tl)+Math.abs(state.vl)<.003;
+      if(settled){state.x=state.tx;state.y=state.ty;state.light=state.tl;state.vx=state.vy=state.vl=0;}
+      else moving = true;
+      paint(state);
+      state.card.dataset.motionState = media.matches ? 'static' : state.tl ? 'active' : settled ? 'idle' : 'settling';
+    }
+    if(moving) frame = requestAnimationFrame(animate);
+    else previousTime = 0;
+  }
+  function wake() {
+    if(!frame && !media.matches && !document.hidden){previousTime=0;frame=requestAnimationFrame(animate);}
+  }
+  function neutral(state) {
+    state.tx=state.ty=state.tl=0;
+    wake();
+  }
+  function target(state, x, y) {
+    if(media.matches || !state.visible) return;
+    const px=Math.max(0,Math.min(1,x)),py=Math.max(0,Math.min(1,y));
+    state.tx=(px-.5)*28;state.ty=(py-.5)*28;state.tl=1;
+    state.card.style.setProperty('--glow-x',(px*100).toFixed(2)+'%');
+    state.card.style.setProperty('--glow-y',(py*100).toFixed(2)+'%');
+    wake();
+  }
+  function pointer(state,event) {
+    const rect=scope.rect(state.card);
+    target(state,(scope.point(event).x-rect.left)/rect.width,(scope.point(event).y-rect.top)/rect.height);
+  }
+  function drawNoise() {
+    const dpr=Math.max(1,window.devicePixelRatio||1);
+    if(noiseDpr!==dpr || !tile){
+      noiseDpr=dpr;tile=document.createElement('canvas');
+      tile.width=tile.height=Math.round(128*dpr);
+      const context=tile.getContext('2d'),data=context.createImageData(tile.width,tile.height);
+      let seed=928371;
+      for(let i=0;i<data.data.length;i+=4){
+        seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+        const value=Math.round(128+((seed>>>24)-128)*.32);
+        data.data[i]=data.data[i+1]=data.data[i+2]=value;data.data[i+3]=255;
+      }
+      context.putImageData(data,0,0);
+    }
+    for(const card of cards){
+      const canvas=card.querySelector('.grain'),rect=scope.rect(card);
+      const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
+      if(canvas.width===width&&canvas.height===height)continue;
+      canvas.width=width;canvas.height=height;
+      const context=canvas.getContext('2d');
+      context.fillStyle=context.createPattern(tile,'repeat');context.fillRect(0,0,width,height);
+    }
+  }
+  function addShape(svg,name,attributes){
+    const element=document.createElementNS(svgNamespace,name);
+    for(const [key,value] of Object.entries(attributes))element.setAttribute(key,String(value));
+    svg.appendChild(element);
+  }
+  for(const svg of document.querySelectorAll('.pattern')){
+    const type=svg.dataset.pattern;
+    if(type==='rays')for(let n=0;n<72;n++){
+      let path='';
+      for(let r=18;r<=370;r+=6){const a=n*Math.PI/36+.15*Math.sin(r/48+n*.15);path+=(r===18?'M':'L')+(151+Math.cos(a)*r).toFixed(2)+','+(154+Math.sin(a)*r).toFixed(2);}
+      addShape(svg,'path',{d:path});
+    }
+    if(type==='contours')for(let radius=16;radius<340;radius+=10){
+      let path='';
+      for(let step=0;step<=128;step++){const a=step/128*Math.PI*2,r=radius*(1+.025*Math.sin(a*3+radius/80));path+=(step?'L':'M')+(163+Math.cos(a)*r).toFixed(2)+','+(145+Math.sin(a)*r*.94).toFixed(2);}
+      addShape(svg,'path',{d:path+'Z'});
+    }
+    if(type==='waves')for(let row=-2;row<33;row++){
+      let path='';
+      for(let x=-12;x<=334;x+=4){const a=Math.exp(-Math.pow((x-145)/86,2));const y=row*11+Math.sin(x/32+row*.25)*2+Math.sin(x/12-row*.38)*6*a;path+=(x===-12?'M':'L')+x+','+y.toFixed(2);}
+      addShape(svg,'path',{d:path});
+    }
+    if(type==='dots')for(let y=14;y<320;y+=18)for(let x=14;x<320;x+=18)addShape(svg,'circle',{cx:x,cy:y,r:1.65,fill:'#fff',stroke:'none'});
+    if(type==='lenses')for(const [x,y,vertical] of [[80,12,false],[247,13,false],[310,109,true],[79,203,false],[245,203,false],[310,292,true],[77,295,true],[153,213,true],[79,290,false],[248,289,false],[-8,109,true]]){
+      const d=vertical?`M${x},${y-43} Q${x-32},${y} ${x},${y+43} Q${x+32},${y} ${x},${y-43}Z`:`M${x-80},${y} Q${x},${y-41} ${x+80},${y} Q${x},${y+41} ${x-80},${y}Z`;
+      addShape(svg,'path',{d});
+    }
+  }
+  states.forEach(state=>{
+    const card=state.card;
+    card.dataset.motionState=media.matches?'static':'idle';
+    card.addEventListener('pointerenter',event=>{if(event.pointerType==='touch')return;state.hover=true;pointer(state,event);});
+    card.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')pointer(state,event);});
+    card.addEventListener('pointerleave',event=>{state.hover=false;if(event.pointerType==='touch'){neutral(state);return;}if(state.focus)target(state,.5,.5);else neutral(state);});
+    card.addEventListener('pointerdown',event=>{if(event.pointerType==='touch')pointer(state,event);});
+    card.addEventListener('pointerup',event=>{if(event.pointerType==='touch')neutral(state);});
+    card.addEventListener('pointercancel',()=>neutral(state));
+    card.addEventListener('focus',()=>{state.focus=card.matches(':focus-visible');if(state.focus&&!state.hover)target(state,.5,.5);});
+    card.addEventListener('blur',()=>{state.focus=false;if(!state.hover)neutral(state);});
+    card.addEventListener('keydown',event=>{
+      const directions={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]};
+      if(directions[event.key]){event.preventDefault();const [dx,dy]=directions[event.key];target(state,state.tx/28+.5+dx,state.ty/28+.5+dy);}
+      if(event.key==='Escape'){event.preventDefault();neutral(state);}
+    });
+  });
+  const resize=new ResizeObserver(drawNoise);cards.forEach(card=>resize.observe(card));
+  const visibility=new IntersectionObserver(entries=>{
+    for(const entry of entries){const state=states.find(s=>s.card===entry.target);state.visible=entry.isIntersecting;state.card.dataset.inView=String(state.visible);if(!state.visible)neutral(state);}
+  });cards.forEach(card=>visibility.observe(card));
+  function preference(){
+    if(frame)cancelAnimationFrame(frame);frame=0;previousTime=0;
+    for(const state of states){state.x=state.y=state.vx=state.vy=state.light=state.vl=state.tx=state.ty=state.tl=0;paint(state);state.card.dataset.motionState=media.matches?'static':'idle';}
+  }
+  media.addEventListener('change',preference);
+  window.addEventListener('resize',drawNoise,{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    document.body.classList.toggle('wall-paused',document.hidden);
+    if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;previousTime=0;}
+    else wake();
+  });
+  drawNoise();
+})();
+
+
+scope.ready();
+return scope.controller;
+}
+
+const container=document.getElementById("scene");
+const instance=mountGradientCoverWall(container);
+const resize = () => {
+ const frame = instance.root.querySelector('.motion-frame');
+ const factor = frame && frame.offsetWidth ? frame.getBoundingClientRect().width / frame.offsetWidth : 1;
+ instance.update({height: Math.round(container.clientHeight / (factor || 1))});
+};
+const observer = new ResizeObserver(resize);
+observer.observe(container);
+resize();
+const dispose=()=>{observer?.disconnect(); instance.destroy()};
+window.addEventListener("pagehide", event => { if (!event.persisted) dispose() }, {once:true});
+})();
+```

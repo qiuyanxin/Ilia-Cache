@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { libraryDirectory } from '../library-location.mjs';
 import { buildPublicCatalog, projectPublicComponentBundle, publicUrl } from '../lib/public-catalog.mjs';
 import { isComponentRecord } from '../public/component-taxonomy.mjs';
+import { iliaLeiBoxPreviews } from '../public/component-source-previews.mjs';
 
 const publicDir = new URL('../public/', import.meta.url);
 const publishedSeed = JSON.parse(await readFile(new URL('seed.json', publicDir), 'utf8'));
@@ -76,7 +77,10 @@ function publicResource(resource) {
   for (const key of ['url', 'originalUrl', 'primarySourceUrl', 'sourcePageUrl']) {
     if (row[key] && !publicUrl(row[key])) throw new Error('已审核条目含有非公开网址：' + row.id + ' / ' + key);
   }
-  for (const key of previewFields) if (allowedPreview(resource[key])) row[key] = resource[key];
+  for (const key of previewFields) {
+    if (iliaLeiBoxPreviews.has(row.id) && ['preview', 'previewUrl', 'externalPreview', 'thumbnailFrame', 'reactPreview'].includes(key)) continue;
+    if (allowedPreview(resource[key])) row[key] = resource[key];
+  }
   if (row.license?.startsWith('MIT + Commons Clause')) row.license = 'MIT + Commons Clause，保留原始许可；不对外再分发组件集合';
   if (!isComponentRecord(row)) return row;
 

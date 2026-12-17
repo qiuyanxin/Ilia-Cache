@@ -1,0 +1,528 @@
+Implement Animated Theme Toggler in the existing page with the licensed core below. Preserve the supplied geometry, timing, accessibility and API. Keep page-wide styles inside the example preview or map them to the host design tokens. Do not fetch assets or import arbitrary remote code. Use a local demo with no navigation, analytics or writes to shared storage. Check at 600 × 375, 340 × 213 and 800 × 500, including pointer, keyboard and touch. Honor reduced motion and preserve visible focus.
+
+Choose one implementation. In the existing React app use the included Magic UI TSX and installed React, React DOM, lucide-react and the project class-merging cn helper. Render AnimatedThemeToggler with controlled theme initially light. Handle onThemeChange by synchronously updating the root dark class and controlled state. Use the project's sr-only utility to hide the accessible text visually. In a native host use the provided standalone alternative with the same geometry and original independent line icons. Both versions work without network requests at runtime.
+
+Default to circle, 400ms, fromCenter=false. Preserve the percentage coordinates and all seven shape calculations. Avoid overlapping transitions. If View Transitions are unavailable or reduced motion is requested, change theme immediately. In the React version add the reduced-motion check at the existing feature test. Check first click changes to dark and displays the sun, Space returns to light, and a new transition can run after cleanup. Retain all dependency license notices if bundling third-party runtimes.
+
+Source credit: Magic UI. Magic UI, registry/magicui/animated-theme-toggler.tsx. Uses the controlled preview with a reduced-motion feature check. The bundled runtime keeps its dependency notices. The native alternative reuses the original geometry helpers.
+
+Keep the following license and attribution requirements with the implementation.
+
+MIT License
+
+Copyright (c) Magic UI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Registered React source · animated-theme-toggler.tsx
+
+```tsx
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Moon, Sun } from "lucide-react"
+import { flushSync } from "react-dom"
+
+import { cn } from "@/lib/utils"
+
+export type TransitionVariant =
+  | "circle"
+  | "square"
+  | "triangle"
+  | "diamond"
+  | "hexagon"
+  | "rectangle"
+  | "star"
+
+interface AnimatedThemeTogglerProps extends React.ComponentPropsWithoutRef<"button"> {
+  duration?: number
+  variant?: TransitionVariant
+  /** When true, the transition expands from the viewport center instead of the button center. */
+  fromCenter?: boolean
+  /**
+   * Controlled theme value. When provided, the parent owns persistence
+   * (e.g. `next-themes`) and this component will not write to localStorage.
+   */
+  theme?: "light" | "dark"
+  /** Called on toggle. Pair with `theme` for controlled usage. */
+  onThemeChange?: (theme: "light" | "dark") => void
+}
+
+function polygonCollapsed(point: string, vertexCount: number): string {
+  const pairs = Array.from({ length: vertexCount }, () => point).join(", ")
+  return `polygon(${pairs})`
+}
+
+// All coordinates are percentages of the snapshot reference box: Chrome 150
+// renders absolute px clip-path coordinates on ::view-transition-new(root)
+// unscaled on fractional display scales (e.g. Windows 150%) for the first
+// transition after load, so px values land at the wrong position (#989).
+function getThemeTransitionClipPaths(
+  variant: TransitionVariant,
+  cx: number,
+  cy: number,
+  maxRadius: number,
+  viewportWidth: number,
+  viewportHeight: number
+): [string, string] {
+  const toX = (x: number) => `${(x / viewportWidth) * 100}%`
+  const toY = (y: number) => `${(y / viewportHeight) * 100}%`
+  const point = (x: number, y: number) => `${toX(x)} ${toY(y)}`
+  // circle() percentage radii resolve against hypot(w, h) / sqrt(2) of the reference box.
+  const toRadius = (r: number) =>
+    `${(r / (Math.hypot(viewportWidth, viewportHeight) / Math.SQRT2)) * 100}%`
+
+  switch (variant) {
+    case "circle":
+      return [
+        `circle(0% at ${point(cx, cy)})`,
+        `circle(${toRadius(maxRadius)} at ${point(cx, cy)})`,
+      ]
+    case "square": {
+      const halfW = Math.max(cx, viewportWidth - cx)
+      const halfH = Math.max(cy, viewportHeight - cy)
+      const halfSide = Math.max(halfW, halfH) * 1.05
+      const end = [
+        point(cx - halfSide, cy - halfSide),
+        point(cx + halfSide, cy - halfSide),
+        point(cx + halfSide, cy + halfSide),
+        point(cx - halfSide, cy + halfSide),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 4), `polygon(${end})`]
+    }
+    case "triangle": {
+      const scale = maxRadius * 2.2
+      const dx = (Math.sqrt(3) / 2) * scale
+      const verts = [
+        point(cx, cy - scale),
+        point(cx + dx, cy + 0.5 * scale),
+        point(cx - dx, cy + 0.5 * scale),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 3), `polygon(${verts})`]
+    }
+    case "diamond": {
+      // Slightly larger than the view-transition circle radius so axis-aligned coverage matches the circle reveal.
+      const R = maxRadius * Math.SQRT2
+      const end = [
+        point(cx, cy - R),
+        point(cx + R, cy),
+        point(cx, cy + R),
+        point(cx - R, cy),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 4), `polygon(${end})`]
+    }
+    case "hexagon": {
+      const R = maxRadius * Math.SQRT2
+      const verts: string[] = []
+      for (let i = 0; i < 6; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 3
+        verts.push(point(cx + R * Math.cos(a), cy + R * Math.sin(a)))
+      }
+      return [
+        polygonCollapsed(point(cx, cy), 6),
+        `polygon(${verts.join(", ")})`,
+      ]
+    }
+    case "rectangle": {
+      const halfW = Math.max(cx, viewportWidth - cx)
+      const halfH = Math.max(cy, viewportHeight - cy)
+      const end = [
+        point(cx - halfW, cy - halfH),
+        point(cx + halfW, cy - halfH),
+        point(cx + halfW, cy + halfH),
+        point(cx - halfW, cy + halfH),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 4), `polygon(${end})`]
+    }
+    case "star": {
+      // Small overscan so the last frames never leave a 1px seam before the transition group ends.
+      const R = maxRadius * Math.SQRT2 * 1.03
+      const innerRatio = 0.42
+      const starPolygon = (radius: number) => {
+        const verts: string[] = []
+        for (let i = 0; i < 5; i++) {
+          const outerA = -Math.PI / 2 + (i * 2 * Math.PI) / 5
+          verts.push(
+            point(
+              cx + radius * Math.cos(outerA),
+              cy + radius * Math.sin(outerA)
+            )
+          )
+          const innerA = outerA + Math.PI / 5
+          verts.push(
+            point(
+              cx + radius * innerRatio * Math.cos(innerA),
+              cy + radius * innerRatio * Math.sin(innerA)
+            )
+          )
+        }
+        return `polygon(${verts.join(", ")})`
+      }
+      const startR = Math.max(2, R * 0.025)
+      return [starPolygon(startR), starPolygon(R)]
+    }
+    default:
+      return [
+        `circle(0% at ${point(cx, cy)})`,
+        `circle(${toRadius(maxRadius)} at ${point(cx, cy)})`,
+      ]
+  }
+}
+
+export const AnimatedThemeToggler = ({
+  className,
+  duration = 400,
+  variant,
+  fromCenter = false,
+  theme,
+  onThemeChange,
+  ...props
+}: AnimatedThemeTogglerProps) => {
+  const shape = variant ?? "circle"
+  const isControlled = theme !== undefined
+  const [internalIsDark, setInternalIsDark] = useState(false)
+  const isDark = isControlled ? theme === "dark" : internalIsDark
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const isTransitioningRef = useRef(false)
+  const activeAnimRef = useRef<Animation | null>(null)
+
+  const cancelAnim = useCallback(() => {
+    activeAnimRef.current?.cancel()
+    activeAnimRef.current = null
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      cancelAnim()
+      const root = document.documentElement
+      if (root.dataset.magicuiThemeVt !== "active") return
+      delete root.dataset.magicuiThemeVt
+      root.style.removeProperty("--magicui-theme-toggle-vt-duration")
+      root.style.removeProperty("--magicui-theme-vt-clip-from")
+    }
+  }, [cancelAnim])
+
+  useEffect(() => {
+    if (isControlled) return
+
+    const updateTheme = () => {
+      setInternalIsDark(document.documentElement.classList.contains("dark"))
+    }
+
+    updateTheme()
+
+    const observer = new MutationObserver(updateTheme)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
+
+    return () => observer.disconnect()
+  }, [isControlled])
+
+  const toggleTheme = useCallback(() => {
+    const button = buttonRef.current
+    if (
+      !button ||
+      isTransitioningRef.current ||
+      document.documentElement.dataset.magicuiThemeVt === "active"
+    )
+      return
+
+    // innerWidth/innerHeight (not visualViewport): percentages must resolve
+    // against the snapshot reference box, which includes classic scrollbars.
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+
+    let x: number
+    let y: number
+    if (fromCenter) {
+      x = viewportWidth / 2
+      y = viewportHeight / 2
+    } else {
+      const { top, left, width, height } = button.getBoundingClientRect()
+      x = left + width / 2
+      y = top + height / 2
+    }
+
+    const maxRadius = Math.hypot(
+      Math.max(x, viewportWidth - x),
+      Math.max(y, viewportHeight - y)
+    )
+
+    const applyTheme = () => {
+      const newTheme = !isDark
+      // Always toggle the class synchronously so the View Transitions API
+      // snapshots the new theme inside the startViewTransition callback.
+      document.documentElement.classList.toggle("dark")
+      if (isControlled) {
+        onThemeChange?.(newTheme ? "dark" : "light")
+      } else {
+        setInternalIsDark(newTheme)
+        localStorage.setItem("theme", newTheme ? "dark" : "light")
+      }
+    }
+
+    if (typeof document.startViewTransition !== "function") {
+      applyTheme()
+      return
+    }
+
+    const clipPath = getThemeTransitionClipPaths(
+      shape,
+      x,
+      y,
+      maxRadius,
+      viewportWidth,
+      viewportHeight
+    )
+
+    const root = document.documentElement
+    root.dataset.magicuiThemeVt = "active"
+    root.style.setProperty(
+      "--magicui-theme-toggle-vt-duration",
+      `${duration}ms`
+    )
+    // Pin the collapsed clip-path via CSS so Firefox does not paint the new
+    // theme unclipped between snapshot and the ready.then() JS animation.
+    root.style.setProperty("--magicui-theme-vt-clip-from", clipPath[0])
+    const cleanup = () => {
+      isTransitioningRef.current = false
+      delete root.dataset.magicuiThemeVt
+      root.style.removeProperty("--magicui-theme-toggle-vt-duration")
+      root.style.removeProperty("--magicui-theme-vt-clip-from")
+      cancelAnim()
+    }
+
+    isTransitioningRef.current = true
+    const transition = document.startViewTransition(() => {
+      flushSync(applyTheme)
+    })
+    if (typeof transition?.finished?.finally === "function") {
+      transition.finished.finally(cleanup).catch(() => {})
+    } else {
+      cleanup()
+    }
+
+    const ready = transition?.ready
+    if (ready && typeof ready.then === "function") {
+      ready
+        .then(() => {
+          const anim = document.documentElement.animate(
+            {
+              clipPath,
+            },
+            {
+              duration,
+              // Star: linear avoids easing overshoot that fights polygon interpolation at t→1; VT group duration is synced above.
+              easing: shape === "star" ? "linear" : "ease-in-out",
+              fill: "forwards",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          )
+          activeAnimRef.current = anim
+        })
+        .catch(() => {})
+    }
+  }, [
+    shape,
+    fromCenter,
+    duration,
+    isDark,
+    isControlled,
+    onThemeChange,
+    cancelAnim,
+  ])
+
+  return (
+    <button
+      type="button"
+      ref={buttonRef}
+      onClick={toggleTheme}
+      className={cn(className)}
+      {...props}
+    >
+      {isDark ? <Sun /> : <Moon />}
+      <span className="sr-only">Toggle theme</span>
+    </button>
+  )
+}
+```
+
+Standalone alternative · markup
+
+```html
+<button class="theme-action" type="button" aria-label="Toggle theme" data-variant="circle"><svg class="sun" hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle r="4" cx="12" cy="12"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12l2 2M4 20l2-2M18 6l2-2"/></svg><svg class="moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 14A9 9 0 0 1 10 3 9 9 0 1 0 21 14Z"/></svg></button>
+```
+
+Standalone stage styling
+
+```css
+:root{color-scheme:light}:root.dark{color-scheme:dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;color:CanvasText;background:Canvas}button.theme-action{border:0;padding:0;background:none;color:inherit;cursor:pointer}button.theme-action svg[hidden]{display:none}button.theme-action svg{display:block}
+```
+
+Standalone alternative · native module
+
+```js
+function polygonCollapsed(point, vertexCount) {
+  const pairs = Array.from({ length: vertexCount }, () => point).join(", ")
+  return `polygon(${pairs})`
+}
+
+// All coordinates are percentages of the snapshot reference box: Chrome 150
+// renders absolute px clip-path coordinates on ::view-transition-new(root)
+// unscaled on fractional display scales (e.g. Windows 150%) for the first
+// transition after load, so px values land at the wrong position (#989).
+function getThemeTransitionClipPaths(
+  variant,
+  cx,
+  cy,
+  maxRadius,
+  viewportWidth,
+  viewportHeight
+) {
+  const toX = (x) => `${(x / viewportWidth) * 100}%`
+  const toY = (y) => `${(y / viewportHeight) * 100}%`
+  const point = (x, y) => `${toX(x)} ${toY(y)}`
+  // circle() percentage radii resolve against hypot(w, h) / sqrt(2) of the reference box.
+  const toRadius = (r) =>
+    `${(r / (Math.hypot(viewportWidth, viewportHeight) / Math.SQRT2)) * 100}%`
+
+  switch (variant) {
+    case "circle":
+      return [
+        `circle(0% at ${point(cx, cy)})`,
+        `circle(${toRadius(maxRadius)} at ${point(cx, cy)})`,
+      ]
+    case "square": {
+      const halfW = Math.max(cx, viewportWidth - cx)
+      const halfH = Math.max(cy, viewportHeight - cy)
+      const halfSide = Math.max(halfW, halfH) * 1.05
+      const end = [
+        point(cx - halfSide, cy - halfSide),
+        point(cx + halfSide, cy - halfSide),
+        point(cx + halfSide, cy + halfSide),
+        point(cx - halfSide, cy + halfSide),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 4), `polygon(${end})`]
+    }
+    case "triangle": {
+      const scale = maxRadius * 2.2
+      const dx = (Math.sqrt(3) / 2) * scale
+      const verts = [
+        point(cx, cy - scale),
+        point(cx + dx, cy + 0.5 * scale),
+        point(cx - dx, cy + 0.5 * scale),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 3), `polygon(${verts})`]
+    }
+    case "diamond": {
+      // Slightly larger than the view-transition circle radius so axis-aligned coverage matches the circle reveal.
+      const R = maxRadius * Math.SQRT2
+      const end = [
+        point(cx, cy - R),
+        point(cx + R, cy),
+        point(cx, cy + R),
+        point(cx - R, cy),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 4), `polygon(${end})`]
+    }
+    case "hexagon": {
+      const R = maxRadius * Math.SQRT2
+      const verts = []
+      for (let i = 0; i < 6; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 3
+        verts.push(point(cx + R * Math.cos(a), cy + R * Math.sin(a)))
+      }
+      return [
+        polygonCollapsed(point(cx, cy), 6),
+        `polygon(${verts.join(", ")})`,
+      ]
+    }
+    case "rectangle": {
+      const halfW = Math.max(cx, viewportWidth - cx)
+      const halfH = Math.max(cy, viewportHeight - cy)
+      const end = [
+        point(cx - halfW, cy - halfH),
+        point(cx + halfW, cy - halfH),
+        point(cx + halfW, cy + halfH),
+        point(cx - halfW, cy + halfH),
+      ].join(", ")
+      return [polygonCollapsed(point(cx, cy), 4), `polygon(${end})`]
+    }
+    case "star": {
+      // Small overscan so the last frames never leave a 1px seam before the transition group ends.
+      const R = maxRadius * Math.SQRT2 * 1.03
+      const innerRatio = 0.42
+      const starPolygon = (radius) => {
+        const verts = []
+        for (let i = 0; i < 5; i++) {
+          const outerA = -Math.PI / 2 + (i * 2 * Math.PI) / 5
+          verts.push(
+            point(
+              cx + radius * Math.cos(outerA),
+              cy + radius * Math.sin(outerA)
+            )
+          )
+          const innerA = outerA + Math.PI / 5
+          verts.push(
+            point(
+              cx + radius * innerRatio * Math.cos(innerA),
+              cy + radius * innerRatio * Math.sin(innerA)
+            )
+          )
+        }
+        return `polygon(${verts.join(", ")})`
+      }
+      const startR = Math.max(2, R * 0.025)
+      return [starPolygon(startR), starPolygon(R)]
+    }
+    default:
+      return [
+        `circle(0% at ${point(cx, cy)})`,
+        `circle(${toRadius(maxRadius)} at ${point(cx, cy)})`,
+      ]
+  }
+}
+
+
+const root=document.documentElement,button=document.querySelector('.theme-action')
+let inFlight=false
+function apply(){
+ const dark=root.classList.toggle('dark')
+ button.querySelector('.sun').toggleAttribute('hidden', !dark)
+ button.querySelector('.moon').toggleAttribute('hidden', dark)
+}
+button.onclick=async()=>{
+ if(inFlight)return
+ const rect=button.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2
+ const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){apply();return}
+ const shape=button.dataset.variant||'circle'
+ const clipPath=getThemeTransitionClipPaths(shape,x,y,r,innerWidth,innerHeight)
+ inFlight=true
+ let anim
+ try{
+  const vt=document.startViewTransition(apply)
+  await vt.ready
+  anim=root.animate({clipPath},{duration:400,easing:shape==='star'?'linear':'ease-in-out',fill:'forwards',pseudoElement:'::view-transition-new(root)'})
+  await vt.finished
+ }catch{}finally{anim?.cancel();inFlight=false}
+}
+```

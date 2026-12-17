@@ -1,0 +1,854 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transfer Glow</title><style>html,body{width:100%;height:100%;margin:0;background:#aaa}#scene{width:min(100%,133.0dvh);height:100%;margin:auto;display:grid;align-content:center;overflow:clip;min-height:0;min-width:0}</style><body><main id="scene" aria-label="Transfer Glow"></main><script type="application/json" id="source-notices">{"implementation": "Independently authored scoped DOM state machine, procedural Canvas2D light haze and particle renderer, with six native framework lifecycle wrappers. Local visual demo only.", "designAuthor": "Gabriel", "designReference": "https://x.com/gabriell_lab/status/2117982465415389633/video/1", "license": "Design reference by Gabriel; no author code or redistribution permission is claimed. Independently written DOM/Canvas2D implementation. Lucide icons retain ISC and embedded Inter retains OFL. Original clip and extracted frames remain internal.", "package": "https://leibox.pantoria.cn/ai/packages/transfer-glow/vanilla.json", "notice": "Complete source files from this project's existing framework package. Preserve included notices and reference attribution.", "includedNotices": ["/*! Lucide icons, ISC: ISC License\n\nCopyright (c) 2026 Lucide Icons and Contributors\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n\n---\n\nThe following Lucide icons are derived from the Feather project:\n\nairplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out\n\nThe MIT License (MIT) (for the icons listed above)\n\nCopyright (c) 2013-present Cole Bemis\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n */", "/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/"]}</script><script>/* LeiBox — TransferGlow
+
+Complete source files from this project's existing framework package. Preserve included notices and reference attribution.
+Design reference by Gabriel; no author code or redistribution permission is claimed. Independently written DOM/Canvas2D implementation. Lucide icons retain ISC and embedded Inter retains OFL. Original clip and extracted frames remain internal.
+
+Independently authored scoped DOM state machine, procedural Canvas2D light haze and particle renderer, with six native framework lifecycle wrappers. Local visual demo only.
+Design reference: x.com/gabriell_lab/status/2117982465415389633/video/1
+ */
+/* Embedded Inter subset for a self-contained copyable component.
+Copyright 2020 The Inter Project Authors (github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/
+
+(()=>{
+"use strict";
+const fonts = /* @__PURE__ */ new Map();
+function createSurface(target, config, initial = {}) {
+  let options = { ...initial };
+  let destroyed = false;
+  let scale = 1;
+  const owner = target.ownerDocument;
+  const browser = owner.defaultView;
+  const element = owner.createElement("div");
+  element.dataset.motionSurface = "";
+  element.style.cssText = "display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;";
+  target.appendChild(element);
+  const root = element.attachShadow({ mode: "open" });
+  const style = owner.createElement("style");
+  style.textContent = `:host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;container-type:inline-size;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}` + config.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g, "$1.motion-body").replace(/:root\b/g, ".motion-body").replace(/100(?:s|d|l)?vh/g, "var(--motion-height)").replace(/position\s*:\s*fixed/g, "position:absolute");
+  const frame = owner.createElement("div");
+  frame.className = "motion-frame";
+  const body = owner.createElement("div");
+  body.className = "motion-body";
+  body.innerHTML = config.markup;
+  frame.appendChild(body);
+  root.append(style, frame);
+  const frames = /* @__PURE__ */ new Set();
+  const deferredFrames = /* @__PURE__ */ new Set();
+  let painted = false;
+  const timeouts = /* @__PURE__ */ new Set();
+  const intervals = /* @__PURE__ */ new Set();
+  const observers = /* @__PURE__ */ new Set();
+  const cleanups = [];
+  for (const rule of config.css.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+    const name = rule[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim();
+    const source = rule[1].match(/src:\s*(url\([^)]*\))/)?.[1];
+    if (!name || !source) continue;
+    const key = `${name}:${source}`;
+    let cached = fonts.get(key);
+    if (!cached) {
+      const face = new FontFace(name, source, { weight: "100 900" });
+      owner.fonts.add(face);
+      void face.load().catch(() => {
+      });
+      cached = { face, users: 0 };
+      fonts.set(key, cached);
+    }
+    cached.users++;
+    cleanups.push(() => {
+      const entry = fonts.get(key);
+      if (entry && --entry.users === 0) {
+        owner.fonts.delete(entry.face);
+        fonts.delete(key);
+      }
+    });
+  }
+  const ready = [];
+  const listeners = [];
+  const on = (target2, type, listener, settings) => {
+    target2.addEventListener(type, listener, settings);
+    listeners.push({ target: target2, type, listener, options: settings });
+  };
+  const requestFrame = (callback) => {
+    if (destroyed) return 0;
+    if (owner.hidden || painted && reduced()) {
+      deferredFrames.add(callback);
+      return 0;
+    }
+    const id = browser.requestAnimationFrame((time) => {
+      frames.delete(id);
+      painted = true;
+      if (!destroyed) callback(time);
+    });
+    frames.add(id);
+    return id;
+  };
+  const cancelFrame = (id) => {
+    browser.cancelAnimationFrame(id);
+    frames.delete(id);
+  };
+  const timeout = (callback, ms) => {
+    const id = browser.setTimeout(() => {
+      timeouts.delete(id);
+      if (!destroyed) callback();
+    }, ms);
+    timeouts.add(id);
+    return id;
+  };
+  const interval = (callback, ms) => {
+    const id = browser.setInterval(() => {
+      if (!destroyed) callback();
+    }, ms);
+    intervals.add(id);
+    return id;
+  };
+  const clearTimeout = (id) => {
+    browser.clearTimeout(id);
+    timeouts.delete(id);
+  };
+  const clearInterval = (id) => {
+    browser.clearInterval(id);
+    intervals.delete(id);
+  };
+  const query = (selector) => selector === "body" || selector === "html" ? body : root.querySelector(selector);
+  const document = new Proxy(owner, {
+    get(original, key) {
+      if (key === "body" || key === "documentElement") return body;
+      if (key === "activeElement") return root.activeElement;
+      if (key === "getElementById") return (id) => root.getElementById(id);
+      if (key === "querySelector") return query;
+      if (key === "querySelectorAll") return (selector) => root.querySelectorAll(selector);
+      if (key === "addEventListener") return (type, listener, settings) => {
+        if (type === "DOMContentLoaded") ready.push(listener);
+        else on(owner, type, listener, settings);
+      };
+      if (key === "removeEventListener") return owner.removeEventListener.bind(owner);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    }
+  });
+  const reduced = () => options.reducedMotion ?? browser.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const resume = () => {
+    if (!owner.hidden && !reduced()) {
+      const callbacks = [...deferredFrames];
+      deferredFrames.clear();
+      callbacks.forEach(requestFrame);
+    }
+  };
+  on(owner, "visibilitychange", resume);
+  const matchMedia = (query2) => {
+    const media = browser.matchMedia(query2);
+    return new Proxy(media, { get(original, key) {
+      if (key === "matches" && query2.includes("prefers-reduced-motion")) return reduced();
+      if (key === "addEventListener") return (type, listener) => on(media, type, listener);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    } });
+  };
+  const window = new Proxy(browser, { get(original, key) {
+    if (key === "document") return document;
+    if (key === "innerWidth") return frame.offsetWidth;
+    if (key === "innerHeight") return config.height;
+    if (key === "requestAnimationFrame") return requestFrame;
+    if (key === "cancelAnimationFrame") return cancelFrame;
+    if (key === "setTimeout") return timeout;
+    if (key === "clearTimeout") return clearTimeout;
+    if (key === "setInterval") return interval;
+    if (key === "clearInterval") return clearInterval;
+    if (key === "matchMedia") return matchMedia;
+    if (key === "addEventListener") return (type, listener, settings) => on(browser, type, listener, settings);
+    const value = Reflect.get(original, key, original);
+    return typeof value === "function" ? value.bind(original) : value;
+  } });
+  const resize = () => {
+    const available = element.clientWidth || config.width;
+    scale = config.responsive ? 1 : Math.min(1, available / config.width);
+    const height = options.height ?? config.height;
+    element.style.setProperty("--motion-height", `${height}px`);
+    frame.style.width = `${config.responsive ? available : Math.max(config.width, available)}px`;
+    frame.style.height = config.responsive ? "auto" : `${height}px`;
+    frame.style.minHeight = config.responsive ? `${height}px` : "0";
+    frame.style.transform = `scale(${scale})`;
+    body.style.minHeight = `${height}px`;
+    element.style.height = config.responsive ? "auto" : `${height * scale}px`;
+    element.dataset.reducedMotion = String(reduced());
+  };
+  const resizeObserver = new browser.ResizeObserver(resize);
+  resizeObserver.observe(element);
+  resize();
+  const TrackedResizeObserver = class extends browser.ResizeObserver {
+    constructor(callback) {
+      super(callback);
+      observers.add(this);
+    }
+  };
+  const TrackedIntersectionObserver = class extends browser.IntersectionObserver {
+    constructor(callback, init) {
+      super(callback, init);
+      observers.add(this);
+    }
+  };
+  const controller = {
+    element,
+    root,
+    update(next) {
+      if (destroyed) return;
+      options = { ...options, ...next };
+      resize();
+      resume();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      frames.forEach((id) => browser.cancelAnimationFrame(id));
+      timeouts.forEach((id) => browser.clearTimeout(id));
+      intervals.forEach((id) => browser.clearInterval(id));
+      resizeObserver.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+      listeners.forEach(({ target: target2, type, listener, options: options2 }) => target2.removeEventListener(type, listener, options2));
+      cleanups.reverse().forEach((cleanup) => cleanup());
+      root.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+      element.remove();
+      frames.clear();
+      deferredFrames.clear();
+      timeouts.clear();
+      intervals.clear();
+    }
+  };
+  return {
+    ...controller,
+    controller,
+    body,
+    frame,
+    document,
+    window,
+    on,
+    reduced,
+    requestAnimationFrame: requestFrame,
+    cancelAnimationFrame: cancelFrame,
+    setTimeout: timeout,
+    clearTimeout,
+    setInterval: interval,
+    clearInterval,
+    ResizeObserver: TrackedResizeObserver,
+    IntersectionObserver: TrackedIntersectionObserver,
+    matchMedia,
+    addCleanup(cleanup) {
+      cleanups.push(cleanup);
+    },
+    ready() {
+      ready.splice(0).forEach((listener) => {
+        const event = new Event("DOMContentLoaded");
+        if (typeof listener === "function") listener.call(document, event);
+        else listener.handleEvent(event);
+      });
+    },
+    point(event) {
+      const rect = frame.getBoundingClientRect();
+      return { x: (event.clientX - rect.x) / scale, y: (event.clientY - rect.y) / scale };
+    },
+    rect(node) {
+      const rect = node.getBoundingClientRect();
+      const origin = frame.getBoundingClientRect();
+      return { x: (rect.x - origin.x) / scale, y: (rect.y - origin.y) / scale, left: (rect.left - origin.left) / scale, top: (rect.top - origin.top) / scale, right: (rect.right - origin.left) / scale, bottom: (rect.bottom - origin.top) / scale, width: rect.width / scale, height: rect.height / scale };
+    }
+  };
+}
+
+// src/lib/motion-core/transfer-glow.mjs
+
+function createTransferGlow(target, initial, CSS, MARKUP) {
+  const scope = createSurface(target, { css: CSS, markup: MARKUP, width: 1120, height: 840, responsive: false }, initial);
+  const { root, on } = scope, scene = root.querySelector(".tg-scene"), modal = root.querySelector(".tg-modal"), dashboard = root.querySelector(".tg-dashboard"), wrap = root.querySelector(".tg-modal-wrap"), canvas = root.querySelector(".tg-glow"), ctx = canvas.getContext("2d");
+  const owner = target.ownerDocument, browser = owner.defaultView, media = browser.matchMedia("(prefers-reduced-motion: reduce)");
+  const haze = owner.createElement("canvas"), hazeContext = haze.getContext("2d");
+  const find = (s) => root.querySelector(s), text = (s, value) => {
+    find(s).textContent = value;
+  };
+  let options = { open: true, amount: "100,000.00", account: "Grain USD account", recipient: "M\xFCller Logistik GmbH", receivedAmount: "\u20AC92,000.00", duration: 5200, ...initial };
+  let phase = "confirm", elapsed = 0, last = 0, raf = 0, visible = true, dead = false, paintCount = 0, returnFocus = null, announcement = "", reducedTimer = 0, paintDue = 0;
+  const reduced = () => options.reducedMotion ?? media.matches;
+  const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
+  const smooth = (a, b, v) => {
+    const x = clamp((v - a) / (b - a));
+    return x * x * (3 - 2 * x);
+  };
+  function normalize() {
+    options.duration = Number.isFinite(options.duration) ? clamp(options.duration, 1200, 15e3) : 5200;
+    for (const key of ["amount", "account", "recipient", "receivedAmount"]) options[key] = String(options[key] ?? "");
+  }
+  function content(success = false) {
+    text(".tg-title", success ? "Money sent" : "Confirm transfer");
+    text(".tg-subtitle", success ? `Your payment to ${options.recipient} is complete` : "Review the payment details before sending");
+    text(".tg-label", success ? "Transfer sent" : "Transfer amount");
+    text(".tg-number", options.amount);
+    text(".tg-account", options.account);
+    text(".tg-recipient", options.recipient);
+    text(".tg-received", `${options.receivedAmount} EUR`);
+    find(".tg-cancel").hidden = success;
+    text(".tg-send", success ? "Done" : "Confirm & Send");
+    modal.dataset.result = String(success);
+  }
+  function stop() {
+    if (raf) browser.cancelAnimationFrame(raf);
+    raf = 0;
+    last = 0;
+    if (reducedTimer) scope.clearTimeout(reducedTimer);
+    reducedTimer = 0;
+    scene.dataset.running = "false";
+  }
+  function announce(value) {
+    if (value === announcement) return;
+    const node = find(".tg-status-text"), old = find(".tg-status-old");
+    old.textContent = phase === "processing" ? announcement : "";
+    old.classList.remove("tg-retiring");
+    announcement = value;
+    node.classList.remove("tg-changing");
+    node.textContent = value;
+    if (!reduced()) scope.requestAnimationFrame(() => {
+      if (!dead) {
+        node.classList.add("tg-changing");
+        old.classList.add("tg-retiring");
+      }
+    });
+  }
+  function resize() {
+    canvas.width = Math.round(Math.min(650, modal.clientWidth * (browser.devicePixelRatio || 1)));
+    canvas.height = Math.round(canvas.width * modal.clientHeight / modal.clientWidth);
+    haze.width = Math.min(320, canvas.width);
+    haze.height = Math.round(haze.width * modal.clientHeight / modal.clientWidth);
+    if (options.open && phase === "processing") render();
+  }
+  const hash = (n) => {
+    const q = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return q - Math.floor(q);
+  };
+  const motes = Array.from({ length: 240 }, (_, i) => ({ x: hash(i + 2), phase: hash(i + 20), speed: 0.16 + hash(i + 600) * 0.13, size: 0.25 + Math.pow(hash(i + 100), 3) * 1.5, light: 0.35 + hash(i + 80) * 0.6, twinkle: 2 + hash(i + 700) * 4 }));
+  function drawGlow(p) {
+    if (!ctx || !hazeContext) return;
+    const w = canvas.width, h = canvas.height, t = p * 5.2;
+    ctx.clearRect(0, 0, w, h);
+    const rise = smooth(0.085, 0.2, p), sweep = smooth(0.79, 0.92, p), base = 1.19 - 0.2 * rise + 0.04 * Math.sin(t * 1.55 + 1.7) - 1.29 * sweep, breath = 1 + 0.2 * Math.sin(t * 2.2 - 0.6);
+    const fw = haze.width, fh = haze.height, c = hazeContext;
+    c.clearRect(0, 0, fw, fh);
+    function wash(x, y, rx, ry, color, alpha) {
+      c.save();
+      c.translate(x * fw, y * fh);
+      c.scale(rx * fw, ry * fh * breath);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1.6);
+      g.addColorStop(0, `rgba(${color},${alpha})`);
+      g.addColorStop(0.38, `rgba(${color},${alpha * 0.7})`);
+      g.addColorStop(1, `rgba(${color},0)`);
+      c.fillStyle = g;
+      c.fillRect(-1.6, -1.6, 3.2, 3.2);
+      c.restore();
+    }
+    wash(0.42 + 0.04 * Math.sin(t * 0.8), base + 0.025, 0.72, 0.16, [246, 104, 235], 0.72);
+    wash(0.34 + 0.06 * Math.sin(t * 1.1), base - 0.035, 0.39, 0.21, [255, 162, 150], 0.4);
+    wash(0.13 + 0.035 * Math.cos(t * 1.5), base + 0.07, 0.29, 0.14, [244, 98, 235], 0.62);
+    wash(0.84 + 0.035 * Math.sin(t * 1.1), base - 0.1, 0.38, 0.23, [244, 112, 236], 0.48);
+    wash(0.88 + 0.035 * Math.sin(t * 1.2), base + 0.025, 0.2, 0.075, [199, 60, 236], 0.83);
+    wash(0.51 + 0.055 * Math.sin(t * 0.95), base + 0.09, 0.35, 0.16, [248, 207, 68], 0.98);
+    const colors = [[255, 116, 217], [255, 170, 153], [255, 214, 119], [232, 123, 241]];
+    for (let i = 0; i < 12; i++) {
+      const life = (t * (0.17 + hash(i + 70) * 0.1) + hash(i + 30)) % 1, x = hash(i + 12) + Math.sin(life * 4 + i) * 0.07, y = base + 0.16 - life * 0.36;
+      wash(x, y, 0.1 + hash(i + 22) * 0.11, 0.065 + hash(i + 52) * 0.07, colors[i % 4], Math.sin(life * Math.PI) * 0.19);
+    }
+    ctx.save();
+    ctx.imageSmoothingQuality = "high";
+    ctx.filter = "blur(1.2px)";
+    ctx.drawImage(haze, 0, 0, w, h);
+    ctx.restore();
+    const dust = smooth(0.12, 0.3, p) * (1 - smooth(0.9, 0.96, p));
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i], life = (t * m.speed + m.phase) % 1, x = (m.x + Math.sin(t * 0.9 + i) * 0.012) * w, y = (base + 0.22 - life * 0.34) * h;
+      const alpha = Math.sin(life * Math.PI) * m.light * (0.72 + 0.28 * Math.sin(t * m.twinkle + i)) * dust;
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(x, y, m.size * w / 530, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    scene.dataset.frame = String(++paintCount);
+  }
+  function render() {
+    const p = clamp(elapsed / options.duration), restore = 1 - smooth(0.8, 0.98, p), blur = smooth(0, 0.09, p) * restore, veil = smooth(0, 0.09, p) * (1 - smooth(0.81, 0.95, p)), glow = smooth(0.085, 0.19, p) * (1 - smooth(0.88, 0.96, p));
+    modal.style.setProperty("--tg-blur", `${reduced() ? 0 : blur * 9}px`);
+    modal.style.setProperty("--tg-actions-blur", `${reduced() ? 0 : smooth(0.04, 0.16, p) * (1 - smooth(0.76, 0.92, p)) * 9}px`);
+    modal.style.setProperty("--tg-veil", String(reduced() ? blur * 0.88 : veil * 0.64));
+    modal.style.setProperty("--tg-glow", String(reduced() ? 0 : glow));
+    modal.style.setProperty("--tg-status", String(smooth(0.09, 0.18, p) * (1 - smooth(0.82, 0.89, p))));
+    modal.style.setProperty("--tg-status-blur", `${reduced() ? 0 : 6 * (1 - smooth(0.11, 0.22, p)) + 5 * smooth(0.81, 0.88, p)}px`);
+    if (p >= 0.765 && modal.dataset.result !== "true") content(true);
+    announce(p < 0.48 ? "Transferring money..." : "Verifying recipient...");
+    if (!reduced()) drawGlow(p);
+    scene.dataset.progress = p.toFixed(4);
+  }
+  function complete() {
+    phase = "success";
+    stop();
+    modal.setAttribute("aria-busy", "false");
+    scene.dataset.state = phase;
+    modal.style.setProperty("--tg-blur", "0px");
+    modal.style.setProperty("--tg-actions-blur", "0px");
+    modal.style.setProperty("--tg-veil", "0");
+    modal.style.setProperty("--tg-glow", "0");
+    modal.style.setProperty("--tg-status", "0");
+    content(true);
+    announce(`Money sent. Your payment to ${options.recipient} is complete`);
+    find(".tg-send").disabled = false;
+    find(".tg-send").focus({ preventScroll: true });
+    options.onComplete?.();
+  }
+  function tick(now) {
+    raf = 0;
+    if (dead || !options.open || !visible || owner.hidden || phase !== "processing") return;
+    const dt = last ? Math.min(now - last, 64) : 0;
+    last = now;
+    elapsed += dt;
+    if (now >= paintDue || elapsed >= options.duration) {
+      render();
+      paintDue = Math.max(paintDue + 1e3 / 60, now);
+    }
+    if (elapsed >= options.duration) complete();
+    else wake();
+  }
+  function wake() {
+    if (dead || !options.open || !visible || owner.hidden || phase !== "processing") return;
+    scene.dataset.running = "true";
+    if (reduced()) {
+      if (reducedTimer) return;
+      render();
+      const next = elapsed < options.duration * 0.48 ? options.duration * 0.48 : options.duration;
+      last = browser.performance.now();
+      reducedTimer = scope.setTimeout(() => {
+        reducedTimer = 0;
+        elapsed = next;
+        if (elapsed >= options.duration) complete();
+        else {
+          render();
+          wake();
+        }
+      }, Math.max(0, next - elapsed));
+    } else if (!raf) raf = browser.requestAnimationFrame(tick);
+  }
+  function suspend() {
+    if (reducedTimer && last) elapsed = Math.min(options.duration, elapsed + browser.performance.now() - last);
+    stop();
+  }
+  function reset() {
+    stop();
+    phase = "confirm";
+    elapsed = 0;
+    scene.dataset.state = phase;
+    scene.dataset.progress = "0.0000";
+    announcement = "";
+    find(".tg-status-text").textContent = "";
+    find(".tg-status-old").textContent = "";
+    for (const prop of ["--tg-blur", "--tg-actions-blur", "--tg-veil", "--tg-glow", "--tg-status", "--tg-status-blur"]) modal.style.removeProperty(prop);
+    content();
+    modal.setAttribute("aria-busy", "false");
+    find(".tg-send").disabled = false;
+    find(".tg-cancel").disabled = false;
+    ctx?.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  function setOpen(open, notify = false) {
+    const changed = options.open !== open;
+    options.open = open;
+    scene.dataset.open = String(open);
+    wrap.hidden = !open;
+    dashboard.inert = open;
+    if (open) {
+      reset();
+      returnFocus = root.activeElement;
+      resize();
+      find(".tg-send").focus({ preventScroll: true });
+    } else {
+      stop();
+      (returnFocus?.isConnected ? returnFocus : find(".tg-launch")).focus({ preventScroll: true });
+    }
+    if (changed && notify) options.onOpenChange?.(open);
+  }
+  function start() {
+    if (phase !== "confirm") return;
+    phase = "processing";
+    elapsed = 0;
+    paintDue = 0;
+    scene.dataset.state = phase;
+    modal.setAttribute("aria-busy", "true");
+    find(".tg-send").disabled = true;
+    find(".tg-cancel").disabled = true;
+    find(".tg-close").focus({ preventScroll: true });
+    render();
+    wake();
+  }
+  on(find(".tg-send"), "click", () => phase === "success" ? setOpen(false, true) : start());
+  on(find(".tg-cancel"), "click", () => setOpen(false, true));
+  on(find(".tg-close"), "click", () => setOpen(false, true));
+  on(find(".tg-launch"), "click", () => setOpen(true, true));
+  on(find(".tg-convert-trigger"), "click", () => setOpen(true, true));
+  on(modal, "keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false, true);
+    }
+    if (event.key === "Tab") {
+      const buttons = [...modal.querySelectorAll("button")].filter((n) => !n.disabled && !n.hidden), first = buttons[0], lastButton = buttons.at(-1), active = root.activeElement;
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        lastButton.focus();
+      } else if (!event.shiftKey && active === lastButton) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  on(owner, "keydown", (event) => {
+    if (event.key === "Tab") scene.dataset.keyboard = "true";
+  });
+  on(scene, "pointerdown", () => {
+    scene.dataset.keyboard = "false";
+  });
+  on(owner, "visibilitychange", () => owner.hidden ? suspend() : wake());
+  const observer = new browser.IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    if (visible) wake();
+    else suspend();
+  });
+  observer.observe(scope.element);
+  const ro = new browser.ResizeObserver(resize);
+  ro.observe(modal);
+  on(media, "change", () => {
+    scene.dataset.reduced = String(reduced());
+    suspend();
+    wake();
+  });
+  normalize();
+  scene.dataset.reduced = String(reduced());
+  setOpen(options.open);
+  scope.ready();
+  scene.dataset.ready = "true";
+  return { ...scope.controller, update(next) {
+    if (dead) return;
+    const wasOpen = options.open;
+    options = { ...options, ...next };
+    normalize();
+    scope.controller.update(next);
+    scene.dataset.reduced = String(reduced());
+    if ("open" in next && wasOpen !== options.open) setOpen(options.open);
+    else {
+      content(phase === "success" || modal.dataset.result === "true");
+      suspend();
+      wake();
+    }
+  }, destroy() {
+    if (dead) return;
+    dead = true;
+    stop();
+    observer.disconnect();
+    ro.disconnect();
+    canvas.width = canvas.height = haze.width = haze.height = 0;
+    scope.controller.destroy();
+  } };
+}
+
+// src/lib/motion-core/transfer-glow-entry.js
+/*! Lucide icons, ISC: ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ */
+function mountTransferGlow(target, options = {}) {
+  const instance = createTransferGlow(target, options, `/* Embedded Inter subset for a self-contained copyable component.
+Copyright 2020 The Inter Project Authors (github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/
+
+.tg-scene{position:relative;isolation:isolate;overflow:hidden;min-height:var(--motion-height,840px);width:100%;background:#f4f4f2;color:#141416;font:400 16px/1.4 TransferGlowInter,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;container-type:inline-size}
+.tg-scene button{font:inherit;cursor:pointer;touch-action:manipulation}.tg-scene button:focus{outline:none}.tg-scene[data-keyboard=true] button:focus-visible{outline:2px solid #167b40;outline-offset:4px}.tg-dashboard{position:absolute;left:19.5%;top:-44px;width:1010px;color:#242429}.tg-overview{display:grid;grid-template-columns:640px 350px;gap:16px}.tg-panel{background:#fff;border:1px solid #dededb;border-radius:34px;padding:24px}.tg-balance{font-size:40px;letter-spacing:-1.4px;white-space:nowrap}.tg-growth{float:right;font-size:20px;color:#168a36;letter-spacing:0;margin-top:14px}.tg-chart{width:100%;height:226px;margin-top:20px}.tg-totals{display:grid;grid-template-rows:122px 228px;gap:8px}.tg-totals .tg-panel{border-radius:25px;font-size:15px}.tg-totals strong{display:block;font-size:30px;font-weight:400;margin-top:16px}.tg-convert{margin-top:16px;height:338px}.tg-panel-heading{display:flex;justify-content:space-between;align-items:center;font-size:24px}.tg-quote{font-size:14px;display:flex;align-items:center;gap:6px}.tg-quote i{width:15px;height:15px;border:2px solid #1b9e45;border-top-color:transparent;border-radius:50%}.tg-convert-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:35px}.tg-convert-grid small{font-size:12px}.tg-convert-grid strong{display:block;font-size:42px;font-weight:400;margin-top:20px}.tg-convert-bottom{display:flex;align-items:center;gap:18px;margin-top:32px;font-size:13px}.tg-convert-bottom span:first-child{margin-right:auto}.tg-launch,.tg-convert-trigger{border:0;background:#161618;color:#fff;border-radius:999px;padding:14px 24px;min-height:48px}.tg-launch{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}.tg-scene[data-open=true] .tg-launch{display:none}.tg-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(38,39,40,.49),rgba(38,39,43,.67));pointer-events:none;opacity:0;transition:opacity 220ms}.tg-scene[data-open=true] .tg-scrim{opacity:1}.tg-modal-wrap{position:relative;min-height:var(--motion-height,840px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:32px 16px;pointer-events:none}.tg-modal{position:relative;pointer-events:auto;isolation:isolate;width:530px;max-width:100%;min-width:0;border-radius:36px;background:#fff;box-shadow:0 0 0 1px #e4e4e0,0 12px 32px #11111107;overflow:hidden;padding:18px;--tg-blur:0px;--tg-veil:0;--tg-glow:0}.tg-content{opacity:var(--tg-content-opacity,1);will-change:auto}.tg-header{filter:blur(var(--tg-blur))}.tg-details{filter:blur(calc(var(--tg-blur)*.8))}.tg-actions{filter:blur(var(--tg-actions-blur,0px))}.tg-modal[aria-busy=true] :is(.tg-header,.tg-details,.tg-actions){will-change:filter}.tg-header{padding:12px 12px 21px;min-height:91px;padding-right:50px}.tg-title{margin:0;font-size:22.4px;font-weight:500;line-height:30px;letter-spacing:0}.tg-subtitle{font-size:17px;line-height:23px;color:#414148;margin:5px 0 0;letter-spacing:0}.tg-close{position:absolute;z-index:6;top:30px;right:30px;width:36px;height:36px;display:grid;place-items:center;border:1px solid #d9d9d9;border-radius:50%;background:#f1f1f1;color:#111;padding:9px}.tg-close svg{width:18px;height:18px}.tg-details{background:#f5f5f2;border-radius:32px;padding:27px 36px 17px}.tg-label{font-size:15px;color:#414148}.tg-amount-line{display:flex;align-items:center;gap:15px;margin-top:6px;white-space:nowrap}.tg-amount{font-size:42px;line-height:51px;letter-spacing:0;font-weight:440;font-variant-numeric:tabular-nums}.tg-currency{color:#535358}.tg-flag{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;position:relative;background:repeating-linear-gradient(to bottom,#bd1225 0,#bd1225 7.692%,#fff 7.692%,#fff 15.384%);box-shadow:0 0 0 1px #e1e1e1}.tg-flag:before{content:'';position:absolute;top:0;left:0;width:47%;height:54%;background-color:#203e8b;background-image:radial-gradient(circle,#fff .8px,transparent 1px);background-size:4px 4px} .tg-rows{margin:13px 0 0;font-size:16px;line-height:23px}.tg-row{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:55px;border-bottom:1px solid #d8d8d4;padding:10px 0}.tg-row:last-child{border:0}.tg-row dt{color:#515154;flex:none}.tg-row dd{margin:0;text-align:right;overflow-wrap:anywhere}.tg-actions{display:flex;gap:9px;margin-top:17px}.tg-actions button{flex:1;min-width:0;border:0;border-radius:999px;min-height:53px;padding:12px 10px;font-size:17px;line-height:24px;background:#f0f0f0;letter-spacing:-.2px}.tg-actions .tg-primary{background:#161618;color:#fff}.tg-actions button:hover,.tg-close:hover{filter:brightness(.96)}.tg-white-veil{position:absolute;z-index:2;inset:0;pointer-events:none;background:#fff;opacity:var(--tg-veil)}.tg-glow{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:var(--tg-glow)}.tg-status{position:absolute;z-index:4;inset:0;display:flex;justify-content:center;align-items:center;gap:11px;pointer-events:none;color:#444448;font-size:17px;line-height:24px;opacity:var(--tg-status,0)}.tg-spinner{position:relative;width:17px;height:17px;border:1.3px solid #a3a3a1;border-radius:50%;flex:none}.tg-spinner:after{content:"";position:absolute;inset:-1.3px;border:1.3px solid transparent;border-top-color:#343437;border-left-color:#343437;border-radius:50%;animation:tg-spin 1050ms linear infinite;animation-play-state:paused}.tg-scene[data-running=true] .tg-spinner:after{animation-play-state:running}.tg-status{filter:blur(var(--tg-status-blur,0px))}.tg-status-copy{position:relative;display:inline-block}.tg-status-text{display:inline-block;background:linear-gradient(100deg,#48484b 0%,#48484b 37%,#fafafa 49%,#48484b 61%,#48484b 100%);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:tg-sheen 2400ms linear infinite;animation-play-state:paused}.tg-scene[data-running=true] .tg-status-text{animation-play-state:running}.tg-status-text.tg-changing{animation:tg-status-in 280ms ease-out,tg-sheen 2400ms linear infinite}.tg-status-old{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;color:#48484b}.tg-status-old.tg-retiring{animation:tg-status-out 280ms ease-in both}.tg-modal[data-result=true] .tg-amount{color:#13a019}.tg-modal[data-result=true] .tg-currency{color:#80c581}.tg-scene[data-preview=true]{background:#f4f4f4}.tg-scene[data-preview=true] .tg-dashboard,.tg-scene[data-preview=true] .tg-scrim{display:none}.tg-scene[data-reduced=true] .tg-spinner:after{animation:none}.tg-scene[data-reduced=true] .tg-status-text{animation:none;background:none;color:#48484b}.tg-scene[data-reduced=true] :is(.tg-header,.tg-details,.tg-actions){filter:none}.tg-scene[data-reduced=true] *{transition:none!important}
+@keyframes tg-spin{to{transform:rotate(360deg)}}@keyframes tg-sheen{from{background-position:100% 0}to{background-position:-60% 0}}@keyframes tg-status-out{from{opacity:1;filter:blur(0);transform:translateY(0)}to{opacity:0;filter:blur(3px);transform:translateY(-5px)}}@keyframes tg-status-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@container(max-width:600px){.tg-modal{width:430px;border-radius:29px;padding:15px}.tg-header{padding:10px 10px 22px;min-height:87px;padding-right:43px}.tg-title{font-size:21px;line-height:27px}.tg-subtitle{font-size:14px;line-height:20px}.tg-close{top:24px;right:24px;width:32px;height:32px;padding:7px}.tg-details{padding:23px 24px 15px;border-radius:26px}.tg-amount{font-size:32px;line-height:43px;letter-spacing:-1px}.tg-label{font-size:13px}.tg-flag{width:28px;height:28px}.tg-rows{font-size:13px;margin-top:18px}.tg-row{min-height:49px}.tg-actions{margin-top:15px}.tg-actions button{font-size:14px;min-height:47px}.tg-status{font-size:14px}.tg-dashboard{left:-40%;top:0}.tg-modal-wrap{padding:28px 16px}}
+@container(max-width:390px){.tg-details{padding:21px 20px 14px}.tg-amount{font-size:28px;letter-spacing:-.9px}.tg-amount-line{gap:8px}.tg-row{font-size:12px}.tg-subtitle{font-size:13px}.tg-title{font-size:20px}.tg-header{padding-left:8px;padding-right:35px}.tg-close{right:22px;top:22px}}
+
+.tg-convert-grid{position:relative;grid-template-columns:1fr 1fr;gap:80px;margin-top:34px}.tg-input-card{border:1px solid #eeeeeb;border-radius:23px;padding:20px}.tg-input-label,.tg-input-value{display:flex;align-items:center;justify-content:space-between;gap:12px}.tg-input-label small{font-size:14px}.tg-input-value{margin-top:22px}.tg-input-value strong{margin:0;white-space:nowrap;font-size:42px}.tg-input-value strong span{color:#5c5c60}.tg-currency-pill{display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #f3f3ef;border-radius:999px;font-size:17px}.tg-currency-pill svg{width:14px;height:14px}.tg-currency-pill .tg-flag,.tg-euro{width:24px;height:24px;margin:0;flex:none}.tg-euro{display:grid;place-items:center;background:#174397;color:#f9da21;border-radius:50%;font-size:20px;font-style:normal}.tg-swap{position:absolute;top:58px;left:50%;transform:translateX(-50%);padding:10px;border:1px solid #eee;border-radius:9px}.tg-swap svg{display:block;width:16px;height:16px}.tg-convert-bottom{margin-top:24px;gap:28px}.tg-convert-bottom span:first-child{margin-right:0}.tg-convert-bottom b{display:block;margin-top:5px;font-weight:400;font-size:17px}.tg-settles{margin-right:auto}.tg-contact{display:flex;align-items:center;gap:6px;border:1px solid #eee;border-radius:999px;padding:12px 16px}.tg-contact svg{width:18px;height:18px}
+
+.tg-euro{position:relative;font-size:0}.tg-euro:before{content:"";position:absolute;width:2px;height:2px;left:11px;top:4px;border-radius:50%;background:#ffda21;box-shadow:3.5px 1px #ffda21,6px 3.5px #ffda21,7px 7px #ffda21,6px 10.5px #ffda21,3.5px 13px #ffda21,0 14px #ffda21,-3.5px 13px #ffda21,-6px 10.5px #ffda21,-7px 7px #ffda21,-6px 3.5px #ffda21,-3.5px 1px #ffda21}
+
+.tg-scene[data-running=false] .tg-status-text{animation-play-state:paused}
+`, '<section class="tg-scene notranslate" translate="no" aria-label="Transfer confirmation demo"><div class="tg-dashboard"><div class="tg-overview"><div class="tg-panel"><div class="tg-balance">32,572,838.32 USD<span class="tg-growth">8.4% \u2191</span></div><canvas class="tg-chart" width="1180" height="452" aria-label="Account balance chart"></canvas></div><div class="tg-totals"><div class="tg-panel">Available<strong>$32,392,122.34</strong></div><div class="tg-panel">\u25C9 Pending<strong>$1,284,502.18</strong></div></div></div><div class="tg-panel tg-convert"><div class="tg-panel-heading">Convert<span class="tg-quote"><i></i>Quote binding</span></div><div class="tg-convert-grid"><div class="tg-input-card"><div class="tg-input-label"><small>You convert</small><small>1,043,210.00 available</small></div><div class="tg-input-value"><strong>\u20AC<span>0.00</span></strong><span class="tg-currency-pill"><i class="tg-euro">\u2726</i> EUR <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></div></div><span class="tg-swap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-right" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg></span><div class="tg-input-card"><div class="tg-input-label"><small>You receive</small><small>142,883.00 available</small></div><div class="tg-input-value"><strong>$ <span>0.00</span></strong><span class="tg-currency-pill"><i class="tg-flag"></i> USD <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></div></div></div><div class="tg-convert-bottom"><span>Your rate<br><b>0.918304</b></span><span class="tg-settles">Settles<br><b>Instantly</b></span><span class="tg-contact"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg> Select a contact</span><button class="tg-convert-trigger" type="button">Convert 50,000</button></div></div></div><button class="tg-launch" type="button">Review transfer</button><div class="tg-scrim"></div><div class="tg-modal-wrap"><div class="tg-modal" role="dialog" aria-label="Transfer confirmation" aria-busy="false"><div class="tg-content"><header class="tg-header"><h2 class="tg-title">Confirm transfer</h2><p class="tg-subtitle">Review the payment details before sending</p></header><div class="tg-details"><div class="tg-label">Transfer amount</div><div class="tg-amount-line"><div class="tg-amount"><span class="tg-number">100,000.00</span> <span class="tg-currency">USD</span></div><span class="tg-flag" role="img" aria-label="United States dollar"></span></div><dl class="tg-rows"><div class="tg-row"><dt>From</dt><dd class="tg-account">Grain USD account</dd></div><div class="tg-row"><dt>To</dt><dd class="tg-recipient">M\xFCller Logistik GmbH</dd></div><div class="tg-row"><dt>Exchange rate</dt><dd>1 USD = 0.9200 EUR</dd></div><div class="tg-row"><dt>Recipient receives</dt><dd class="tg-received">\u20AC92,000.00 EUR</dd></div></dl></div><div class="tg-actions"><button class="tg-cancel" type="button">Cancel</button><button class="tg-send tg-primary" type="button">Confirm &amp; Send</button></div></div><div class="tg-white-veil"></div><canvas class="tg-glow" aria-hidden="true"></canvas><div class="tg-status"><span class="tg-spinner" aria-hidden="true"></span><span class="tg-status-copy"><span class="tg-status-old" aria-hidden="true"></span><span class="tg-status-text" role="status" aria-live="polite"></span></span></div><button class="tg-close" type="button" aria-label="Close transfer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div></section>');
+  const chart = instance.root.querySelector(".tg-chart"), c = chart.getContext("2d");
+  if (c) {
+    c.scale(2, 2);
+    c.font = "14px Arial";
+    c.fillStyle = "#8d8d88";
+    for (let y = 25; y < 200; y += 40) {
+      c.fillText(y === 25 ? "32.55M" : y === 65 ? "32.5M" : String(10 - (y - 105) / 8), 0, y);
+      c.strokeStyle = "#e6e6e1";
+      c.beginPath();
+      c.moveTo(74, y - 5);
+      c.lineTo(590, y - 5);
+      c.stroke();
+    }
+    c.beginPath();
+    c.moveTo(74, 197);
+    c.lineTo(403, 197);
+    c.lineTo(465, 77);
+    c.lineTo(482, 77);
+    c.lineTo(500, 42);
+    c.lineTo(590, 42);
+    c.lineTo(590, 197);
+    c.closePath();
+    const g = c.createLinearGradient(0, 40, 0, 205);
+    g.addColorStop(0, "#57af7755");
+    g.addColorStop(1, "#57af7706");
+    c.fillStyle = g;
+    c.fill();
+    c.strokeStyle = "#248844";
+    c.lineWidth = 1;
+    c.stroke();
+    c.fillStyle = "#8d8d88";
+    c.font = "11px Arial";
+    c.fillText("Jul 11, 2026", 74, 217);
+    c.fillText("Aug 9, 2026", 525, 217);
+  }
+  return instance;
+}
+
+
+const container=document.getElementById("scene");
+const instance=mountTransferGlow(container);
+const resize = () => {
+ const frame = instance.root.querySelector('.motion-frame');
+ const factor = frame && frame.offsetWidth ? frame.getBoundingClientRect().width / frame.offsetWidth : 1;
+ instance.update({height: Math.round(container.clientHeight / (factor || 1))});
+};
+const observer = new ResizeObserver(resize);
+observer.observe(container);
+resize();
+const dispose=()=>{observer?.disconnect(); instance.destroy()};
+window.addEventListener("pagehide", event => { if (!event.persisted) dispose() }, {once:true});
+})();</script></body></html>

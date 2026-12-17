@@ -1,0 +1,239 @@
+Implement “Rubber dock” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Start centered with a 68px surface circle expanding after 350ms to a 248 × 68 dock at 220/15. Include a 236-wide tablist of four 56px round tabs separated by 4, with original 22px icons. Active inverse marker follows the tab edges. Panel width 340 capped at available minus 24, total height 68 plus measured content up to 300, capped to leave 6px viewport margins. Provide Overview metrics and line chart, Search with a sample typed every 70ms after 260ms, Inbox and Profile. Initialize switches Slow motion off, Haptics on and Sounds off. Keep switch edits between panel changes. Stop sample typing on real input.
+
+Select a new tab by tap. Tapping the current tab toggles its panel. Left and Right clamp at ends, Escape or outside click closes. Capture horizontal drags beyond 4 pixels and suppress the click they produce. Let raw=60×startIndex+delta. For c=clamp(raw,0,180) and r=46tanh((raw−c)/46), move marker to c+r and nudge rail by .35r. Release to clamp(round(raw/60+.18sign(delta)),0,3).
+
+Leading/trailing edge springs 640/38 and 150/16, changing to 1100/56 and 320/26 during drag. Marker width w=max(24,right−left); vertical scale clamp(sqrt(56/w),.66,1.1). Expand width 340/21, height 230/21. Close at 302.4/19.8 and 420/30. Panel swap height 260/20 and icon pop 520/16. Verify drag first to third, press third to open, Right to Profile, toggle Haptics, Left twice to Search then Escape.
+
+Use a house outline for the first tab. Target desktop content heights 258, 287, 280 and 234px respectively. Include a weekly overview with three metrics and green area chart. Search types “elastic motion”, with four small query tags and three results with gradient avatars, bold titles and muted subtitles. Inbox has a 3-new count, four avatar rows with timestamps and three orange unread marks. The last panel begins with a 52px gradient avatar, name and handle, followed by three 46px settings rows. For each panel, reveal child rows fading upward 12px and unblurring from 5px over 360ms, staggered by 70ms. In short previews condense rows to about 30px, scale icons and scroll only the content above the still-visible dock.
+
+When Slow motion is on, advance spring time at one quarter speed and use four times the duration for row reveals. The other two settings demonstrate their values locally. Arrow keys on a focused switch should still navigate adjacent panels without changing the switch itself.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubber dock</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:68px;height:68px;border-radius:34px;background:var(--face);overflow:hidden;touch-action:none}
+nav{display:flex;position:absolute;width:236px;gap:4px;left:50%;bottom:6px;translate:-50% 0;touch-action:none}
+nav button,i{position:relative;width:56px;height:56px;border-radius:28px;touch-action:none}
+i{position:absolute;background:var(--rev);pointer-events:none}
+nav button{color:var(--soft);transition:color .18s}
+nav button[aria-selected=true]{color:var(--on)}
+nav button:focus-visible{outline-offset:-3px}
+section{position:absolute;left:50%;translate:-50% 0;top:0;width:min(340px,100vw - 24px);max-height:calc(100dvh - 80px);overflow:auto;scrollbar-width:thin}
+article{padding:14px 22px 8px}
+small{font-size:13px;color:var(--mute);display:block;margin-bottom:5px}
+strong{font-size:25px}
+article svg{width:100%;height:50px;margin-top:8px}
+p,article button{display:flex;height:34px;align-items:center;justify-content:space-between;width:100%;margin:0}
+input{height:38px;background:var(--f9);width:100%;border-radius:12px;padding:0 12px}
+b{width:34px;height:20px;padding:3px;background:var(--f14);border-radius:10px}
+b:before{content:"";display:block;background:white;width:14px;height:14px;border-radius:50%;transition:translate .2s}
+[aria-checked=true] b{background:var(--ok)}
+[aria-checked=true] b:before{translate:14px 0}
+@media(max-height:240px){article{padding:8px 20px 4px}p,article button{height:30px}article svg{height:42px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+main,section{touch-action:pan-y}
+article{padding:20px 20px 10px;max-width:100%}
+.overview{height:258px}.search{height:287px}.inbox{height:280px}.profile{height:234px}
+.top,.entry,.metrics,.tags{display:flex;align-items:center}
+.top{font-size:16px;font-weight:600;justify-content:space-between;height:24px;margin-bottom:10px}
+small{font-size:12px;font-weight:400;margin:0;color:var(--mute)}
+.entry{gap:12px;height:54px;font-size:13px;font-weight:600}
+.entry small{margin-top:3px}
+u{display:block;width:36px;height:36px;border-radius:50%;flex:none;background:radial-gradient(at 16% 24%,#fff5,transparent 60%),linear-gradient(45deg,hsl(var(--h) 91% 54%),hsl(calc(var(--h) + 42) 94% 68%))}
+time{margin-left:auto;font-size:11px;color:var(--mute);font-weight:400}
+.inbox em{width:6px;height:6px;border-radius:50%;background:#ffab0a}
+.profile .entry{font-size:16px;margin-bottom:14px}
+.profile u{width:52px;height:52px}
+.profile button{height:46px;color:var(--soft)}
+.profile b{width:42px;height:26px;border-radius:18px}
+.profile b:before{width:20px;height:20px}
+.profile [aria-checked=true] b:before{translate:16px 0}
+.tags{gap:6px;margin:12px 0}
+.tags span{padding:5px 10px;background:var(--f9);color:var(--soft);font-size:12px;border-radius:14px}
+input{height:42px;border-radius:14px;outline-color:var(--mute)}
+.metrics{gap:8px;margin:16px 0 10px}
+.metrics>div{flex:1;background:var(--f5);border-radius:14px;padding:9px;font-size:12px;color:var(--mute)}
+.metrics strong{display:block;color:var(--ink);font-size:21px;margin:4px 0}
+.metrics em{font-style:normal;color:var(--ok)}
+.overview svg{height:88px}
+nav button:focus-visible{outline:2px solid var(--mute);outline-offset:1px}
+@media(max-height:260px){
+ article{padding:6px 16px}
+ .top{font-size:14px;margin-bottom:1px}
+ .inbox{height:133px}
+ .inbox .entry,.search .entry{height:29px;font-size:12px}
+ .inbox small,.search small{display:inline-block;margin-left:6px;font-size:10px}
+ .inbox u,.search u{width:22px;height:22px}
+ .profile{height:137px}
+ .profile .entry{height:35px;margin:0;font-size:13px}
+ .profile u{width:32px;height:32px}
+ .profile button{height:30px}
+ .profile b{scale:.8}
+ .search{height:141px}.search input{height:28px}
+ .tags{margin:2px 0}.tags span{font-size:10px;padding:1px 6px}
+ .overview{height:140px}.metrics{margin:2px 0;gap:6px}
+ .metrics>div{padding:4px 8px}
+ .metrics strong{font-size:13px;margin:0}
+ .overview svg{height:36px;margin:0}
+}
+
+</style>
+</head>
+<body>
+<main><section hidden><article class="overview"><div class="top">Overview<small>This week</small></div><div class="metrics"><div>Views<strong>8.6k</strong><em>+7%</em></div><div>Orders<strong>264</strong><em>+16%</em></div><div>Rate<strong>3.1%</strong></div></div><svg viewBox="0 0 300 100"><defs><linearGradient id="valley" x2="0" y2="1"><stop stop-color="#34d17a" stop-opacity=".43"/><stop offset="1" stop-color="#34d17a" stop-opacity="0"/></linearGradient></defs><path fill="url(#valley)" d="M0 78Q24 60 44 67T92 52T138 45T190 39T249 27T298 7V100H0Z"/><path d="M0 78Q24 60 44 67T92 52T138 45T190 39T249 27T298 7" fill="none" stroke="#34d17a" stroke-width="3"/></svg></article><article hidden class="search"><input type="search" aria-label="Search" placeholder="Search notes"><div class="tags"><span>Motion</span><span>Shape</span><span>Elastic</span><span>Touch</span></div><div class="entry"><u style="--h:282"></u><div>Exploring motion<small>Three ways to soften a transition</small></div></div><div class="entry"><u style="--h:157"></u><div>Shapes in motion<small>Turn one form into another</small></div></div><div class="entry"><u style="--h:12"></u><div>Elastic controls<small>Adding resistance to a slider</small></div></div></article><article hidden class="inbox"><div class="top">Inbox<small>3 new</small></div><div class="entry"><u style="--h:230"></u><div>Morning meeting<small>See you at the library</small></div><time>2m</time><em></em></div><div class="entry"><u style="--h:118"></u><div>Studio visit<small>The new prints are here</small></div><time>18m</time><em></em></div><div class="entry"><u style="--h:284"></u><div>New draft shared<small>Two changes to review</small></div><time>1h</time><em></em></div><div class="entry"><u style="--h:17"></u><div>Weekly wrap<small>Your reading list</small></div><time>3h</time></div></article><article class="profile" hidden><div class="entry"><u style="--h:216"></u><div>Mira Vale<small>@miravale</small></div></div><button role="switch" aria-checked="false">Slow motion<b></b></button><button role="switch" aria-checked="true">Haptics<b></b></button><button role="switch" aria-checked="false">Sounds<b></b></button></article></section><nav role="tablist" aria-label="Dock"><i></i><button role="tab" aria-label="Overview"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M3 11L12 3L21 11V20H15V14H9V20H3Z"/></svg></button><button role="tab" aria-label="Search"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M17 17 22 22 M19 10.5A8.5 8.5 0 1 1 2 10.5 8.5 8.5 0 0 1 19 10.5"/></svg></button><button role="tab" aria-label="Inbox"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M3 14 6 4H18L21 14V20H3Z M3 14H9L10 16H14L15 14H21"/></svg></button><button role="tab" aria-label="Profile"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M16.5 7A4.5 4.5 0 1 1 7.5 7 4.5 4.5 0 0 1 16.5 7 M3 21C4 12 20 12 21 21"/></svg></button></nav></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let resumeAt=0,sceneRate=1
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+function tabs(items,index){
+ items.forEach((el,i)=>{el.setAttribute('aria-selected',i===index);el.tabIndex=i===index?0:-1})
+}
+function wireTabs(items,pick){
+ items.forEach((el,i)=>{
+  el.onclick=()=>{pause();pick(i)}
+  el.onkeydown=e=>{
+   const n=items.length,j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key]
+   if(j==null)return
+   e.preventDefault();items[j].focus();items[j].click()
+  }
+ })
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,sceneRate*(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const items=all('nav button'),nav=$('nav'),mark=$('i'),panel=$('section'),panels=all('article'),field=$('input')
+let index=0,expanded=false,drag=null,ignore=false,l=0,r=56,openTimer,typing=[],intro
+const width=spring(68,220,15,p=>main.style.width=p+'px'),height=spring(68,230,21,p=>main.style.height=p+'px')
+function draw(){
+ const w=Math.max(24,r-l)
+ mark.style.left=l+'px';mark.style.width=w+'px';mark.style.scale='1 '+clamp(Math.sqrt(56/w),.66,1.1)
+}
+const left=spring(0,150,16,p=>{l=p;draw()}),right=spring(56,640,38,p=>{r=p;draw()})
+function slide(x,pulling=false){
+ const forward=x+28>(l+r)/2
+ const fast=pulling?[1100,56]:[640,38],slow=pulling?[320,26]:[150,16]
+ left(x,undefined,...(forward?slow:fast));right(x+56,undefined,...(forward?fast:slow))
+}
+const pops=items.map(el=>spring(1,520,16,p=>el.firstChild.style.scale=p))
+function stopTyping(){typing.forEach(clearTimeout);typing=[]}
+field.onfocus=field.oninput=stopTyping
+function expand(on,swap=false){
+ clearTimeout(intro);clearTimeout(openTimer);stopTyping();expanded=on
+ items.forEach((el,i)=>el.setAttribute('aria-expanded',on&&i===index))
+ if(on){
+  panels.forEach((el,i)=>el.hidden=i!==index);panel.hidden=false;panel.inert=false;panel.scrollTop=0
+  if(!reduced)Array.from(panels[index].children).forEach((node,n)=>{
+   node.getAnimations().forEach(a=>a.cancel())
+   node.animate([{opacity:0,filter:'blur(5px)',transform:'translateY(12px) scale(.98)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:360/sceneRate,delay:((swap?90:210)+n*72)/sceneRate,easing:'cubic-bezier(.16,.6,.22,1)',fill:'backwards'})
+  })
+  width(Math.min(340,innerWidth-24),undefined,340,21)
+  height(68+Math.min(300,panel.offsetHeight),undefined,swap?260:230,swap?20:21)
+  if(index===1&&!reduced&&document.activeElement!==field){
+   field.value=''
+   typing=Array.from('elastic motion',(s,i)=>delay(()=>field.value+=s,260+i*70))
+  }
+ }else{
+  width(248,undefined,302.4,19.8);height(68,undefined,420,30);panel.inert=true
+  openTimer=delay(()=>panel.hidden=true,reduced?0:310)
+ }
+}
+function choose(i,toggle=false){
+ const same=i===index
+ index=i;tabs(items,i);slide(i*60)
+ pops[i].reset(.75);pops[i](1,5)
+ if(toggle&&same)expand(!expanded)
+ else if(expanded)expand(true,true)
+}
+items.forEach((el,i)=>{
+ el.onclick=e=>{if(ignore&&e.detail){ignore=false;return}choose(i,true)}
+ el.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();choose(clamp(index+(e.key==='ArrowRight'?1:-1),0,3));items[index].focus()
+ }
+ el.onpointerdown=e=>{
+  if(drag||e.button)return
+  ignore=false;el.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,start:e.clientX,origin:i*60,delta:0}
+ }
+})
+nav.onpointermove=e=>{
+ if(e.pointerId!==drag?.id)return
+ drag.delta=e.clientX-drag.start
+ if(Math.abs(drag.delta)<=4&&!ignore)return
+ ignore=true
+ const raw=drag.origin+drag.delta,x=clamp(raw,0,180),resist=46*Math.tanh((raw-x)/46)
+ slide(x+resist,true);nav.style.marginLeft=.35*resist+'px'
+}
+nav.onpointerup=nav.onpointercancel=nav.onlostpointercapture=e=>{
+ if(e.pointerId!==drag?.id)return
+ const d=drag;drag=null;nav.style.marginLeft='0'
+ if(ignore)choose(clamp(Math.round((d.origin+d.delta)/60+.18*Math.sign(d.delta)),0,3))
+}
+document.addEventListener('pointerdown',e=>{if(expanded&&!main.contains(e.target))expand(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded){expand(false);items[index].focus()}})
+all('[role=switch]').forEach((el,i)=>{
+ el.onclick=()=>{
+  const enable=el.getAttribute('aria-checked')!=='true'
+  el.setAttribute('aria-checked',enable)
+  if(i===0)sceneRate=enable?.25:1
+ }
+ el.onkeydown=e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+  e.preventDefault();choose(clamp(index+(e.key==='ArrowRight'?1:-1),0,3));items[index].focus()
+ }
+})
+tabs(items,0);draw()
+if(reduced)width.reset(248);else intro=delay(()=>width(248),350)
+addEventListener('resize',()=>{if(expanded)expand(true,true)})
+</script>
+</body>
+</html>
+```

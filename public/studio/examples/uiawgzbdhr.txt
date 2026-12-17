@@ -1,0 +1,133 @@
+Build a working Dark Shimmer Glass Button for my project. Adapt the included MIT component to the current stack and keep the supplied geometry, color stops, layer order and timing. Do not add headings, surrounding panels or extra controls.
+Use a real non-submit button. Keep its label and layered decorative elements. Match resting, hovered and pressed appearances, preserve keyboard activation and add a visible keyboard focus ring. Use the host action if specified. Do not invent a destination, purchase, file transfer or network operation.
+If a host project exists, scope every style and keyframe to this component and preserve unrelated content. Give each instance unique IDs and keep all label and SVG references in sync. If starting from an empty project, return a complete offline HTML document with inline CSS. Use a zero-margin, single grid body with centered items, min-height 100dvh, border-box, 16px padding, 16px system-ui, #191a20 text and a #212327 background. Apply border-box to the body alone. Render the fragment as a direct child of body, with no layout wrapper. For the controls, descendants and pseudo-elements use their native box model unless overridden by the supplied styles. Do not add a universal reset, clip shadows, or rewrite the fragment into a grid. Preserve whitespace between inline elements and keep positioning relative to the original containing block. Disable animation and transitions for reduced motion while preserving the final states. Check at 600 × 375 and 340 × 213 with no clipping. Use no remote assets. Retain the attribution and MIT notice in the file.
+
+Component fragment
+<button class="button">
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+  Hover Me
+</button>
+
+<style>
+/* From Uiverse.io by elijahgummer  - Tags: glassmorphism, animation, black, button, hover effect, shimmer */
+.button {
+  cursor: pointer;
+  position: relative;
+  padding: 15px 20px;
+  text-decoration: none;
+  border: none;
+  color: #fff;
+  font-size: 1.2em;
+  text-transform: uppercase;
+  font-family: sans-serif;
+  letter-spacing: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+}
+.button:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+}
+.button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transition: 0.5s;
+  transition-delay: 0.5s;
+}
+.button:hover:after {
+  left: 100%;
+}
+.button span {
+  position: absolute;
+  display: block;
+  transition: 0.5s ease;
+}
+.button span:nth-child(1) {
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: #fff;
+}
+.button:hover span:nth-child(1) {
+  width: 100%;
+  transform: translateX(100%);
+}
+.button span:nth-child(2) {
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 0;
+  background: #fff;
+}
+.button:hover span:nth-child(2) {
+  height: 100%;
+  transform: translateY(100%);
+}
+.button span:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  width: 0;
+  height: 1px;
+  background: #fff;
+}
+.button:hover span:nth-child(3) {
+  width: 100%;
+  transform: translateX(-100%);
+}
+.button span:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  height: 0;
+  background: #fff;
+}
+.button:hover span:nth-child(4) {
+  height: 100%;
+  transform: translateY(-100%);
+}
+
+</style>
+
+Attribution and license
+elijahgummer · Uiverse Galaxy
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

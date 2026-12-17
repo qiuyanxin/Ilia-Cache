@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Rings · Ilia</title>
+<style>
+  html, body {height:100%; margin:0; background:#0b0b0c; overflow:hidden}
+  canvas {display:block;width:100%;height:100%;touch-action:none}
+  canvas:focus-visible {outline:2px solid #fff;outline-offset:-4px}
+</style>
+<canvas tabindex="0" role="group" aria-label="Magic Rings. Hover to enlarge the rings and click to release a luminous pulse."></canvas>
+<script>
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+const waves=[];
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function burst(x,y){
+ if(waves.length>6)waves.shift();
+ waves.push({x,y,t:t-(quiet.matches?.33:0)});
+ 
+}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ while(waves.length&&t-waves[0].t>4)waves.shift();
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(1);
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ 
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;p.sx=p.tx;p.sy=p.ty;
+ burst(p.tx,p.ty);
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+function draw(){
+ clear();
+ const side=S*(1+.2*p.w),cx=W/2+(p.x-.5)*S*.046*p.w,cy=H/2+(p.y-.5)*S*.046*p.w;
+ const ring=(r,l,alpha)=>{
+  if(alpha<=.003)return;
+  const color='hsl('+(262-4*l)+' 92% 56%)';
+  const edge=clamp(.061*side,11,38);
+  const glow=g.createRadialGradient(cx,cy,r-edge*2,cx,cy,r+edge*2);
+  for(const [k,a] of [[0,0],[.19,.075],[.38,.31],[.5,.48],[.62,.31],[.81,.075],[1,0]])glow.addColorStop(k,'hsla('+(258-3*l)+' 98% 52% / '+a+')');
+  g.globalAlpha=alpha;g.fillStyle=glow;g.fillRect(cx-r-2*edge,cy-r-2*edge,2*r+4*edge,2*r+4*edge);
+  g.beginPath();g.arc(cx,cy,r,0,TAU);g.lineWidth=clamp(side*.0105,2,6);g.strokeStyle=color;g.stroke();
+ };
+ const cycle=quiet.matches?1.97:t%3.72;
+ const start=quiet.matches?1:smooth(t/.77);
+ g.globalCompositeOperation='lighter';
+ for(let k=0;k<6;k++){
+  let age=cycle-k*.533;
+  const radius=side*(.35+k*.077+.096*smooth((cycle+.33)/2.69));
+  const alpha=clamp(smooth((age+.037)*2.72)*smooth((3.29-age)*1.21))*(.97-.039*k)*smooth((3.63-cycle)*1.32);
+  ring(radius,k,alpha*(.73+.27*start)*(1-(waves.length?.75*exp(-((t-waves.at(-1).t-.31)**2)*8):0)));
+ }
+ if(cycle>3.11)ring(side*.35,0,smooth((cycle-3.11)*1.71)*.43);
+ for(const w of waves){
+  const age=t-w.t;
+  ring(side*(.246+.445*age),0,smooth((1.02-age)*2.9));
+ }
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ const half=side*(.09+.346*start);
+ const shade=g.createLinearGradient(0,cy-half,0,cy+half);
+ for(const [k,c] of [[0,'ff'],[.12,'c8'],[.34,'29'],[.5,'00'],[.66,'29'],[.88,'c8'],[1,'ff']])shade.addColorStop(k,'#0b0b0c'+c);
+ g.fillStyle=shade;g.fillRect(0,0,W,H);
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+mountBackground(document.querySelector('canvas'));
+</script>
+</html>

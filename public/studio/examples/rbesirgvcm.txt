@@ -1,0 +1,141 @@
+Build an interactive holo card in the current project. Draw an original golden hummingbird trading card under a tilting foil layer. Use a 320 by 446 portrait face with a 4% reflective silver frame, an amber forest scene above an illustrated action panel and a staggered pattern of tiny radial bursts.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 618px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Idle motion should sweep over the foil. Move the pointer to magnify by 4%, tilt up to 14 degrees and shift the prismatic light. Check the edge flecks and brighter bursts on hover, then return to idle. Arrow keys should offer the same control. Preserve the fictional art.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holo Card · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+main{width:min(320px,91vw,66dvh);aspect-ratio:320/446;container-type:inline-size}
+article{height:100%;position:relative;overflow:hidden;border-radius:4.4cqw;transition:transform .28s cubic-bezier(.2,.8,.25,1);box-shadow:0 18px 34px #0008}
+canvas,article:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+canvas+canvas{opacity:var(--shine,.48);mix-blend-mode:hard-light;filter:hue-rotate(var(--h,0deg)) saturate(1.6);transition:opacity .3s}
+article:after{content:'';background:radial-gradient(ellipse at var(--x,27%) var(--y,32%),#fff9,transparent 59%);mix-blend-mode:screen;opacity:var(--shine,.48)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<main><article tabindex="0" aria-label="Sunwing. A golden hummingbird collectible with a foil finish"><canvas width="640" height="892"></canvas><canvas width="640" height="892"></canvas></article></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const card=$('article'),g=$('canvas').getContext('2d');
+g.scale(2,2);
+let seed=521;
+const rnd=()=>((seed=Math.imul(16807,seed)>>>0)%10000)*.0001;
+function gradient(x,y,a,b,...colors){
+ const f=g.createLinearGradient(x,y,a,b);
+ colors.forEach((c,i)=>f.addColorStop(i/(colors.length-1),c));return f
+}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function ellipse(x,y,w,h,c,a=0){
+ g.beginPath();g.ellipse(x,y,w,h,a,0,7);g.fillStyle=c;g.fill()
+}
+function shape(s,c){g.fillStyle=c;g.fill(new Path2D(s))}
+function label(text,x,y,n=9,bold=500){
+ g.font=bold+' '+n+'px system-ui';g.fillStyle='#272439';g.fillText(text,x,y)
+}
+const foil=gradient(0,0,45,446,'#999aa2','#e7e8e8','#999fa4','#fafafa','#abaeb1');
+rect(0,0,320,446,foil);rect(13,13,294,420,gradient(0,13,80,433,'#ffe634','#fdc836','#fff6c7','#ffc524'));
+rect(21,41,278,182,foil);
+label('AERO',18,26,8,800);label('Sunwing',61,34,19,800);label('70',250,35,22,750);label('HP',234,34,9,800);
+ellipse(292,25,11,11,'#f48824');label('✦',284,31,17);
+g.save();g.beginPath();g.rect(24,44,272,176);g.clip();
+rect(24,44,272,176,gradient(25,44,295,220,'#a9c9c0','#136e68','#93bc98','#0f4642'));
+for(let i=0;i<490;i++)ellipse(rnd()*320,rnd()*220,4+rnd()*14,1+rnd()*4,['#94dcc364','#05464680','#15493b94','#f6dd7980'][i%4],rnd()*6.28);
+for(let x of [24,46,108,276]){
+ g.save();g.translate(x,41);g.rotate((rnd()-.5)*.41);
+ rect(0,-25,14,235,gradient(0,0,14,0,'#46311f','#b87334','#241c1a'));
+ for(let y of [11,76,144])rect(-1,y,16,5,'#3e2c20');
+ g.restore()
+}
+shape('M0 238L320 45V54L0 254','#c19655');
+shape('M0 240L320 51V54L0 254','#58362a');
+for(let i=0;i<7;i++){
+ const x=208+12*i;
+ shape('M126 177Q226 167 '+x+' 195Q189 191 126 192',gradient(140,172,x,196,'#fff374','#d97921','#19535a'))
+}
+for(let i=0;i<11;i++){
+ const x=155+10*i,y=39+i*i*.55;
+ shape('M168 156Q'+(x-15)+' 99 '+x+' '+y+'Q'+(x+10)+' 42 183 164',gradient(168,141,x,y,'#df7613','#f9ab12','#fff480','#156772'))
+}
+ellipse(153,153,59,36,gradient(147,126,160,191,'#eca526','#ffdd41','#e27628'),.24);
+ellipse(123,141,38,34,gradient(111,108,134,177,'#ffe966','#ffb523','#db6325'),-.31);
+shape('M97 137L56 149L98 148','#171925');ellipse(116,135,9,10,'#8c3924');ellipse(116,134,7,9,'#191b24');ellipse(113,130,2.9,3,'white');
+shape('M128 112Q153 78 169 78Q151 93 147 127','#ffc51f');
+ellipse(132,157,14,9,'#de5c1e',.17);
+for(let i=0;i<9;i++){
+ const x=198+10*i,y=168-i*i*.76;
+ shape('M154 144Q185 135 '+x+' '+y+'Q237 153 167 173Z',gradient(179,130,x,y,'#ffdf45','#fca52a','#167776'))
+}
+for(let i=0;i<120;i++)ellipse(24+rnd()*272,50+rnd()*175,rnd()*2,rnd()*2,'#fff6');
+g.restore();
+rect(20,216,280,10,gradient(0,216,0,226,'#fff','#c9cccd','#73757a'));label('SKY FLOCK      •      HUMMINGBIRD       0.3 m      1.6 kg',71,224,6.5);
+ellipse(159,326,54,48,'#ffdd28');
+for(const sign of [1,-1]){
+ g.save();g.translate(159,316);g.scale(sign,1);shape('M13 2Q60 -80 100 -74Q91 -28 32 30',gradient(50,-40,85,-69,'#ffdf23','#ffd219','#213245','#1c2230'));ellipse(39,26,9,12,'#e67623');g.restore()
+}
+label('✦  ◉',26,292,15);label('Ember Flight',108,292,15,750);label('40',268,292,15,750);label('Glide over the grove. Draw one more feather.',26,308,11);
+rect(21,384,279,1,'#7a7056');label('wind  × 2            nest                          speed   ◉  ◉',28,397,9,700);
+rect(21,401,279,1,'#91826e');
+label('GROVE    049/110   ✦',26,422,9,700);label('It follows the late afternoon sun',158,414,8);label('to the tallest flowering vines.',158,425,8);
+const sparks=$$('canvas')[1].getContext('2d');sparks.scale(2,2);
+for(let i=0;i<1450;i++){
+ const x=rnd()*320,y=rnd()*446;
+ if(x<13||y<13||x>307||y>433){
+  sparks.fillStyle='hsl('+rnd()*360+' 100% 84%)';sparks.fillRect(x,y,2,2)
+ }
+}
+for(let j=0;j<7;j++)for(let k=0;k<3-j%2;k++){
+ const hue=rnd()*360;
+ for(let i=0;i<40;i++){
+  sparks.save();sparks.translate(32+128*k+64*(j%2),31+64*j);sparks.rotate(i*.157);
+  for(let t=3;t<48;t+=7){
+   sparks.fillStyle='hsla('+((hue+t*2+i*1.7)%360)+',100%,80%,'+(.38+rnd()*.56)+')';sparks.fillRect(t,-.6,4,1.6)
+  }
+  sparks.restore()
+ }
+}
+
+const frame=$('main');
+let x=0,y=0,on=false;
+function render(a,b,z){
+ card.style.transform='perspective(1100px) rotateX('+(-b*14)+'deg) rotateY('+(a*14)+'deg) scale('+z+')';
+ card.style.setProperty('--x',50+42*a+'%');card.style.setProperty('--y',50+42*b+'%');
+ card.style.setProperty('--h',(a-b*.7)*190+'deg');
+ card.style.setProperty('--shine',on?.94:.5)
+}
+function light(a,b){
+ on=true;x=clamp(a,-1,1);y=clamp(b,-1,1);
+ if(!quiet.matches)render(x,y,1.04)
+}
+function idle(t){
+ if(!quiet.matches&&!on)render(.37*Math.sin(t*.00084),.25*Math.cos(t*.0011),1);
+ if(!quiet.matches)requestAnimationFrame(idle)
+}
+frame.onpointermove=frame.onpointerdown=e=>{
+ const r=frame.getBoundingClientRect();light(2*(e.clientX-r.x)/r.width-1,2*(e.clientY-r.y)/r.height-1)
+};
+card.onblur=frame.onpointerleave=frame.onpointercancel=()=>on=false;
+card.onkeydown=e=>{
+ const move={ArrowLeft:[-.45,0],ArrowRight:[.45,0],ArrowUp:[0,-.45],ArrowDown:[0,.45]};
+ if(e.key==='Escape')on=false;
+ if(move[e.key]){e.preventDefault();light(x+move[e.key][0],y+move[e.key][1])}
+};
+quiet.onchange=()=>{if(quiet.matches)render(0,0,1);else idle(0)};
+idle(0)
+</script>
+</body></html>
+```

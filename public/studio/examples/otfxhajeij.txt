@@ -1,0 +1,101 @@
+Add a working Brand Poster Cards interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Center three tall rectangular posters in a horizontal row at 45% of the available height on plain white or dark charcoal. Use width=min(18.95% width,31% height,240px), gap=min(5% width,8% height,65px) and aspect 151:256 for each. Keep square corners and generous negative space. Each poster carries the same fictional Luma wordmark, 16% of card width, white geometric diamond icon and a separate 4.45%-of-width caption. Use native buttons with the entire illustration as the target.
+
+Draw an original series of graphic portraits in Canvas 2D, using layered Bézier paths, painted ellipses and gradients. Make the first a frontal, invented face in moss green #183f34. Shape the cheeks from (62,259) through the chin (238,607) to (417,266), shade with a warm radial gradient around (252,265), and mirror the almond eyes at x=238±96,y=327. Give the portrait cropped gold hair with several hundred translucent tapered strokes and a pair of 184×125 translucent round-corner lenses at x=136 and 341. For the second, transform an original portrait by translate(−232,−478), scale(2.46,2.16), rotate(.058). Frame one eye between deep blue cloth shapes #0c1634 and #537895 with fine diagonal fibers. For the third place a dark oval head facing away on a pale blue-gray field, warm abstract shoulders and 24 irregular amber curves drifting across the hair under screen blending with a 36px red halo with a bright peach flare. Vignette each composition toward the lower corners and use ±8.5 grayscale grain. Keep all features stylized and fictional.
+
+Render each 480×800 illustration in an individual button. Seed the artwork once with seed=515+906*i and random=()=>((seed=seed*16807%2147483647)/2147483647). Add subtle grayscale noise after painting. Put a white symbol about 6% of card width at the upper left. Repeat that symbol next to a bold centered white wordmark. Put two to three short lines of white caption text at the bottom with a subtle darkening gradient behind it. Keep fixed text and card edges while scaling only the underlying artwork to 1.04 around its center over 630ms with cubic-bezier(.18,.73,.29,1) on hover or keyboard focus. Clip exactly to the poster rectangle. No tilt. Tapping or pressing pins the selected enlargement and clears the others, with aria-pressed, Escape or outside tap to clear. Left/Right moves focus. Use settled poses and remove scaling for reduced motion.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Move left to right, checking that only the current illustration enlarges and that the tiny corner mark, title and caption never drift. On touch pin one, then another, then dismiss outside.
+
+Keep the central white wordmark about 17.5% of the card width and use slightly enhanced color in the left-facing close-up and contrast in the last panel.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brand Poster Cards</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:var(--bg)}main{position:absolute;left:50%;top:var(--anchor);transform:translate(-50%,-50%);display:flex;gap:var(--g);align-items:center;justify-content:center;width:100%;isolation:isolate}
+button{position:relative;text-align:left;flex:0 0 var(--w);aspect-ratio:var(--aspect);overflow:hidden;color:white;background:#202128;container-type:inline-size}
+button canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform .63s cubic-bezier(.18,.73,.29,1)}
+@media(prefers-reduced-motion:no-preference){button:hover canvas,button:focus-visible canvas,button[aria-pressed=true] canvas{transform:scale(1.04)}}
+button:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#14151900 39%,#0c0e1910 63%,#02050c8a 100%);pointer-events:none}
+button>*:not(canvas){position:absolute;z-index:2}button strong{display:flex;gap:.18em;align-items:center;justify-content:center;inset:42% 0 auto;height:16%;font-size:16cqw;line-height:1;letter-spacing:-.055em;font-weight:590;text-shadow:0 2px 8px #0002}button i{display:block;top:4%;left:5%;width:6%;aspect-ratio:1}
+button svg{color:white;width:100%;height:auto;stroke-width:2.4}strong svg{width:1.1em}button small{left:6%;right:6%;bottom:4%;font-size:4.17cqw;line-height:1.36;font-weight:480;letter-spacing:-.02em}main{--anchor:45%;--w:min(18.95vw,31dvh,240px);--g:min(5vw,8dvh,65px);--aspect:151/256}button small{font-size:4.45cqw}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}button strong{font-size:17.5cqw;letter-spacing:-.06em}button:nth-child(2) canvas{filter:saturate(1.08)}button:nth-child(3) canvas{filter:contrast(1.08)}
+</style></head><body><main><button><canvas width="480" height="800" aria-hidden="true"></canvas><i><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8ZM7 16 15 8m-3 9 6-6"/></svg></i><strong><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8ZM7 16 15 8m-3 9 6-6"/></svg>Luma</strong><small>Light through glass. A study of reflections, stillness and the colors in between.</small></button><button><canvas width="480" height="800" aria-hidden="true"></canvas><i><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8ZM7 16 15 8m-3 9 6-6"/></svg></i><strong><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8ZM7 16 15 8m-3 9 6-6"/></svg>Luma</strong><small>A change of view. The ocean pulls the last trace of daylight into the blue.</small></button><button><canvas width="480" height="800" aria-hidden="true"></canvas><i><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8ZM7 16 15 8m-3 9 6-6"/></svg></i><strong><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8ZM7 16 15 8m-3 9 6-6"/></svg>Luma</strong><small>After the storm. A thread of light traces the lines we leave behind.</small></button></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+function draw(el,i){
+ const c=el.getContext('2d');let seed=515+i*906;const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ function grad(x,y,X,Y,...colors){const g=c.createLinearGradient(x,y,X,Y);colors.forEach((shade,n)=>g.addColorStop(n/(colors.length-1),shade));return g}
+ function glow(x,y,r,...colors){const g=c.createRadialGradient(x,y,0,x,y,r);colors.forEach((shade,n)=>g.addColorStop(n/(colors.length-1),shade));return g}
+ function ellipse(x,y,w,h,color,angle=0){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill()}
+ function shape(d,color){c.fillStyle=color;c.fill(new Path2D(d))}
+ function ground(color){c.fillStyle=color;c.fillRect(0,0,480,800)}
+ function noise(scale){const img=c.getImageData(0,0,480,800),v=img.data;for(let p=0;p<v.length;p+=4){const grain=(random()-.5)*scale;v[p]+=grain;v[p+1]+=grain;v[p+2]+=grain}c.putImageData(img,0,0)}
+
+ function face(){
+  shape('M111 480Q167 654 76 691L-10 726V808H488V689Q356 649 353 500Z',grad(115,580,360,734,'#2f2629','#b66b55','#d8a584','#372826'));
+  ellipse(73,344,41,80,'#774736',-.25);ellipse(406,344,41,80,'#8e5541',.25);
+  shape('M62 259Q45 71 241 56Q443 77 417 266C415 481 315 600 238 607C156 602 64 499 62 259',glow(252,265,371,'#f1c9a5','#b97559','#352228'));
+  c.save();c.globalAlpha=.57;
+  shape('M241 180 190 388 247 425 277 391 234 385Z',grad(188,353,275,401,'#492733','#a45a47','#facd9f'));
+  shape('M93 371Q141 477 192 532L142 409Z','#7b3836');shape('M338 396 387 366 333 499 281 556Z','#954435');c.restore();
+  for(const dir of [-1,1]){
+   c.save();c.translate(238,291);c.scale(dir,1);
+   shape('M36 5Q87-63 157-14Q88-35 36 5','#351d22');shape('M43 37Q91 11 142 26Q95 68 43 37','#ebcbb8');
+   ellipse(96,36,19,16,'#2f4037');ellipse(96,36,9,12,'#141719');ellipse(90,30,4,4,'#d7ded8');
+   shape('M33 40Q68 1 143 24L158 18Q149 34 122 29Q72 18 33 40','#311b20');
+   c.restore()
+  }
+  shape('M168 478 223 464 238 470 251 464 305 478Q246 528 168 478','#853730');shape('M166 478Q218 483 236 476Q275 480 303 478Q241 492 166 478','#442429');
+  shape('M44 291Q-18 39 216 22Q391-4 433 134Q464 264 407 330Q367 122 198 112Q74 149 44 291',grad(54,140,331,188,'#241f25','#594236','#251c20'))
+ }
+ if(i===0){
+  ground(glow(260,292,511,'#497277','#183f34','#091d19'));face();
+  for(let k=0;k<540;k++){
+   const x=51+random()*374,y=54+random()*77+Math.pow((x-238)/162,2)*72;
+   ellipse(x,y,random()*4+1,6+random()*29,k%3?'#eed8ae8a':'#f2e6ce44',Math.sin(x/68)*.7)
+  }
+  c.lineWidth=5;c.strokeStyle='#d9fffca1';
+  for(const x of [136,341]){c.fillStyle=grad(x-77,250,x+77,383,'#82d8b555','#ffffff34','#52898683','#95e3fa22');c.beginPath();c.roundRect(x-92,270,184,125,48);c.fill();c.stroke();c.fillStyle='#defffe76';c.fillRect(x-67,295,134,4)}
+  for(let k=0;k<300;k++)ellipse(random()*480,267+random()*74,random()*6,random()*3,'#c4fdf928');
+  ground(grad(0,0,480,80,'#00282290','#20433747','#0f423b88'))
+ }else if(i===1){
+  ground(grad(0,0,480,780,'#204865','#416f83','#151d3c'));
+  c.save();c.translate(-232,-478);c.scale(2.46,2.16);c.rotate(.058);face();c.restore();
+  shape('M-20-15H500V238Q244 122 102 102L-21 280Z',grad(0,0,401,178,'#0c1634','#215982','#537895'));
+  shape('M-28 134Q90 542 503 656V813H-19Z',grad(0,420,228,767,'#0f2d43','#244f70','#1e395e'));
+  for(let k=0;k<411;k++){const x=random()*530-15,y=k<200?random()*152:310+x*.76+random()*295;ellipse(x,y,random()*44+12,random()*6,'#99ddff12',k<200?.39:.77)}
+  ground(grad(0,0,444,0,'#06223d77','#25606b31','#16415435'))
+ }else{
+  ground(grad(0,0,470,660,'#1d2a36','#748eaa','#a4a1aa'));
+  shape('M141 288Q213 556-36 594L-9 816H508V571Q291 504 329 276Z',grad(120,486,415,617,'#754335','#f5c599','#c27451'));
+  ellipse(219,224,187,213,glow(258,322,201,'#412a29','#201e21','#0d161b'),-.3);
+  for(let k=0;k<170;k++){const x=214+278*(random()-.5),y=random()*306+9;ellipse(x,y,random()*97,random()*60,k%3?'#101b24ac':'#78666151',random()*2)}
+  c.globalCompositeOperation='screen';c.shadowBlur=36;c.shadowColor='#ff511b';
+  for(let k=0;k<24;k++){c.beginPath();c.moveTo(18,167+k*4);for(let j=0;j<39;j++){
+   const x=22+j*10.5,y=167+k*6+Math.pow(j/38,1.86)*385+Math.sin((j+k*.43)*.85)*24+(random()-.5)*43;
+   c.quadraticCurveTo(x-7,y-6,x,y)
+  }
+  c.strokeStyle=k%4?'#ff773432':'#ffeec4b6';c.lineWidth=k%3?2.6:5.4;c.stroke()}
+  c.shadowBlur=0;ground(glow(271,420,208,'#ffeca887','#fd71274b','#ff7a1411','#11190000'));c.globalCompositeOperation='source-over'
+ }
+ ground(glow(240,346,439,'#140e0d04','#12191d18','#021522c4'));noise(17)
+}
+$$('button').forEach((b,i)=>{
+ draw(b.querySelector('canvas'),i);b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';$$('button').forEach(n=>n.setAttribute('aria-pressed',!on&&n===b))};
+ b.onkeydown=event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();$$('button')[(i+(event.key==='ArrowLeft'?2:1))%3].focus()}}
+});
+document.onpointerdown=e=>{if(!e.target.closest('button'))$$('button').forEach(b=>b.setAttribute('aria-pressed','false'))};document.onkeydown=e=>{if(e.key==='Escape')$$('button').forEach(b=>b.setAttribute('aria-pressed','false'))};
+
+})();</script></body></html>
+```

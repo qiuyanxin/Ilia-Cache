@@ -1,0 +1,70 @@
+Build a working Fluid Water Loader for my project. Adapt the included MIT component to the current stack and keep the supplied geometry, color stops, layer order and timing. Do not add headings, surrounding panels or extra controls.
+Preserve the loop timing and staggered offsets. Name the first visual container as a status with accessible label Loading. Do not announce individual animation frames. Connect visibility to the actual pending state when integrating. Stop animation when the work ends.
+If a host project exists, scope every style and keyframe to this component and preserve unrelated content. Give each instance unique IDs and keep all label and SVG references in sync. If starting from an empty project, return a complete offline HTML document with inline CSS. Use a zero-margin, single grid body with centered items, min-height 100dvh, border-box, 16px padding, 16px system-ui, #191a20 text and a #f3f4f6 background. Disable animation and transitions for reduced motion while preserving the final states. Check at 600 × 375 and 340 × 213 with no clipping. Use no remote assets. Retain the attribution and MIT notice in the file.
+
+Component fragment
+<div class="loader">
+    <span>uiverse</span>
+    <span>uiverse</span>
+</div>
+<style>
+/* From Uiverse.io by mrhyddenn - Tags: loader, fluid, water */
+.loader {
+  position: relative;
+}
+
+.loader span {
+  position: absolute;
+  color: #fff;
+  transform: translate(-50%, -50%);
+  font-size: 38px;
+  letter-spacing: 5px;
+}
+
+.loader span:nth-child(1) {
+  color: transparent;
+  -webkit-text-stroke: 0.3px rgb(128, 198, 255);
+}
+
+.loader span:nth-child(2) {
+  color: rgb(128, 198, 255);
+  -webkit-text-stroke: 1px rgb(128, 198, 255);
+  animation: uiverse723 3s ease-in-out infinite;
+}
+
+@keyframes uiverse723 {
+  0%, 100% {
+    clip-path: polygon(0% 45%, 15% 44%, 32% 50%, 
+     54% 60%, 70% 61%, 84% 59%, 100% 52%, 100% 100%, 0% 100%);
+  }
+
+  50% {
+    clip-path: polygon(0% 60%, 16% 65%, 34% 66%, 
+     51% 62%, 67% 50%, 84% 45%, 100% 46%, 100% 100%, 0% 100%);
+  }
+}
+</style>
+
+Attribution and license
+mrhyddenn · Uiverse Galaxy
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

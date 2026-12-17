@@ -1,0 +1,65 @@
+Build Lattice Loader in my project. Show a 3 by 3 matrix beside Thinking and a soft dark elapsed-time badge. Run a clockwise arc with a fading tail around the perimeter. Leave the center dim and advance one position every 108 ms.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. After a minute show minutes plus remaining seconds to one decimal place. Reduced motion keeps time running. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lattice Loader</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:500 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+div{display:flex;align-items:center;gap:9px;letter-spacing:-.02em}
+span{display:grid;grid-template-columns:repeat(3,6px);gap:2px}
+i{width:6px;height:6px;border-radius:50%;opacity:.15;transform:scale(.78);background:var(--paper)}
+time{font:12px/20px ui-monospace,Menlo,monospace;color:#c4c4c6;background:#19191a;border-radius:6px;text-align:center;min-width:40px;padding:0 5px;margin-left:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div role="status"><span></span>Thinking <time aria-hidden="true">0.0s</time></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const ring=[0,1,2,5,8,7,6,3],start=performance.now();
+for(let i=0;i<9;i++)$('span').append(document.createElement('i'));
+const dots=$$('i'),clock=$('time');
+function tick(){
+ const elapsed=performance.now()-start;
+ const index=Math.floor(elapsed/108)%8;
+ dots.forEach((dot,i)=>{
+  const order=ring.indexOf(i);
+  const lag=(elapsed/108-order+8)%8;
+  const energy=quiet.matches?.65:order<0?0:clamp(Math.min(lag*2,(4-lag)*.65));
+  dot.style.opacity=.15+.85*energy;
+  dot.style.transform='scale('+(.78+.22*energy)+')';
+  dot.classList.toggle('lit',i===ring[index]);
+ });
+ const tenths=Math.floor(elapsed/100);
+ clock.textContent=(tenths>=600?Math.floor(tenths/600)+'m ':'')+(tenths%600/10).toFixed(1)+'s';
+ setTimeout(tick,quiet.matches?100:32);
+}
+tick();
+</script>
+</body>
+</html>
+```

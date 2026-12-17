@@ -1,0 +1,340 @@
+Build an interactive 3D ASCII illustration of a cobalt-blue compact camera. Integrate it into the existing project using its conventions when a project is present. Otherwise deliver a complete standalone HTML document with inline CSS and JavaScript. It must work offline in an iframe with only script execution enabled. Use the platform canvas and system fonts. Make everything procedural, including the shape and glyph atlas.
+
+Art direction
+Only the camera is visible on a pure white surface. Leave generous white space. No heading, border, frame, shadow, controls, floor, overlay, decorative noise or loading message. The front plane reads as rows of small, airy blue left parentheses with occasional right parentheses. A dark navy field of colons sits inside a clean white annular opening. Tiny punctuation traces the outer edge, beveled rims and hole walls. At a glance it should look like a camera. Up close the viewer should be able to read individual characters.
+
+Construct a solid
+• Start with a 320 by 244 profile measured from the top left. Unite a rounded rectangle spanning (0,40) through (320,244), corner radius 32, and a trapezoidal roof with corners (80,40), (108,0), (212,0), (240,40). Body material is #264BEA.
+• Cut through the body at (160,137) with radius 70 and at (272,81) with radius 13. Add a separate, coaxial disk of radius 42 centered at (160,137) in #101933. The ring between disk and body is open air.
+• Center the local origin at (160,122), flip the vertical coordinate so Y points up, and convert 320 design units to 3 world units. Extrude symmetrically along Z to 0.273 total world units, including a small rounded bevel of 1.2 design units. Apply it to the disk, hole walls, perimeter and both faces. Keep all geometry exactly the same at every viewport size.
+
+Projection and movement
+• Use right-handed perspective aimed at the world origin, radius 4.2. Initially view from the direction (0,−1,4) at about −14.04° elevation. Vertical field of view is 65°. Landscape focal length is 0.785 times the viewport height. In portrait, use 0.785 times width divided by the sum of 1 and one quarter of the difference between 1 and the width-to-height ratio. The front lower edge appears slightly wider.
+• Place the model center at world height 0.30. Float it ±0.20 along Y with angular speed 4/3 radians per second, starting at the midpoint moving up. Rotate about its own center. Use one shared phase advancing 0.5 radians per second. Pitch is a cosine of amplitude 0.125 radians, yaw a sine of amplitude 0.125, and roll a sine of amplitude 0.05. Apply local X, Y, then Z rotations. This is gentle rocking with no continuous spin.
+• Respect reduced motion on load and when the preference changes. Fix height at 0.30 and idle angles at zero, keeping deliberate user orbit available. Use elapsed time. Stop idle rendering when hidden or outside the viewport, and once a static view settles.
+
+Rendering
+• Use a 6 by 10 CSS pixel grid anchored at the lower left. Limit work to the projected box. At the centers of a 4 by 4 subdivision of each cell cast perspective rays into local model space, keeping the nearest visible surface per ray. A signed distance field for the profile, rounded extrusion and ray-box clipping work well. Derive normals from the caps, bevel and side gradients. Resolve occlusion at every angle, including the back. No sprite sequences, screen-space flips or pre-rendered frames.
+• Average visible normals and measure incidence against the viewer. Shade with cool ambient fill and a soft directional key from the upper left of the view. Aim for bright ultramarine front highlights, deeper blue sidewalls and a dark navy disk. Vary glyphs with viewing angle, surface and projected edge direction. Leave untouched cells pure white. Use roughly a quarter coverage to admit a cell head-on, slightly higher on small or oblique views.
+• Use colons on the disk. Use left parentheses on fully covered flat blue faces, switching to right parentheses when the mean cosine of incidence falls below 0.36 or at nearly full rim cells. At edges, choose short dashes for horizontal tangents, colons or right parentheses for upright edges, slash or backslash for diagonals, and quotes or periods at thin top and bottom intersections. Use the covered subcell centroid to orient partially filled edges. Vary opacity with coverage and incidence. Keep characters anchored to the grid as the camera moves.
+• Make a cached atlas in a 600-weight system monospace font around 9–10 CSS pixels. Try Courier at 9.75 pixels, Menlo for the colons and a generic monospace fallback. Center glyphs optically. Render each at eight times the output pixel resolution, average the alpha coverage, then soften with a separable kernel of 0.11, 0.78, 0.11. Support high-density displays without changing the CSS grid. Use about 32 tones per material. Retain the delicate white gaps between strokes.
+
+Interaction and acceptance
+• Allow mouse, pen and single-finger dragging with pointer capture. One viewport height of displacement equals a full orbit. Dragging right moves the eye left and brings the object's left side closer. Dragging up lowers the eye. Clamp elevation just inside the poles. Ease toward the requested angles by 5% of the remaining difference per 60 Hz frame, time-corrected, continuing to settle on release. Disable zoom and pan.
+• Give the drawing an accessible name, keyboard focus and a visible keyboard-only focus indicator. Arrow keys orbit 15° per press, Shift reduces this to 5°, Home resets the view and Space toggles floating. Resize to the host without losing interaction state.
+• Test offline after settling, with reduced motion and 1× pixel ratio. At 600 by 375 expect approximately 498 occupied cells in a box from (187,90) to (413,248), measured from the top left. About two thirds are left parentheses and one tenth are dark colons. At 340 by 213 expect approximately 162 occupied cells from (108,53) to (233,141), half of them left parentheses.
+• Check visual weight at 600 by 375. About 10,770 pixels should have at least one channel 16 levels below white. Among these, aim for fifth-percentile RGB near (88,113,216) and median near (193,202,255). Summing one minus the darkest normalized channel across all pixels should give about 3,265. Treat these as optical targets allowing system-font variation.
+• Drag from (300,169) to (361,149) at 600 by 375 and let the movement settle. Expect a 58.56° horizontal turn, 19.2° further downward, an elliptical lens and visible thickness. Look for about 300 cells in a box from (211,67) to (353,269), roughly 36% left parentheses and 14% right parentheses, and about 1,850 total ink. Dragging back should restore the initial picture. Verify keyboard, touch, portrait resizing and motion preference changes too.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="ilia-implementation" content="ascii-v1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera in type</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: white; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline: 2px solid #264bea; outline-offset: -3px; }
+</style>
+</head>
+<body>
+<canvas tabindex="0" role="img" aria-label="A cobalt camera drawn in type. Drag or use arrow keys to rotate. Home resets the view. Space pauses or resumes floating."></canvas>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const { PI, sin, cos, abs, max, min, sqrt } = Math;
+  const tau = PI * 2;
+  const cellW = 6, cellH = 10;
+  const scale = 320 / 3;
+  const radius = 4.2 * scale;
+  const halfZ = 0.273 * scale / 2;
+  const bevel = 1.2;
+  const homeTilt = -Math.atan(0.25);
+  const clamp = (x, lo, hi) => max(lo, min(hi, x));
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  let width, height, density, focal, atlas;
+  let yaw = 0, tilt = homeTilt, targetYaw = 0, targetTilt = homeTilt;
+  let pointer = null, paused = false, visible = true;
+  let time = 0, last = 0, frame = 0;
+
+  // Build small, antialiased type once per display scale.
+  function makeAtlas(dpr) {
+    const chars = '():-./\\"';
+    const sw = cellW*dpr, sh = cellH*dpr;
+    const sample = document.createElement('canvas');
+    const oversample = 8;
+    sample.width = sw * oversample;
+    sample.height = sh * oversample;
+    const brush = sample.getContext('2d', { willReadFrequently: true });
+    brush.textAlign = 'center';
+    brush.textBaseline = 'middle';
+    const palette = document.createElement('canvas');
+    palette.width = chars.length * sw;
+    palette.height = 64 * sh;
+    const ink = palette.getContext('2d');
+    const sheet = ink.createImageData(palette.width, palette.height);
+    const baseColors = [[38, 75, 234], [16, 25, 51]];
+    for (let i=0; i<chars.length; i++) {
+      const symbol = chars[i];
+      brush.clearRect(0, 0, sample.width, sample.height);
+      brush.font = '600 ' + (9.75 * oversample * dpr) + 'px ' +
+        (symbol === ':' ? 'Menlo, monospace' : 'Courier, Courier New, monospace');
+      brush.fillText(symbol, sample.width/2, sample.height * (symbol === ':' ? .5 : .4875));
+      const source = brush.getImageData(0, 0, sample.width, sample.height).data;
+      const alpha = new Float32Array(sw*sh);
+      for (let y=0; y<sample.height; y++) {
+        for (let x=0; x<sample.width; x++) {
+          alpha[(y>>3)*sw + (x>>3)] += source[4*(y*sample.width+x)+3]/64;
+        }
+      }
+      // Spread a fraction of the coverage into adjacent pixels at 1x.
+      const k = .11;
+      for (const stride of [1, sw]) {
+        const copy = alpha.slice();
+        for (let pos=0; pos<alpha.length; pos++) {
+          const axis = stride === 1 ? pos%sw : Math.floor(pos/sw);
+          const prev = axis ? copy[pos-stride] : 0;
+          const next = axis+1 < (stride===1 ? sw : sh) ? copy[pos+stride] : 0;
+          alpha[pos] += k*(prev + next - 2*copy[pos]);
+        }
+      }
+      for (let tone=0; tone<64; tone++) {
+        const rgb = baseColors[tone>>5];
+        const light = .43 + .76*(tone%32)/31;
+        const red = rgb[0]*light, green = rgb[1]*light*.95;
+        const blue = rgb[2]*light*1.12;
+        for (let j=0; j<alpha.length; j++) {
+          const index = ((tone*sh + Math.floor(j/sw))*palette.width + i*sw + j%sw)*4;
+          sheet.data[index] = red;
+          sheet.data[index+1] = green;
+          sheet.data[index+2] = blue;
+          sheet.data[index+3] = alpha[j];
+        }
+      }
+    }
+    ink.putImageData(sheet, 0, 0);
+    return { palette, chars, sw, sh };
+  }
+
+  // Signed distance in the original 320 by 244 design coordinates, with Y up.
+  function profile(x, y) {
+    const u = abs(x)-128, v = abs(y+20)-70;
+    const a = max(0,u), b = max(0,v);
+    const body = sqrt(a*a + b*b) + min(max(u,v),0) - 32;
+    const roof = max(y-122, (abs(x)+.7*(y-122)-52)/sqrt(1.49), -y);
+    const lens = sqrt(x*x + (y+15)*(y+15));
+    const lamp = sqrt((x-112)*(x-112) + (y-41)*(y-41));
+    return min(max(min(body,roof), 70-lens, 13-lamp), lens-42);
+  }
+
+  // Rotate each camera basis vector into model space instead of moving the mesh.
+  function inverse(v, pitch, heading, roll) {
+    const x = cos(roll)*v[0] + sin(roll)*v[1];
+    const y = cos(roll)*v[1] - sin(roll)*v[0];
+    const z = cos(heading)*v[2] + sin(heading)*x;
+    return [cos(heading)*x - sin(heading)*v[2], cos(pitch)*y + sin(pitch)*z, cos(pitch)*z - sin(pitch)*y];
+  }
+
+  function render() {
+    const still = motion.matches;
+    const lift = scale*(.30 + (still ? 0 : .2*sin(time*4/3)));
+    const pitch = still ? 0 : .125*cos(time/2);
+    const heading = still ? 0 : .125*sin(time/2);
+    const roll = still ? 0 : .05*sin(time/2);
+    const local = v => inverse(v,pitch,heading,roll);
+    const right = local([cos(yaw),0,sin(yaw)]);
+    const up = local([sin(yaw)*sin(tilt),cos(tilt),-cos(yaw)*sin(tilt)]);
+    const back = local([-sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)]);
+    const center = local([0,lift,0]);
+    const ox = radius*back[0]-center[0], oy = radius*back[1]-center[1], oz = radius*back[2]-center[2];
+
+    ctx.fillStyle = 'white';
+    ctx.globalAlpha = 1;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    const {palette, chars, sw, sh} = atlas;
+    // Limit sampling to the projected bounds of the solid.
+    let x0 = width, x1 = 0, y0 = height, y1 = 0;
+    for (const x of [-160,160]) for (const y of [-122,122]) for (const z of [-halfZ,halfZ]) {
+      const p = [x+center[0],y+center[1],z+center[2]];
+      const factor = focal/(radius-dot(p,back));
+      const sx = width/2+factor*dot(p,right), sy = height/2+factor*dot(p,up);
+      x0 = min(x0,sx); x1 = max(x1,sx);
+      y0 = min(y0,sy); y1 = max(y1,sy);
+    }
+    const minHits = Math.round(3.5 + 5*(1-abs(back[2])) + min(1.5, 160/focal));
+    const startX = max(0,Math.floor(x0/cellW)*cellW);
+    const startY = max(0,Math.floor(y0/cellH)*cellH);
+
+    for (let j=startY; j<min(y1,height); j+=cellH) {
+      for (let i=startX; i<min(x1,width); i+=cellW) {
+        let count = 0, disk = 0, flats = 0;
+        let nx = 0, ny = 0, nz = 0, dx = 0, dy = 0;
+        let facing = 0;
+        for (let row=-1.5; row<=1.5; row++) {
+          const py = (j + cellH*(.5+row*.25) - height/2)/focal;
+          for (let col=-1.5; col<=1.5; col++) {
+            const px = (i + cellW*(.5+col*.25) - width/2)/focal;
+            const vx = px*right[0]+py*up[0]-back[0];
+            const vy = px*right[1]+py*up[1]-back[1];
+            const vz = px*right[2]+py*up[2]-back[2];
+            const tx0 = (-160-ox)/vx, tx1 = (160-ox)/vx;
+            const ty0 = (-122-oy)/vy, ty1 = (122-oy)/vy;
+            const tz0 = (-halfZ-oz)/vz, tz1 = (halfZ-oz)/vz;
+            let t = max(min(tx0,tx1),min(ty0,ty1),min(tz0,tz1));
+            const end = min(max(tx0,tx1),max(ty0,ty1),max(tz0,tz1));
+            const step = 1/sqrt(1+px*px+py*py);
+            // Intersect the rounded extrusion. The first hit also resolves occlusion.
+            for (let iter=0; iter<40 && t<=end+.025; iter++) {
+              const x = ox+t*vx, y = oy+t*vy, z = oz+t*vz;
+              const side = profile(x,y)+bevel, cap = abs(z)-halfZ+bevel;
+              const a = max(0,side), b = max(0,cap);
+              const distance = sqrt(a*a+b*b) + min(0,max(side,cap)) - bevel;
+              if (distance > .025) { t += distance*step; continue; }
+              let ax = 0, ay = 0, az = z<0 ? -1 : 1;
+              if (side<=0) {
+                flats++;
+              } else {
+                const gx = profile(x+.05,y)-profile(x-.05,y);
+                const gy = profile(x,y+.05)-profile(x,y-.05);
+                const normalSize = sqrt(a*a+b*b) || 1;
+                const amount = a / normalSize / (sqrt(gx*gx+gy*gy) || 1);
+                ax = gx*amount; ay = gy*amount; az *= b/normalSize;
+              }
+              facing -= (ax*vx + ay*vy + az*vz)*step;
+              nx += ax; ny += ay; nz += az;
+              dx += col; dy += row;
+              if (x*x + (y+15)*(y+15) <= 43*43) disk++;
+              count++;
+              break;
+            }
+          }
+        }
+        if (count < minHits) continue;
+        const length = sqrt(nx*nx+ny*ny+nz*nz) || 1;
+        const u = (nx*right[0]+ny*right[1]+nz*right[2])/length;
+        const v = (nx*up[0]+ny*up[1]+nz*up[2])/length;
+        const depth = (nx*back[0]+ny*back[1]+nz*back[2])/length;
+        const diffuse = max(0, .88*depth - .30*u + .36*v);
+        const incidence = clamp(facing/count,0,1);
+        const light = .48 + .47*diffuse + .13*incidence + .08*((j-height/2)-(i-width/2))/focal;
+        const isDisk = disk*2 > count;
+        const tone = (isDisk ? 32 : 0) + clamp(Math.round((light-.43)*31/.76),0,31);
+        const coverage = count/16;
+        let ch;
+        if (isDisk) {
+          ch = ':';
+        } else if (flats===16) {
+          ch = incidence > .36 ? '(' : ')';
+        } else if (flats >= 14) {
+          ch = ')';
+        } else if (coverage <= .5 && abs(dy)>abs(dx)) {
+          ch = dy>0 ? '"' : '.';
+        } else {
+          const sx = coverage<.85 ? dx/count : u;
+          const sy = coverage<.85 ? dy/count : v;
+          if (abs(sy)>1.65*abs(sx)) ch = '-';
+          else if (abs(sx)>1.8*abs(sy)) ch = coverage>.8 && incidence>.6 ? ')' : ':';
+          else ch = sx*sy>0 ? '\\' : '/';
+        }
+        ctx.globalAlpha = (.48 + .52*coverage) * (.79 + .21*incidence);
+        ctx.drawImage(palette, chars.indexOf(ch)*sw, tone*sh, sw, sh,
+          i*density, (height-j-cellH)*density, sw, sh);
+      }
+    }
+  }
+
+  function schedule() {
+    if (!frame && width && height && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    frame = 0;
+    if (!width || !height) return;
+    const dt = last ? min(.06,(now-last)/1000) : 0;
+    last = now;
+    const floating = !motion.matches && !paused;
+    if (floating) time += dt;
+    const blend = 1 - Math.pow(.95,60*dt);
+    yaw += (targetYaw-yaw)*blend;
+    tilt += (targetTilt-tilt)*blend;
+    const moving = abs(targetYaw-yaw) + abs(targetTilt-tilt) > .0001;
+    if (!moving) { yaw=targetYaw; tilt=targetTilt; }
+    render();
+    if ((floating && visible) || moving) schedule();
+    else last = 0;
+  }
+  function resize() {
+    const dpr = clamp(Math.ceil(window.devicePixelRatio || 1),1,3);
+    if (width===canvas.clientWidth && height===canvas.clientHeight && density===dpr) return;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    if (density!==dpr) {
+      density = dpr;
+      atlas = makeAtlas(dpr);
+    }
+    canvas.width = width*density;
+    canvas.height = height*density;
+    focal = min(width,height)/2/Math.tan(65*PI/360)/(1+.25*max(0,1-width/height));
+    schedule();
+  }
+  function turn(dx,dy) {
+    targetYaw += dx;
+    targetTilt = clamp(targetTilt+dy,-PI/2+.001,PI/2-.001);
+    schedule();
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (pointer || e.button!==0 || !e.isPrimary) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointer = { id:e.pointerId, x:e.clientX, y:e.clientY };
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!height || pointer?.id!==e.pointerId) return;
+    turn((e.clientX-pointer.x)*tau/height,(e.clientY-pointer.y)*tau/height);
+    pointer.x=e.clientX; pointer.y=e.clientY;
+  });
+  function release(e) {
+    if (e.pointerId===pointer?.id) pointer = null;
+  }
+  for (const name of ['pointerup','pointercancel','lostpointercapture']) {
+    canvas.addEventListener(name,release);
+  }
+  canvas.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = PI/(e.shiftKey ? 36 : 12);
+    switch (e.key) {
+      case 'ArrowLeft': turn(-step,0); break;
+      case 'ArrowRight': turn(step,0); break;
+      case 'ArrowUp': turn(0,-step); break;
+      case 'ArrowDown': turn(0,step); break;
+      case 'Home': targetYaw=0; targetTilt=homeTilt; time=0; break;
+      case ' ': if (!e.repeat) paused=!paused; break;
+      default: return;
+    }
+    e.preventDefault();
+    schedule();
+  });
+  motion.addEventListener('change',schedule);
+  window.addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',() => { last=0; schedule(); });
+  new IntersectionObserver(entries => {
+    visible = entries[entries.length-1].isIntersecting;
+    if (visible && !motion.matches && !paused) schedule();
+    else last=0;
+  }).observe(canvas);
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+})();
+</script>
+</body>
+</html>
+<!-- Ilia Cache · An original camera model and character renderer. Interaction reference: Canvas UI ASCII Object by David Haz. No upstream code, logos or images included. -->
+```

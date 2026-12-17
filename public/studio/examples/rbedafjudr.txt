@@ -1,0 +1,220 @@
+Build an interactive dome gallery in the current project. Fit a dense grayscale photo dome into a dark stage. Set the minimum radius to 600px, 34 horizontal steps per full rotation and a half-row offset between neighboring columns. Fade the perimeter.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 498px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Drag sideways, release for a short coast, then open a print. Keep the vertical angle fixed. Zoom the selected square to about 400px, blur the remaining tiles and close by tapping again or using Escape.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dome Gallery · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.stage{position:fixed;inset:0;display:grid;place-items:center;overflow:clip;cursor:grab;touch-action:none;outline-offset:-5px;mask-image:radial-gradient(ellipse 65% 69%,black 43%,#000c 70%,transparent)}
+.stage:active{cursor:grabbing}
+.dome{display:grid;place-items:center;position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.dome button{position:absolute;overflow:clip;pointer-events:auto;backface-visibility:hidden;border-radius:30px;background-size:cover;filter:grayscale(1) contrast(1.05) brightness(1.11);transition:filter .3s;touch-action:none}
+.dome button:hover{filter:grayscale(1) brightness(1.65)}
+dialog{background:none;border:0;padding:0;max-width:none;width:100vw;max-height:none;height:100dvh;overflow:hidden}
+dialog[open]{display:grid;place-items:center}
+dialog::backdrop{background:#05050766;backdrop-filter:blur(4px)}
+dialog div{position:absolute;width:min(400px,81dvh);aspect-ratio:1;border-radius:24px;filter:grayscale(1) brightness(1.1);background-size:cover;animation:grow .5s cubic-bezier(.19,.79,.3,1)}
+@keyframes grow{from{translate:var(--from);scale:.22}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="stage" role="group" aria-label="Print dome" tabindex="0"><div class="dome"></div></div><dialog><div></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+function view(id,n=300){
+ const c=document.createElement('canvas');c.width=c.height=n;
+ const p=c.getContext('2d'),z=p.createImageData(n,n),d=z.data;
+ let seed=18731+id*7741;
+ const r=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+ const v=Float32Array.from({length:65536},()=>r()-.5);
+ function noise(x,y){
+  const a=Math.floor(x),b=Math.floor(y),j=(a+b*353)&65535;
+  x-=a;y-=b;x*=x*(3-2*x);y*=y*(3-2*y);
+  return ((1-x)*v[j]+x*v[j+1&65535])*(1-y)+((1-x)*v[j+353&65535]+x*v[j+354&65535])*y
+ }
+ function f(x,y,k=6){
+  let a=0,m=1;
+  while(k--){a+=m*noise(x,y);m*=.59;let w=x;x=x*1.77+y*.98;y=y*1.77-w*.98}
+  return a
+ }
+ const lake=id===0||id===1||id===7||id===9,forest=id===6||id===15,ice=[2,5,16].includes(id),dusk=id===4||id===14;
+ const top=dusk?[86,47,61]:[91,141,183],sky=dusk?[255,180,107]:[219,232,235],land=ice?[225,222,213]:forest?[66,134,42]:dusk?[159,143,55]:[127,128,94];
+ for(let i=0;i<n;i++){
+  const x=i/n,peaks=Array.from({length:5},(_,a)=>f(x*3.6,5+a*17));
+  for(let j=0;j<n;j++){
+   const y=j/n,k=f(x*5+1,11*y),g=f(x*17+5*y,22*y,4),ridge=f(40*x+g+18*y,y*4,4);
+   let b=top,h=sky,t=clamp(.15+2.34*y+k*.44),grain=(r()-.5)*6;
+   let low=9;
+   for(let a=0;a<5;a++){
+    let edge=.09+.119*a+.23*Math.cos((x-.47)*2.8)-.09+x*.06*noise(id,a)+peaks[a]*(.15+.027*a)+g*.024;
+    if(ice)edge=.37+.122*a+.038*k+.062*peaks[a];
+    if(id===1)edge=.395-.23*x+peaks[a]*.08+a*.033-.047*r();
+    if(id===0)edge=.28+.06*a-.018*x+peaks[a]*.047;
+    if(id===4)edge=.39+.036*a+.08*peaks[a];
+    if(y<edge)continue;
+    low=a;b=[7,16,19];h=land;
+    t=clamp(.9-.17*a+.31*k+.3*g+.34*ridge+.13*r());
+    grain=(r()-.5)*(8+5*a);
+    if(!ice&&!forest)grain+=Math.max(0,3-a)*24;
+    if(ice)t=clamp(.89-.13*a+.19*k+.2*g+.23*ridge+.12*r());
+    if(id===1)t=.2*t+.18*r();
+    if(id===4&&a>3){t=.3+.42*r()-.32*k+.17*noise(x*16,y*38);grain+=24*Math.sin(x*12+y*2.5)}
+   }
+   if(low===9)grain+=clamp((k+.13)*2.7)*58;
+   let river=false;
+   if(lake&&low<9){
+    river=y>.58-.126*x+k*.006;
+    if(id===0)river=y>.305&&Math.abs(x-.51-.134*Math.sin(y*7.4))<.015+.235*(y-.305)+.018*g;
+    if(river){
+     b=[15,47,64];h=[174,208,212];t=clamp(.768-.61*y+.15*g+.14*noise(x*4,y*331)+.18*x);grain*=.18;
+     if(id===1){t=.58-.21*x+.12*k;grain*=.55}
+    }
+   }
+   if(id===0&&y>.38+.88*x+.35*x*x+.039*g){
+    b=[34,33,29];h=[245,239,224];t=clamp(.55+.48*k+.37*g+.56*ridge+.24*r());
+    grain+=22*r()
+   }
+   if(forest&&y>.31&&y<.79){
+    const bend=x-.49-.035*Math.sin(24*y)+.011*g+.45*Math.max(0,y-.57);
+    const foam=clamp((.022+.085*(y-.35)-Math.abs(bend))*120)*clamp((.79-y)*17);
+    grain+=(171+46*ridge+36*r())*foam
+   }
+   if(id===7&&y>.33&&x>.69-.1*k){t=.77+.2*g+.24*ridge;h=[160,152,140]}
+   for(let a=0;a<3;a++)d[(j*n+i)*4+a]=b[a]+(h[a]-b[a])*clamp(t)+grain;
+   d[(j*n+i)*4+3]=255
+  }
+ }
+ p.putImageData(z,0,0);p.scale(n/400,n/400);
+ function oval(x,y,w,h,color,a=0){p.fillStyle=color;p.beginPath();p.ellipse(x,y,w,h,a,0,7);p.fill()}
+ function path(color,data){p.fillStyle=color;p.fill(new Path2D(data))}
+ if([2,5,6,7,15,16,18,20].includes(id)){
+  for(let j=0;j<136;j++){
+   const x=r()*401,y=(ice?203:330)+29*r()+3*Math.sin(x*.07),h=14+r()**2*81;
+   p.globalAlpha=ice?.11:.24;
+   for(let a=0;a<15;a++)oval(x+(r()-.5)*a*h*.009,y-h+a*h*.067,1+h*a*.006,h*.052,'#152018',a%2?.44:-.44)
+  }
+  p.globalAlpha=1
+ }
+ if(id===1){
+  path('#201e1b','M0 400Q108 196 183 167Q281 213 400 400Z');
+  path('#060607','M19 400Q108 205 183 173Q276 220 374 400Z');
+  path('#282725','M98 309L284 306L328 361L68 363Z');
+  path('#151516','M126 305Q111 295 127 273L138 245L136 219Q132 169 174 159L209 161Q250 168 244 203L247 251L284 284L267 295L222 279L241 302Z');
+  oval(189,143,30,43,'#372c26');
+  for(let j=0;j<470;j++){
+   const x=r()*41+164; p.beginPath();p.moveTo(x,119+r()*8-12*Math.sin((x-164)*.075));p.bezierCurveTo(x-22,122,x+(r()-.5)*36,224,x-3+r()*11,216+42*r());
+   p.strokeStyle=j%2?'#c4997957':'#160e0e94';p.lineWidth=r()*1.65;p.stroke()
+  }
+  path('#675448','M219 197L277 230L275 235L214 202ZM273 224L318 239L346 272L328 284L295 270L271 235Z')
+ }else if(id===2){
+  oval(230,317,106,7,'#2217149a');
+  const bear=new Path2D('M97 224L124 208Q134 176 153 188L181 193Q201 178 227 194C249 211 269 193 293 213Q327 245 297 267L312 313L282 315L272 294L247 269L244 307L229 308L223 273L191 264L175 292L172 313L152 311L157 255L124 229L98 236Z');
+  p.fillStyle='#2f231a';p.fill(bear);p.save();p.clip(bear);
+  for(let j=0;j<5000;j++){
+   const x=95+r()*226,y=177+r()*140;
+   oval(x,y,r()*2,r()*6,(y<225+21*Math.sin(x*.033)+18*r()?'#996f4d69':'#171111af'),-.45)
+  }
+  p.restore();oval(120,223,20,9,'#644a33',-.38);oval(100,227,7,6,'#110d0d');oval(138,209,4,4,'#161313');oval(139,208,1,1,'#edd3a6')
+ }else if(id===5){
+  path('#e8d9c5','M60 390Q100 59 198 79Q294 71 349 391Z');
+  oval(194,159,66,57,'#99897a');
+  for(let i of [-1,1]){
+   oval(194+54*i,148,16,41,'#2d251d',-.25*i);oval(194+31*i,155,21,23,'#43372f');
+   oval(194+31*i,154,10,10,'#1a1817');oval(191+31*i,151,2,2,'#eadfd7')
+  }
+  oval(194,184,39,28,'#392d27');oval(194,164,18,12,'#131010');
+  for(let j=0;j<15;j++)path(j%2?'#77695ba1':'#bb9474a1','M'+(111-j*4)+' '+(203+14*j)+'q108 55 '+(170+j*8)+' 21v4q-116 23 -'+(170+j*8)+' -21z')
+ }else if(id===8){
+  path('#4e4e4b','M0 400L169 116L225 116L400 400Z');
+  for(let j=0;j<15;j++)path('#cfc6ac70','M'+(169+4*j)+' 116L'+(26*j)+' 400h2Z')
+ }
+ if(id===1||id===2||id===5||id===8){
+  const q=p.getImageData(0,0,n,n);
+  for(let j=0;j<q.data.length;j+=4){
+   const e=(r()-.5)*26;
+   for(let k=0;k<3;k++)q.data[j+k]+=e
+  }
+  p.putImageData(q,0,0)
+ }
+ return c
+}
+
+const stage=$('.stage'),dome=$('.dome'),modal=$('dialog');
+const step=Math.PI/17,photos=[],art=[7,1,9,8,6,2,0,3].map(i=>'url('+view(i,303).toDataURL('image/jpeg',.91)+')');
+let offset=0,radius=600,press=null,skip=false,velocity=0,frame=0;
+function openPrint(tile){
+ if(modal.open)return;
+ const r=tile.getBoundingClientRect();
+ modal.style.setProperty('--from',(r.x+r.width/2-innerWidth/2)+'px '+(r.y+r.height/2-innerHeight/2)+'px');
+ $('dialog div').style.backgroundImage=tile.style.backgroundImage;
+ modal.setAttribute('aria-label',tile.getAttribute('aria-label'));modal.showModal();velocity=0
+}
+for(let column=-8;column<=8;column++)for(let row=-2;row<=2;row++){
+ const tile=document.createElement('button');tile.tabIndex=-1;
+ tile.onclick=e=>{if(!skip||!e.detail)openPrint(tile)};
+ dome.append(tile);photos.push({tile,row,column})
+}
+function draw(){
+ const center=Math.round(offset);dome.dataset.turn=offset;
+ for(const {tile,row,column}of photos){
+  const n=column+center,j=((n%34+34)%34+row*3+24)%art.length;
+  if(tile.dataset.id!==String(j)){
+   tile.dataset.id=j;tile.style.backgroundImage=art[j];tile.setAttribute('aria-label','Landscape '+(j+1))
+  }
+  const a=(n-offset-.25)*step,b=(row+(n%2?-.25:.25))*step;
+  const h=radius*Math.cos(b);
+  tile.style.transform='translate3d('+h*Math.sin(a)+'px,'+radius*Math.sin(b)+'px,'+(h*Math.cos(a)-radius)+'px) rotateY('+a+'rad) rotateX('+(-b)+'rad)'
+ }
+}
+function fit(){
+ radius=Math.max(600,Math.min(innerWidth*.8,innerHeight*1.35));
+ stage.style.perspective=radius*1.66+'px';
+ for(const p of photos)p.tile.style.width=p.tile.style.height=radius*step-20+'px';
+ draw()
+}
+function coast(){
+ velocity*=.81;offset+=velocity;draw();
+ frame=Math.abs(velocity)>.002?requestAnimationFrame(coast):0;
+}
+stage.onpointerdown=e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ cancelAnimationFrame(frame);velocity=0;skip=false;
+ press={x:e.clientX,start:e.clientX,id:e.pointerId};
+};
+stage.onpointermove=e=>{
+ if(press?.id!==e.pointerId)return;
+ if(!skip&&Math.abs(e.clientX-press.start)<4)return;
+ skip=true;stage.setPointerCapture(e.pointerId);
+ const delta=(press.x-e.clientX)*.57/(radius*step);
+ offset+=delta;velocity=.6*velocity+.4*delta;press.x=e.clientX;draw();
+};
+stage.onpointerup=stage.onpointercancel=()=>{
+ if(skip&&!quiet.matches)frame=requestAnimationFrame(coast);
+ press=null;
+};
+stage.onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();openPrint(photos.find(p=>p.row===0&&p.column===0).tile)}
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  cancelAnimationFrame(frame);offset=Math.round(offset)+(e.key==='ArrowLeft'?-1:1);draw();
+ }
+};
+modal.onclick=()=>modal.close();modal.onclose=()=>stage.focus();
+new ResizeObserver(fit).observe(stage);fit();
+</script>
+</body></html>
+```

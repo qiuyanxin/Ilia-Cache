@@ -1,0 +1,153 @@
+Implement “Letter limit” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Center a composer 320 × 154 capped at width minus 32 and move it 26 upward. Radius 24, padding 16. Real three-line textarea 72 high, 16px on 24. After 14 gap place a 24px ring with 2.6 stroke, remaining count 13 medium and 36px Post pill 14 semibold. Enforce 60 UTF-16 units using value.length and slice(0,60) after input. Orange at 1…10 remaining, red at 0. Ring progress length/60 at 280/22. Count pops from 1.12 or 1.25 at zero with 520/16. Reject excess with 700/12 shake.
+
+Mirror the text invisibly at equal width, wrapping and scroll position with a final inline marker. Spawn each nonspace overflow character at its endpoint with vx from −40 to 110 and vy from −260 to −150. Use x=x0+vxt, y=y0+vyt+950t², one bounce at 30% of impact speed. Floor=min(cardBottom+46,stageHeight−14). Group x in 10px bins, stack at 9px intervals up to three levels and retain at most 46 glyphs. As units are restored, remove one settled character per unit with upward speed 230 and 320ms shrink. Post clears locally.
+
+Demo starts after 600ms, types every 35–85ms plus 30ms for spaces, pauses 1.3s and erases 22 units every 45ms. Focus cancels and delays it 12s. Verify 49,50,60, overflow with three letters and a space, settled pile, Backspace and clear.
+
+Leave Post in its inverse pill treatment even when the value is empty. On focus, use a one-pixel muted inset inside the card, around the textarea.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letter limit</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 32px);height:154px;top:-26px;border-radius:24px;padding:16px;background:var(--face)}
+textarea,div{display:block;width:100%;height:72px;font-size:16px;font-weight:400;line-height:24px;resize:none;white-space:pre-wrap;overflow-wrap:break-word;scrollbar-width:none;border-radius:8px}
+div{position:absolute;top:16px;left:16px;width:calc(100% - 32px);visibility:hidden;overflow:hidden}
+footer{display:flex;align-items:center;height:36px;margin-top:14px;gap:9px;color:var(--soft);font-size:13px}
+svg{rotate:-90deg}
+button{margin-left:auto;height:36px;padding:0 19px;border-radius:18px;background:var(--rev);color:var(--on);font-size:14px;font-weight:600}
+button:disabled{opacity:.45}
+body>b{position:fixed;left:0;top:0;font-size:14px;font-weight:500;pointer-events:none;color:#ff6868;line-height:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+textarea:focus-visible{outline:1px solid var(--f14);outline-offset:5px}button{padding:0 16px}
+</style>
+</head>
+<body>
+<main><textarea placeholder="Write a short note" aria-label="Short note"></textarea><footer><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="var(--f9)" stroke-width="2.6" fill="none"/><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.6" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-linecap="round"/></svg><output>60</output><button>Post</button></footer><div aria-hidden="true"><i></i></div></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const field=$('textarea'),count=$('output'),meter=$('circle:last-child'),btn=$('button'),mirror=$('div')
+let previous=0,particles=[],demoTimers=[]
+const ring=spring(0,280,22,p=>meter.style.strokeDashoffset=1-clamp(p))
+const pop=spring(1,520,16,p=>count.style.scale=p)
+const shake=spring(0,700,12,p=>main.style.translate=p+'px 0')
+function removeOne(){
+ const item=particles.findLast(p=>p.settled)||particles.at(-1)
+ if(!item)return
+ particles.splice(particles.indexOf(item),1);item.stop?.()
+ if(reduced){item.el.remove();return}
+ progress(320,p=>{item.el.style.translate='0 '+(-230*.32*p)+'px';item.el.style.scale=1-p},()=>item.el.remove())
+}
+function drop(ch,x,y){
+ if(reduced||!ch.trim())return
+ if(particles.length>=46){const old=particles.shift();old.stop?.();old.el.remove()}
+ const el=document.createElement('b');el.textContent=ch;el.setAttribute('aria-hidden',true);document.body.append(el)
+ const item={el,settled:false};particles.push(item)
+ const vx=Math.random()*150-40,vy=-150-Math.random()*110
+ const floor=Math.min(main.getBoundingClientRect().bottom+46,innerHeight-14)
+ const time=(-vy+Math.sqrt(vy*vy+3800*Math.max(0,floor-y)))/1900
+ const endX=clamp(x+vx*time,6,innerWidth-14)
+ item.bin=Math.round(endX/10)
+ const level=Math.min(2,particles.filter(p=>p!==item&&p.bin===item.bin).length)
+ const ground=floor-9*level,impact=(-vy+Math.sqrt(vy*vy+3800*Math.max(0,ground-y)))/1900
+ const kick=.3*(vy+1900*impact),duration=impact+2*kick/1900
+ item.stop=progress(1000*duration,p=>{
+  const t=p*duration,d=t-impact
+  const py=d<=0?y+vy*t+950*t*t:ground-kick*d+950*d*d
+  el.style.transform='translate('+clamp(x+vx*Math.min(t,impact),6,innerWidth-14)+'px,'+py+'px) rotate('+(p*54-27)+'deg)'
+ },()=>item.settled=true)
+}
+function update(){
+ const s=field.value,overflow=s.slice(60)
+ if(overflow){
+  field.value=s.slice(0,60)
+  mirror.firstChild?.remove();mirror.replaceChildren(document.createTextNode(field.value),document.createElement('i'))
+  mirror.scrollTop=field.scrollTop
+  const r=mirror.lastChild.getBoundingClientRect()
+  for(const ch of Array.from(overflow).slice(-46))drop(ch,r.left,r.top)
+  shake(0,145)
+ }
+ const length=field.value.length,left=60-length
+ for(let i=length;i<previous;i++)removeOne()
+ previous=length;count.textContent=left;ring(length/60);btn.setAttribute("aria-label","Post")
+ $('footer').style.color=left===0?'#ff5a5f':left<=10?'#ff9f0a':'var(--soft)'
+ pop.reset(left?1.12:1.25);pop(1)
+}
+function take(){pause(12000);demoTimers.forEach(clearTimeout)}
+field.onfocus=take;field.oninput=()=>{take();update()}
+btn.onclick=()=>{take();field.value='';update();particles.forEach(it=>{it.stop?.();it.el.remove()});particles=[]}
+function demo(){
+ if(!idle()||document.activeElement===field)return
+ field.value='';update();let t=0
+ for(const ch of 'Clear skies and a little sunshine made the first walk of spring unforgettable.'){
+  demoTimers.push(delay(()=>{field.value+=ch;update()},t))
+  t+=35+50*Math.random()+(ch===' '?30:0)
+ }
+ for(let i=0;i<22;i++)demoTimers.push(delay(()=>{field.value=field.value.slice(0,-1);update()},t+1300+i*45))
+}
+update();if(!reduced){delay(demo,600);setInterval(demo,10500)}
+</script>
+</body>
+</html>
+```

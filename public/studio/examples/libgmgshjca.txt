@@ -1,0 +1,55 @@
+Integrate Border beam into my app as a working component. A narrow light follows the edge of a rounded panel. Pause the glow, then restart it. Use React, TypeScript, and the named export and exact initial values below. No website or separate design reference is needed. Run the real library locally. Do not simulate it with a static picture.
+Install the public package border-beam@1.4.1 with react@19.3.1 and react-dom@19.3.1. Use automatic JSX and a local build. Keep the library's default rendering, animation, and cleanup. For a standalone demo mount Preview into #preview and include stage.css after a border-box reset with a system sans-serif font, 1.5 line height and inherited button text style. For an existing page, keep only the Demo, scope the .effect styles to that area, preserve focus and remove page-wide demo styles. Keep all data local and never ask for microphone or device permissions. Test the first action and its reverse in a 600px and a 340px panel. Explain how to change the inputs afterwards.
+Keep this component license with the distribution, as well as any runtime notices.
+
+MIT License
+
+Copyright (c) 2026 Jakub Antalik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+preview.tsx
+```tsx
+import { useRef, useState } from 'react';
+import { BorderBeam } from 'border-beam';
+function Demo() { 
+    const [active, setActive] = useState(true);
+    return <div className="effect"><BorderBeam active={active} size="md">
+      <div className="effect-panel">Animated border</div>
+    </BorderBeam><button className="effect-control" onClick={() => setActive(!active)}>{active ? 'Pause glow' : 'Play glow'}</button></div>; }
+export default function Preview() { return <main className="ilia-stage"><Demo /></main>; }
+```
+
+stage.css
+```css
+html { color-scheme: light dark; }
+  body { background: #f3f4f6; }
+  #preview { min-height: calc(100dvh - 2rem); font-size: 1rem; grid-template-columns: minmax(0,1fr); }
+  .ilia-stage { width: min(100%, 40rem); min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; }
+  .ilia-stage > * { max-width: 100%; min-width: 0; }
+  .effect { display:grid; justify-items:center; gap: 1.25rem; }
+  .effect-panel { width: min(15rem, 100%); min-height: 6rem; display:grid; place-items:center; padding: 1rem;
+    border-radius: 1rem; border: 1px solid #64748b50; background: light-dark(#f8fafc, #1d2430); }
+  .effect-control { border: 1px solid #64748b80; border-radius: .625rem; padding: .4rem .8rem; cursor: pointer; }
+  .effect-control:focus-visible { outline: 2px solid #5484ef; outline-offset: 3px; }
+  @media (max-width: 360px) { body { padding-inline: .5rem; } }
+  @media (prefers-color-scheme: dark) { body { background: #17191d; } }
+
+body{margin:0;padding:1rem} #preview{display:grid;place-items:center} @media(max-width:380px){body{padding:8px}#preview{min-height:calc(100dvh - 16px)}}
+```

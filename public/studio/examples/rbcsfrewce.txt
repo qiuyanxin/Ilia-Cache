@@ -1,0 +1,184 @@
+Build Tear Ticket in my project. Create a tilted gallery admission ticket with a detachable perforated stub. Use a 460 by 250 dark ticket, rotated four degrees. The 310px main section shows an original stone gallery drawing, exhibit and date. The right 150px stub carries admission details and a barcode. Tilt with the cursor. Pull the stub diagonally, separate it and recenter the desaturated main portion.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 558px-high stage at desktop width and 558px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. A short pull should spring back. Restore by activating the used ticket. Keep the entire ticket visible on a narrow screen. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tear Ticket</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html,body{overflow-x:clip}.viewport{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;overflow:clip;contain:paint}
+.scene{width:460px;height:250px;flex:none;perspective:1000px}
+.ticket{position:relative;height:100%;width:460px;transition:transform .22s var(--ease),translate .56s var(--ease);color:#f5f5f7}
+.main,.stub{position:absolute;height:100%;top:0;box-shadow:0 9px 30px #0002}
+.main{width:310px;left:0;border-radius:16px 0 0 16px;background:#1c1c1e;overflow:hidden}
+.art{position:absolute;inset:0;transition:transform .25s var(--ease);padding:8px}
+.art canvas{display:block;width:294px;height:180px;border-radius:8px;transition:filter .45s}
+.art strong{font:540 18px/1 system-ui;letter-spacing:-.025em;position:absolute;bottom:22px;left:23px}
+.art small{font:400 12px system-ui;position:absolute;right:21px;bottom:25px;color:#bcbcbc}
+.stub{left:310px;width:150px;border-radius:0 16px 16px 0;background:#1c1c1e;touch-action:none;cursor:grab;transform-origin:0 50%;display:flex;flex-direction:column;gap:7px;padding:25px 22px 20px;align-items:flex-start;justify-content:flex-start;transition:transform .32s var(--ease),opacity .34s}
+.stub span{font-size:12px;line-height:1.4;color:#bbb;text-align:left}
+.stub strong{font-size:18px;letter-spacing:-.025em;font-weight:500}
+.stub i{height:36px;width:105px;margin-top:auto;background:repeating-linear-gradient(90deg,#cecece 0 1px,transparent 1px 3px,#ddd 3px 6px,transparent 6px 8px,white 8px 9px,transparent 9px 14px,#ccc 14px 18px,transparent 18px 19px)}
+.stub small{font:10px ui-monospace,monospace;letter-spacing:.45em;color:#ddd;align-self:center}
+.main{mask:radial-gradient(circle at 100% 50%,transparent 2.75px,#000 3.25px) 0 50%/100% calc(100% / 13)}
+.stub{mask:radial-gradient(circle at 0 50%,transparent 2.75px,#000 3.25px) 0 50%/100% calc(100% / 13)}
+.torn .art canvas{filter:grayscale(1) brightness(.8)}
+.torn .art{opacity:.8}
+.ticket{rotate:4deg}
+.stub:focus-visible{outline-offset:-4px}
+.drag .stub{transition:none;cursor:grabbing}
+.torn{translate:75px 0}
+.torn .stub{opacity:0;transform:translate(150px,-185px) rotate(-28deg);pointer-events:none}
+.reset{position:absolute;inset:0;width:100%;height:100%;outline-offset:-5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="scene"><div class="ticket">
+<div class="main"><div class="art"><canvas width="588" height="360" aria-label="An amber painting at the far end of a stone gallery"></canvas>
+<strong>Refraction</strong><small>18 Oct</small></div>
+<button class="reset" hidden aria-label="Restore ticket"></button></div>
+<button class="stub" aria-label="Tear off admission stub"><strong>Admit one</strong><span>Harbor Gallery<br>Until 31 Oct</span><i></i><small>641238</small></button>
+</div></div></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+function gallery(){
+ const c=$('canvas').getContext('2d');c.scale(2,2);
+ let seed=1021;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function slab(x,y,w,h,colors){
+  const g=c.createLinearGradient(x,y,x+w,y);
+  colors.forEach((v,j)=>g.addColorStop(j/(colors.length-1),v));
+  box(x,y,w,h,g);
+ }
+ const light=c.createLinearGradient(0,20,0,180);
+ light.addColorStop(0,'#908e96');light.addColorStop(.57,'#ae9894');light.addColorStop(.605,'#3f3739');light.addColorStop(1,'#211f24');
+ box(0,0,294,180,light);
+ for(let j=0;j<10;j++)for(let i=-1;i<12;i++){
+  const x=i*27+(j%2)*13,y=j*11;
+  box(x,y,26.8,10.7,'rgba(52,45,53,'+(.08*rand())+')');
+  box(x,y,27,.5,'#1e1d281c');
+ }
+ for(let x=0;x<306;x+=32){
+  c.beginPath();c.moveTo(147+(x-147)*.24,104);c.lineTo(x,180);
+  c.strokeStyle='#11131b77';c.lineWidth=.6;c.stroke();
+ }
+ for(const y of [111,115,121,130,145,167])box(0,y,294,.5,'#14121a80');
+ box(112,15,70,100,'#292226');box(115,22,64,88,'#675456');box(117,36,60,73,'#b38f7e');
+ for(let i=0;i<8;i++)box(116,32+i*3,62,1+i%3,i%2?'#211a2166':'#d5bfad70');
+ for(const d of [1,-1]){
+  c.save();c.translate(147,0);c.scale(d,1);
+  slab(26,23,8,89,['#65585b','#978385','#2e232a']);
+  slab(35,0,23,113,['#605560','#96858a','#b1a0a0','#756771']);
+  for(let x=34;x<46;x+=4)box(x,1,1,111,'#29253350');
+  box(33,23,16,3,'#40353799');
+  box(30,21,22,2,'#d6c3ba');box(29,94,26,15,'#63575955');
+  box(29,108,27,4,'#36292c');
+  slab(108,0,42,180,['#443c43','#786567','#4e4149']);
+  for(let j=0;j<4;j++)box(108,4+j*37,44,.6,'#2e242844');
+  box(110,84,11,13,'#4d4046');box(112,86,7,9,'#66565b');
+  box(90,92,9,18,'#342a24');box(88,104,13,7,'#221f20');
+  for(let k=0;k<620;k++){
+   const h=rand()*47;
+   box(94+(rand()-.5)*(18+8*Math.sin(h*.24)),95-h,rand()*3,1+rand()*2,['#272722','#393730','#485042','#273332','#655e48'][k%5]);
+  }
+  c.restore();
+ }
+ for(let i=0;i<9;i++)box(101+i,4+i*1.5,92-2*i,1.5,['#403634','#736568','#514548','#a99a99','#30272a'][i%5]);
+ box(102,3,90,1,'#e4d1c6');
+ box(127,62,40,32,'#4b3330');box(128,63,38,29,'#cb883b');box(129,64,36,28,'#e9c394');box(131,66,32,24,'#362427');
+ for(let i=0;i<430;i++){
+  const x=132+rand()*28,y=67+rand()*20;
+  box(x,y,1+rand(),1+rand(),y<73?['#b99676','#e6aa69','#ce7a47'][i%3]:['#1b1e27','#ac743d','#73422d','#4e3c38'][i%4]);
+ }
+ box(142,76,4,12,'#18171e');box(151,79,3,10,'#211d1f');box(155,77,4,7,'#ffd399');
+ box(120,97,54,3,'#2e2226');box(118,105,58,2,'#3c2a26');
+ for(let i=0;i<1200;i++){
+  const x=rand()*294,y=111+rand()*69;
+  box(x,y,1,rand()*4,Math.abs(x-147)<28?'#efa8780a':'#ccc4d106');
+ }
+ const shade=c.createRadialGradient(148,76,10,148,76,165);
+ shade.addColorStop(0,'#ffd6b105');shade.addColorStop(1,'#12152282');box(0,0,294,180,shade);
+ for(let i=0;i<16200;i++)box(rand()*294,rand()*180,.6,.6,i%2?'#fff7ef13':'#00000011');
+}
+gallery();
+
+const scene=$('.scene'),ticket=$('.ticket'),stub=$('.stub'),art=$('.art'),reset=$('.reset');
+let scale=1,press=null,torn=false;
+function fit(){
+ const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight;
+ if(!w||!h){requestAnimationFrame(fit);return}
+ scale=Math.min(1,w*.91/460,h*.87/250);
+ scene.style.transform='scale('+scale+')';
+}
+window.onresize=fit;new ResizeObserver(fit).observe($('.viewport'));fit();
+function neutral(){
+ ticket.style.transform='none';art.style.transform='none';
+}
+scene.onpointermove=e=>{
+ if(press||torn||quiet.matches||e.pointerType==='touch')return;
+ const x=clamp((e.clientX-innerWidth/2)/(230*scale),-1,1);
+ const y=clamp((e.clientY-innerHeight/2)/(125*scale),-1,1);
+ ticket.style.transform='rotateX('+(-9*y)+'deg) rotateY('+(9*x)+'deg)';
+ art.style.transform='translate('+6*x+'px,'+6*y+'px)';
+};
+scene.onpointerleave=neutral;
+function tear(){
+ if(torn)return;
+ const byKey=stub.matches(':focus-visible');
+ torn=true;press=null;neutral();
+ ticket.className='ticket torn';stub.removeAttribute('style');stub.inert=true;reset.hidden=false;
+ if(byKey)reset.focus();
+}
+stub.onpointerdown=e=>{
+ if(torn||e.button!==0||!e.isPrimary)return;
+ stub.setPointerCapture(e.pointerId);neutral();ticket.classList.add('drag');
+ press={x:e.clientX,y:e.clientY,id:e.pointerId,distance:0};
+};
+stub.onpointermove=e=>{
+ if(press?.id!==e.pointerId)return;
+ const dx=(e.clientX-press.x)/scale,dy=(e.clientY-press.y)/scale;
+ const distance=Math.hypot(Math.max(0,dx),dy);
+ const fraction=clamp(distance/80);
+ press.distance=distance;
+ const twist=quiet.matches?0:Math.sign(dy||1)*15*fraction;
+ stub.style.transform='translate('+(.45*Math.max(0,dx))+'px,'+(.9*dy)+'px) rotate('+twist+'deg) scaleX('+(1+.09*fraction)+')';
+ 
+};
+stub.onpointerup=stub.onpointercancel=stub.onlostpointercapture=e=>{
+ if(e.type==='pointerup'&&press?.distance>=80){tear();return}
+ press=null;ticket.classList.remove('drag');stub.removeAttribute('style');
+};
+stub.onclick=e=>{if(e.detail===0)tear()};
+reset.onclick=()=>{
+ torn=false;ticket.className='ticket';stub.inert=false;reset.hidden=true;
+ stub.focus({preventScroll:true});
+};
+</script>
+</body>
+</html>
+```

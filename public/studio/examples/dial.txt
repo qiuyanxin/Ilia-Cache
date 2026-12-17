@@ -1,0 +1,48 @@
+Create Soft Slider Switch inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A recessed switch changes from coral to mint as the thumb moves.
+
+Center a two-position horizontal toggle on a light #e8e8e8 stage. It is a binary switch, never a percentage input. Track 80×40px, 25px radius, soft inset upper-left shadow and a thin white bottom glint. Use a seamless two-color linear fill, coral #ff6666 on the left half and mint #66ff66 on the right half, 200% wide. Move its background position from 0% to 100% over 340ms. Start off coral. Use one convex porcelain-grey circular thumb 34px with a 3px inset, bright upper-left bevel, darker lower-right edge, soft contact shadow and small 10px recessed center dimple. Travel exactly 40px in 320ms with mild overshoot while turning mint. Shrink slightly during press. No labels or wrapper panel.
+
+Expose one native button with role switch and accessible name Enabled. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft Slider Switch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+button{position:relative;isolation:isolate;display:grid;place-items:center;user-select:none;-webkit-tap-highlight-color:transparent}
+button *{pointer-events:none}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
+
+body{background:#e8e8e8}
+button{width:80px;height:40px;border-radius:25px;background:linear-gradient(90deg,#f66 50%,#6f6 50%);background-size:200% 100%;background-position:0 0;box-shadow:inset 2px 3px 7px #0005,inset -1px -2px 4px #fff9,0 1px white;transition:background-position .34s}
+span{position:absolute;top:3px;left:3px;width:34px;height:34px;border-radius:50%;background:linear-gradient(144deg,#fff,#ccc);box-shadow:0 3px 7px #2226,inset 1px 2px white,inset -1px -2px 2px #9998;transition:transform .32s cubic-bezier(.23,.64,.3,1.2),scale .14s}
+span:after{content:'';position:absolute;inset:12px;border-radius:50%;box-shadow:inset 1px 2px 3px #80808066,0 1px white}
+.enabled button{background-position:100% 0}
+.enabled span{transform:translateX(40px)}
+.pressed span{scale:.94}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button role="switch" aria-label="Enabled" aria-checked="false"><span></span></button>
+<script>
+const toggle=document.querySelector('button');
+function set(next){
+ toggle.setAttribute('aria-checked',String(next));
+ document.body.classList.toggle('enabled',next);
+ toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
+}
+toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
+toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
+toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+
+</script></html>
+```

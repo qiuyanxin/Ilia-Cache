@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating Lines · Ilia</title>
+<style>
+  html, body {height:100%; margin:0; background:#0b0b0c; overflow:hidden}
+  canvas {display:block;width:100%;height:100%;touch-action:none}
+  canvas:focus-visible {outline:2px solid #fff;outline-offset:-4px}
+</style>
+<canvas tabindex="0" role="group" aria-label="Floating Lines. Move to bend the strands down and click to add a brief local twist."></canvas>
+<script>
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+const waves=[];
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function burst(x,y){
+ if(waves.length>6)waves.shift();
+ waves.push({x,y,t:t-(quiet.matches?.33:0)});
+ 
+}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ while(waves.length&&t-waves[0].t>4)waves.shift();
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(smooth((t-.29)/1.32));
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ if(typeof setup==='function')setup();
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;p.sx=p.tx;p.sy=p.ty;
+ burst(p.tx,p.ty);
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+let plane,pen;
+function setup(){
+ plane=document.createElement("canvas");plane.width=c.width;plane.height=c.height;
+ pen=plane.getContext("2d");pen.scale(R,R);
+}
+function draw(){
+ clear();
+ for(const layer of [0,2,1]){
+  pen.clearRect(0,0,W,H);
+  for(let j=0;j<10;j++){
+   const d=j-4.5;
+   const strength=.42+.54*(1-j/9);
+   pen.strokeStyle='rgb('+(244-j*2)+','+(245-j*18)+','+(246-j*2)+')';
+   pen.globalAlpha=strength*(layer===1?1:.79);
+   pen.lineWidth=layer===1?1.38:1.45;pen.beginPath();
+   for(let i=-18;i<=122;i++){
+    const u=i/100,clock=t*.63;
+    let x,y;
+    if(layer===1){
+     x=u*W;y=H*(.5+(.43*u-.215)*min(1,W/H*.65)+.028*sin(4*u+clock)+.022*sin(u*10+clock+d*.22))+d*6;
+    }else if(layer===0){
+     x=u*W;y=H*(.24+(.32-.73*u)*min(1,W/H*.65)-.058*sin(6*u+clock*.83-1.13)+.037*cos(4*u+clock*.48))-d*6.7;
+    }else{
+     x=W*(.94-.49*u+.06*sin(6.3*u+clock)-.11*(u-.5)) - d*7+max(0,H-W)*.64*(.9-u);
+     y=H*(u+.035*sin(7*u+clock+d*.18));
+    }
+    x+=(layer-1)*.16*(p.x-.5)*S*p.w;
+    const r=hypot(x-p.x*W,y-p.y*H)/S;
+    y+=.11*S*p.w*exp(-r*r*11)*(p.y>.5?-1:1);
+    for(const w of waves){
+     const age=t-w.t,X=x-W*w.x,Y=y-H*w.y;
+     const a=2.1*exp(-age*1.86-(X*X+Y*Y)*20/(S*S))*sin(age*5);
+     x=W*w.x+X*cos(a)-Y*sin(a);y=H*w.y+Y*cos(a)+X*sin(a);
+    }
+    pen.lineTo(x,y);
+   }
+   pen.stroke();
+  }
+  g.save();g.globalCompositeOperation='lighter';
+  for(const [blur,gain] of [[23,1],[9,.72],[layer===1?0:1.58,1]]){
+   g.filter=blur?'blur('+blur+'px)':'none';g.globalAlpha=gain;
+   g.drawImage(plane,0,0,W,H);
+  }
+  g.restore();
+ }
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+mountBackground(document.querySelector('canvas'));
+</script>
+</html>

@@ -59,8 +59,20 @@ const entries = new Map([
 ]);
 
 const origin = 'https://designbookmark.com';
-const previewPath = handle => '/component-public-previews/designbookmark/' + handle.slice(3) + '.html';
+// The source link identifies the upstream example. Only Command Button ships its code.
+const previewPath = handle => handle === 'db-command-button'
+  ? '/component-public-previews/designbookmark/command-button.html'
+  : handle === 'db-swipe-deck'
+    ? '/component-public-previews/ilia/deck.html'
+    : '/component-public-previews/ilia/designbookmark/' + handle.slice(3) + '.html';
 const previewPaths = new Set([...entries.values()].map(([handle]) => previewPath(handle)));
+const motionPaths = new Map([
+  'sidebar-collapse', 'bottom-bar', 'word-roll', 'roll-links', 'copy-button', 'pull-cord', 'swipe-deck',
+].map(slug => ['builtin-' + slug, '/motion/' + slug + '.html']));
+
+export function designBookmarkMotionPath(id) {
+  return motionPaths.get(id);
+}
 
 export function isDesignBookmarkSourcePreview(url) {
   return previewPaths.has(url);
@@ -79,6 +91,7 @@ export function designBookmarkCopyForRecord(record) {
     demoUrl: `${origin}/motion-src/${handle.slice(3)}/`,
     codeUrl: `${origin}/motion-src/code/${handle}.txt`,
     format,
+    ...(format === 'html' && { independentPreview: true }),
     previewPath: previewPath(handle),
   };
 }

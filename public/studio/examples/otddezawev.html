@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Theme Walkthrough</title>
+<style>
+*{box-sizing:border-box}
+:root{font:400 14px/1.4 system-ui,sans-serif;color-scheme:light}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button svg{display:block}
+[hidden]{display:none!important}
+body{height:100dvh;min-height:200px;display:grid;grid-template-rows:1fr 44px 36px;gap:16px;padding:16px;background:white;color:#121216;--pink:#ec005a}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:min(100%,calc((100dvh - 144px)*1.22));min-width:255px;max-width:520px;height:100%;padding:9px 0;background:#edf2f8;--os-panel:white;--os-ink:#4f555e;--track:#f0f0f0;color:var(--os-ink);border-radius:9px;transition:background .32s,color .32s}
+.stage.dark{background:#090a0c;--os-panel:#1c2025;--os-ink:#ccc;--track:#363941;--pink:#ff7291}
+.machine{display:flex;align-items:center;gap:8px;padding:1px 4px 1px 10px;box-shadow:0 3px 16px #111c2b18;border-radius:9px;background:var(--os-panel);font-size:10px;transition:background .32s}
+button svg{margin:auto}
+#os button[aria-pressed=true]{background:var(--os-panel);color:var(--pink);box-shadow:0 1px 5px #0002}
+#os{display:flex;border-radius:20px;background:var(--track)}
+#os button,#site{width:30px;height:28px;border-radius:20px;display:grid;place-items:center}
+.browser{display:flex;flex-direction:column;width:80%;flex:1;background:var(--os-panel);border:1px solid #9098a52b;border-radius:6px;box-shadow:0 2px 15px #07132120;overflow:hidden}
+.bar{background:#dce2ea;display:flex;align-items:center;gap:4px;padding:4px 8px;transition:background .32s}
+.dark .bar{background:#2b3037}
+.bar i{display:block;width:4px;height:4px;border-radius:50%;background:#9099a76b}
+.bar b{display:block;width:50%;height:9px;border-radius:6px;background:var(--os-panel);margin-left:5px}
+.sheet{flex:1;display:flex;flex-direction:column;background:white;color:#1c2025;--pink:#ec005a;transition:background .32s,color .32s}
+.sheet.night{background:#1c2025;color:white;--pink:#ff7291}
+.nav{display:flex;align-items:center;gap:7px;padding:0 5px 0 9px;border-bottom:1px solid #a6a6a62e}
+.nav b{width:9px;height:9px;border-radius:2px;background:var(--pink)}
+.nav i,.story i,.card i{display:block;width:9%;background:currentColor;opacity:.15;height:4px;border-radius:5px}
+#site{margin-left:auto;color:var(--pink);position:relative}
+#site:before{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor;opacity:.07}
+#site svg{width:14px;height:14px}
+#site.pulse:after{content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;animation:halo .68s ease-out both}
+@keyframes halo{from{box-shadow:0 0 0 3px #ff126050;transform:scale(.8)}to{box-shadow:0 0 0 2px #ff126000;transform:scale(3.2)}}
+.story{flex:1;display:flex;flex-direction:column;gap:4px;padding:8px 10px}
+.story>i{width:100%}.story>i:first-child{width:47%;opacity:.31;height:7px;margin-bottom:4px}
+.story>i:nth-child(3){width:91%}.story>i:nth-child(4){width:78%}
+.card{margin-top:5px;flex:1;border-radius:5px;display:flex;gap:5px;justify-content:center;flex-direction:column;border:1px solid #90909021;padding:5px}
+.card i{width:69%}.card i:first-child{width:45%}
+code{font-size:10px;text-align:center}output{color:var(--pink);font-weight:650}
+.guide{display:flex;align-items:center;gap:15px;background:#f2f2f2;border-radius:9px;line-height:1.22;padding:4px 16px;font-size:12px;font-weight:550}
+#counter{color:#cf0048;font-variant-numeric:tabular-nums}
+footer{display:flex;gap:8px}
+footer button{flex:1;border-radius:8px;border:1px solid #dadada;font-size:16px}
+footer button:disabled{opacity:.45}
+footer button:enabled:hover{background:#f0f0f0}
+button:focus-visible{outline-color:#356bee;outline-offset:-2px}
+@media(max-height:320px),(max-width:400px){body{padding:10px 12px 16px;gap:8px;grid-template-rows:minmax(73px,1fr) 44px 36px}.stage{width:100%;max-width:none;display:grid;grid-template-rows:auto auto;grid-template-columns:41% 59%;gap:1px;padding:4px 7px;justify-items:center}.machine{flex-direction:column;gap:3px;padding:3px 6px;font-size:10px}.browser{grid-column:2;grid-row:1 / 3;align-self:stretch;width:94%}#os button,#site{height:32px;width:36px}.bar{padding:3px 6px}.bar b{height:5px}.story{padding:4px 7px;gap:3px}.story>i{height:3px}.story>i:first-child{height:5px;margin:0}.card{display:none}.guide{padding:4px 10px;gap:10px;font-size:11.5px}code{font-size:10px}code span{display:none}}
+@media(max-height:244px){.story>i:nth-child(4){display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="stage" aria-label="Appearance simulator">
+<div class="machine">System appearance<div id="os" role="group" aria-label="System appearance">
+<button type="button" aria-label="Light system" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+<button type="button" aria-label="Dark system" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3A9 9 0 1 0 21 13a8 8 0 0 1-10-10Z"/></svg></button></div></div>
+<div class="browser"><div class="bar"><i></i><i></i><i></i><b></b></div><div class="sheet">
+<div class="nav"><b></b><i></i><i></i><i></i><i></i><button id="site" type="button" aria-label="Site dark mode" aria-pressed="false"></button></div>
+<div class="story" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="card"><i></i><i></i></div></div></div></div>
+<code><span>localStorage.</span>theme = <output>undefined</output></code></section>
+<section class="guide" aria-live="polite"><b id="counter"></b><span id="description"></span></section>
+<footer><button type="button" id="prev" disabled>← Previous</button><button type="button" id="next">Next →</button></footer>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const $$=selector=>Array.from(document.querySelectorAll(selector));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let base=matchMedia('(prefers-color-scheme: dark)').matches, os=base, choice=null, step=0;
+const osButtons=$$('#os button'),site=$('#site'),panel=$('.stage');
+const palette=dark=>dark?'dark':'light';
+function draw(blink=false){
+ const actual=choice??os;
+ panel.classList.toggle('dark',os);
+ $('.sheet').classList.toggle('night',actual);
+ osButtons.forEach((el,i)=>{el.setAttribute('aria-pressed',String(!!i===os));el.disabled=step!==0&&step!==5});
+ site.replaceChildren(osButtons[Number(actual)].firstElementChild.cloneNode(true));
+ site.setAttribute('aria-pressed',String(actual));
+ site.disabled=step!==5;
+ site.classList.remove('pulse');
+ if(blink){void site.offsetWidth;site.classList.add('pulse')}
+ $('output').textContent=choice==null?'undefined':JSON.stringify(palette(choice));
+ $('#counter').textContent=step;
+ $('#description').textContent=[
+  'The site follows your '+palette(os)+' system. Pick a starting mode, then press Next.',
+  'The site switches to '+palette(actual)+'. This differs from your system, so it saves a choice.',
+  'Your system now matches the site. The site keeps your choice.',
+  'Your system changes back. Your choice keeps the site '+palette(actual)+'.',
+  'You pick '+palette(os)+' on the site. This clears the choice and reconnects the system.',
+  'Try both switches. Watch when the site keeps or clears your choice.'
+ ][step];
+ $('#prev').disabled=step===0;
+ $('#next').textContent=step===5?'Restart ↻':'Next →';
+}
+function go(to){
+ step=to>5?0:Math.max(0,to);
+ os=step===2?!base:base;
+ choice=step>=1&&step<=3?!base:null;
+ draw(step===1||step===4);
+}
+osButtons.forEach((el,i)=>el.onclick=()=>{os=Boolean(i);if(!step)base=os;draw()});
+site.onclick=()=>{
+ const next=!(choice??os);
+ choice=next===os?null:next;
+ draw(true);
+};
+$('#next').onclick=()=>go(step+1);
+$('#prev').onclick=()=>go(step-1);
+draw();
+</script>
+</body>
+</html>

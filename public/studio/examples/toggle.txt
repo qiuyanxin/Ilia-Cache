@@ -1,0 +1,120 @@
+Build a small iOS-style switch for Notifications. If there is an existing settings form, connect it to that form’s boolean value and native change handling. Keep the form’s own label and layout. Otherwise return a complete, offline HTML document with inline CSS. No JavaScript, packages, images or external resources are needed.
+
+For the standalone demo, fill the viewport with #f3f4f6, no margin. Center just the switch on both axes. The only other visible element is the demo caption “iOS Switch”, centered horizontally with its line box 30px from the top, system-ui 16px weight 700 normal line height, #888. Omit this caption when integrating.
+
+Use one real checkbox, initially unchecked in the demo. Give it role switch and an accessible name of Notifications. The whole label is clickable with a minimum 44px high hit area. Keep the transparent input focusable. Style the adjacent track via the checked state. Its visible dimensions are exactly 51 by 31 CSS pixels including padding, radius 16px, no border. Off is #e9e9eb. On is #34c759. The white circular thumb is 27px in diameter and inset 2px from top and left when off. Give it two black shadows, x/y/blur 0/3/8 at 15% and 0/3/1 at 6%. Move it horizontally by exactly 20px when on. Animate only the track color and the thumb translation for 200ms ease-out in either direction. Do not resize the thumb, add icons or change the page color.
+
+Verify that tap, mouse click and Space each toggle the actual value once, and a second activation restores it. Tab must show a clear focus-visible ring on the track. Respect reduced motion with instant changes and preserve the thumb in forced colors.
+
+The working reference is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pill track switch</title>
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    margin: 0;
+    background: #f3f4f6;
+    font: 16px system-ui, sans-serif;
+  }
+  /* The caption belongs to this demonstration, not the form control. */
+  p {
+    position: absolute;
+    top: 30px;
+    margin: 0;
+    color: #888;
+    font-weight: 700;
+  }
+  .pill {
+    position: relative;
+    display: grid;
+    align-items: center;
+    width: 51px;
+    height: 44px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pill input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .track {
+    box-sizing: border-box;
+    display: block;
+    height: 31px;
+    padding: 2px;
+    border-radius: 16px;
+    background: #e9e9eb;
+    pointer-events: none;
+    transition: background-color 200ms ease-out;
+  }
+  .track::after {
+    content: "";
+    display: block;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 15%), 0 3px 1px rgb(0 0 0 / 6%);
+    transition: transform 200ms ease-out;
+  }
+  .pill input:checked + .track { background: #34c759 }
+  .pill input:checked + .track::after { transform: translateX(20px) }
+  .pill input:focus-visible + .track { outline: 2px solid #1d4ed8; outline-offset: 4px }
+  @media (prefers-reduced-motion: reduce) {
+    .track, .track::after { transition: none }
+  }
+  @media (forced-colors: active) {
+    .track { outline: 1px solid ButtonText }
+    .track::after { background: ButtonText }
+    .pill input:checked + .track::after { background: Highlight }
+  }
+</style>
+</head>
+<body>
+  <p>iOS Switch</p>
+  <label class="pill">
+    <input type="checkbox" role="switch" name="notifications" aria-label="Notifications">
+    <span class="track" aria-hidden="true"></span>
+  </label>
+</body>
+</html>
+<!--
+Adapted from the iOS Switch by zanina-yassine on Uiverse. Ilia added a larger target, accessible semantics and motion preferences.
+
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+```

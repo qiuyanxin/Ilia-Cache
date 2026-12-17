@@ -1,0 +1,7 @@
+Build an English interactive motion sample called Spring Pop. Deliver one standalone HTML file with CSS, inline SVG and plain JavaScript, usable offline. Credit Ilia Cache for the Spring Pop timing. Do not request external photos, libraries or assets.
+
+Center an 8:5 stage on a full cobalt-blue #2147ed viewport. Arrange three instant prints as a fan, fully visible at rest. Each print is 28% of the stage width in a 4:5 ratio. Add an off-white paper border 1.5% of stage width, a deep blank lower margin and soft deep-blue shadows. Position the center print in front at −2 degrees. Translate the others outward by 83% of their width and down by 12% of their height, rotating them outward 13 degrees.
+
+Draw three colorful square illustrations with simple vector shapes. On the left show two red cherries with green leaves on yellow. On the right use a tilted lime smiley on orange. In front make a cream daisy of nine elliptical petals with a smiling golden center on pink.
+
+Wrap the composition in one accessible native button with a visible Replay label and circular arrow below the prints. Click, Space or Enter restarts all prints together. Animate each inner paper from scale(0.6) and opacity 0 to scale(1) and opacity 1 over 450ms with cubic-bezier(.34,1.56,.64,1). Keep rotation on outer wrappers. Test repeated clicks, narrow screens, focus and reduced motion with opacity only.

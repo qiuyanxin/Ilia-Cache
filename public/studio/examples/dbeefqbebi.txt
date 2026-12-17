@@ -1,0 +1,247 @@
+Implement “Glass lens” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original procedural Canvas artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Draw an original 360 × 300 landscape using a 464 × 344 or larger Canvas cropped to cover, capped at available width minus 32, radius 28. Use hazy blue sky fading to bright light on the right, wisps of cloud, layered rolling green hills, four small trees casting leftward shadows and tiny cream and golden flowers in the foreground. Build fine irregular grass texture over six overlapping smooth ridge lines with sunlit green summits and deep teal folds. On a short frame crop the scene vertically inside a shorter poster. Make a 150px circular lens with a subtle dark inner refraction band, narrow white rim, high-left reflection, low-right glint and faint colored fringes.
+
+Reuse the identical cached landscape as three lens samples at the exact displayed poster dimensions. For local lens center (x,y), position its box at (x−75,y−75). A sample with top-left transform origin requires translate(75−x×z,75−y×z) scale(z) to keep the center registered. Base z=1.7 or 2.4 when held, 260/26. Apply 1.08 saturation and 1.03 contrast. Blend in z×1.05 from 52% to 74% of radius and z×1.12 from 74% to 90% using radial opacity masks. Tilt only reflection by horizontal speed, capped at ±6°.
+
+Track full-stage pointer or touch with 180/17 spring axes. Support arrow movement and hold Space for zoom. After 2.5s idle or exit resume a loop x=width(.5+.26cos(.42t)), y=height(.66+.14sin(.84t)), seconds. Verify a tree stays centered through press, release and slow edge sweep; confirm autonomous travel resumes.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass lens</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(360px,100vw - 32px);height:min(300px,100dvh - 12px)}
+section{width:100%;height:100%;position:relative;overflow:hidden;border-radius:28px;cursor:crosshair;touch-action:none}
+section canvas{display:block;width:100%;height:100%;object-fit:cover}
+div{position:absolute;top:0;left:0;width:150px;height:150px;overflow:hidden;border-radius:50%;pointer-events:none}
+span,i{position:absolute;inset:0}
+span{filter:saturate(1.08) contrast(1.03)}
+span:nth-child(2){mask-image:radial-gradient(circle closest-side,transparent 52%,black 74%)}
+span:nth-child(3){mask-image:radial-gradient(circle closest-side,transparent 74%,black 90%)}
+span canvas{position:absolute;top:0;left:0;max-width:none;transform-origin:0 0}
+i{border-radius:50%;box-shadow:inset 0 0 0 1px #ffffffe6,inset 3px 0 1px #3ec2ff77,inset -3px 1px 1px #ff708a66,inset 0 0 8px 4px #14304777;background:radial-gradient(ellipse 36px 15px at 32% 12%,#fff9,transparent),radial-gradient(ellipse 18px 8px at 74% 88%,#fffb,transparent)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main tabindex="0" role="group" aria-label="Landscape magnifier"><section><canvas aria-hidden="true"></canvas><div><span><canvas aria-hidden="true"></canvas></span><span><canvas aria-hidden="true"></canvas></span><span><canvas aria-hidden="true"></canvas></span><i></i></div></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+function paintHills(canvas,index) {
+  const W=464,H=344,S=2;
+  canvas.width=W;
+  canvas.height=H;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.scale(S,S);
+  let seed=12021+index*203;
+  function random() {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  const noiseGrid=Float32Array.from({length:65536},random);
+  const sat=x=>Math.max(0,Math.min(1,x));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  function noise(x,y) {
+    const i=Math.floor(x),j=Math.floor(y);
+    const x0=i&255,x1=(i+1)&255,y0=(j&255)*256,y1=((j+1)&255)*256;
+    const u=smooth(x-i),v=smooth(y-j);
+    return mix(mix(noiseGrid[x0+y0],noiseGrid[x1+y0],u),mix(noiseGrid[x0+y1],noiseGrid[x1+y1],u),v)-.5;
+  }
+  function fbm(x,y) {
+    return noise(x,y)+.5*noise(2.1*x+3,2.1*y)+.25*noise(4.3*x,4.3*y+11)+.125*noise(8.8*x+19,8.8*y);
+  }
+  const rgb=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  function ramp(...colors) {
+    const stops=colors.map(rgb);
+    return Array.from({length:256},(_,i)=>{
+      const p=i/255*(stops.length-1),j=Math.min(Math.floor(p),stops.length-2);
+      return stops[j].map((c,k)=>mix(c,stops[j+1][k],p-j));
+    });
+  }
+  const plane=ctx.createImageData(W,H),data=plane.data;
+  function shade(i,palette,t,grain=0) {
+    const col=palette[Math.round(sat(t)*255)];
+    data[i]=col[0]+grain;
+    data[i+1]=col[1]+grain;
+    data[i+2]=col[2]+grain;
+    data[i+3]=255;
+  }
+  function overlay(i,col,t) {
+    for(let c=0;c<3;c++) data[i+c]=mix(data[i+c],col[c],sat(t));
+  }
+  function field(fn) {
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)fn(x/S,y/S,4*(x+y*W));
+  }
+  function sky(h,colors,streak=0) {
+    const pal=ramp(...colors);
+    field((x,y,i)=>{
+      const v=fbm(x*.012,y*.026);
+      shade(i,pal,y/h+x*.00055+v*.05);
+      if(streak)overlay(i,[255,250,237],streak*sat(fbm(x*.019+18,(y+x*.14)*.21)+v*.6-.19));
+    });
+  }
+  function sun(x,y,r,color,halo) {
+    field((u,v,i)=>{
+      const d=Math.hypot(u-x,v-y);
+      overlay(i,halo,.68*Math.exp(-d/(3*r)));
+      overlay(i,color,r+.55-d);
+    });
+  }
+  function ridge(profile,colors,rough,light,texture=.07) {
+    const pal=ramp(...colors);
+    for(let a=0;a<W;a++) {
+      const x=a/S;
+      const edge=profile(x)+rough*fbm(x*.14+3,index*3)+rough*.45*noise(x*.8,7);
+      for(let b=Math.max(0,Math.ceil(S*edge));b<H;b++) {
+        const y=b/S,d=y-edge;
+        const t=light(x,y,d)+texture*(fbm(x*.067,y*.21)+noise(x*.4,y*.84));
+        shade((a+b*W)*4,pal,t);
+      }
+    }
+  }
+  const sin=Math.sin,cos=Math.cos;
+
+  // Broad light rolls across each hill. Fine brush marks follow its slope.
+  const turf = index===4?['101f26','244138','455739','96834b']:['0a2324','1c4e40','48724a','9eaa5e','e9db86'];
+  function hill(base,tilt,amp,phase,lit,hue=turf,freq=.025) {
+    const edge=x=>base+amp*sin(x*freq+phase)+tilt*(x-116);
+    ridge(edge,hue,.36,(x,y,d)=>{
+      const turn=amp*freq*cos(x*freq+phase)+tilt;
+      return sat(lit+.39*turn+.13*cos(x*.043+y*.056+phase)+.18*Math.exp(-d/6)-.007*d);
+    },.165);
+  }
+    {
+    sky(80,['83b5ca','ddd5c9','e6d1b9'],.67);
+    field((x,y,i)=>overlay(i,[255,255,255],.93*sat(x/224-y*.0009)**1.45));
+    hill(79,.02,7,.7,.5,['597676','8ca3a1','c4c2a6']);
+    hill(82,.12,9,3.25,.58,['315651','607e6c','b8b483']);
+    hill(92,.17,11,3.8,.54,['254941','587457','a8ad75']);
+    hill(110,.24,6,3.4,.51);
+    hill(120,-.27,5,1.4,.24);
+    hill(151,.33,5,4.01,.5);
+  }
+  ctx.putImageData(plane,0,0);
+  if(index===5){
+    for(const [x,y,h] of [[97,114,10],[126,105,8],[177,98,6],[201,89,8]]) {
+      ctx.fillStyle='#20392c';ctx.fillRect(x-.4,y-h,.8,h);
+      ctx.fillStyle='#03271d80';ctx.beginPath();ctx.ellipse(x-6,y-1,h*.8,1,.14,0,7);ctx.fill();
+      for(let k=0;k<45;k++){
+        const u=random()-.5,v=random()-.5;
+        if(u*u+v*v>.2)continue;
+        ctx.fillStyle=u>.2?'#455631':'#142e1d';
+        ctx.beginPath();ctx.arc(x+u*h,y-h*.86+v*h,.5+1.4*random(),0,7);ctx.fill()
+      }
+    }
+    for(let n=0;n<2600;n++){
+      let x=random()*165,y=116+x*.33+random()*49,r=.18+.56*random();
+      if(y>172)continue;
+      ctx.fillStyle=random()<.14?'#ffeaa2':random()<.14?'#ffffe3':'#5e773880';
+      ctx.beginPath();ctx.ellipse(x,y,r,r*.73,.1,0,7);ctx.fill()
+    }
+  }
+  const result=ctx.getImageData(0,0,W,H);
+  for(let i=0;i<result.data.length;i+=4) {
+    const grain=(random()+random()+random()-1.5)*13;
+    for(let j=0;j<3;j++)result.data[i+j]+=grain;
+  }
+  ctx.putImageData(result,0,0);
+}
+const landscape=$('section>canvas')
+paintHills(landscape,5)
+for(const copy of all('span canvas')){
+ copy.width=landscape.width;copy.height=landscape.height
+ copy.getContext('2d').drawImage(landscape,0,0)
+}
+
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const lens=$('div'),glass=$('i'),layers=all('span canvas')
+let x=main.clientWidth*.5,y=main.clientHeight*.66,z=1.7,pressed=false
+function draw(){
+ lens.style.translate=(x-75)+'px '+(y-75)+'px'
+ layers.forEach((layer,i)=>{
+  const zoom=z*[1,1.05,1.12][i]
+  layer.style.transform='translate('+(75-x*zoom)+'px,'+(75-y*zoom)+'px) scale('+zoom+')'
+ })
+}
+function resize(){
+ layers.forEach(el=>{el.style.width=main.clientWidth+'px';el.style.height=main.clientHeight+'px'})
+ draw()
+}
+const horizontal=spring(x,180,17,(p,v)=>{x=p;glass.style.rotate=clamp(v*.025,-6,6)+'deg';draw()})
+const vertical=spring(y,180,17,p=>{y=p;draw()})
+const zoom=spring(z,260,26,p=>{z=p;draw()})
+function aim(cx,cy){
+ const r=main.getBoundingClientRect()
+ horizontal(clamp(cx-r.left,0,r.width));vertical(clamp(cy-r.top,0,r.height))
+}
+function point(e){pause(2500);aim(e.clientX,e.clientY)}
+document.onpointermove=point
+document.onpointerdown=e=>{point(e);pressed=true;zoom(2.4)}
+document.onpointerup=document.onpointercancel=()=>{pressed=false;pause(2500);zoom(1.7)}
+document.documentElement.onpointerleave=()=>{pressed=false;zoom(1.7);resumeAt=0}
+main.onkeydown=e=>{
+ const d={ArrowUp:[0,-16],ArrowDown:[0,16],ArrowLeft:[-16,0],ArrowRight:[16,0]}[e.key]
+ pause(2500)
+ if(d){e.preventDefault();horizontal(clamp(x+d[0],0,main.clientWidth));vertical(clamp(y+d[1],0,main.clientHeight))}
+ if([' ','Enter'].includes(e.key)){e.preventDefault();pressed=true;zoom(2.4)}
+}
+main.onkeyup=main.onblur=()=>{pressed=false;zoom(1.7)}
+const start=performance.now()
+function travel(now){
+ const t=(now-start)/1000
+ if(idle()&&!pressed){horizontal(main.clientWidth*(.5+.26*Math.cos(.42*t)));vertical(clamp(main.clientHeight*(.66+.14*Math.sin(.84*t)),75,main.clientHeight-75))}
+ requestAnimationFrame(travel)
+}
+resize();addEventListener('resize',resize);if(!reduced)requestAnimationFrame(travel)
+</script>
+</body>
+</html>
+```

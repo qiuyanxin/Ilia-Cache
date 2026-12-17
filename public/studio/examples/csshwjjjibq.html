@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Bit</title>
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#f3f4f6;color:#191a20;font:16px system-ui}
+main.pixel-bit-examples{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:24px}@media(max-height:240px){main.pixel-bit-examples{padding:4px;gap:10px}}
+:root {
+  --pb-unit: 4px;
+  --pb-edge-width: var(--pb-unit);
+  --pb-bevel-width: var(--pb-unit);
+  --pb-drop-depth: calc(var(--pb-unit) * 2);
+  --pb-font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono", "Menlo", monospace;
+  --pb-font-size: 14px;
+  --pb-line-height: 1.6;
+  --pb-letter-spacing: 0.04em;
+  --pb-edge: #232a34;
+  --pb-bg: #f0efe8;
+  --pb-surface: #fff;
+  --pb-surface-raised: #fff;
+  --pb-ink: #212529;
+  --pb-ink-muted: #8a8fa3;
+  --pb-accent: #2e9bf0;
+  --pb-accent-ink: #fff;
+  --pb-danger: #e8604a;
+  --pb-danger-ink: #fff;
+  --pb-success: #86c832;
+  --pb-success-ink: #17280a;
+  --pb-warning: #f5cf1a;
+  --pb-warning-ink: #2b2400;
+  --pb-tint-light: #fffdf6;
+  --pb-tint-dark: #0e1016;
+  --pb-hover-veil: rgb(0 0 0 / 9%);
+  --pb-transition: 80ms;
+  --pb-fill: var(--pb-surface);
+}
+:root,
+:where(.pb, [data-pb-theme]),
+:where(.pb, [data-pb-theme]) *,
+:where(.pb, [data-pb-theme]) *::before,
+:where(.pb, [data-pb-theme]) *::after {
+  --_pb-space-1: var(--pb-unit);
+  --_pb-space-2: calc(var(--pb-unit) * 2);
+  --_pb-space-3: calc(var(--pb-unit) * 3);
+  --_pb-space-4: calc(var(--pb-unit) * 4);
+  --_pb-space-6: calc(var(--pb-unit) * 6);
+  --_pb-light: color-mix(in srgb, var(--pb-fill) 60%, var(--pb-tint-light));
+  --_pb-shade: color-mix(in srgb, var(--pb-fill) 62%, var(--pb-tint-dark));
+  --_pb-light-soft: color-mix(in srgb, var(--pb-fill) 74%, var(--pb-tint-light));
+  --_pb-shade-deep: color-mix(in srgb, var(--pb-fill) 45%, var(--pb-tint-dark));
+  --_pb-outline:
+    0 calc(var(--pb-edge-width) * -1) 0 0 var(--pb-edge),
+    0 var(--pb-edge-width) 0 0 var(--pb-edge),
+    calc(var(--pb-edge-width) * -1) 0 0 0 var(--pb-edge),
+    var(--pb-edge-width) 0 0 0 var(--pb-edge);
+  --_pb-drop:
+    var(--pb-edge-width) var(--pb-drop-depth) 0 0 var(--pb-edge),
+    var(--pb-drop-depth) var(--pb-edge-width) 0 0 var(--pb-edge);
+  --_pb-raised:
+    inset var(--pb-bevel-width) var(--pb-bevel-width) 0 0 var(--_pb-light),
+    inset calc(var(--pb-bevel-width) * -1) calc(var(--pb-bevel-width) * -1) 0 0 var(--_pb-shade);
+  --_pb-pressed:
+    inset calc(var(--pb-bevel-width) * -1) calc(var(--pb-bevel-width) * -1) 0 0 var(--_pb-light),
+    inset var(--pb-bevel-width) var(--pb-bevel-width) 0 0 var(--_pb-shade);
+}
+.pb {
+  background: var(--pb-bg);
+  color: var(--pb-ink);
+  font-family: var(--pb-font-family);
+  font-size: var(--pb-font-size);
+  line-height: var(--pb-line-height);
+  letter-spacing: var(--pb-letter-spacing);
+  -webkit-font-smoothing: none;
+}
+:where(.pb, .pb *) {
+  box-sizing: border-box;
+}
+:where(.pb) :where(button, [type="button"], [type="submit"], [type="reset"]) {
+  --pb-fill: var(--pb-surface-raised);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  color: var(--pb-ink);
+  background: var(--pb-fill);
+  border: none;
+  border-radius: 0;
+  padding: var(--_pb-space-3) var(--_pb-space-4);
+  min-height: calc(var(--pb-unit) * 11);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--_pb-space-2);
+  cursor: pointer;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  box-shadow: var(--_pb-outline), var(--_pb-drop), var(--_pb-raised);
+  transition: box-shadow var(--pb-transition) steps(1);
+}
+:where(.pb) :where(button, [type="button"], [type="submit"], [type="reset"]):hover:not(:disabled) {
+  background-image: linear-gradient(var(--pb-hover-veil) 0 0);
+}
+:where(.pb) :where(button, [type="button"], [type="submit"], [type="reset"]):active:not(:disabled) {
+  box-shadow: var(--_pb-outline), var(--_pb-pressed);
+  padding:
+    calc(var(--_pb-space-3) + var(--pb-bevel-width))
+    var(--_pb-space-4)
+    calc(var(--_pb-space-3) - var(--pb-bevel-width));
+}
+:where(.pb) :where(button, [type="button"], [type="submit"], [type="reset"]):disabled {
+  --pb-fill: var(--pb-surface);
+  color: var(--pb-ink-muted);
+  cursor: not-allowed;
+  box-shadow: var(--_pb-outline);
+}
+:where(.pb) :where(button, input, textarea, select, [type="checkbox"], [type="radio"]):focus-visible {
+  outline: var(--pb-unit) solid var(--pb-ink);
+  outline-offset: var(--pb-unit);
+}
+:where(.pb) :where(.pb-accent) {
+  --pb-fill: var(--pb-accent);
+  color: var(--pb-accent-ink);
+}
+:where(.pb) :where(.pb-danger) {
+  --pb-fill: var(--pb-danger);
+  color: var(--pb-danger-ink);
+}
+:where(.pb) :where(.pb-success) {
+  --pb-fill: var(--pb-success);
+  color: var(--pb-success-ink);
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation-play-state:paused!important;transition:none!important}}
+</style></head><body>
+<main class="pb pixel-bit-examples">
+      <button type="button">Continue</button>
+      <button type="button" class="pb-accent">Save</button>
+      <button type="button" class="pb-danger">Delete</button>
+      <button type="button" class="pb-success">Confirm</button>
+      <button type="button" disabled>Locked</button>
+    </main>
+
+<!-- Luis Navarrete · Pixel Bit
+MIT License
+
+Copyright (c) 2026 Luis Navarrete
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+</body></html>

@@ -1,3 +1,25 @@
+/* Pack theme shared by the offline file and the embedded preview. */
+html { overflow-x: clip; }
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f7f7f7;
+  --ink: #1d1d1f;
+  --secondary: #656565;
+  --line: #e0e0e0;
+  --raised: #f1f1f1;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101010;
+  --ink: #ededed;
+  --secondary: #b4b4b4;
+  --line: #282828;
+  --raised: #1d1d1d;
+}
+button { transition: border-color .18s, box-shadow .18s, transform .18s, opacity .18s; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--secondary); outline-offset: 3px; }
+
 [hidden] { display: none !important; }
 main { min-height: 100svh; }
 .heading { position: relative; margin-bottom: 23px; padding-right: 92px; }

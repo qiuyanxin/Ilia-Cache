@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquid Glass Button</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:#001b19}
+.view{position:relative;isolation:isolate;width:100vw;height:100dvh;display:grid;place-items:center;overflow:hidden}
+canvas{position:absolute;left:50%;top:50%;margin:-748px 0 0 -430px;width:860px;height:1120px;pointer-events:none;animation:drift 12.4s ease-in-out infinite;will-change:transform}
+@media(prefers-color-scheme:dark){canvas{filter:brightness(.74) saturate(1.12)}}
+@keyframes drift{0%,9%,100%{transform:translateY(0)}48%,59%{transform:translateY(476px)}}
+button{--shine:30%;isolation:isolate;position:relative;z-index:2;display:grid;place-items:center;width:min(195px,82vw);height:45px;color:#fff;background:linear-gradient(115deg,#d8ffe82e,#b5ffd920 60%,#f5fff844);font:650 16px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.32px;border-radius:13px;text-shadow:0 1px 4px #0b473966;backdrop-filter:blur(3.75px) saturate(1.52) brightness(1.12);-webkit-backdrop-filter:blur(3.75px) saturate(1.52) brightness(1.12);box-shadow:0 4px 11px #081b211f,inset 0 1.1px 0 #fff9,inset 1px 0 1px #dffff592,inset -1px -1px 1px #31574c47,inset -9px -6px 15px #86ffd742;transition:transform 143ms var(--ease),background-color 160ms,filter 150ms;outline-color:white}
+button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 49px 22px at var(--shine) 0,#efffff47,transparent 80%),linear-gradient(105deg,#11142d37,transparent 30%,transparent 74%,#baffb738);box-shadow:inset 0 0 7px #ecffef50}
+button:focus-visible{outline:2px solid white;outline-offset:4px}
+button:hover{transform:scale(1.05);filter:brightness(1.04)}
+button:active,button.pressed{transform:scale(.95);transition-duration:66ms;background-color:#f2fff425}
+@media(min-width:861px),(min-height:501px){canvas{width:max(100vw,172dvh);height:auto;aspect-ratio:860 / 1120;margin:0;translate:-50% -66.8%;animation-name:larger}}
+@keyframes larger{0%,9%,100%{transform:translateY(0)}48%,59%{transform:translateY(42.5%)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><div class="view"><canvas aria-hidden="true"></canvas><button type="button">Liquid Glass Button</button></div><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+function fronds(canvas){
+ canvas.width=1720;canvas.height=2240;
+ const p=canvas.getContext('2d');p.scale(2,2);p.fillStyle='#001b19';p.fillRect(0,0,860,1120);p.translate(130,560);
+ let seed=301;const rand=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+ const greens=[['#001616','#00402f','#00513f','#3e9069'],['#00352a','#005d46','#138961','#a7dba4'],['#096346','#2f9a69','#8dc784','#daf1ab']];
+ function leaf(x,y,a,l,w,level){
+  const [shade,mid,tip,rib]=greens[level],bend=(rand()-.5)*l*.26;
+  p.save();p.translate(x,y);p.rotate(a);
+  p.beginPath();p.moveTo(-3,0);p.bezierCurveTo(15,-w*.6,l*.61,bend*.62-w*.66,l,bend);
+  p.bezierCurveTo(l*.7,bend*.71+w*.6,l*.18,w*.81,-3,0);p.closePath();
+  const g=p.createLinearGradient(0,0,l,bend);g.addColorStop(0,mid);g.addColorStop(.28,shade);g.addColorStop(.67,mid);g.addColorStop(1,tip);
+  p.fillStyle=g;p.fill();p.save();p.clip();
+  for(let k=0;k<80;k++){
+   let s=rand()*l;p.fillStyle=rand()>.5?'#e0ffb913':'#00312d23';
+   p.fillRect(s,rand()*w-w*.45+bend*s/l,rand()*23+2,rand()*3+1)
+  }
+  p.strokeStyle=rib;p.lineWidth=w*.072;p.beginPath();p.moveTo(0,0);p.quadraticCurveTo(l*.37,bend*.25,l,bend);p.stroke();
+  p.restore();p.restore()
+ }
+ function branch(x,y,X,Y,n,length,width,light,bow){
+  const a=Math.atan2(Y-y,X-x),dx=X-x,dy=Y-y;
+  const spot=t=>[x+t*dx-Math.sin(a)*Math.sin(t*Math.PI)*bow,y+t*dy+Math.cos(a)*Math.sin(t*Math.PI)*bow];
+  for(let i=0;i<n;i++)for(let side of [-1,1]){
+   let t=(i+.35+side*.14)/n,ang=a+side*(1.22-.43*t+rand()*.06)+Math.cos(t*Math.PI)*bow/170;
+   let s=light===0?0:(light===1?(i/n>.65?2:1):(i/n>.28?2:1));
+   leaf(...spot(t),ang,length*(.8+rand()*.18)*Math.pow(1-t,.22),width*(.91+rand()*.19),s)
+  }
+  p.strokeStyle=greens[light][3];p.lineCap='round';
+  for(let j=0;j<80;j++){p.beginPath();p.moveTo(...spot(j/80));p.lineTo(...spot((j+1)/80));p.lineWidth=6-j*.05;p.stroke()}
+ }
+ branch(-104,443,464,-133,28,366,43,0,48);
+ branch(670,-558,-73,-61,32,306,37,0,-18);
+ branch(175,-147,78,523,24,356,31,1,-12);
+ branch(-90,-430,282,36,24,273,32,1,22);
+ branch(233,-244,672,533,31,356,30,1,-15);
+ branch(687,-553,516,-85,17,319,32,1,-26);
+ branch(95,-599,410,-378,13,278,35,2,17);
+ branch(231,-332,692,-186,20,186,25,2,8);
+ const ray=p.createRadialGradient(632,311,10,590,300,363);
+ ray.addColorStop(0,'#d5f997a4');ray.addColorStop(.6,'#85e3936a');ray.addColorStop(1,'#a1ef7700');
+ p.fillStyle=ray;p.fillRect(126,-164,599,712);
+ const data=p.getImageData(0,0,1720,2240),d=data.data;
+ for(let i=0;i<d.length;i+=4){const noise=25*(rand()+rand()-1);d[i]+=noise;d[i+1]+=noise;d[i+2]+=noise}
+ p.putImageData(data,0,0)
+}
+fronds($('canvas'));
+const button=$('button');
+function up(){button.classList.remove('pressed')}
+button.addEventListener('pointermove',e=>{
+ const r=button.getBoundingClientRect();button.style.setProperty('--shine',clamp((e.clientX-r.left)/r.width*100,0,100)+'%')
+});
+button.addEventListener('pointerdown',()=>button.classList.add('pressed'));
+button.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key))button.classList.add('pressed')});
+for(let name of ['pointerup','pointercancel','keyup','blur'])window.addEventListener(name,up);
+button.addEventListener('blur',up);
+button.addEventListener('click',()=>button.dispatchEvent(new CustomEvent('glassactivate',{bubbles:true})));
+
+})();</script></body></html>

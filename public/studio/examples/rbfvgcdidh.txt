@@ -1,0 +1,94 @@
+Build Wake Slider in my project. Center a strength slider of 32 rounded bars and one steady numeric label. Keep a 4px gap inside a 56px hit area. The bars are 12px at rest and rise in a skewed wave around the moving pointer. Let the wave subside after movement stops.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Begin halfway filled. Check taps, slow and fast drags, arrows, Home and End. Never lose the first or last bar. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wake Slider</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .wrap{display:flex;align-items:center;gap:12px;width:min(320px,100vw - 82px)}
+.track{height:56px;flex:1;display:flex;gap:4px;align-items:center;touch-action:none;cursor:ew-resize;border-radius:6px}
+i{height:12px;min-width:0;flex:1;border-radius:3px;background:#27272a}
+.lit{background:#f5f5f5}output{width:26px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.track:focus{outline:1px solid #888;outline-offset:4px;border-radius:12px}
+@media(max-width:305px){.wrap{width:90vw}.track{gap:2px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="track" role="slider" aria-label="Strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"></div><output>50</output></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const track=$('.track'),bars=Array.from({length:32},()=>{
+ const bar=document.createElement('i');track.append(bar);return bar;
+});
+let n=50,speed=0,center=15.5,frame=0,last=0,drag=null;
+function paint(){
+ const direction=Math.sign(speed),peak=quiet.matches?0:clamp(Math.abs(speed)/165);
+ bars.forEach((bar,i)=>{
+  const d=i-center;
+  const radius=6*(1-.6*direction*Math.sign(d));
+  const weight=Math.max(0,1-Math.abs(d)/radius)**2;
+  bar.style.height=(12+44*peak*weight)+'px';
+  bar.classList.toggle('lit',i+.5<=n*.32);
+ });
+ $('output').textContent=n;track.setAttribute('aria-valuenow',n);
+}
+function decay(now){
+ const dt=clamp(now-last,0,50);last=now;
+ speed*=Math.exp(-dt/100);
+ center+=(n*.31-center)*(1-Math.exp(-dt/55));
+ if(Math.abs(speed)<1&&Math.abs(n*.31-center)<.01){center=n*.31;speed=frame=0}
+ else frame=requestAnimationFrame(decay);
+ paint();
+}
+function read(e){
+ const box=track.getBoundingClientRect();
+ const next=clamp(Math.round((e.clientX-box.x)/box.width*100),0,100);
+ const now=performance.now();
+ if(drag){
+  const dt=Math.max(8,now-drag.time);
+  speed+=((next-n)*1000/dt-speed)*(1-Math.exp(-dt/100));
+  drag.time=now;
+ }else center=next*.31;
+ n=next;paint();
+ if(!frame){last=now;frame=requestAnimationFrame(decay)}
+}
+track.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ track.setPointerCapture(e.pointerId);read(e);track.focus({preventScroll:true});drag={id:e.pointerId,time:performance.now()};
+};
+track.onpointermove=e=>{if(drag?.id===e.pointerId)read(e)};
+track.onlostpointercapture=()=>drag=null;
+track.onkeydown=e=>{
+ const next={ArrowLeft:n-1,ArrowRight:n+1,Home:0,End:100}[e.key];
+ if(next!==undefined){e.preventDefault();n=clamp(next,0,100);center=n*.31;speed=0;paint()}
+};
+paint();
+</script>
+</body>
+</html>
+```

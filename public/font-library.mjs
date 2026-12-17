@@ -1,3 +1,4 @@
+import { showImplementation } from './studio/workbench.mjs';
 import { currentLocale, t } from './i18n.mjs';
 import { catalogLabel } from './catalog-i18n.mjs';
 import { esc } from './favorite-button.mjs';
@@ -11,23 +12,23 @@ export function installFontLibrary(h) {
   page.hidden = true;
   document.querySelector('#collection-pages').after(page);
 
-  let catalog = [];
+  let catalog;
   let showing = false;
-  let loaded = false;
   const load = fetch('/font-catalog.json').then(response => {
-    if (!response.ok) throw new Error('字体目录加载失败');
+    if (!response.ok) throw new Error(t('字体目录加载失败'));
     return response.json();
   }).then(records => {
-    if (!Array.isArray(records)) throw new Error('字体目录格式有误');
+    if (!Array.isArray(records)) throw new Error(t('字体目录格式有误'));
     catalog = records;
+    h.nav();
   }).catch(error => {
-    toast(error.message || '字体目录加载失败');
-  }).finally(() => { loaded = true; });
+    toast(error.message || t('字体目录加载失败'));
+  });
 
   function rows() {
     const state = getState();
     const removed = new Set(state.removedFontIds || []);
-    return [...(state.customFonts || []), ...catalog].filter(font => !removed.has(font.id));
+    return [...(state.customFonts || []), ...(catalog ?? [])].filter(font => !removed.has(font.id));
   }
 
   const favoriteIds = () => getState().favoriteFontIds || [];
@@ -37,6 +38,7 @@ export function installFontLibrary(h) {
     isCollected: font => h.projects?.hasReference('font:' + font.id),
     getRecords: rows,
     onAdd: openAdd,
+    onPreview: (dialog, font, openOriginal) => showImplementation(dialog, font.id, h.copy, openOriginal),
     showAdd: false,
     onDelete(font) {
       if (!confirm(`${t('删除字体')} ${font.name}？`)) return false;
@@ -139,5 +141,7 @@ export function installFontLibrary(h) {
       if (showing) view.refresh();
       return selected;
     },
-    count: () => loaded ? rows().length : 204, get showing() { return showing; } };
+    count: () => catalog ? rows().length : undefined,
+    get showing() { return showing; },
+  };
 }

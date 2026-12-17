@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option Wheel · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+[role=listbox]{position:absolute;inset:0;font:400 48px/48px system-ui;letter-spacing:-1.7px;overflow:clip;touch-action:none;cursor:grab}
+[role=listbox]:active{cursor:grabbing}
+[role=listbox]:focus-visible{outline-offset:-3px}
+[role=option]{position:absolute;left:80px;top:50%;white-space:nowrap;transform-origin:left center;color:#a6a6a6;cursor:pointer}
+[aria-selected=true]{color:white}
+button{position:fixed;right:8px;bottom:8px;width:38px;height:38px;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+button:hover,button:focus-visible{opacity:1}
+[aria-pressed=false] svg:first-child,[aria-pressed=true] svg+svg{display:none}
+@media(max-width:320px){[role=option]{left:42px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div tabindex="0" role="listbox" aria-label="Music genres"><div role="option" id="g0">Reggae</div><div role="option" id="g1">Blues</div><div role="option" id="g2">Gospel</div><div role="option" id="g3">Jazz</div><div role="option" id="g4">Lo-Fi</div><div role="option" id="g5">Bluegrass</div><div role="option" id="g6">Fusion</div><div role="option" id="g7">Soul</div><div role="option" id="g8">Salsa</div><div role="option" id="g9">Hip-Hop</div><div role="option" id="g10">Dream Pop</div><div role="option" id="g11">Bossa Nova</div></div><button aria-label="Tick sound" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9H8L13 5V19L8 15H4Z M16 9Q19 12 16 15M18 5Q25 12 18 19"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9H8L13 5V19L8 15H4Z M16 10L21 15M16 15L21 10"/></svg></button>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const box=$('[role=listbox]'), rows=$$('[role=option]'),voice=$('button');
+const last=rows.length-1,spacing=()=>parseFloat(getComputedStyle(box).fontSize)*1.4;
+let index=3,pos=3,aim=3,frame=0,down=null,ctx,sample,enabled=true;
+function tickData(rate){
+ const pcm=new Float32Array(Math.round(rate*.043));
+ let seed=371;
+ for(let i=0;i<pcm.length;i++){
+  const t=i/rate;
+  seed=(seed*16807)%2147483647;
+  pcm[i]=(.32*Math.sin(6020*t+2.1*(1-Math.exp(-t*580)))+.13*Math.sin(t*13870)+.11*(seed/1073741824-1))*Math.exp(-165*t)*Math.min(1,t*3000);
+ }
+ return pcm;
+}
+function unlock(){
+ if(!enabled||!window.AudioContext)return;
+ if(!ctx){
+  ctx=new AudioContext();
+  const data=tickData(ctx.sampleRate);
+  sample=ctx.createBuffer(1,data.length,ctx.sampleRate);sample.copyToChannel(data,0);
+ }
+ if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+}
+function clickSound(){
+ if(!enabled||!ctx||ctx.state!=='running')return;
+ const click=ctx.createBufferSource(),volume=ctx.createGain();
+ click.buffer=sample;volume.gain.value=.5;click.connect(volume).connect(ctx.destination);click.start();
+}
+voice.onclick=()=>{enabled=!enabled;voice.setAttribute('aria-pressed',String(enabled));if(enabled){unlock();clickSound()}};
+function paint(value){
+ pos=clamp(value,0,last);
+ const chosen=Math.round(pos);
+ if(index!==chosen){index=chosen;clickSound()}
+ box.setAttribute('aria-activedescendant','g'+index);
+ rows.forEach((row,i)=>{
+
+  const d=i-pos,dist=Math.abs(d),angle=d*Math.PI/30,r=spacing()*30/Math.PI;
+  row.style.visibility=dist>4.1?'hidden':'visible';
+  row.style.transform='translate('+((Math.cos(angle)-1)*r)+'px,'+(Math.sin(angle)*r-24)+'px) rotate('+angle+'rad)';
+  row.style.filter='blur('+2*dist+'px)';
+  row.style.opacity=clamp(1-.25*dist);
+  row.setAttribute('aria-selected',String(i===index));
+ });
+}
+function snap(next){
+ cancelAnimationFrame(frame);
+ aim=Math.round(clamp(next,0,last));
+ const start=performance.now(),from=pos;
+ function tween(time){
+  const u=quiet.matches?1:clamp((time-start)/200);
+  paint(from+(aim-from)*(1-(1-u)**3));
+  frame=u<1?requestAnimationFrame(tween):0;
+ }
+ tween(start);
+}
+let delta=0;
+box.onwheel=e=>{
+ e.preventDefault();if(down)return;
+ delta+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);
+ if(Math.abs(delta)>=20){snap(aim+Math.sign(delta));delta=0}
+};
+box.onpointerdown=e=>{
+ if(down||e.button!==0)return;
+ unlock();cancelAnimationFrame(frame);box.focus({preventScroll:true});
+ down={p:pos,y:e.clientY,id:e.pointerId,option:e.target.closest('[role=option]')};
+ box.setPointerCapture(e.pointerId);
+};
+box.onpointermove=e=>{if(down&&e.pointerId===down.id)paint(down.p+(down.y-e.clientY)/spacing())};
+box.onpointerup=e=>{
+ if(!down||e.pointerId!==down.id)return;
+ snap(Math.abs(down.y-e.clientY)<6&&down.option?rows.indexOf(down.option):pos);
+ down=null;
+};
+box.onlostpointercapture=()=>{if(down){down=null;snap(pos)}};
+box.onkeydown=e=>{
+ const targets={ArrowDown:aim+1,ArrowUp:aim-1,Home:0,End:last,PageDown:aim+3,PageUp:aim-3};
+ if(Object.hasOwn(targets,e.key)){e.preventDefault();unlock();snap(targets[e.key])}
+};
+new ResizeObserver(()=>paint(pos)).observe(box);paint(pos);
+window.addEventListener('pagehide',()=>ctx?.close());
+</script>
+</body></html>

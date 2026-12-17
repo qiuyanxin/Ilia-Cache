@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidebar collapse</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:212px;height:298px;padding:10px;border-radius:24px;background:var(--face);overflow:hidden}
+header{display:flex;align-items:center;height:36px;position:relative;gap:10px;font-size:15px;margin-bottom:14px}
+header i{background:linear-gradient(145deg,#a1ecff,#3488ef 50%,#3b49cb);border-radius:10px;width:28px;height:28px;margin-left:6px;flex:none}
+b{font-weight:600}
+header button{position:absolute;right:0;width:36px;height:36px;border-radius:12px;background:var(--face);color:var(--soft)}
+header button:hover{background:var(--f9)}
+nav{position:relative;display:grid;gap:2px}
+nav button,u{height:44px;border-radius:14px}
+nav button{position:relative;gap:12px;padding:0 11px;justify-content:flex-start;overflow:hidden;width:100%;min-width:0;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink)}
+u{position:absolute;width:100%;background:var(--f9)}
+@media(max-height:310px){main{height:min(298px,100dvh - 8px);--rh:calc((100dvh - 72px)/5);padding-block:6px}header{height:32px;margin-bottom:12px}nav button,u{height:var(--rh)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+header button{background:var(--f9);color:var(--ink)}header button:hover{background:var(--f14)}
+</style>
+</head>
+<body>
+<main><header><i></i><b>Leafroom</b><button aria-label="Collapse sidebar" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M14 6 8 12 14 18"/></svg></button></header><nav><u></u><button aria-label="Home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" ><path  d="M3 10 12 2 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z"/></svg><span>Home</span></button><button aria-label="Inbox"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" ><path  d="M3 14 6 4H18L21 14V20H3Z M3 14H9L10 16H14L15 14H21"/></svg><span>Inbox</span></button><button aria-label="Projects"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" ><path  d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg><span>Projects</span></button><button aria-label="Calendar"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" ><path  d="M3 5H21V21H3Z M3 10H21 M8 3V7 M16 3V7 M8 14H10 M14 14H16"/></svg><span>Calendar</span></button><button aria-label="Settings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" ><path  d="M4 7H20 M4 17H20 M9 4V10 M15 14V20"/></svg><span>Settings</span></button></nav></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const toggle=$('header button'),rows=all('nav button'),mark=$('u')
+let expanded=true,index=0,step=0
+const width=spring(212,260,24,p=>main.style.width=p+'px')
+const arrow=spring(0,300,22,p=>{toggle.style.right=4*p+'px';toggle.firstChild.style.rotate=180*p+'deg';$('header i').style.opacity=1-p})
+const position=spring(0,380,28,p=>mark.style.translate='0 '+p+'px')
+const effects=all('b,nav span').map((el,i)=>{
+ let timer
+ const move=spring(1,300,26,p=>{el.style.opacity=p;el.style.translate=10*(p-1)+'px 0'})
+ return on=>{clearTimeout(timer);timer=delay(()=>move(+on),on&&!reduced?60+40*i:0)}
+})
+function expand(on){
+ expanded=on;toggle.setAttribute('aria-expanded',on)
+ toggle.setAttribute('aria-label',(on?'Collapse':'Expand')+' sidebar')
+ width(on?212:64);arrow(+!on);effects.forEach(run=>run(on))
+}
+function pick(i){
+ index=i;rows.forEach((el,j)=>el.setAttribute('aria-current',i===j?'page':'false'))
+ position(rows[i].offsetTop)
+}
+rows.forEach((el,i)=>el.onclick=()=>{pause(8000);pick(i)})
+toggle.onclick=()=>{pause(8000);expand(!expanded)}
+addEventListener('resize',()=>pick(index));pick(0)
+loop(1500,()=>[()=>pick(2),()=>expand(false),()=>pick(3),()=>expand(true),()=>pick(1),()=>pick(0)][step++%6]())
+</script>
+</body>
+</html>

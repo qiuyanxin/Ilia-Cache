@@ -230,3 +230,22 @@ test('component handoff maps sound entries to audio and uses file permissions fr
   assert.equal(result.reason.code, 'restricted');
   assert.equal(result.artifacts, undefined);
 });
+
+test('generate uses only the reviewed Ilia Prompt and cannot grant access to the original', () => {
+  const id = 'reactbits-particles';
+  const prompt = 'Build a responsive animation.\nKeep the controls accessible.';
+  for (const locale of ['en', 'zh-CN', 'it']) {
+    const result = run(id, 'generate', { reviewedPrompt: prompt, locale });
+    assert.equal(result.status, 'ready');
+    assert.equal(result.acquisition.method, 'recipe');
+    assert.deepEqual(result.artifacts, [{ id: 'ilia-prompt', role: 'recipe', text: prompt }]);
+    assert.equal(primary(result).text, prompt);
+    assert.equal(run(id, 'reuse', { reviewedPrompt: prompt, locale }).status, 'blocked');
+  }
+  for (const value of [undefined, ' ', 'Visit https://example.org', 42]) {
+    assert.equal(run(id, 'generate', { reviewedPrompt: value }).reason.code, 'unsupported_action');
+  }
+  for (const request of [{ target: { framework: 'unknown' } }, { output: { mediaType: 'image/png' } }]) {
+    assert.equal(run(id, 'generate', { reviewedPrompt: prompt, ...request }).reason.code, 'unverified');
+  }
+});

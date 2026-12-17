@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell Toggle</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:500 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{border-radius:24px;width:127px;height:44px;background:#1c1c1f;gap:6px;transition:width .32s var(--ease),color .2s,background .2s;white-space:nowrap;font-weight:500}
+.bell{position:relative;margin-left:-4px}
+svg{transform-origin:50% 16%}
+button[aria-pressed=true]{background:var(--paper);color:#18181b;width:169px}
+.labels{position:relative;height:20px;width:68px;transition:width .32s var(--ease)}
+.labels span{position:absolute;left:0;transition:opacity .2s}
+.waves,.labels span+span,[aria-pressed=true] .labels span:first-child{opacity:0}
+[aria-pressed=true] .labels{width:111px}
+[aria-pressed=true] .labels span+span,[aria-pressed=true] .waves{opacity:1}
+[aria-pressed=true] svg{animation:chime .82s ease-in-out}
+@keyframes chime{10%{transform:rotate(17deg)}28%{transform:rotate(-14deg)}46%{transform:rotate(10deg)}64%{transform:rotate(-6deg)}82%{transform:rotate(3deg)}}
+b{font:700 10px/16px system-ui;background:#ef4444;color:white;border-radius:50%;position:absolute;width:16px;right:-3px;top:-3px}
+.labels span{letter-spacing:-.18px}.waves{transition:opacity .2s}.bell{margin-left:0}b{right:-5px;top:-6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<button aria-pressed="false" aria-label="Notifications">
+<span class="bell"><svg viewBox="0 0 28 26" width="22" height="21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<path d="M12 23Q14 25 16 23 M14 4C9 4 8 8 8 11C8 16 5.5 17 5.5 19Q5.5 20 7 20H21Q22.5 20 22.5 19C22.5 17 20 16 20 11C20 8 19 4 14 4Z"/>
+<path class="waves" d="M5 5Q2.5 7 2.5 11 M23 5Q25.5 7 25.5 11"/></svg>
+<b hidden></b></span><span class="labels" aria-hidden="true"><span>Notify me</span><span>You'll be notified</span></span>
+</button>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const toggle=$('button'),badge=$('b');
+let active=false,count=0,alarm;
+function schedule(){
+ alarm=setTimeout(()=>{
+  badge.textContent=String(++count);
+  badge.hidden=false;
+  if(!quiet.matches){
+   badge.animate([{transform:'translateY(4px) scale(.55)',opacity:.3},{transform:'translateY(-1px) scale(1.12)'},{transform:'none',opacity:1}],{duration:290,easing:'ease-out'});
+   $('svg').animate([0,-11,7,-4,2,0].map(n=>({transform:'rotate('+n+'deg)'})),{duration:510});
+  }
+  if(count<9) schedule();
+ },1100+Math.random()*1400);
+}
+toggle.onclick=()=>{
+ active=!active;
+ toggle.setAttribute('aria-pressed',String(active));
+ clearTimeout(alarm);
+ count=0;
+ badge.hidden=true;
+ badge.textContent='';
+ if(active) schedule();
+};
+</script>
+</body>
+</html>

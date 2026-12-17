@@ -16,6 +16,8 @@ test('开源入口原生运行，解析后的默认模板保留原页面内容�
     .replaceAll(/<!--ilia-shell:[\w:]+-->/g, '')
     .replaceAll(/ data-ilia-shell-attrs="(?:root|library)"/g, '');
   assert.equal(renderWorkspaceShell(source), unmarked);
+  assert.ok(source.indexOf('initializeWorkspaceLocale();') > 0);
+  assert.ok(source.indexOf('initializeWorkspaceLocale();') < source.indexOf('src="/app.js'));
 });
 
 test('直达详情的初始记录保留原始文本并在 HTML 中作为数据读取', () => {
@@ -52,6 +54,7 @@ test('宿主配置生成资源地址、路由头和可直接读取的组件来�
     },
   });
   assert.match(output, /<html lang="zh-CN" data-theme="dark" data-ilia-site data-label="&quot;&lt;分组&gt;&quot;">/);
+  assert.doesNotMatch(output, /initializeWorkspaceLocale/);
   assert.match(output, /<main id="library" hidden>/);
   assert.match(output, /<title>按钮 &lt;组件&gt;<\/title>/);
   assert.match(output, /rel="canonical" href="https:\/\/example\.com\/components\/button\?demo=1&amp;source=original"/);

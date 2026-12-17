@@ -1,0 +1,130 @@
+Build Swipe Row in my project. Present a three-row dark inbox with a note, a flight and an invoice. Use 64px rows, white icons on graphite squares and right-aligned metadata. Reveal two 80px actions with a left swipe. At 60% of the row width emphasize Delete, then collapse only that row over 200ms.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Open Archive and Delete without committing. Try Escape, a full swipe and restore after the last dismissal. Never delete actual files or messages. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swipe Row</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .inbox{width:min(360px,max(260px,100vw - 82px),95vw);transform:translateY(-4px)}
+.row{height:min(64px,28dvh);position:relative;overflow:hidden;border-radius:16px;transition:height .2s,margin .2s;background:#3f3f46}
+.row+.row{margin-top:8px}
+.row.gone{margin-top:0;height:0}
+.row:not(.drag):has(.item[aria-expanded=false]) .actions{visibility:hidden}.row:not(.drag):has(.item[aria-expanded=false]){background:#1c1c1e}.actions{position:absolute;inset:0;display:flex;justify-content:flex-end}
+.actions button{width:80px;gap:4px;flex-direction:column;font-size:12px;outline-offset:-4px}
+.archive{background:#3f3f46}.remove{background:#e5484d}
+.item{position:absolute;inset:0;width:100%;justify-content:flex-start;text-align:left;background:#1c1c1e;border-radius:16px;padding:0 12px;gap:12px;touch-action:pan-y;cursor:grab;transition:transform .37s cubic-bezier(.23,1.2,.33,1);outline-offset:-3px}
+.drag .item{transition:none;cursor:grabbing}
+.icon{background:#2c2c2f;display:grid;place-items:center;width:40px;height:40px;border-radius:11px}
+.copy{flex:1;min-width:0}.copy>*{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+strong,small{display:block}strong{font-size:14px;font-weight:500;letter-spacing:-.02em}
+small,time{font-size:12px;color:#b3b7c0}small{margin-top:2px}
+time{align-self:center;white-space:nowrap}
+.row.commit .archive{visibility:hidden}.row.commit .remove{width:100%;align-items:flex-end;padding-right:18px}.row.commit .remove svg{margin-right:13px}
+@media(max-width:340px){.item{gap:9px;padding:0 12px}small{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="inbox"></div><div role="status" class="sr"></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const records=[
+ ['Exhibition outline','Updated 5 min ago','9:32','M5 4Q3 4 4 8V18Q4 21 7 21H17Q20 21 20 18V7Q20 4 17 4ZM8 2V6M12 2V6M16 2V6M8 11H16M8 15H13','#fafafa'],
+ ['Flight to Madrid','Boarding at gate A3','Wed','M2 7L6 9L16 5Q21 5 22 9L15 12L12 16L10 15L11 13L6 14L2 12ZM4 20H19','#fafafa'],
+ ['Invoice #6824','Due in 5 days','$2,340','M5 3H19V21L15 19L12 21L9 19L5 21ZM8 8H15M8 12H12','#fafafa']
+];
+let openRow=null;const saved=[];
+for(const [title,subtitle,time,path,color] of records){
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML=`<div class="actions" inert><button class="archive"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 4H21V9H3ZM5 9V20H19V9M10 13H14"/></svg>Archive</button><button class="remove"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg>Delete</button></div><button class="item" aria-expanded="false"><span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" stroke="${color}" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></span><span class="copy"><strong>${title}</strong><small>${subtitle}</small></span><time>${time}</time></button>`;
+ $('.inbox').append(row);saved.push(row);
+ const item=$('.item',row),actions=$('.actions',row);
+ let open=false,pull=null,skip=false;
+ function set(x){item.style.transform='translateX('+(-x)+'px)'}
+ function settle(value){
+  if(value&&openRow&&openRow!==settle)openRow(false);
+  if(value)openRow=settle;else if(openRow===settle)openRow=null;
+  open=value;row.className='row';actions.inert=!value;
+  item.setAttribute('aria-expanded',String(value));
+  set(value?160:0);
+ }
+ row.restore=()=>settle(false);
+ function discard(name){
+  if(row.inert)return;
+  row.inert=true;pull=null;
+  if(openRow===settle)openRow=null;
+  row.className='row commit gone';set(row.clientWidth);
+  $('[role=status]').textContent=title+' '+name;
+  setTimeout(()=>{
+   const sibling=row.nextElementSibling||row.previousElementSibling;
+   row.remove();
+   if(sibling)return;
+   const replay=document.createElement('button');replay.textContent='Restore samples';
+   replay.style.cssText='border-radius:12px;height:38px;padding-inline:14px;background:#1c1c1e;margin:auto;display:flex';
+   replay.onclick=()=>{
+    replay.remove();
+    for(const el of saved){el.inert=false;el.restore();$('.inbox').append(el)}
+    $('.item').focus();
+   };$('.inbox').append(replay);
+  },quiet.matches?1:200);
+ }
+ item.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  skip=false;pull={x:e.clientX,id:e.pointerId,d:open?160:0};
+  item.setPointerCapture(e.pointerId);
+ };
+ item.onpointermove=e=>{
+  if(pull?.id!==e.pointerId)return;
+  const delta=pull.x-e.clientX;
+  if(!skip&&Math.abs(delta)<4)return;
+  skip=true;row.classList.add('drag');
+  const raw=(open?160:0)+delta;
+  pull.d=clamp(raw,0,row.clientWidth);
+  const reveal=raw<0?raw*.12:raw<=160?raw:160+(raw-160)*.55;
+  row.classList.toggle('commit',pull.d>=row.clientWidth*.6);
+  set(Math.min(row.clientWidth,reveal));
+ };
+ item.onpointerup=e=>{
+  if(pull?.id!==e.pointerId)return;
+  const d=pull.d;pull=null;
+  if(!skip)return;
+  if(d>=row.clientWidth*.6)discard('removed');
+  else settle(d>60);
+ };
+ item.onpointercancel=()=>{pull=null;settle(open)};
+ item.onclick=e=>{
+  if(skip&&e.detail){skip=false;return}
+  settle(!open);if(!e.detail&&open)$('.archive',row).focus();
+ };
+ row.onkeydown=e=>{if(e.key==='Escape'){settle(false);item.focus()}};
+ $('.archive',row).onclick=()=>discard('archived');
+ $('.remove',row).onclick=()=>discard('removed');
+}
+</script>
+</body>
+</html>
+```

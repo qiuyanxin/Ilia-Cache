@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Pill</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{width:40px;height:40px;position:absolute;right:calc(50% - 20px);overflow:hidden;border-radius:20px;background:#1c1c1e;justify-content:flex-start;transition:width .2s var(--ease),scale .12s,background .2s;touch-action:none;-webkit-touch-callout:none}
+button:active{scale:.95}button[aria-pressed=true]{width:min(167px,50vw + 18px);padding:0 7px 0 13px}
+.mic{flex:none;display:grid;place-items:center;width:40px}
+[aria-pressed=true] .mic{order:3;width:25px;height:25px;border-radius:8px;background:#303032;margin-left:auto}[aria-pressed=true] .mic svg{display:none}[aria-pressed=true] .mic:after{content:'';width:10px;height:10px;border-radius:2px;background:#fff}
+.bars{display:flex;align-items:center;gap:1px;flex-shrink:0;margin-right:6px}
+.bars i{width:2px;height:3px;background:#d7d9e1;border-radius:2px;transition:height .24s}
+time{font-size:14px;color:#fafafa;font-variant-numeric:tabular-nums}
+button.cancel{background:#853740}
+@media(max-width:320px){.bars i:nth-child(-n+6){display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<button aria-label="Simulate voice input" aria-pressed="false"><span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6a4 4 0 0 1 8 0v5a4 4 0 1 1-8 0ZM5 11a7 7 0 1 0 14 0M12 18v4M9 22h6"/></svg></span><span class="bars" aria-hidden="true"></span><time>0:00</time></button><span class="sr" role="status"></span>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const button=$('button'),clock=$('time'),statusBox=$('[role=status]');
+const bars=Array.from({length:25},()=>{
+ const bar=document.createElement('i');$('.bars').append(bar);return bar;
+});
+let active=false,press=null,timer,beat,begin,ignore=false;
+function sample(){
+ const t=(performance.now()-begin)/1000;
+ clock.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ bars.forEach((bar,k)=>{
+  const height=quiet.matches?7+(k*7)%13:2+22*clamp(t*2-(24-k)/11)*Math.abs(Math.sin(t*5+k*.46)*Math.cos(t*1.7-k*.16));
+  bar.style.transitionDuration=height>bar.offsetHeight?'40ms':'240ms';
+  bar.style.height=height+'px';bar.style.opacity=.08+.92*k/24;
+ });
+}
+function toggle(on,cancelled=false){
+ active=on;button.setAttribute('aria-pressed',String(on));
+ clearInterval(beat);
+ button.classList.remove('cancel');button.style.transform='none';
+ statusBox.textContent=on?'Simulated input started':cancelled?'Cancelled':'Stopped';
+ if(on){begin=performance.now();sample();beat=setInterval(sample,78)}
+}
+button.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ ignore=false;
+ if(active)return;
+ button.setPointerCapture(e.pointerId);
+ press={x:e.clientX,id:e.pointerId,long:false,dx:0};
+ timer=setTimeout(()=>{
+  if(!press)return;
+  press.long=true;toggle(true);
+  button.classList.toggle('cancel',press.dx>=64);
+ },300);
+};
+button.onpointermove=e=>{
+ if(press?.id!==e.pointerId)return;
+ press.dx=press.x-e.clientX;
+ if(press.long){
+  button.classList.toggle('cancel',press.dx>=64);
+  if(!quiet.matches)button.style.transform='translateX('+(-clamp(press.dx,0,Math.min(80,Math.max(0,innerWidth/2-148)))*.3)+'px)';
+ }
+};
+function end(e){
+ if(press?.id!==e.pointerId)return;
+ clearTimeout(timer);
+ if(press.long){ignore=true;toggle(false,e.type!=='pointerup'||press.dx>=64)}
+ press=null;
+}
+button.onpointerup=button.onpointercancel=button.onlostpointercapture=end;
+button.oncontextmenu=e=>e.preventDefault();
+button.onclick=e=>{
+ if(ignore&&e.detail){ignore=false;return}
+ toggle(!active);
+};
+button.onkeydown=e=>{if(e.key==='Escape'&&active)toggle(false,true)};
+</script>
+</body>
+</html>

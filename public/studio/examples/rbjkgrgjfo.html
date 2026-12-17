@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slide Commit</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .track{border-radius:28px;height:56px;width:280px;position:relative;background:#262626;display:grid;place-items:center;color:#c7cad1}
+button{position:absolute;z-index:1;left:4px;width:48px;height:48px;border-radius:24px;background:#f5f5f5;color:#222329;cursor:grab;touch-action:none;transition:transform .48s cubic-bezier(.29,1.36,.23,1),width .36s var(--ease),background .3s}
+button.moving{transition:none;cursor:grabbing}button.pending{cursor:wait}
+i{height:20px;width:20px;border-radius:50%;border:2px solid #30323844;border-top-color:#25262b;animation:spin .72s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+ .track:before{pointer-events:none;content:"";background:#f5f5f5;position:absolute;left:4px;width:calc(48px + var(--progress,0px));height:48px;border-radius:24px;transition:width .48s cubic-bezier(.29,1.36,.23,1),background .2s}
+.track:has(.moving):before{transition:none}
+.track:has(.pending,.moving,.success){outline:2px solid #ffffff55;outline-offset:3px}
+.track:has(.success):before{background:#22c55e}
+button:focus-visible{outline:0}.track:has(button:focus-visible){outline:2px solid #a8c9ff;outline-offset:3px}
+button.success{width:272px;background:#22c55e;color:#080e0a;cursor:default;transition:background .18s}
+strong{font-weight:500}
+.dots{position:absolute;right:24px;width:11px;height:14px;display:flex}
+.dots:after,.dots:before{content:"";position:absolute;top:3px;width:7px;height:7px;border-right:1.5px solid #999;border-top:1.5px solid #999;transform:rotate(45deg)}
+.dots:before{right:6px;opacity:.55}
+@media(max-width:290px){.track{scale:.87}}
+strong{animation:fade .24s .15s both;white-space:nowrap}@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="track"><span class="label">Slide to pay</span><span class="dots" aria-hidden="true"></span><button aria-label="Slide to pay"><span class="arrow"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><i hidden></i><strong hidden>✓ &nbsp; Paid</strong></button><span class="sr" role="status"></span></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const button=$('button'),label=$('.label'),statusBox=$('[role=status]');
+let state='idle',start=null,x=0;
+function move(n){
+ x=clamp(n,0,224);$('.track').style.setProperty('--progress',x+'px');button.style.transform='translateX('+x+'px)';
+ label.style.opacity=String(1-clamp(x/92));
+ $('.arrow').style.opacity=String(1-clamp(x/154));
+ $('.dots').style.opacity=String(1-clamp((x-142)/40));
+}
+function confirmAction(){
+ if(state!=='idle')return;
+ start=null;state='pending';button.className='pending';move(224);
+ statusBox.textContent='Waiting';$('.arrow').hidden=true;$('i').hidden=false;
+ setTimeout(()=>{
+  state='success';button.className='success';$('i').hidden=true;$('strong').hidden=false;
+  button.style.transform='translateX(0)';statusBox.textContent='Paid';
+  setTimeout(()=>{
+   state='idle';button.className='';$('.arrow').hidden=false;$('strong').hidden=true;
+   move(0);statusBox.textContent='';button.blur();
+  },1500);
+ },1200);
+}
+button.onpointerdown=e=>{
+ if(state!=='idle'||e.button!==0||!e.isPrimary)return;
+ start=e.clientX;button.setPointerCapture(e.pointerId);button.className='moving';
+};
+button.onpointermove=e=>{
+ if(start===null||!e.isPrimary)return;
+ move(e.clientX-start);
+ if(x===224)confirmAction();
+};
+button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>{
+ if(start===null)return;
+ start=null;button.className='';move(0);
+};
+button.onclick=e=>{if(e.detail===0)confirmAction()};
+</script>
+</body>
+</html>

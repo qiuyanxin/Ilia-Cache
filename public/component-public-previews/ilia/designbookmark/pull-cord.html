@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pull cord</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:100%;height:100%;overflow:hidden;--cord:#aaa;--shade:#2c2c2c}
+[data-theme=light] main{--cord:#737373;--shade:#444}
+section{position:absolute;top:0;left:50%;width:220px;height:380px;margin-left:-110px;transform-origin:top center}
+header{position:absolute;left:108px;top:0;height:122px;width:4px;background:var(--cord);transform-origin:top}
+div{position:absolute;left:48px;top:122px;width:124px;height:66px;background:linear-gradient(120deg,#ffffff0a,transparent 60%),var(--shade);border-radius:62px 62px 8px 8px;z-index:2}
+b{position:absolute;top:166px;left:91px;width:38px;height:38px;border-radius:50%;background:#69645c}
+aside b{background:#ffd23f}
+
+svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;color:var(--cord)}
+button,aside span{position:absolute;top:0;left:0;width:44px;height:52px;margin:-12px -22px;touch-action:none;border-radius:16px;cursor:grab}
+button:before,aside span:before{content:"";width:16px;height:30px;border-radius:10px;background:#fff}
+aside span:before{background:#0e0f11}
+button:active{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+main,html[data-theme=light] main{background:#171717;--cord:#aaa;--shade:#2c2c2c}
+main>section b{background:#ffffff24}
+div{background:var(--shade);transform-origin:50% 0}
+div:before{content:"";position:absolute;left:53px;top:-10px;width:18px;height:14px;border-radius:4px 4px 0 0;background:#828282;z-index:-1}
+aside{display:block;position:absolute;inset:0;z-index:4;pointer-events:none;clip-path:circle(var(--radius,0px) at 50% var(--cy,185px));background:#f7f7f6;--shade:#e6e5e2;--cord:#85847e}
+aside span{display:grid;place-items:center}
+button:focus-visible,main:has(button:focus-visible) aside span{outline:2px solid #929292;outline-offset:1px}
+button,aside span{transform-origin:50% 12px;border-radius:12px}
+
+</style>
+</head>
+<body>
+<main><section><header></header><b></b><div></div><svg aria-hidden="true" viewBox="0 0 220 380"><polyline fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button role="switch" aria-label="Lamp" aria-checked="false"></button></section><aside aria-hidden="true"></aside></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const bead=$('button'),disc=$('aside'),ropeline=$('polyline')
+const bright=$('section').cloneNode(true)
+bright.querySelector('button').replaceWith(document.createElement('span'))
+disc.append(bright)
+const copyLine=bright.querySelector('polyline'),copyBead=bright.querySelector('span'),copyHead=bright.querySelector('div'),copyStem=bright.querySelector('header'),copyBulb=bright.querySelector('b')
+const nodes=Array.from({length:13},(_,i)=>({x:144,y:185+9*i,vx:0,vy:0}))
+const last=nodes[12]
+let light=false,drag=null,held=false,fired=false,factor=1,pull=0,dx=0,dy=0,sim=false
+let off=0,angle=0,then=performance.now(),job,signal,elapsed=0
+const tension=spring(0,300,17,p=>pull=p)
+const tilt=spring(0,46,3,p=>{angle=p;$('div').style.rotate=p+'rad'})
+const shade=spring(0,300,13,p=>{off=p;$('div').style.translate='0 '+p+'px';$('b').style.translate='0 '+p+'px';$('header').style.height=122+p+'px'})
+const bulb=spring(1,420,13,p=>$('b').style.scale=p)
+const radius=spring(0,120,21,p=>disc.style.setProperty('--radius',Math.max(0,p)+'px'))
+function resize(){
+ factor=Math.min(1,innerHeight/367)
+ $('section').style.scale=bright.style.scale=factor;disc.style.setProperty('--cy',185*factor+'px')
+ if(light)radius.reset(Math.hypot(innerWidth/2,Math.max(185*factor,innerHeight-185*factor))+24)
+}
+function flip(){
+ fired=true;light=!light;main.classList.toggle('on',light)
+ bulb.reset(light?1.35:.8);bulb(1)
+ const far=Math.hypot(innerWidth/2,Math.max(185*factor,innerHeight-185*factor))+24
+ radius(light?far:0,0,light?120:170,light?21:27)
+ clearTimeout(signal);signal=delay(()=>bead.setAttribute('aria-checked',light),140)
+ if(sim)job=delay(release,120)
+}
+function setPull(x,y){
+ const length=Math.hypot(x,108+y),stretch=54*(1-Math.exp(-Math.max(0,length-108)/70))
+ const ratio=Math.min(length,108+stretch)/Math.max(.001,length)
+ dx=x*ratio;dy=(108+y)*ratio-108
+ tension(stretch);shade(.22*stretch);tilt(clamp(x/360,-.3,.3))
+ if(!fired&&stretch>22)flip()
+}
+const sample=spring(0,210,22,p=>{if(sim)setPull(26*p,64*p)})
+function release(){
+ held=false;sim=false;drag=null;tension(0);shade(0);tilt(0);nodes.forEach(n=>{n.vx*=.35;n.vy*=.25})
+}
+function simulate(){
+ if(held)return
+ held=true;sim=true;fired=false;sample.reset(0);sample(1)
+}
+bead.onpointerdown=e=>{
+ if(e.button||drag)return
+ pause();clearTimeout(job);sim=false;held=true;fired=false
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,max:0}
+ bead.setPointerCapture(e.pointerId);setPull(0,0)
+}
+bead.onpointermove=e=>{
+ if(e.pointerId!==drag?.id)return
+ const x=e.clientX-drag.x,y=e.clientY-drag.y
+ drag.max=Math.max(drag.max,Math.hypot(x,y))
+ setPull(x/factor,y/factor)
+}
+bead.onpointerup=bead.onpointercancel=bead.onlostpointercapture=e=>{
+ if(e.pointerId!==drag?.id)return
+ const tap=e.type==='pointerup'&&drag.max<5&&!fired
+ release();if(tap)simulate()
+}
+bead.onclick=e=>{if(!e.detail){pause();simulate()}}
+function integrate(dt){
+ const old=nodes.map(p=>[p.x,p.y])
+ nodes[0].y=185+off
+ for(let i=1;i<=12;i++){
+  const p=nodes[i],drag=Math.exp(-(i===12?1.1:2.4)*dt)
+  p.vx*=drag;p.vy=(p.vy+2600*dt)*drag
+  p.x+=p.vx*dt;p.y+=p.vy*dt
+ }
+ if(held){last.x=144+dx;last.y=293+dy}
+ for(let pass=0;pass<8;pass++)for(let i=0;i<12;i++){
+  const a=nodes[i],b=nodes[i+1],x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||.001
+  const share=(d-9-pull/12)/d,left=i!==0,right=!(i===11&&held),q=left&&right?.5:1
+  if(left){a.x+=x*share*q;a.y+=y*share*q}
+  if(right){b.x-=x*share*q;b.y-=y*share*q}
+ }
+ for(let i=1;i<=12;i++){
+  const p=nodes[i];p.vx=(p.x-old[i][0])/dt;p.vy=(p.y-old[i][1])/dt
+  if(!held){p.vx=clamp(p.vx,-450,450);p.vy=clamp(p.vy,-350,550)}
+  const s=Math.min(1,2600/Math.max(.01,Math.hypot(p.vx,p.vy)))
+  p.vx*=s;p.vy*=s
+ }
+}
+function frame(t){
+ elapsed+=Math.max(0,Math.min(.04,(t-then)/1000));then=t
+ if(reduced&&!held){elapsed=0;nodes.forEach((p,i)=>{p.x=144;p.y=185+9*i;p.vx=p.vy=0})
+ }else while(elapsed>=1/120){integrate(1/120);elapsed-=1/120}
+ ropeline.setAttribute('points',nodes.map(p=>p.x+','+p.y).join(' '))
+ bead.style.translate=last.x+'px '+last.y+'px'
+ const near=nodes[11]
+ bead.style.rotate=Math.atan2(near.x-last.x,last.y-near.y)+'rad'
+ copyLine.setAttribute('points',ropeline.getAttribute('points'))
+ copyBead.style.translate=bead.style.translate;copyBead.style.rotate=bead.style.rotate
+ copyHead.style.rotate=angle+'rad';copyHead.style.translate=copyBulb.style.translate='0 '+off+'px'
+ copyBulb.style.scale=$('b').style.scale;copyStem.style.height=122+off+'px'
+ requestAnimationFrame(frame)
+}
+resize();addEventListener('resize',resize);frame(then);loop(4200,simulate)
+</script>
+</body>
+</html>

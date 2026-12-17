@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — a visual index</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0 4vw;color:#1c211e;background:#f7f3e8;font-family:Arial,sans-serif}
+header,h1,nav,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{padding:2vw 0;border-bottom:1px solid}
+h1{font:normal 9vw/.95 Georgia,serif;letter-spacing:-.065em;margin:0;gap:1.5vw}
+h1 svg{width:6vw}
+button{color:inherit;font:inherit;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation}
+nav{gap:2.2vw}
+nav button,footer{font-size:clamp(14px,1.9vw,24px)}
+nav button{min-height:44px}
+nav button[aria-pressed="true"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;padding:2.35vw 0}
+.work{min-width:0;display:block;text-align:left}
+.work svg{display:block;width:100%}
+.work span{display:block;font:normal 2.8vw/1.1 Georgia,serif;letter-spacing:-.03em;margin-top:1.1vw}
+button:focus-visible{outline:3px solid #1353b2;outline-offset:4px}
+footer{border-top:1px solid;padding:1.4vw 0}
+dialog{width:min(88vw,60svh);background:#f7f3e8;border:none;padding:10px;color:inherit}
+dialog::backdrop{background:#151c18b5}
+dialog div{display:flex;justify-content:space-between;align-items:center;font:21px Georgia,serif}
+dialog svg{display:block;width:100%}
+dialog button{font:30px Arial,sans-serif;min-width:44px;min-height:44px}
+@media(hover:hover){button:hover{text-decoration:underline;text-underline-offset:.25em}}
+@media(max-width:520px){
+ header{align-items:start;flex-direction:column;padding:5vw 0 0}
+ h1{font-size:15vw}h1 svg{width:11vw}
+ nav{gap:5vw}
+ #gallery{grid-template-columns:repeat(2,1fr);gap:5vw 3vw;padding:5vw 0}
+ .work span{font-size:5vw}
+ footer{padding:4vw 0}
+}
+</style>
+<header>
+<h1><svg aria-hidden="true" viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="1.6">
+<g transform="rotate(29)"><circle r="23"/><ellipse rx="13" ry="23"/><path d="M-23 0H23M0-23V23M-19-13H19M-19 13H19"/></g></svg>Atlas</h1>
+<nav aria-label="Categories"><button aria-pressed="true">Picks</button><button>Architecture</button><button>Graphics</button><button>Art</button></nav>
+</header>
+<main id="gallery"></main>
+<footer><span>Visual index</span><output aria-live="polite"></output></footer>
+<dialog aria-labelledby="title">
+<div><span id="title"></span><button aria-label="Close" autofocus>×</button></div>
+<section></section>
+</dialog>
+<script>
+const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+const works=[
+  ['Casa Sol','Architecture','A sunlit terracotta arch and stairs against deep blue sky','#15599a',
+   '<circle cx="169" cy="51" r="21" fill="#fff2ce"/><path d="M0 44 97 9V270H0" fill="#f6c29c"/><path d="M97 9 137 39V270H97" fill="#833d38"/><path d="M79 270V120a29 29 0 0 0-58 0v150" fill="#47202a"/><path d="M21 270V152l58-28v146" fill="#277fbc"/><path d="M0 181 188 96l36 19v155H0" fill="#df7153"/><path d="M224 115 33 207v63h191" fill="#863b30"/>'+
+   repeat(12,i=>'<rect x="'+(206-i*17)+'" y="'+(121+i*12)+'" width="'+(18+i*17)+'" height="12" fill="#ffd3a0"/><path d="M'+(206-i*17)+' '+(128+i*12)+'H224v5H'+(206-i*17)+'" fill="#c55836"/>')],
+  ['High Tide','Graphics','A flame-red disc over a sea of undulating ink lines','#ffca41',
+   '<circle cx="112" cy="107" r="79" fill="#e94528"/>'+
+   repeat(46,i=>'<path d="M-15 '+(120+i*4)+'q50 '+(-52+i*1.6)+' 126 5t130 -9v200h-256Z" fill="#ffca41" stroke="#211f19" stroke-width="2.3"/>')],
+  ['Bloom','Art','A translucent shell of pink and orange threads on aubergine','#38163e',
+   repeat(138,i=>'<ellipse cx="112" cy="'+(139+29*Math.cos(i/22))+'" rx="'+(66+14*Math.sin(i/24))+'" ry="104" fill="none" stroke="hsl('+(305+i*.64)+' 96% 76%)" stroke-width="1.4" transform="rotate('+(i*1.32)+' 112 135)"/>')],
+  ['Volumes','Architecture','Isometric towers in green and mint','#c5e3ce',
+   repeat(5,i=>'<g transform="translate('+(i*51-14)+' '+(i*22+27)+')"><path d="M0 19 39 0 76 19 37 39Z" fill="#f5f4dc"/><path d="M0 19 37 39V270H0" fill="#197865"/><path d="M37 39 76 19V270H37" fill="#13332b"/></g>')],
+  ['Arcade','Graphics','Radiating cobalt semicircles against warm white','#ebe0cb',
+   repeat(12,i=>'<path d="M'+(112-i*11)+' 274V144a'+(i*11)+' '+(i*11)+' 0 0 1 '+(22*i)+' 0V274" stroke="#2345d9" stroke-width="6" fill="none"/>')],
+  ['Fold','Art','Twisting coral squares in a green field','#102f2b',
+   repeat(56,i=>'<rect x="39" y="62" width="146" height="146" transform="rotate('+(i*2.2)+' 112 135) translate(112 135) scale('+(1-i/62)+') translate(-112 -135)" stroke="#ffa087" stroke-width="2" fill="none"/>')]
+];
+const gallery=document.querySelector('#gallery'),modal=document.querySelector('dialog');
+function show(category){
+  gallery.replaceChildren();
+  const selected=category==='Picks'?works.slice(0,3):works.filter(item=>item[1]===category);
+  for(const [name,group,alt,bg,shape] of selected){
+    const button=document.createElement('button');
+    button.className='work';
+    button.setAttribute('aria-label','Enlarge '+name);
+    const art='<svg role="img" aria-label="'+alt+'" viewBox="0 0 224 270"><rect width="224" height="270" fill="'+bg+'"/>'+shape+'</svg>';
+    button.innerHTML=art+'<span>'+name+'</span>';
+    button.onclick=()=>{
+      document.querySelector('#title').textContent=name;
+      modal.querySelector('section').innerHTML=art;
+      modal.showModal();
+    };
+    gallery.append(button);
+  }
+  document.querySelector('output').textContent=selected.length+' works';
+}
+const filters=document.querySelectorAll('nav button');
+for(const item of filters)item.onclick=()=>{
+  filters.forEach(b=>b.setAttribute('aria-pressed',b===item));
+  show(item.textContent);
+};
+modal.querySelector('button').onclick=()=>modal.close();
+show('Picks');
+</script>
+</html>

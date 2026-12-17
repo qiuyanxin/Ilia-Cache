@@ -1,0 +1,82 @@
+Build Peek Rating in my project. Start with three amber stars out of five. Reserve a row for the tooltip above the stars. Use a 49px pitch, rounded 40px stars and a 320ms rise. Lift and enlarge the previewed star by 8px and 15%, lifting preceding stars progressively.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Rate four, clear by selecting four again, and preview without saving on keyboard focus. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peek Rating</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+div{display:flex;align-items:flex-end;height:min(96px,86dvh);gap:0}
+button{width:49px;height:48px;position:relative}
+svg{transform:translateY(var(--lift,0));fill:#52525b;transition:transform .32s cubic-bezier(.18,1.33,.32,1),fill .15s}
+.lit svg{fill:#ffb627;filter:drop-shadow(0 2px 6px #ffb62722)}
+.peek svg{transform:translateY(-8px) scale(1.15)}
+span{position:absolute;color:white;bottom:67px;padding:5px 10px;background:#202023;border-radius:9px;opacity:0;font-size:14px;transition:opacity .14s;white-space:nowrap;pointer-events:none}
+.peek span{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div role="group" aria-label="Rate this print"></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const row=$('div'),names=['Poor','Fair','Good','Great','Superb'];
+let score=3,preview=0;
+function paint(n=0){
+ preview=n;
+ $$('button').forEach((star,k)=>{
+  star.classList.toggle('lit',k<(preview||score));
+  const amount=preview&&k+1<preview?8/(1+.65*(preview-k-1)):0;
+  star.style.setProperty('--lift',-amount+'px');
+  star.classList.toggle('peek',k+1===preview);
+  star.setAttribute('aria-pressed',String(k+1===score));
+ });
+}
+names.forEach((name,i)=>{
+ const star=document.createElement('button');
+ star.innerHTML='<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M16.5 4.4Q20 -1 23.5 4.4L27 11.6L34.5 13Q41 14.4 36.6 20L31 25.6L32 32.3Q33 40 26.7 36.3L20 32.9L13.3 36.3Q7 40 8 32.3L9 25.6L3.4 20Q-1 14.4 5.5 13L13 11.6Z"/></svg><span>'+name+'</span>';
+ star.setAttribute('aria-label',(i+1)+' of 5, '+name);
+ star.onpointerenter=e=>{if(e.pointerType==='mouse')paint(i+1)};
+ star.onfocus=()=>{if(star.matches(':focus-visible'))paint(i+1)};
+ star.onblur=()=>paint();
+ star.onpointerdown=e=>{if(e.pointerType!=='mouse')paint(i+1)};
+ star.onpointercancel=()=>paint();
+ star.onclick=()=>{
+  score=score===i+1?0:i+1;
+  paint(matchMedia('(hover:hover)').matches?score:0);
+  if(!quiet.matches)$('svg',star).animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+ };
+ star.onkeydown=e=>{
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(d){e.preventDefault();row.children[(i+d+5)%5].focus()}
+ };
+ row.append(star);
+});
+row.onpointerleave=()=>paint();paint();
+</script>
+</body>
+</html>
+```

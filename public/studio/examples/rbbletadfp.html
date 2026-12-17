@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thought Line</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .log{width:min(198px,93vw);height:80px}
+button{height:23px;font-size:18px;letter-spacing:-.024em;gap:6px;justify-content:flex-start;border-radius:8px}
+.spark{display:flex;align-items:center;gap:9px;animation:breathe 1.6s ease-in-out infinite}
+.title{color:transparent;background:linear-gradient(110deg,#b0b1bd 38%,white 50%,#b0b1bd 62%) 100% 0/260% 100%;background-clip:text;animation:pass 1.8s linear infinite}
+time{font-size:13px;color:#bcbcbf;background:#19191b;border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+button>svg{color:#b9bcc5;transition:rotate .24s}
+[aria-expanded=true]>svg{rotate:180deg}
+.reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
+[aria-expanded=true]+.reveal{grid-template-rows:1fr}
+ol{overflow:hidden;min-height:0;margin:5px 0 0;list-style:none;padding:0}
+li{padding:4px 0 4px 24px;font-size:14px;line-height:20px;color:#a7a7a8;position:relative;letter-spacing:-.02em;white-space:nowrap}
+li:before{content:"✓";position:absolute;top:4px;left:3px;width:13px;height:13px;text-align:center;color:white}
+li:not(:last-child):after{content:"";position:absolute;bottom:-5px;left:9px;height:10px;width:1px;background:#343434}
+button:not(.done)+div li:last-child{color:#f5f5f5}
+button:not(.done)+div li:last-child:before{content:"";top:7px;background:radial-gradient(circle,#ccc 0 2.5px,#262628 3px 6px,transparent 7px)}
+@media(max-height:302px){.log{height:min(145px,90dvh)}}
+.done .spark{animation:finish .35s var(--ease);color:#b6b6b6}
+.done .title{animation:none;color:#ededf0}
+@keyframes finish{from{filter:blur(2px);opacity:.1}}
+@keyframes breathe{50%{opacity:.55}}
+@keyframes pass{to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="log"><button aria-controls="entries" aria-expanded="true"><span class="spark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2V8M16 5H22"/></svg><span class="title">Thinking…</span></span><time>0.0s</time><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10L12 15L17 10"/></svg></button><div class="reveal"><ol id="entries"></ol></div></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const button=$('button'),steps=$('ol'),clock=$('time');
+const tasks=['Reviewing the brief','Finding past projects','Weighing the options','Preparing a proposal'];
+let count=0,done=false;
+button.onclick=()=>{
+ const open=button.getAttribute('aria-expanded')!=='true';
+ button.setAttribute('aria-expanded',String(open));steps.inert=!open;
+};
+const start=performance.now();
+function update(){
+ const t=(performance.now()-start)%6700;
+ const n=clamp(Math.floor((t-500)/900)+1,0,4);
+ if(n<count){steps.replaceChildren();count=0}
+ while(count<n){
+  const entry=document.createElement('li');entry.textContent=tasks[count++];steps.append(entry);
+ }
+ if(done!==(t>=4100)){
+  done=t>=4100;button.classList.toggle('done',done);
+  button.setAttribute('aria-expanded',String(!done));steps.inert=done;
+  $('.title').textContent=done?'Thought for':'Thinking…';
+ }
+ clock.textContent=(Math.min(41,Math.floor(t/100))/10).toFixed(1)+'s';
+ setTimeout(update,Math.max(5,100-t%100));
+}
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,1722 @@
+Add the interactive Kash Card Pack to my page. Keep the working reference below in a self-contained, isolated section. If my project is empty, return a single HTML file that works without a network or installation. Keep the illustration embedded exactly as supplied. Demonstrate inside a 520px-tall panel on desktop and 556px on mobile. Let the content scroll on very short screens. Do not include any page routing, account changes, tracking, remote assets or browser permission prompts.
+
+Start with a cream foil packet showing the fawn, a Sound button and a cover control. Click the pack or drag sideways to tear it. During the launch, the top edge comes off and multicolored ribbons fly upward. Three cards leave the wrapper 42ms apart and orbit into a row. Use 255ms launch time, 1250ms flight, and 5% probability of the iridescent card in the middle. Preserve all seven designs and the front and back of each card. A pointer changes the shine and tilt, while click or keyboard activation flips the selected card. Open another pack must reset the three cards. Enable local synthesized sound only upon a gesture and support muting. Respect reduced motion. Keep the artwork and code inside the component. Dispose of event handlers, animation frames, and any audio context on unmount. Keep the included third-party notice. Verify on phone and desktop by switching covers, opening, flipping each of the three cards, reopening, and muting.
+
+The Ilia version for embedding is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<script>
+const root = document.documentElement;
+if (new URLSearchParams(location.search).has('tile')) root.dataset.preview = 'tile';
+window.addEventListener('message', event => {
+if (event.source !== window.parent || event.data?.type !== 'motion:theme') return;
+const { theme } = event.data;
+if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+});
+</script>
+<style>
+:root[data-preview="tile"], :root[data-preview="tile"] body { background: transparent; }
+[data-preview="tile"] body { overflow: hidden; }
+[data-preview="tile"] main { padding: 0; display: grid; place-items: center; }
+[data-preview="tile"] :is(.heading, #cover-status, .cover-actions) { display: none; }
+[data-preview="tile"] .experience { width: 100%; }
+[data-preview="tile"] .experience .package { width: min(40vw, 52svh, 130px); }
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kash Card Pack</title>
+<style>
+* { box-sizing: border-box; }
+:root { color: #252320; font-family: "PingFang SC", system-ui, sans-serif; background: #f7f3ec; }
+body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 48% 18%, #fffdf8, #ede6db 86%); }
+main { max-width: 1400px; margin: auto; padding: clamp(25px, 6vw, 86px) clamp(18px, 5vw, 62px); }
+.heading { margin-bottom: clamp(26px, 6vw, 72px); }
+.heading p { margin: 10px 0 0; color: #665950; font-size: 13px; }
+.edition { font: 700 11px/1.3 ui-monospace, monospace; letter-spacing: .15em; }
+h1 { margin: 7px 0 0; font-size: clamp(33px, 5.4vw, 74px); line-height: 1.15; letter-spacing: -.055em; }
+.display { display: grid; grid-template-columns: .9fr 3fr; gap: clamp(17px, 3.3vw, 50px); align-items: start; }
+.samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(9px, 2.5vw, 33px); }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid #725431; outline-offset: 7px; }
+.sample { min-width: 0; }
+.finish-label, .package p { margin: 16px 0 0; color: #665950; font-size: clamp(10px, 1.25vw, 13px); text-align: center; }
+.card {
+--light-x: 0%; --light-y: 0%; --turn-x: 0deg; --turn-y: 0deg;
+display: block; position: relative; width: 100%; aspect-ratio: 5 / 7;
+margin: 0; padding: 0; border: 0; border-radius: 8%; background: none;
+cursor: pointer; perspective: 850px; container-type: inline-size; text-align: left;
+-webkit-tap-highlight-color: transparent;
+}
+.card[data-finish=photo] {
+--shell: #c8dbe8; --edge: #618596; --ink: #183b4b;
+--prism: linear-gradient(127deg, #436288 4%, #a2eafd 29%, #eefcff 43%, #9cb9fa 53%, #474eaa 77%, #8de9df 96%);
+--texture: repeating-radial-gradient(ellipse at 50% 53%, transparent 0 9%, #effaff64 10%, transparent 10.8% 17%);
+}
+.card[data-finish=paint] {
+--shell: #efd1c7; --edge: #a56b68; --ink: #572e33;
+--prism: linear-gradient(138deg, #ab6375 4%, #f6aab5 28%, #ffe1ae 43%, #fff4e0 51%, #e791b8 72%, #b76f91 97%);
+--texture: radial-gradient(circle, #fff6ddbb 0 .75px, transparent 1.25px) 0 0 / 9px 11px,
+radial-gradient(circle, #fff6dd88 0 .8px, transparent 1.25px) 4px 6px / 13px 17px;
+}
+.card[data-finish=angel] {
+--shell: #eee6d3; --edge: #a17e4b; --ink: #513c28;
+--prism: linear-gradient(134deg, #c8b6e1 4%, #eeeffb 23%, #b8e3eb 36%, #fbf0ec 48%, #dbc7e4 60%, #f3d8a9 75%, #e9ecf9 95%);
+--texture: repeating-conic-gradient(from 12deg at 48% 61%, transparent 0 10deg, #fff9 12deg, transparent 15deg 20deg);
+}
+.card-plane { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; transform: rotateX(var(--turn-x)) rotateY(var(--turn-y)); }
+.glass-base, .glass-rim, .glass-coat { position: absolute; inset: 0; border-radius: inherit; }
+.glass-base {
+background: linear-gradient(150deg, #fffffff0 0%, var(--shell) 22%, #fdfbf5 95%);
+box-shadow: 0 2px 1px var(--edge), 0 5px 1px -1px color-mix(in srgb, var(--edge), white 22%), 0 17px 27px -10px #42302476;
+}
+.portrait-window {
+position: absolute; inset: 12% 5.5% 21%; overflow: hidden; border-radius: 8cqw;
+outline: 1px solid color-mix(in srgb, var(--edge), transparent 45%); background: var(--shell);
+box-shadow: inset 0 1px 6px #20203848;
+}
+.foil, .foil-pattern { position: absolute; inset: 0; }
+.foil {
+background-image: radial-gradient(ellipse at calc(50% + var(--light-x)) calc(53% - var(--light-y)), #fffdf6a3, transparent 63%), var(--prism);
+background-size: 100% 100%, 240% 220%;
+background-position: center, calc(48% + var(--light-x)) calc(48% - var(--light-y));
+}
+.foil-pattern { background: var(--texture); opacity: .67; mask-image: radial-gradient(ellipse at calc(54% + var(--light-x)) calc(53% - var(--light-y)), #000 12%, #000a 46%, transparent 87%); }
+.mascot {
+position: absolute; inset: 10% 4% 19%; width: 92%; height: 71%; object-fit: contain;
+transform: translateZ(5.5cqw); filter: drop-shadow(0 .8cqw 1.3cqw #281c252a); pointer-events: none;
+mask-image: radial-gradient(ellipse 49% 41%, #000 80%, transparent 100%);
+}
+.card[data-finish=photo] .mascot { filter: sepia(.2) contrast(1.07); }
+.card[data-finish=paint] .mascot { filter: saturate(1.36); rotate: -5deg; }
+.card[data-finish=code] .mascot { filter: hue-rotate(26deg) saturate(.65); }
+.card[data-finish=director] .mascot { filter: sepia(.26) contrast(1.22); }
+.card[data-finish=ballet] .mascot { filter: hue-rotate(-20deg) saturate(.8); rotate: 5deg; }
+.card[data-finish=sleep] .mascot { filter: saturate(.45) brightness(.91); }
+.card[data-finish=angel] .mascot { filter: saturate(1.2) brightness(1.14); }
+[data-cover-style="0"] { --cover-color: #fae3b7; }
+[data-cover-style="1"] { --cover-color: #f4cdbf; rotate: -7deg; }
+[data-cover-style="2"] { --cover-color: #d9e5fb; rotate: 6deg; }
+[data-cover-style="3"] { --cover-color: #e9b989; rotate: -4deg; }
+[data-cover-style="4"] { --cover-color: #ddd4ee; rotate: 3deg; }
+[data-cover-style="5"] { --cover-color: #e8cf9d; }
+[data-cover-style="6"] { --cover-color: #f9d785; rotate: 7deg; }
+[data-cover-style="7"] { --cover-color: #ebc2d9; rotate: -5deg; }
+[data-cover-style="8"] { --cover-color: #dbd8d2; }
+.contact-shadow { position: absolute; inset: 70% 22% 20%; background: radial-gradient(ellipse, #261c3936, transparent 68%); }
+.card-type, .card-copy, .card-number { position: absolute; color: var(--ink); }
+.card-type, .card-number { font: 700 4.1cqw/1.2 ui-monospace, monospace; letter-spacing: .1em; }
+.card-type { top: 5.1%; left: 8%; }
+.card-copy { bottom: 5.6%; left: 7.5%; }
+.card-copy strong { display: block; font-size: 9.5cqw; line-height: 1.08; letter-spacing: -.04em; }
+.card-copy small { display: block; margin-top: 1.7cqw; font: 700 3.7cqw ui-monospace, monospace; letter-spacing: .1em; }
+.card-number { bottom: 6%; right: 7%; }
+.glass-coat, .glass-rim { pointer-events: none; }
+.glass-coat {
+transform: translateZ(6cqw);
+background: linear-gradient(123deg, transparent 45%, #fffcf368 46%, #fffef31b 51%, transparent 53%),
+radial-gradient(ellipse at calc(50% + var(--light-x)) calc(30% - var(--light-y)), #fff8 0, transparent 52%);
+background-size: 210% 100%, 100% 100%;
+background-position: calc(40% - var(--light-x)) 0, center;
+mask-image: linear-gradient(#000 0%, #0008 70%, transparent 96%);
+}
+.glass-rim {
+border: 1px solid #ffffffe6;
+box-shadow: inset 1px 2px 1px #fffffff5, inset -2px -2px 3px color-mix(in srgb, var(--edge), transparent 39%);
+}
+[data-finish=angel] .glass-rim { border-color: #fff5d7; box-shadow: inset 0 0 0 2px #c7a366, inset 0 3px 3px #fff7cb; }
+@media (max-width: 850px) {
+.display { grid-template-columns: 1fr; }
+.samples { grid-row: 1; }
+.package { width: min(45vw, 245px); margin-inline: auto; }
+}
+@media (max-width: 560px) {
+main { max-width: 450px; }
+.samples { grid-template-columns: 1fr; justify-items: center; gap: 27px; }
+.sample { width: min(100%, 270px); }
+.package { width: min(70vw, 250px); }
+}
+
+</style>
+<style>
+.wrapper {
+border: 0; background: transparent; padding: 0; display: block; width: 100%;
+aspect-ratio: 5 / 7; position: relative; perspective: 900px;
+cursor: pointer; text-align: left; container-type: inline-size;
+}
+.wrap-face {
+position: absolute; inset: 0; overflow: hidden; border-radius: 2%; backface-visibility: hidden;
+color: #382c23; transition: transform .58s cubic-bezier(.22,.8,.25,1);
+background: repeating-linear-gradient(11deg, #7c5e4210 0 .5px, transparent .5px 3px),
+linear-gradient(108deg, #d2ba9f, #f8ead2 13%, #f4e8d4 49%, #e6d2b5 90%, #fbefd9);
+box-shadow: inset 1px 0 1px #fff4db, inset -1px 0 3px #8566465d, 0 13px 24px -12px #49301c8c;
+}
+.wrap-face > span { position: absolute; left: 9%; right: 9%; display: block; }
+.wrap-face .seam {
+inset-inline: 0; height: 9%; border-style: dashed; border-color: #866d585e; border-width: 0;
+background: repeating-linear-gradient(90deg, #62463616 0 1px, #fff3d68c 1px 2px, transparent 2px 4px);
+}
+.seam.top { top: 0; border-bottom-width: 1px; }
+.seam.bottom { bottom: 0; border-top-width: 1px; }
+.wrap-brand, .wrap-spec { font: 700 4.8cqw/1.2 ui-monospace, monospace; letter-spacing: .12em; }
+.wrap-brand { top: 15%; }
+.wrap-title { top: 24%; font-weight: 850; font-size: 22cqw; letter-spacing: -.12em; line-height: .87; z-index: 1; }
+.wrap-face .wrap-mark { left: auto; right: 9%; width: 42%; height: 39%; top: 34%; }
+.wrap-mark i {
+position: absolute; width: 78%; height: 68%; top: 0; left: 0;
+border-radius: 11%; transform: translate(calc(var(--i) * 17%), calc(var(--i) * 16%)) rotate(calc(20deg - var(--i) * 17deg));
+border: 1px solid #fff8f0; box-shadow: 1px 3px 3px #6b4d3a35;
+background: linear-gradient(140deg,#fff9e5,#eec1bf 31%,#b6c8eb 56%,#fce7cb 83%);
+}
+.wrap-mark i:nth-child(1) { --i: 2; }
+.wrap-mark i:nth-child(2) { --i: 1; }
+.wrap-mark i:nth-child(3) { --i: 0; }
+.wrap-series { top: 69%; font-size: 7.7cqw; font-weight: 650; letter-spacing: .07em; }
+.wrap-face .wrap-spec { top: 82%; display: flex; justify-content: space-between; padding-top: 3%; border-top: 1px solid #866d587c; }
+.wrap-back { transform: rotateY(-180deg); }
+.wrapper[aria-pressed=true] .wrap-front { transform: rotateY(180deg); }
+.wrapper[aria-pressed=true] .wrap-back { transform: rotateY(0); }
+.wrap-story { top: 26%; font-size: 13.7cqw; font-weight: 800; line-height: 1.1; }
+.wrap-inventory { top: 58%; font-size: 5.3cqw; line-height: 1.66; }
+@media (prefers-reduced-motion: reduce) {
+.wrap-face { transition: none; }
+}
+
+</style>
+<style>
+.secret-foil { display: none; }
+
+.card[data-finish=angel] {
+--shell: #ecca71;
+--edge: #a57b30;
+--ink: #362b1d;
+--prism: linear-gradient(115deg, #ffd369, #ffa74a 23%, #ff8f9d 41%, #ef47ac 59%, #ffcc58 82%, #ffc782);
+--texture: repeating-conic-gradient(from var(--turn-y) at 49% 55%, #fff6aab0 0deg 7deg, #f32f8433 7deg 14deg);
+}
+[data-finish=angel] .glass-base {
+background: linear-gradient(129deg, #fff8dd 1%, #f6d46d 28%, #fff5d8 52%, #e6a93a 81%, #f8d86c 100%);
+}
+[data-finish=angel] .secret-foil {
+display: block;
+position: absolute;
+inset: 0;
+border-radius: inherit;
+pointer-events: none;
+background-image: repeating-conic-gradient(at 45% 38%,#fff2 0deg 2deg,#0000 3deg 7deg),
+linear-gradient(117deg, #fff6d9 9%, #ead9547d 28%, #ff9dd57a 49%, #fff5d99a 59%, #f08859a6 75%, #ffc800a8 91%),
+repeating-conic-gradient(from var(--turn-y) at 48% 47%, #ffffff00 0deg 7deg, #fffac985 8deg 14deg);
+background-size: 108px 108px, 165% 155%, 100% 100%;
+background-position: 0 0, calc(50% + var(--light-x)) calc(50% - var(--light-y)), center;
+}
+[data-finish=angel] .portrait-window {
+outline-color: #76406564;
+box-shadow: inset 0 1px 7px #62205272;
+}
+[data-finish=angel] .foil {
+background-image: radial-gradient(ellipse at calc(48% + var(--light-x) / 4) 55%, #fff4bd 0%, #ffc45e60 33%, transparent 65%), var(--prism);
+background-size: 100% 100%, 155% 155%;
+}
+[data-finish=angel] .foil-pattern {
+background: repeating-conic-gradient(at 45% 38%,#fff2 0deg 2deg,#0000 3deg 7deg) 0 0 / 87px 87px, var(--texture);
+opacity: .83;
+mask-image: radial-gradient(ellipse at 49% 55%, #0008 1%, #000 36%, #000 92%);
+}
+[data-finish=angel] .glass-coat {
+background-image: linear-gradient(119deg, transparent 35%, #fffef575 37%, #fffef529 48%, transparent 51%),
+radial-gradient(ellipse at calc(50% + var(--light-x)) calc(21% - var(--light-y)), #fffced87, transparent 52%);
+mask-image: linear-gradient(#000 0%, #0009 55%, #0004 100%);
+}
+[data-finish=angel] .glass-rim {
+border-color: #fff5dc;
+box-shadow: inset 0 0 0 1px #b8873f, inset 0 3px 4px #fff8dc;
+}
+
+</style>
+<style>
+.card[data-finish=paint] {
+--texture: radial-gradient(circle, #fff6e8d6 0 18%, #fff6e800 24%) 0 0 / 11.5cqw 11.5cqw,
+radial-gradient(circle, #fff6e8b5 0 18%, #fff6e800 24%) 5.75cqw 5.75cqw / 11.5cqw 11.5cqw;
+}
+[data-finish=paint] .foil-pattern { opacity: .88; mask-image: none; }
+.card-body {
+position: absolute; inset: 0; border-radius: inherit;
+transform-style: preserve-3d;
+}
+.mascot {
+inset: 3% 2% auto; width: 96%; height: 80%;
+transform: translateZ(9cqw);
+filter: drop-shadow(0 1cqw 1.6cqw #281c253d);
+}
+.card-type { top: 3%; z-index: 1; }
+.sample-caption {
+display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: baseline; justify-content: center; margin-top: 14px;
+}
+.sample-caption .finish-label { margin: 0; }
+.inspect-layers, .layer-action, .layer-heading button {
+border: 1px solid #b2a497; background: #fffbf3; color: #3e352c; border-radius: 20px; cursor: pointer;
+}
+.inspect-layers { font-size: 11px; padding: 4px 9px; }
+.layer-dialog {
+width: min(690px, calc(100% - 24px)); max-height: calc(100% - 24px);
+border: 1px solid #cbbcad; border-radius: 22px; color: #252320;
+background: radial-gradient(ellipse at 50% 43%, #fffcf3, #ede4d7 100%);
+padding: clamp(16px, 4vw, 31px); box-shadow: 0 22px 90px #322b2290;
+}
+.layer-dialog::backdrop { background: #30272078; }
+.layer-heading { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.layer-heading h2 { margin: 0; font-size: clamp(18px, 4vw, 28px); }
+.layer-heading p { margin: 6px 0 0; color: #665950; font-size: 12px; }
+.layer-heading button { width: 32px; height: 32px; font-size: 20px; line-height: 1; }
+.layer-stage {
+display: grid; place-items: center; position: relative; overflow: hidden;
+padding: 26px 0 53px;
+}
+.layer-preview { width: min(45%, 238px); }
+.layer-preview .card { cursor: default; opacity: 1; }
+.layer-preview .card-plane { transform: rotateY(-7deg) rotateX(4deg); }
+.layer-preview :is(.mascot, .card-body) { transition: transform .64s cubic-bezier(.22,.8,.28,1); }
+.layer-stage.is-split .card-body { transform: translate3d(45%, 5%, -3cqw); }
+.layer-stage.is-split .mascot { transform: translate3d(-49%, -5%, 18cqw); }
+.layer-tag {
+position: absolute; bottom: 7px; color: #665950;
+font-size: 11px; opacity: 0; transition: opacity .23s ease;
+}
+.mascot-tag { left: 26%; translate: -50%; }
+.frame-tag { right: 26%; translate: 50%; }
+.layer-stage.is-split .layer-tag { opacity: 1; transition-delay: .3s; }
+.layer-action { display: block; margin: 10px auto 0; padding: 8px 16px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+.layer-preview :is(.mascot, .card-body), .layer-tag { transition: none; }
+}
+
+</style>
+<style>
+.wrapper { touch-action: pan-y; }
+.wrap-front { isolation: isolate; background: repeating-linear-gradient(10deg,#704c2814 0 .5px,transparent .5px 3px),linear-gradient(120deg,#fff4dfb0,transparent 42%,#7c512720),var(--paper,#efdebf); }
+.wrap-front .wrap-title { top: 20%; left: 6%; right: 6%; text-align: center; z-index: 0; font: italic 700 32cqw/1 Georgia,serif; letter-spacing: -.025em; }
+.wrap-front .cover-expression {
+left: 5%; right: 5%; top: 25%; z-index: 1; aspect-ratio: 1;
+pointer-events: none;
+}
+.cover-expression > img {
+position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+mask-image: radial-gradient(circle, #000 53%, transparent 70%);
+transition: opacity .13s ease, scale .28s cubic-bezier(.2,.82,.33,1.25);
+}
+.cover-expression > img[src$="#amber"] { filter: sepia(.15) saturate(1.13); }
+.cover-expression > img[src$="#blue"] { filter: saturate(.55) hue-rotate(18deg); rotate: 6deg; }
+.cover-expression > img[src$="#pink"] { filter: hue-rotate(-24deg); rotate: -6deg; }
+.expression-after { opacity: 0; scale: .94; }
+.is-torn .expression-before { opacity: 0; }
+.is-torn .expression-after { opacity: 1; scale: 1; }
+.wrap-face .wrap-spec { top: 83%; display: block; text-align: center; font: 400 5.2cqw/1.2 monospace; border-top: 0; }
+.wrap-front .tear-strip { z-index: 3; background-color: var(--paper); }
+.is-tearing .tear-strip { clip-path: polygon(var(--tear) 0,100% 0,100% 100%,var(--tear) 100%); }
+.is-torn .wrap-front { clip-path: polygon(0 9%,6% 8%,14% 10%,22% 8%,32% 9%,42% 7%,51% 9%,62% 8%,71% 9%,84% 7%,94% 9%,100% 8%,100% 100%,0 100%); }
+.is-torn .tear-strip { visibility: hidden; }
+.is-torn .cover-expression { animation: cover-recoil .32s ease-out; }
+@keyframes cover-recoil { 32% { scale: 1.035 .95; } }
+.cover-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cover-actions button { border: 1px solid #b2a497; background: #fffbf3; border-radius: 20px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+.cover-expression, .cover-expression > img { animation: none !important; transition: none; }
+}
+@media (max-width: 850px) {
+.package { grid-row: 1; }
+.samples { grid-row: 2; }
+}
+
+
+
+.card-type { font-family: Georgia,serif; font-size: 4.7cqw; font-weight: 400; letter-spacing: .02em; }
+.card-copy { max-width: 68%; }
+.card-copy small { font: 550 3.9cqw/1.3 "PingFang SC", system-ui, sans-serif; letter-spacing: 0; }
+
+</style>
+<style>
+.card[data-finish=code] {
+--shell: #c2e0db;
+--edge: #578985;
+--ink: #153d43;
+--prism: linear-gradient(145deg, #375a83 3%, #5d9dd0 26%, #8ce3dd 44%, #dbffe1 54%, #73c3ce 65%, #8c7cc6 85%, #504977);
+--texture: repeating-linear-gradient(0deg, transparent 0 3px, #eaffef92 4px, transparent 5px 8px);
+}
+
+.card[data-finish=director] {
+--shell: #dbccda;
+--edge: #826782;
+--ink: #472e4b;
+--prism: linear-gradient(139deg, #5e5075 9%, #8877a5 28%, #bf8f9c 44%, #ffe0ab 51%, #b98c9f 66%, #614865 89%);
+--texture: linear-gradient(124deg, transparent 25%, #f2a5625e 34%, #fff4dba8 46%, #ffe0ac61 51%, transparent 60%);
+}
+
+.card[data-finish=ballet] {
+--shell: #efdfeb;
+--edge: #a78ba9;
+--ink: #573a58;
+--prism: linear-gradient(132deg, #ad96cf 10%, #e8bae0 28%, #fff5f0 44%, #fce1ed 58%, #d0c0f0 73%, #ddafcc 92%);
+--texture: repeating-radial-gradient(ellipse at 12% 102%, transparent 0 13%, #ffeff6a0 15%, #fff9fcab 17%, transparent 20% 24%);
+}
+
+.card[data-finish=sleep] {
+--shell: #d6e1f0;
+--edge: #6f82a7;
+--ink: #283c62;
+--prism: linear-gradient(160deg, #6479a8 10%, #91a9d5 26%, #e5effe 47%, #c6d9f3 56%, #788fbd 76%, #535f8b 97%);
+--texture: radial-gradient(circle, #fffbe7dc 0 1.5px, transparent 2px) 0 0 / 47px 53px,
+radial-gradient(circle, #fbfeffae 0 .8px, transparent 1.3px) 13px 17px / 31px 37px;
+}
+
+.card[data-finish=director] .mascot {
+top: 5%;
+height: 77%;
+}
+
+@media (min-width: 851px) {
+.display {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+row-gap: clamp(23px, 4vw, 48px);
+}
+.samples { display: contents; }
+}
+
+</style>
+<style>
+.card[data-finish] .secret-foil {
+display: block;
+position: absolute;
+inset: 0;
+border-radius: inherit;
+pointer-events: none;
+}
+.card:not([data-finish=angel]) .secret-foil {
+background-image:
+repeating-conic-gradient(at 45% 38%,#fff2 0deg 2deg,#0000 3deg 7deg),
+linear-gradient(133deg, #fff9 1%, #fff0 29%, #f8f5ff9c 48%, #fff0 69%, #fff9 96%),
+var(--prism);
+background-size: 96px 96px, 180% 155%, 185% 170%;
+background-position: 0 0, calc(50% - var(--light-x)) calc(50% + var(--light-y)),
+calc(43% + var(--light-x)) calc(56% - var(--light-y));
+opacity: .73;
+}
+.card:not([data-finish=angel]) .secret-foil::after {
+content: "";
+position: absolute;
+inset: 0;
+border-radius: inherit;
+background: var(--texture);
+opacity: .39;
+mask-image: linear-gradient(#000 0%, #0007 38%, #000a 69%, #000);
+}
+.card[data-finish=angel] .secret-foil {
+background-size: 86px 86px, 158% 150%, 100% 100%;
+filter: saturate(1.22);
+}
+.card[data-finish] .foil { filter: saturate(1.22); }
+.card[data-finish] .glass-coat {
+background-image:
+linear-gradient(122deg, transparent 37%, #fffdf577 39%, #fffef348 47%, #f1f9ff16 51%, transparent 55%),
+radial-gradient(ellipse at calc(48% + var(--light-x)) calc(37% - var(--light-y)), #fff9, #fff2 39%, transparent 65%);
+background-size: 200% 100%, 100% 100%;
+background-position: calc(47% - var(--light-x)) 0, center;
+mask-image: linear-gradient(#000, #0009 66%, #0005 100%);
+}
+.card[data-finish] :is(.card-copy, .card-number, .card-type) {
+text-shadow: 0 1px 2px #fffc, 0 0 5px #fffa;
+}
+
+</style>
+<style>
+/* Pack theme shared by the offline file and the embedded preview. */
+html { overflow-x: clip; }
+:root, :root[data-theme="light"] {
+color-scheme: light;
+--paper: #f7f7f7;
+--ink: #1d1d1f;
+--secondary: #656565;
+--line: #e0e0e0;
+--raised: #f1f1f1;
+font-family: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+:root[data-theme="dark"] {
+color-scheme: dark;
+--paper: #101010;
+--ink: #ededed;
+--secondary: #b4b4b4;
+--line: #282828;
+--raised: #1d1d1d;
+}
+button { transition: border-color .18s, box-shadow .18s, transform .18s, opacity .18s; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--secondary); outline-offset: 3px; }
+
+[hidden] { display: none !important; }
+main { min-height: 100svh; }
+.heading { position: relative; margin-bottom: 23px; padding-right: 92px; }
+.heading h1 { font: italic 700 clamp(43px, 6.5vw, 82px)/1 Georgia,serif; letter-spacing: -.035em; }
+.heading p { margin-top: 8px; font-size: 15px; }
+#toggle-sound { position: absolute; top: 0; right: 0; }
+#toggle-sound, .result button {
+border: 1px solid #b2a497; border-radius: 20px; background: #fffaf0;
+color: #403327; padding: 7px 13px; font: inherit; font-size: 12px; cursor: pointer; text-decoration: none;
+}
+.experience { position: relative; isolation: isolate; display: grid; place-items: center; min-height: min(57svh, 510px); }
+.experience .package { grid-area: 1 / 1; position: relative; z-index: 2; width: min(63vw, 35svh, 252px); }
+.experience .wrap-front { overflow: visible; }
+.experience .wrap-front .tear-strip { background-color: var(--paper); }
+.ribbon-canvas { position: absolute; z-index: 3; width: 100%; height: 100%; inset: 0; pointer-events: none; }
+.drawn {
+grid-area: 1 / 1; z-index: 1; width: min(100%, 990px); display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start;
+gap: clamp(12px, 3.6vw, 49px); perspective: 1050px;
+}
+.drawn .sample { width: auto; }
+.drawn.is-flying { pointer-events: none; }
+.drawn .sample[data-reveal-secret] .card { animation: secret-glint 1.15s ease-out; }
+@keyframes secret-glint {
+0% { filter: drop-shadow(0 0 28px #fcae29) brightness(1.26); }
+100% { filter: drop-shadow(0 0 0 transparent) brightness(1); }
+}
+.result { margin: 19px auto 0; text-align: center; }
+.result button { background: #342b24; color: #fff9ef; border-color: #342b24; padding-inline: 19px; }
+@media (max-width: 620px) {
+.experience { min-height: min(48svh, 420px); }
+.drawn { width: min(100%, 415px); gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 15px; }
+.drawn:not(:has(.card[data-finish=angel])) .sample:nth-child(3),
+.drawn .sample:has(> .card[data-finish=angel]) {
+grid-area: 2 / 1 / auto / -1;
+width: calc((100% - 10px) / 2);
+justify-self: center;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.drawn .sample[data-reveal-secret] .card { animation: none; }
+}
+.ribbon-canvas {
+position: fixed;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh;
+}
+.package.is-opening :is(#cover-status, .cover-actions) { visibility: hidden; }
+.loose-seal { position: fixed; z-index: 6; pointer-events: none; }
+.experience .wrapper > span { pointer-events: none; }
+.drawn .sample { position: relative; }
+.drawn:not(.is-flying) .sample.is-raised { z-index: 10; }
+.drawn .card-plane {
+pointer-events: none;
+transform: translate3d(0, var(--hover-height, 0px), var(--hover-depth, 0px))
+rotateX(var(--turn-x)) rotateY(var(--turn-y));
+}
+@media (prefers-reduced-motion: reduce) {
+.drawn .card-plane { transform: none; }
+}
+.visually-hidden {
+position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
+overflow: hidden; white-space: nowrap;
+}
+body { background: var(--paper); color: var(--ink); overflow-x: clip; }
+.heading p, .package #cover-status { color: var(--secondary); }
+#toggle-sound, .cover-actions button, .result #open-again {
+background: var(--raised); color: var(--ink); border-color: var(--line);
+}
+.result { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 13px; }
+.creation-link {
+display: inline-grid; place-items: center; min-width: 168px; height: 52px;
+border-radius: 26px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 650;
+}
+.creation-link > span {
+display: flex; width: 100%; height: 100%; gap: 10px; align-items: center; justify-content: center;
+border: 1px solid #747474; border-radius: inherit; pointer-events: none;
+background: #151515;
+box-shadow: 0 7px 21px #00000036, inset 0 1px 0 #ffffff24;
+}
+.creation-link:focus-visible { outline: 2px solid var(--secondary); outline-offset: 4px; }
+.drawn .card:focus-visible { outline-color: var(--secondary); }
+.drawn :is(.card-turn, .card-front, .card-back) { position: absolute; inset: 0; border-radius: inherit; }
+.drawn .card-turn {
+transform-style: preserve-3d;
+transition: transform .62s cubic-bezier(.28,.75,.22,1);
+}
+.drawn .card[aria-pressed=true] .card-turn { transform: rotateY(180deg); }
+.drawn .card-front { transform-style: preserve-3d; }
+.drawn :is(.card-front, .card-back) { backface-visibility: hidden; }
+.drawn .card-front { transition: visibility 0s .30s; }
+.drawn .card[aria-pressed=true] .card-front { visibility: hidden; }
+.drawn .card-back {
+display: grid; place-items: center; padding: 10%;
+transform: rotateY(180deg);
+color: var(--ink); text-align: center;
+}
+.drawn .card-back .glass-coat { transform: none; }
+.card-message {
+position: relative; z-index: 1; display: grid; gap: .52em;
+font-size: clamp(10px, 5.7cqw, 17px); font-weight: 400; line-height: 1.66;
+text-shadow: 0 1px 3px #fffd, 0 0 8px #fffc; text-wrap: pretty;
+}
+@media (prefers-reduced-motion: reduce) {
+.drawn :is(.card-turn, .card-front) { transition: none; }
+}
+.experience .wrap-front, .loose-seal { transform-origin: 0 0; }
+.experience .wrap-front::after {
+content: "";
+position: absolute; inset: 0; border-radius: inherit;
+pointer-events: none; opacity: var(--pack-pressure, 0);
+background: linear-gradient(109deg, #64432225, transparent 23%, #fff5d847 48%, transparent 61%, #5e3f2e31);
+}
+.experience .wrap-front { transition: none; }
+.seal-segment {
+position: absolute;
+inset: 0;
+transform-origin: 0 0;
+background:
+repeating-linear-gradient(94deg, #8a634746 0 1px, #fffdf270 1px 2px, transparent 2px 5px),
+linear-gradient(16deg, #6c493884, transparent 17%, #fff8de, transparent 27%), var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+.drawn:not(.is-flying) .sample:not(.is-raised) .card-plane {
+animation: card-idle 4.8s ease-in-out infinite;
+}
+.drawn .sample:nth-child(2) .card-plane { animation-delay: -.8s; }
+.drawn .sample:nth-child(3) .card-plane { animation-delay: -1.7s; }
+}
+@keyframes card-idle {
+0%, 100% { translate: 0 0; rotate: y 0deg; }
+33% { translate: 0 -5px; rotate: y 4deg; }
+72% { translate: 0 2px; rotate: y -3deg; }
+}
+.pack-embedded main { padding-block: 12px 15px; }
+.pack-embedded .heading { margin-bottom: 8px; }
+.pack-embedded .heading h1 { font-size: clamp(30px, 5.5vw, 49px); }
+.pack-embedded .heading p { margin-top: 4px; font-size: 12px; }
+.pack-embedded .result { margin-top: 10px; }
+@media (min-width: 621px) {
+.pack-embedded .experience { min-height: min(59svh, 440px); }
+.pack-embedded .drawn { width: min(100%, 990px, calc(max(190px, 100svh - 148px) * 2.14)); }
+}
+
+</style>
+<script defer>
+addEventListener("DOMContentLoaded", () => {
+"use strict";
+(() => {
+// public/motion/kash-card-pack/builds/kash-series/assets/art.js
+var kashPortrait = "data:image/webp;base64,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";
+
+// public/motion/kash-card-pack/builds/kash-series/r08/cards.js
+var cards = [
+{
+"id": "photo",
+"name": "Photographer Kash",
+"number": "01",
+"url": kashPortrait
+},
+{
+"id": "paint",
+"name": "Painter Kash",
+"number": "02",
+"url": kashPortrait
+},
+{
+"id": "code",
+"name": "Coder Kash",
+"number": "03",
+"url": kashPortrait
+},
+{
+"id": "director",
+"name": "Director Kash",
+"number": "04",
+"url": kashPortrait
+},
+{
+"id": "ballet",
+"name": "Ballet Kash",
+"number": "05",
+"url": kashPortrait
+},
+{
+"id": "sleep",
+"name": "Sleepy Kash",
+"number": "06",
+"url": kashPortrait
+},
+{
+"id": "angel",
+"name": "Angel Kash",
+"number": "07",
+"url": kashPortrait
+}
+];
+
+// public/motion/kash-card-pack/builds/kash-series/r07/expressions.js
+var covers = [
+{ label: "Amber Stripes", url: kashPortrait + "#amber" },
+{ label: "Silver Blue Stars", url: kashPortrait + "#blue" },
+{ label: "Berry Pink Dots", url: kashPortrait + "#pink" }
+];
+
+// public/springs.mjs
+var active = /* @__PURE__ */ new Set();
+var frame = 0;
+var last = 0;
+var reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(now) {
+const dt = Math.min((now - last) / 1e3, 1 / 30);
+last = now;
+for (const s of active) {
+for (let i = 0; i < 4; i++) {
+const a = (-s.k * (s.x - s.t) - s.c * s.v) / s.mass;
+s.v += a * dt / 4;
+s.x += s.v * dt / 4;
+}
+s.draw(s.x);
+if (Math.abs(s.x - s.t) < 1e-3 && Math.abs(s.v) < 1e-3) {
+s.x = s.t;
+s.draw(s.x);
+active.delete(s);
+}
+}
+frame = active.size ? requestAnimationFrame(loop) : 0;
+}
+function spring(x, preset, draw) {
+const [k, c, mass = 1] = preset, s = { x, t: x, v: 0, k, c, mass, draw, set(t) {
+s.t = t;
+if (reduced()) {
+s.x = t;
+s.v = 0;
+draw(t);
+return;
+}
+active.add(s);
+if (!frame) {
+last = performance.now();
+frame = requestAnimationFrame(loop);
+}
+}, jump(x2) {
+s.x = x2;
+s.v = 0;
+draw(x2);
+}, destroy() {
+active.delete(s);
+} };
+draw(x);
+return s;
+}
+
+// public/motion/kash-card-pack/builds/kash-series/r04/names.js
+var cardNames = {
+photo: "Snap",
+paint: "Dot",
+code: "Patch",
+director: "Take One",
+ballet: "Tiptoe",
+sleep: "Five More",
+angel: "Little Spark"
+};
+
+// public/motion/kash-card-pack/builds/kash-series/complete/kash-card.js
+var lines = {
+photo: "Hold still! That last shot was the best!",
+paint: "I made that dot crooked on purpose.",
+code: "Almost done. Really, I saved it this time!",
+director: "Great. Let’s do one more take!",
+ballet: "Shh. Toes first.",
+sleep: "Give me five minutes. The last five don’t count.",
+angel: "Ding! Here’s a little luck for today."
+};
+var messages = {
+photo: ["What made you look twice today? ", "Start there."],
+paint: ["Draw a dot. ", "A crooked one is fine. ", "Maybe it wants to become something else."],
+code: ["Take that “what if” idea ", "and make a tiny version. ", "Getting it to move is already a win!"],
+director: ["If you could shoot only one scene today, ", "what would you want people to see?"],
+ballet: ["Try leaving one beat of silence. ", "It gives your favorite detail ", "a moment to be seen."],
+sleep: ["Five minutes is enough today. ", "Open the file ", "and leave yourself a start for tomorrow."],
+angel: ["I tucked a little luck into your pocket today. ", "Go try the idea you’ve been saving!"]
+};
+var template = document.createElement("template");
+template.innerHTML = `
+<article class="sample">
+<button class="card" type="button">
+<span class="card-plane">
+<span class="card-turn">
+<span class="card-front">
+<span class="card-body">
+<span class="glass-base"></span>
+<span class="secret-foil"></span>
+<span class="portrait-window">
+<span class="foil"></span>
+<span class="foil-pattern"></span>
+</span>
+<span class="contact-shadow"></span>
+<span class="card-type" lang="en"></span>
+<span class="card-copy"><strong></strong><small></small></span>
+<span class="card-number"></span>
+<span class="glass-coat"></span>
+<span class="glass-rim"></span>
+</span>
+<img class="mascot" alt="" draggable="false" width="768" height="1024">
+</span>
+<span class="card-back" aria-hidden="true">
+<span class="glass-base"></span>
+<span class="secret-foil"></span>
+<span class="glass-coat"></span>
+<span class="glass-rim"></span>
+<span class="card-message"></span>
+</span>
+</span>
+</span>
+</button>
+</article>
+`.trim();
+function createKashCard(sample) {
+const figure = template.content.firstElementChild.cloneNode(true);
+const card = figure.querySelector(".card");
+const name = cardNames[sample.id];
+card.dataset.finish = sample.id;
+const front = card.querySelector(".card-front");
+const back = card.querySelector(".card-back");
+back.querySelector(".card-message").replaceChildren(...messages[sample.id].map((line) => {
+const span = document.createElement("span");
+span.textContent = line;
+return span;
+}));
+function showBack(flipped) {
+card.setAttribute("aria-pressed", String(flipped));
+card.setAttribute("aria-label", flipped ? name + ": " + messages[sample.id].join("") + " Flip to front" : name + ", flip to back");
+front.setAttribute("aria-hidden", String(flipped));
+back.setAttribute("aria-hidden", String(!flipped));
+}
+showBack(false);
+card.addEventListener("cache:reset-card", () => showBack(false));
+figure.querySelector(".mascot").src = sample.url;
+figure.querySelector("strong").textContent = name;
+figure.querySelector("small").textContent = lines[sample.id];
+figure.querySelector(".card-number").textContent = "No." + sample.number.padStart(4, "0");
+figure.querySelector(".card-type").textContent = "Cache / " + sample.number;
+const axis = (key2, effect, angle) => spring(0, [295, 22], (value) => {
+card.style.setProperty(key2, value * 100 + "%");
+card.style.setProperty(effect, value * angle + "deg");
+});
+const horizontal = axis("--light-x", "--turn-y", 41);
+const vertical = axis("--light-y", "--turn-x", 36);
+let lifted = false;
+const rise = spring(0, [260, 23], (value) => {
+figure.classList.toggle("is-raised", lifted || value > 0.34);
+card.style.setProperty("--hover-height", -value * 16 + "px");
+card.style.setProperty("--hover-depth", value * 65 + "px");
+});
+function aim(x, y) {
+horizontal.set(x);
+vertical.set(y);
+}
+function lift2(active2) {
+if (lifted === active2) return;
+lifted = active2;
+rise.set(active2 ? 1 : 0);
+}
+function rest() {
+aim(0, 0);
+lift2(false);
+}
+const clamp2 = (value) => Math.max(-0.5, Math.min(0.5, value));
+card.addEventListener("pointermove", (event) => {
+if (event.pointerType === "touch") return;
+lift2(true);
+const bounds = card.getBoundingClientRect();
+aim(
+clamp2((event.clientX - bounds.left) / bounds.width - 0.5),
+clamp2(0.5 - (event.clientY - bounds.top) / bounds.height)
+);
+});
+card.addEventListener("pointerleave", rest);
+card.addEventListener("blur", rest);
+card.addEventListener("focus", () => {
+if (card.matches(":focus-visible")) lift2(true);
+});
+card.addEventListener("click", () => showBack(card.getAttribute("aria-pressed") !== "true"));
+card.addEventListener("keydown", (event) => {
+if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+event.preventDefault();
+lift2(true);
+aim(event.key === "ArrowLeft" ? -0.45 : 0.45, 0.16);
+});
+return figure;
+}
+
+// public/motion/kash-card-pack/builds/kash-series/complete/site-theme.js
+var key = "ilia-design-theme";
+function syncTheme() {
+let theme = "dark";
+try {
+if (localStorage.getItem(key) === "light") theme = "light";
+} catch {
+}
+document.documentElement.dataset.theme = theme;
+}
+syncTheme();
+window.addEventListener("storage", (event) => {
+if (event.key === key || event.key === null) syncTheme();
+});
+
+// public/motion/kash-card-pack/builds/kash-series/complete/pack-ui.js
+document.querySelector(".samples").append(...cards.map(createKashCard));
+var wrapper = document.querySelector(".wrapper");
+var before = wrapper.querySelector(".expression-before");
+var after = wrapper.querySelector(".expression-after");
+var coverColors = ["#f7e0b0", "#dce5ed", "#eed1db"];
+var edition = 0;
+var nextEdition = () => (edition + 1) % covers.length;
+function updateCover() {
+wrapper.classList.remove("is-torn", "is-tearing");
+wrapper.style.setProperty("--tear", "0%");
+wrapper.style.setProperty("--paper", coverColors[edition]);
+before.src = covers[edition].url;
+after.src = covers[nextEdition()].url;
+}
+function revealCover() {
+wrapper.classList.add("is-torn");
+}
+document.querySelector("#next-cover").addEventListener("click", () => {
+edition = nextEdition();
+updateCover();
+});
+updateCover();
+
+// public/motion/kash-card-pack/builds/kash-series/complete/tear.js
+var colors = ["#ff5485", "#ff9d53", "#ffdf64", "#65e5a9", "#5ac3fc", "#a58aff", "#fa71cb"];
+var clamp = (value, max = 1) => Math.max(0, Math.min(max, value));
+function bindTear(wrapper3, canvas2, callbacks) {
+const front = wrapper3.querySelector(".wrap-front");
+const ctx = canvas2.getContext("2d");
+const reduced2 = matchMedia("(prefers-reduced-motion: reduce)");
+const strip = document.createElement("div");
+strip.className = "loose-seal";
+strip.setAttribute("aria-hidden", "true");
+const segments = Array.from({ length: 12 }, () => {
+const segment = document.createElement("span");
+segment.className = "seal-segment";
+strip.append(segment);
+return segment;
+});
+document.body.append(strip);
+let frame2 = 0, drag, progress, target, direction, openedAt, last2, bounds, shape, particles, active2;
+let tangent = 0;
+let pointer = null;
+let lastIdleFrame = 0;
+const lean = { value: 0, velocity: 0 };
+let matrix = new DOMMatrix();
+const squeeze = { value: 0, velocity: 0 };
+const tug = { value: 0, velocity: 0 };
+function elasticallyFollow(spring2, target2, dt) {
+const substep = dt / 4;
+for (let i = 0; i < 4; i++) {
+spring2.velocity += (260 * (target2 - spring2.value) - 24 * spring2.velocity) * substep;
+spring2.value += spring2.velocity * substep;
+}
+}
+function updatePose(delta, dt, now) {
+if (reduced2.matches) return;
+const verticalPull = drag && !target ? drag.vertical : 0;
+const stretch = Math.sign(verticalPull) * 65 * (1 - 1 / (1 + Math.abs(verticalPull) / 65));
+const pressure = target === 1 && !openedAt ? 0.88 : drag ? target ? 1 : 0.18 - Math.abs(stretch) / 58 : 0;
+squeeze.velocity += delta * 9;
+elasticallyFollow(squeeze, pressure, dt);
+elasticallyFollow(tug, stretch, dt);
+const idle = !openedAt && !drag && !target;
+const drift = idle ? Math.sin(now / 810) * 4 : 0;
+const pointerLean = idle && pointer ? Math.max(-1, Math.min(1, (pointer.x - bounds.left - bounds.width / 2) / 330)) : 0;
+elasticallyFollow(lean, pointerLean, dt);
+const pivot = bounds.width / 2;
+const roll = -direction * squeeze.value * progress * 4 + lean.value * 5;
+matrix = new DOMMatrix().translate(pivot, tug.value + drift).rotate(roll).skewY(lean.value * 3).scale(1 + squeeze.value * 0.047 - Math.abs(lean.value) * 0.045, 1 - squeeze.value * 0.089).translate(-pivot, 0);
+front.style.transform = matrix.toString();
+front.style.setProperty("--pack-pressure", clamp(squeeze.value));
+}
+function onPack(u, v) {
+return {
+x: bounds.left + matrix.a * bounds.width * u + matrix.c * bounds.height * v + matrix.e,
+y: bounds.top + matrix.b * bounds.width * u + matrix.d * bounds.height * v + matrix.f
+};
+}
+function makeEdge() {
+return Array.from({ length: 97 }, (_, i) => [
+i / 96,
+0.1 + 0.029 * Math.sin(i / 13.5 + Math.random() * 0.5) + Math.random() * 0.018
+]);
+}
+function reset() {
+cancelAnimationFrame(frame2);
+frame2 = 0;
+drag = null;
+progress = target = openedAt = tangent = lastIdleFrame = 0;
+direction = 1;
+active2 = false;
+shape = makeEdge();
+particles = [];
+strip.hidden = true;
+front.style.clipPath = "";
+front.style.removeProperty("transform");
+front.style.removeProperty("--pack-pressure");
+matrix = new DOMMatrix();
+for (const spring2 of [squeeze, tug, lean]) spring2.value = spring2.velocity = 0;
+for (const animation of strip.getAnimations()) animation.cancel();
+if (ctx) ctx.clearRect(0, 0, innerWidth, innerHeight);
+callbacks.velocity(0);
+if (!reduced2.matches) {
+captureBounds();
+wake();
+}
+}
+function captureBounds() {
+bounds = wrapper3.getBoundingClientRect();
+const dpr = Math.min(2, devicePixelRatio);
+if (ctx && (canvas2.width !== Math.round(innerWidth * dpr) || canvas2.height !== Math.round(innerHeight * dpr))) {
+canvas2.width = Math.round(innerWidth * dpr);
+canvas2.height = Math.round(innerHeight * dpr);
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+}
+function edgeAt(t) {
+const step2 = clamp(t) * 96;
+const i = Math.min(95, Math.floor(step2));
+return shape[i][1] + (shape[i + 1][1] - shape[i][1]) * (step2 - i);
+}
+function drawSeal() {
+const x = (t) => direction > 0 ? t : 1 - t;
+const point = ([u, v]) => (x(u) * 100).toFixed(2) + "% " + (v * 100).toFixed(2) + "%";
+const line = [...shape.filter(([u]) => u < progress), [progress, edgeAt(progress)]];
+const p = (u, v) => point([u, v]);
+const lower = [p(0, 1), ...line.map(point), p(progress, 0), p(1, 0), p(1, 1)];
+front.style.clipPath = "polygon(" + lower.join(",") + ")";
+strip.hidden = false;
+strip.style.left = bounds.left + "px";
+strip.style.top = bounds.top + "px";
+strip.style.width = bounds.width + "px";
+strip.style.height = bounds.height + "px";
+strip.style.setProperty("--paper", wrapper3.style.getPropertyValue("--paper"));
+const count = innerWidth < 620 ? 8 : segments.length;
+for (const [index, segment] of segments.entries()) {
+const start = Math.max(0, index / count - 3e-3);
+const end = Math.min(progress, (index + 1) / count + 3e-3);
+segment.hidden = index >= count || end <= start;
+if (segment.hidden) continue;
+const edge = line.filter(([u]) => u > start && u < end).toReversed();
+const upper = [p(start, 0), p(end, 0), p(end, edgeAt(end)), ...edge.map(point), p(start, edgeAt(start))];
+segment.style.clipPath = "polygon(" + upper.join(",") + ")";
+}
+}
+function poseStrip() {
+const hingeX = (direction > 0 ? progress : 1 - progress) * bounds.width;
+const hingeY = edgeAt(progress) * bounds.height;
+strip.style.transform = matrix.toString();
+const count = innerWidth < 620 ? 8 : segments.length;
+for (const [index, segment] of segments.entries()) {
+if (segment.hidden) continue;
+if (reduced2.matches) {
+segment.style.transform = "";
+continue;
+}
+const middle = (index / count + Math.min(progress, (index + 1) / count)) / 2;
+const x = (direction > 0 ? middle : 1 - middle) * bounds.width;
+const y = edgeAt(middle) * bounds.height;
+const distance = (progress - middle) * bounds.width;
+const radius = bounds.width * 0.72;
+const bend = distance / radius;
+const peel = (9 + progress * 12 + tangent) * Math.PI / 180;
+const mappedX = hingeX - direction * radius * (Math.sin(bend + peel) - Math.sin(peel));
+const mappedY = hingeY - radius * (Math.cos(peel) - Math.cos(bend + peel));
+segment.style.transform = `translate(${mappedX}px,${mappedY}px)
+rotate(${direction * (bend + peel) * 180 / Math.PI}deg)
+rotateX(${-14 - bend * 34}deg) translate(${-x}px,${-y}px)`;
+}
+}
+function paint(now) {
+if (!ctx) return;
+if (reduced2.matches || !progress) return;
+ctx.clearRect(0, 0, innerWidth, innerHeight);
+const seconds = now / 1e3;
+const age = openedAt ? (now - openedAt) / 1e3 : 0;
+const mouth = onPack(0.5, 0.119).y;
+const mouthAt = (u) => onPack(u, edgeAt(direction > 0 ? u : 1 - u));
+const ribbonY = (u, distance) => mouth - distance + (mouthAt(u).y - mouth + 3.2) * Math.exp(-distance / 58);
+const lanes = 28;
+const reach = Math.max(mouth + 150, 280);
+const jetTail = openedAt ? age ** 1.6 * reach * 1.8 : 0;
+const upper = reach * (0.85 + progress * 0.32);
+const edge = (u, distance) => {
+const spread = bounds.width * (0.5 + distance / reach * 1.02);
+const rootShift = mouthAt(u).x - (bounds.left + bounds.width * u);
+return bounds.left + bounds.width / 2 + (u - 0.5) * 2 * spread + rootShift * Math.exp(-distance / 90) + Math.sin(distance * 0.035 - seconds * 12 + u * 7) * (5 + distance * 0.042) * Math.min(1, distance / 60);
+};
+if (jetTail < upper) {
+for (let i = 0; i < lanes; i++) {
+const a = i / lanes, b = (i + 1) / lanes;
+if ((direction > 0 ? a : 1 - b) >= progress) continue;
+const x = (u) => direction > 0 ? Math.min(u, progress) : Math.max(u, 1 - progress);
+const startX = (a + b) / 2;
+const angleHeight = upper * (1 - Math.abs(startX - 0.5) * 0.33);
+if (jetTail >= angleHeight) continue;
+ctx.beginPath();
+for (let j = 0; j <= 25; j++) {
+const d = jetTail + (angleHeight - jetTail) * j / 25;
+const pos = [edge(x(a), d), ribbonY(x(a), d)];
+if (j) ctx.lineTo(...pos);
+else ctx.moveTo(...pos);
+}
+for (let j = 25; j >= 0; j--) {
+const d = jetTail + (angleHeight - jetTail) * j / 25;
+ctx.lineTo(edge(x(b), d), ribbonY(x(b), d));
+}
+ctx.closePath();
+const mouthStart = mouthAt((x(a) + x(b)) / 2).y + 3.2;
+const tint = ctx.createLinearGradient(0, mouthStart, 0, mouth - angleHeight);
+tint.addColorStop(0, "#fff8e8");
+tint.addColorStop(0.15, colors[i % colors.length]);
+tint.addColorStop(0.81, colors[i % colors.length] + "f0");
+tint.addColorStop(1, colors[i % colors.length] + "54");
+ctx.fillStyle = tint;
+ctx.fill();
+ctx.lineWidth = 1.15;
+ctx.strokeStyle = "#fff8e7a8";
+ctx.stroke();
+}
+ctx.fillStyle = "#fff6dc";
+for (let i = 0; i < 46; i++) {
+const u = i * 73 % 101 / 101;
+if ((direction > 0 ? u : 1 - u) > progress) continue;
+const d = (i * 43 + seconds * (160 + i % 9 * 21)) % upper;
+if (d < jetTail) continue;
+ctx.globalAlpha = 0.2 + (1 - d / upper) * 0.7;
+ctx.beginPath();
+ctx.arc(edge(u, d), ribbonY(u, d), 0.85 + i % 4 * 0.42, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.globalAlpha = 1;
+}
+for (const piece of particles) {
+const t = age - piece.delay;
+if (t <= 0 || t > 1.7) continue;
+const air2 = 1 - Math.exp(-t * 4);
+const x = piece.x + piece.vx * air2 + Math.sin(t * 10 + piece.spin) * t * 11;
+const y = mouth - piece.lift * air2 + 210 * t * t;
+ctx.save();
+ctx.translate(x, y);
+ctx.rotate(piece.spin + t * piece.turn);
+ctx.globalAlpha = Math.min(1, (1.7 - t) * 2);
+const glint = Math.cos(t * 18 + piece.spin);
+ctx.fillStyle = glint > 0.78 ? "#fff4ce" : piece.color;
+ctx.fillRect(-piece.size / 2, -2, piece.size, Math.max(1, Math.abs(glint) * piece.size * 0.62));
+ctx.restore();
+}
+}
+function step(now) {
+frame2 = 0;
+if (!drag && !target && !reduced2.matches && now - lastIdleFrame < 29) {
+frame2 = requestAnimationFrame(step);
+return;
+}
+lastIdleFrame = now;
+const dt = Math.min(0.038, (now - last2) / 1e3);
+last2 = now;
+if (!openedAt) {
+const before2 = progress;
+progress = target - (target - progress) * Math.exp(-Math.max(1e-3, dt) * (drag ? 28 : target === 1 ? 9 : 16));
+if (target - progress < 6e-3) progress = target;
+callbacks.velocity(clamp((progress - before2) / Math.max(1e-3, dt) / 3.2) ** 0.74);
+updatePose(progress - before2, dt, now);
+if (progress > 0) {
+if (before2 !== progress) drawSeal();
+poseStrip();
+}
+if (progress === 1) {
+openedAt = now;
+callbacks.velocity(0);
+const origin = onPack(0.5, 0.12);
+squeeze.velocity -= 7;
+particles = Array.from({ length: innerWidth < 620 ? 85 : 155 }, (_, i) => ({
+x: bounds.left + bounds.width * (0.05 + Math.random() * 0.9),
+vx: (Math.random() - 0.5) * (110 + Math.random() * Math.min(760, innerWidth)),
+lift: 74 + Math.random() * Math.min(390, origin.y + 32),
+spin: Math.random() * 7,
+turn: (Math.random() - 0.5) * 24,
+size: 3 + Math.random() * 8,
+delay: Math.random() * 0.24,
+color: colors[i % colors.length]
+}));
+if (!reduced2.matches) {
+const initial = strip.style.transform;
+strip.animate([
+{ transform: initial, opacity: 1 },
+{ transform: `translate(${direction * 125}px,-210px) rotate(${direction * 110}deg) rotateX(58deg)`, opacity: 1, offset: 0.48 },
+{ transform: `translate(${direction * 235}px,35px) rotate(${direction * 307}deg) rotateX(125deg)`, opacity: 0 }
+], { duration: 690, fill: "forwards" }).finished.then(() => {
+if (openedAt) strip.hidden = true;
+}).catch(() => {
+});
+} else strip.hidden = true;
+callbacks.finish(origin);
+}
+} else {
+updatePose(0, dt, now);
+}
+paint(now);
+const settling = Math.abs(squeeze.value) + Math.abs(tug.value) + Math.abs(squeeze.velocity) + Math.abs(tug.velocity) > 0.012;
+if (!openedAt && (drag || target !== progress || !reduced2.matches && (progress > 0 || settling || !wrapper3.disabled)) || openedAt && now - openedAt < 1970 && !reduced2.matches) {
+frame2 = requestAnimationFrame(step);
+}
+}
+function wake() {
+if (frame2) return;
+last2 = performance.now();
+frame2 = requestAnimationFrame(step);
+}
+function finish() {
+if (target === 1 || openedAt) return;
+if (!target) callbacks.pull();
+target = 1;
+wake();
+}
+wrapper3.addEventListener("pointerdown", (event) => {
+if (event.button !== 0 || drag || active2 && target === 1) return;
+callbacks.start();
+captureBounds();
+active2 = true;
+drag = { id: event.pointerId, x: event.clientX, y: event.clientY, base: target, moved: false, vertical: 0 };
+wrapper3.setPointerCapture(event.pointerId);
+wake();
+});
+window.addEventListener("pointermove", (event) => {
+if (event.pointerType === "mouse") pointer = { x: event.clientX };
+if (!drag || event.pointerId !== drag.id || target === 1) return;
+const dx = event.clientX - drag.x;
+drag.vertical = event.clientY - drag.y;
+if (!drag.moved && Math.abs(dx) < Math.max(7, Math.abs(drag.vertical) * 0.55)) return;
+if (!drag.moved) {
+drag.moved = true;
+if (!target) {
+direction = dx < 0 ? -1 : 1;
+callbacks.pull();
+}
+}
+tangent = Math.max(-8, Math.min(15, (drag.y - event.clientY) * 0.21));
+target = Math.max(target, clamp(drag.base + Math.abs(dx) / (bounds.width * 0.85)));
+wake();
+});
+for (const type of ["pointerup", "pointercancel"]) {
+window.addEventListener(type, (event) => {
+if (event.pointerId !== drag?.id) return;
+const wasTap = !drag.moved && Math.abs(drag.vertical) < 7;
+drag = null;
+if (type === "pointerup" && (wasTap || target > 0.54)) finish();
+else {
+callbacks.velocity(0);
+if (type === "pointerup") callbacks.release(target > 0);
+}
+});
+}
+document.documentElement.addEventListener("pointerleave", () => {
+pointer = null;
+});
+window.addEventListener("resize", () => {
+if (!openedAt) {
+captureBounds();
+if (progress) drawSeal();
+}
+});
+window.addEventListener("blur", () => {
+drag = null;
+pointer = null;
+callbacks.velocity(0);
+});
+wrapper3.addEventListener("click", (event) => {
+if (event.detail !== 0 || target === 1) return;
+callbacks.start();
+captureBounds();
+finish();
+});
+reset();
+return { reset };
+}
+
+// public/motion/kash-card-pack/builds/kash-series/complete/creation-button.js
+function bindMagneticButton(anchor) {
+const surface = anchor.firstElementChild;
+const motion2 = matchMedia("(prefers-reduced-motion: reduce)");
+const approach = 110;
+const pull = 0.35;
+const elastic = (t) => t >= 1 ? 1 : 2 ** (-10 * t) * Math.sin((t - 0.075) * 2 * Math.PI / 0.3) + 1;
+let near = false;
+let frame2 = 0;
+let x = 0, y = 0, dx = 0, dy = 0, homeX = 0, homeY = 0, leftAt = 0, previous = 0;
+function tick(now) {
+const delta = previous ? Math.min(now - previous, 40) : 1e3 / 60;
+previous = now;
+if (near) {
+const gain = 1 - 0.82 ** (delta / (1e3 / 60));
+x += (dx - x) * gain;
+y += (dy - y) * gain;
+} else {
+const remaining = 1 - elastic((now - leftAt) / 1100);
+x = homeX * remaining;
+y = homeY * remaining;
+}
+surface.style.translate = `${x}px ${y}px`;
+if (near ? Math.hypot(dx - x, dy - y) > 0.05 : now - leftAt < 1100) {
+frame2 = requestAnimationFrame(tick);
+} else {
+frame2 = previous = 0;
+}
+}
+function retreat() {
+if (!near) return;
+near = false;
+leftAt = performance.now();
+homeX = x;
+homeY = y;
+if (!frame2) frame2 = requestAnimationFrame(tick);
+}
+window.addEventListener("pointermove", (event) => {
+if (!anchor.getClientRects().length || event.pointerType !== "mouse" || motion2.matches) return retreat();
+const b = anchor.getBoundingClientRect();
+const horizontal = event.clientX - b.left - b.width / 2;
+const vertical = event.clientY - b.top - b.height / 2;
+if (Math.hypot(horizontal, vertical) >= approach) return retreat();
+near = true;
+dx = horizontal * pull;
+dy = vertical * pull;
+if (!frame2) frame2 = requestAnimationFrame(tick);
+});
+document.documentElement.addEventListener("pointerleave", retreat);
+window.addEventListener("blur", retreat);
+}
+
+// public/motion/kash-card-pack/builds/kash-series/complete/sound.js
+var context;
+var output;
+var crackle;
+var breath;
+var tearGain;
+var tearFilter;
+var tearLoop;
+var quiet = false;
+function noiseBuffer(seconds, fiber) {
+const buffer = context.createBuffer(1, seconds * context.sampleRate, context.sampleRate);
+const data = buffer.getChannelData(0);
+if (!fiber) {
+for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+return buffer;
+}
+for (let i = 0; i < 1220; i++) {
+const width = 34 + Math.floor(Math.random() * 210);
+const start = Math.floor(Math.random() * (data.length - width));
+const force = Math.random() ** 2.5;
+for (let j = 0; j < width; j++) data[start + j] += (Math.random() * 2 - 1) * force * Math.exp(-j * 5 / width);
+}
+return buffer;
+}
+function unlockSound() {
+try {
+if (!context) {
+context = new AudioContext();
+output = context.createGain();
+const compressor = context.createDynamicsCompressor();
+compressor.threshold.value = -12;
+compressor.ratio.value = 6;
+output.gain.value = quiet ? 0 : 2.5;
+output.connect(compressor).connect(context.destination);
+crackle = noiseBuffer(2.2, true);
+breath = noiseBuffer(1.6, false);
+tearLoop = context.createBufferSource();
+tearLoop.buffer = crackle;
+tearLoop.loop = true;
+tearFilter = context.createBiquadFilter();
+tearFilter.type = "bandpass";
+tearFilter.Q.value = 0.76;
+tearGain = context.createGain();
+tearGain.gain.value = 0;
+tearLoop.connect(tearFilter).connect(tearGain).connect(output);
+tearLoop.start();
+}
+if (context.state === "suspended") context.resume().catch(() => {
+});
+} catch {
+}
+}
+function muteSound(value) {
+quiet = value;
+if (output) output.gain.setTargetAtTime(value ? 0 : 2.5, context.currentTime, 0.025);
+}
+function rip(speed) {
+if (!tearGain) return;
+const time = context.currentTime;
+tearGain.gain.setTargetAtTime(speed ** 0.74 * 0.39, time, speed ? 0.014 : 0.043);
+tearFilter.frequency.setTargetAtTime(1500 + speed * 2450, time, 0.025);
+tearLoop.playbackRate.setTargetAtTime(0.72 + speed * 0.86, time, 0.03);
+}
+function envelope(param, time, peak, attack, release) {
+param.setValueAtTime(1e-4, time);
+param.exponentialRampToValueAtTime(peak, time + attack);
+param.exponentialRampToValueAtTime(1e-4, time + release);
+}
+function air({ from, to, gain, attack = 8e-3, duration, delay = 0, foil = false, pan = 0, endPan = pan }) {
+if (!context || quiet) return;
+const time = context.currentTime + delay;
+const source2 = context.createBufferSource();
+const filter = context.createBiquadFilter();
+const level = context.createGain();
+const stereo = context.createStereoPanner();
+source2.buffer = foil ? crackle : breath;
+source2.loop = true;
+filter.type = "bandpass";
+filter.Q.value = 0.74;
+filter.frequency.setValueAtTime(from, time);
+filter.frequency.exponentialRampToValueAtTime(to, time + duration);
+envelope(level.gain, time, gain, attack, duration);
+stereo.pan.setValueAtTime(pan, time);
+stereo.pan.linearRampToValueAtTime(endPan, time + duration);
+source2.connect(filter).connect(level).connect(stereo).connect(output);
+source2.start(time + 2e-3, Math.random());
+source2.stop(time + duration + 0.02);
+}
+function tone({ from, to = from, gain, attack = 6e-3, duration, delay = 0, type = "triangle" }) {
+if (!context || quiet) return;
+const time = context.currentTime + delay;
+const voice = context.createOscillator();
+const level = context.createGain();
+voice.type = type;
+voice.frequency.setValueAtTime(from, time);
+voice.frequency.exponentialRampToValueAtTime(to, time + duration * 0.7);
+envelope(level.gain, time, gain, attack, duration);
+voice.connect(level).connect(output);
+voice.start(time);
+voice.stop(time + duration + 0.01);
+}
+function grab() {
+air({ from: 3100, to: 1750, gain: 0.48, duration: 0.12, foil: true });
+}
+function yelp() {
+tone({ from: 930, to: 1395, gain: 0.027, duration: 0.145 });
+}
+function pop(flying) {
+air({ from: 4850, to: 1680, gain: 0.25, duration: 0.105, foil: true });
+tone({ from: 275, to: 920, gain: 0.105, duration: 0.085 });
+if (flying) {
+air({ from: 690, to: 3180, gain: 0.055, attack: 0.13, duration: 0.64, delay: 0.025 });
+tone({ from: 510, to: 1390, gain: 0.014, attack: 0.17, duration: 0.61, delay: 0.06, type: "sine" });
+tone({ from: 2093, gain: 0.018, duration: 0.27, delay: 0.31, type: "sine" });
+}
+}
+function swirl() {
+air({ from: 870, to: 1810, gain: 0.064, attack: 0.23, duration: 0.61, delay: 0.22, pan: -0.57, endPan: 0.62 });
+air({ from: 1700, to: 1e3, gain: 0.044, attack: 0.15, duration: 0.57, delay: 0.53, pan: 0.55, endPan: 0 });
+}
+function land(slot) {
+air({ from: 2650, to: 1020, gain: 0.095, duration: 0.067, pan: (slot - 1) * 0.32 });
+}
+function lift() {
+air({ from: 690, to: 430, gain: 0.031, attack: 0.055, duration: 0.21 });
+}
+function angelChime() {
+for (const [i, pitch] of [880, 1174.66, 1396.91, 1760].entries()) {
+tone({ from: pitch, gain: 0.052, duration: 0.59, delay: i * 0.076, type: "sine" });
+tone({ from: pitch * 3.68, gain: 0.011, duration: 0.2, delay: i * 0.076, type: "sine" });
+}
+}
+document.addEventListener("visibilitychange", () => {
+if (document.hidden) rip(0);
+});
+function settlePack() {
+air({ from: 870, to: 2320, gain: 0.055, attack: 0.21, duration: 0.62, pan: 0.62, endPan: 0 });
+air({ from: 3300, to: 1910, gain: 0.19, duration: 0.09, delay: 0.55, foil: true });
+}
+function releasePack(torn) {
+if (torn) {
+air({ from: 1350, to: 690, gain: 0.057, attack: 0.019, duration: 0.21 });
+tone({ from: 890, to: 550, gain: 0.019, duration: 0.18 });
+} else {
+tone({ from: 435, to: 312, gain: 0.046, duration: 0.138 });
+}
+}
+
+// public/motion/kash-card-pack/builds/kash-series/complete/open-pack.js
+document.documentElement.classList.toggle("pack-embedded", window !== window.top);
+var packageSection = document.querySelector(".package");
+var wrapper2 = packageSection.querySelector(".wrapper");
+var source = document.querySelector(".samples");
+var drawn = document.querySelector(".drawn");
+var result = document.querySelector(".result");
+var creationLink = result.querySelector(".creation-link");
+if (creationLink) bindMagneticButton(creationLink);
+var status = document.querySelector("#draw-status");
+var again = document.querySelector("#open-again");
+var nextCover = document.querySelector("#next-cover");
+var sound = document.querySelector("#toggle-sound");
+var canvas = document.querySelector(".ribbon-canvas");
+var motion = matchMedia("(prefers-reduced-motion: reduce)");
+var allCards = [...source.children];
+var angel = allCards.find((card) => card.querySelector("[data-finish=angel]"));
+var standard = allCards.filter((card) => card !== angel);
+var probability = 0.05;
+var fixedPack = new URLSearchParams(location.search).get("pack");
+var phase = "sealed";
+var muted = false;
+var entry;
+function enterPack(withSound) {
+if (motion.matches) return;
+entry = wrapper2.animate([
+{ transform: "translate3d(43vw,-32px,0) rotateY(-180deg) rotateZ(15deg) scale(.83)", opacity: 0.1, easing: "cubic-bezier(.15,.72,.22,1)" },
+{ transform: "translate3d(-10px,0,0) rotateY(8deg) rotateZ(-3deg) scale(1.015)", opacity: 1, offset: 0.74 },
+{ transform: "none", opacity: 1 }
+], { duration: 760 });
+if (withSound && !muted) {
+unlockSound();
+settlePack();
+}
+}
+sound.addEventListener("click", () => {
+muted = !muted;
+if (!muted) unlockSound();
+muteSound(muted);
+sound.setAttribute("aria-pressed", String(!muted));
+sound.textContent = muted ? "Sound off" : "Sound on";
+});
+var tear = bindTear(wrapper2, canvas, {
+start() {
+entry?.cancel();
+if (!muted) {
+unlockSound();
+grab();
+}
+},
+pull() {
+if (!muted) yelp();
+},
+velocity(speed) {
+if (!muted) rip(speed);
+},
+release(torn) {
+if (!muted && !motion.matches) releasePack(torn);
+},
+finish(origin) {
+revealCover();
+void openPack(origin);
+}
+});
+nextCover.addEventListener("click", () => {
+entry?.cancel();
+tear.reset();
+enterPack(true);
+});
+enterPack(false);
+drawn.addEventListener("pointerover", (event) => {
+const card = event.target.closest(".card");
+if (!muted && phase === "landed" && card && !card.contains(event.relatedTarget)) lift();
+});
+function pickCards() {
+const shuffled = [...standard];
+for (let i = shuffled.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+}
+const withAngel = fixedPack === "angel" || fixedPack !== "normal" && Math.random() < probability;
+return withAngel ? [shuffled[0], angel, shuffled[1]] : shuffled.slice(0, 3);
+}
+var mix = (a, b, t) => a + (b - a) * t;
+var smooth = (t) => {
+const n = Math.max(0, Math.min(1, t));
+return n * n * (3 - 2 * n);
+};
+function fly(picks, origin, onLand) {
+const center = { x: innerWidth / 2, y: Math.max(125, Math.min(origin.y - 74, innerHeight * 0.4)) };
+const radius = Math.min(innerWidth * 0.31, 390);
+const launchTime = 255;
+const orbitTime = 1250;
+const start = performance.now();
+const cards2 = picks.map((element, index) => {
+const rect = element.getBoundingClientRect();
+return {
+element,
+index,
+x: rect.left + rect.width / 2,
+y: rect.top + rect.height / 2,
+delay: index * 42 + (element === angel ? 125 : 0),
+landed: false
+};
+});
+return new Promise((resolve) => {
+function frame2(now) {
+let complete = true;
+const positions = [];
+for (const card of cards2) {
+const { element, index, x, y, delay } = card;
+const time = now - start - delay;
+if (time >= launchTime + orbitTime) {
+if (!card.landed) {
+card.landed = true;
+element.style.removeProperty("transform");
+element.style.removeProperty("opacity");
+element.style.removeProperty("z-index");
+onLand(element, index);
+}
+continue;
+}
+complete = false;
+const launch = smooth(time / launchTime);
+const orbit = Math.max(0, time - launchTime) / orbitTime;
+const angle = index * Math.PI * 2 / picks.length + (1 - (1 - orbit) ** 2) * Math.PI * 2.55;
+const spread = smooth((orbit - 0.55) / 0.45);
+const ring = smooth(orbit / 0.23) * (1 - spread);
+const depth = Math.sin(angle) * radius * 0.54 * ring;
+const px = mix(mix(origin.x, center.x, launch) + Math.cos(angle) * radius * ring, x, spread);
+const py = mix(mix(origin.y + 29, center.y, launch) + Math.sin(angle) * radius * 0.31 * ring, y, spread);
+const roll = -Math.cos(angle) * 26 * ring;
+const yaw = -Math.cos(angle) * 46 * ring;
+const pitch = Math.sin(angle) * 15 * ring;
+const size = mix(mix(0.48, 0.79, launch), 1, spread);
+element.style.opacity = String(smooth(time / 95));
+element.style.transform = `translate3d(${px - x}px,${py - y}px,${depth}px) rotateZ(${roll}deg) rotateX(${pitch}deg) rotateY(${yaw}deg) scale(${size})`;
+positions.push({ element, depth });
+}
+positions.sort((a, b) => a.depth - b.depth).forEach((item, i) => {
+item.element.style.zIndex = String(i + 1);
+});
+if (complete) resolve();
+else requestAnimationFrame(frame2);
+}
+requestAnimationFrame(frame2);
+});
+}
+async function openPack(origin) {
+if (phase !== "sealed") return;
+phase = "opening";
+packageSection.classList.add("is-opening");
+const focusWasOnPack = wrapper2.matches(":focus-visible");
+const packBounds = wrapper2.getBoundingClientRect();
+wrapper2.disabled = true;
+for (const button of packageSection.querySelectorAll(".cover-actions button")) button.disabled = true;
+if (!muted) {
+rip(0);
+pop(!motion.matches);
+if (!motion.matches) swirl();
+}
+const picks = pickCards();
+drawn.classList.add("is-flying");
+drawn.inert = true;
+drawn.append(...picks);
+drawn.hidden = false;
+if (!motion.matches) {
+const wrapperNow = wrapper2.getBoundingClientRect();
+const delta = packBounds.top - wrapperNow.top;
+wrapper2.animate([
+{ transform: `translateY(${delta}px)`, opacity: 1, offset: 0 },
+{ transform: `translateY(${delta}px) rotate(-3deg)`, opacity: 1, offset: 0.28 },
+{ transform: `translateY(${delta + 165}px) rotate(13deg)`, opacity: 0, offset: 1 }
+], { duration: 690, fill: "both", easing: "cubic-bezier(.3,0,.6,1)" });
+await fly(picks, origin, (card, index) => {
+if (!muted) land(index);
+if (card === angel) {
+card.setAttribute("data-reveal-secret", "");
+if (!muted) angelChime();
+}
+});
+} else if (!muted) {
+land(2);
+if (picks.includes(angel)) angelChime();
+}
+packageSection.hidden = true;
+drawn.classList.remove("is-flying");
+drawn.inert = false;
+const names = picks.map((card) => card.querySelector("strong").textContent).join("、");
+status.textContent = picks.includes(angel) ? "Rare card found: " + names : "You drew: " + names;
+result.hidden = false;
+phase = "landed";
+if (focusWasOnPack) again.focus({ preventScroll: true });
+}
+again.addEventListener("click", () => {
+if (phase !== "landed") return;
+for (const sample of allCards) {
+sample.removeAttribute("data-reveal-secret");
+sample.querySelector(".card").dispatchEvent(new Event("cache:reset-card"));
+}
+source.append(...allCards);
+drawn.hidden = true;
+result.hidden = true;
+for (const animation of wrapper2.getAnimations()) animation.cancel();
+wrapper2.disabled = false;
+for (const button of packageSection.querySelectorAll(".cover-actions button")) button.disabled = false;
+packageSection.hidden = false;
+packageSection.classList.remove("is-opening");
+nextCover.click();
+phase = "sealed";
+wrapper2.focus({ preventScroll: true });
+});
+})();
+
+});
+</script>
+<!--
+Motion Prompt #084
+MIT License
+
+Copyright (c) 2026 Shohei Ohtaki
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</head>
+<body>
+<main>
+<header class="heading">
+<h1 lang="en">Cache</h1>
+<p>Draw three cards</p>
+<button id="toggle-sound" type="button" aria-pressed="true">Sound on</button>
+</header>
+<div class="experience">
+<section class="package" aria-label="Card pack">
+<button class="wrapper" type="button" aria-label="Click or drag sideways to tear open the pack">
+<span class="wrap-face wrap-front" aria-hidden="true">
+<span class="seam top tear-strip"></span>
+<span class="wrap-title" lang="en">Cache</span>
+<span class="cover-expression"><img class="expression-before" alt="" draggable="false"><img class="expression-after" alt="" draggable="false"></span>
+<span class="wrap-spec" lang="en">3 cards</span>
+<span class="seam bottom"></span>
+</span>
+</button>
+<p id="cover-status">Click or drag to open</p>
+<div class="cover-actions">
+<button id="next-cover" type="button">Change cover</button>
+</div>
+</section>
+<section class="samples" hidden aria-label="Seven collectible cards"></section>
+<canvas class="ribbon-canvas" aria-hidden="true"></canvas>
+<section class="drawn" aria-label="Cards you drew" hidden></section>
+</div>
+<footer class="result" hidden>
+<p id="draw-status" class="visually-hidden" role="status"></p>
+
+<button id="open-again" type="button">Open another pack</button>
+</footer>
+</main>
+</body>
+</html>
+```

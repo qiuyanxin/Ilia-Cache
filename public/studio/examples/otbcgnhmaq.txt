@@ -1,0 +1,79 @@
+Add a working Share Invite interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Create an initially expanded 320px-wide white invitation card on warm #f6f3ef. Use a 32px outer radius, 8px padding, a soft lower shadow and stone-colored 48px inner pills. The left header reads Share “Studio notes” with a custom export icon and a separate round close button. Place a native email input and Editor dropdown in one row. Below it show three original initial avatars with Owner, Editor and Viewer labels. Finish with Copy link and Send invite controls. Compact row heights for 375px-tall panels and switch to 30px buttons, 22px rows, 19px avatars and 12px text at 213px height. Use a dark gray palette when requested.
+
+The rounded dropdown floats below its trigger with Editor and Viewer choices. Selection updates the label and returns focus to the input. Keep Send invite disabled until a nonempty valid email is present. This is a local demo. Clicking it shows Demo only for 1450ms, clears the sample email and never sends data. The link action copies only a relative demo path. If clipboard access is unavailable, expose a selectable read-only field. Closing shrinks the panel to a 200×54px pill with three overlapping initials and a Share control in 350ms. Keep the unfinished draft on reopen.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Verify outside dismissal of the role picker, editing a draft after selecting Viewer, Escape closing the topmost layer, the compact Share button reopening the panel and all three role labels visible on mobile. No real invite or external navigation may occur.
+
+Highlight the containing address row using a one-pixel neutral focus line instead of drawing a separate rectangle on top of the email text.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Share Invite</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#f6f3ef,#191916)}
+#panel{--tone:light-dark(#eceae3,#363730);--h:48px;--sh:46px;--pad:16px;--gap:8px;--body:16px;--badge:32px;--h2:24px;width:min(320px,calc(100vw - 18px));padding:8px;background:var(--card);border-radius:32px;box-shadow:0 0 0 1px var(--line),0 14px 21px -12px #24181429;transition:width 350ms var(--ease),border-radius .35s var(--ease),padding .35s var(--ease);position:relative;font-size:var(--body);letter-spacing:-.2px}
+#panel[data-closed]{width:200px;padding:5px;border-radius:29px}
+#full,#short{animation:appear 280ms var(--ease)}
+@keyframes appear{from{opacity:.15;transform:translateY(4px);filter:blur(2px)}}
+header,.address,footer,#short,#short>div,li,button,strong{display:flex;align-items:center;gap:var(--gap)}
+#short{justify-content:space-between;font-size:14px}
+#short>div{gap:0;margin-left:8px}#short i{margin-left:-6px;border:2px solid var(--card);width:32px;height:32px}#short i:nth-child(1){z-index:2}#short i:nth-child(2){z-index:1}
+button,strong,.address{border-radius:32px;height:var(--h);background:var(--tone);justify-content:center;white-space:nowrap;font-weight:550}
+strong{justify-content:flex-start;padding-left:var(--pad);flex:1}
+#close{width:var(--h)}
+.address{justify-content:flex-start;margin-top:var(--pad);padding:0 5px 0 var(--pad);position:relative}
+.address>svg{color:var(--dim)}
+input{border:0;background:none;font-weight:400;flex:1;min-width:0}
+.address:focus-within{box-shadow:0 0 0 1px var(--line)}
+#role{height:calc(var(--h) - 10px);background:var(--card);padding:0 10px;gap:4px;font-size:.87em;box-shadow:0 1px 3px var(--line)}
+#roles{position:absolute;right:5px;top:100%;padding:5px;z-index:4;background:var(--card);border-radius:14px;border:1px solid var(--line);box-shadow:0 7px 20px #1111}
+#roles button{background:none;min-width:102px;border-radius:10px;font-size:.89em;height:calc(var(--h) - 10px)}
+#roles button:is(:hover,[aria-pressed=true]){background:var(--tone)}
+h2{font-size:.82em;font-weight:550;color:var(--dim);margin:var(--h2) 8px var(--gap)}
+ul{padding:0 8px;margin:0}
+li{height:var(--sh);gap:12px}li small{margin-left:auto;font-size:.88em;color:var(--dim)}
+i{display:grid;place-items:center;width:var(--badge);height:var(--badge);border-radius:50%;background:#ebdfd1;color:#5a5049;font:600 10px system-ui}
+li:nth-child(2) i,#short i:nth-child(2){background:#d4e5dd}
+li:nth-child(3) i,#short i:nth-child(3){background:#dfd9ef}
+footer{margin-top:var(--pad)}footer button:first-child{flex:1}#send{flex:1.22}
+#send,#open{background:var(--ink);color:var(--card)}#open{height:44px;width:99px}
+#send:disabled{background:light-dark(#c6c2b7,#55564d);color:white}
+#route{position:absolute;left:12px;right:12px;bottom:calc(var(--h) + 14px);width:calc(100% - 24px);height:var(--h);background:var(--card);border:1px solid var(--line);padding:0 12px;border-radius:15px}
+@media(max-height:410px){#panel{--h:44px;--h2:15px;--pad:13px;--sh:43px;--gap:6px}}
+@media(max-height:355px){#panel{--h:36px;--h2:10px;--pad:8px;--sh:34px;--badge:27px;--body:14px}}
+@media(max-height:272px){#panel{--h:30px;--h2:5px;--pad:6px;--sh:22px;--badge:19px;--body:12px;--gap:4px;padding:6px;border-radius:21px}
+#role,#roles button{height:25px}i{font-size:8px}#short i{font-size:10px}
+h2{font-size:11px}li{gap:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}input:focus-visible{outline:none}.address:has(input:focus-visible){box-shadow:0 0 0 1px var(--dim)}#panel button:focus-visible{outline:1px solid var(--dim);outline-offset:1px}
+</style></head><body><section id="panel"><div id="short" hidden><div><i>NL</i><i>ES</i><i>MP</i></div><button id="open"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share</button></div><div id="full"><header><strong><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share “Studio notes”</strong><button id="close" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="address"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 6l9 6 9-6"/></svg><input id="email" type="email" placeholder="Add people by email" aria-label="Invitee email" autocomplete="off"><button id="role" aria-expanded="false"><span>Editor</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg></button><div id="roles" hidden><button aria-pressed="true">Editor</button><button aria-pressed="false">Viewer</button></div></div><h2>People with access</h2><ul><li><i>NL</i><span>Nora Lin</span><small>Owner</small></li><li><i>ES</i><span>Eli Soto</span><small>Editor</small></li><li><i>MP</i><span>Mina Park</span><small>Viewer</small></li></ul><footer><button id="copy"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6-6M11 7l2-2a4.3 4.3 0 0 1 6 6l-3 3M13 17l-2 2a4.3 4.3 0 0 1-6-6l3-3"/></svg><span>Copy link</span></button><button id="send" disabled><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L21 3l-8 18-2-8-8-2zM11 13L21 3"/></svg><span>Send invite</span></button></footer><input id="route" hidden readonly aria-label="Local sample link" value="/demo/studio-notes"></div><span role="status" class="sr"></span></section><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const p=$('#panel'),email=$('#email'),send=$('#send'),role=$('#role'),roles=$('#roles'),live=$('[role=status]'),route=$('#route');
+let timer;function select(on){roles.hidden=!on;role.setAttribute('aria-expanded',String(on))}
+function open(on){select(false);p.toggleAttribute('data-closed',!on);$('#full').hidden=!on;$('#short').hidden=on;(on?email:$('#open')).focus({preventScroll:true})}
+$('#open').onclick=()=>open(true);$('#close').onclick=()=>open(false);
+role.onclick=()=>select(roles.hidden);
+for(const b of $$('#roles button'))b.onclick=()=>{for(const x of $$('#roles button'))x.setAttribute('aria-pressed',x===b?'true':'false');$('#role span').textContent=b.textContent;select(false);email.focus()};
+function update(){
+ clearTimeout(timer);send.disabled=!email.value.trim()||!email.validity.valid;$('#send span').textContent='Send invite';
+}
+email.oninput=update;
+send.onclick=()=>{if(send.disabled)return;send.disabled=true;$('#send span').textContent='Demo only';live.textContent='Demo invitation prepared locally. Nothing was sent.';timer=setTimeout(()=>{email.value='';update()},1450)};
+$('#copy').onclick=async()=>{
+ let copied=false;try{await navigator.clipboard.writeText(route.value);copied=true}catch{}
+ if(!copied){route.hidden=false;route.focus();route.select()}
+ $('#copy span').textContent=copied?'Copied':'Select link';setTimeout(()=>{$('#copy span').textContent='Copy link'},1800);
+};
+document.addEventListener('pointerdown',e=>{if(!role.contains(e.target)&&!roles.contains(e.target))select(false);if(e.target!==route)route.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!roles.hidden){select(false);role.focus()}else if(!route.hidden){route.hidden=true;$('#copy').focus()}else open(false)}});
+})();</script></body></html>
+```

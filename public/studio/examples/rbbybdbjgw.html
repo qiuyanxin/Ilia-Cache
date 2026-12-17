@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glide Select</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .picker{position:relative;width:148px}
+button{width:148px;height:38px;border-radius:12px;justify-content:space-between;padding:0 14px;background:#1c1c1f;font-weight:400;font-size:13px}
+button[aria-expanded=true]{outline:1px solid #96969a;outline-offset:3px;background:#272729}
+button svg{width:16px;transition:transform .18s}
+button[aria-expanded=true] svg{transform:rotate(180deg)}
+#menu{position:absolute;z-index:1;width:176px;top:44px;left:0;border-radius:12px;background:#1c1c1f;box-shadow:0 7px 22px #0004;padding:4px;transform-origin:top left;animation:show .18s var(--ease);outline:none;font-size:13px}
+@keyframes show{from{transform:translateY(-5px) scale(.94);opacity:0}}
+[role=option],#slide{height:34px;border-radius:8px}
+[role=option]{position:relative;padding:0 10px;cursor:pointer;display:flex;align-items:center}
+[role=option]+[role=option]{margin-top:1px}
+[role=option]>div{display:flex;align-items:center;justify-content:space-between;width:100%;padding-right:21px}
+[aria-selected=true]::after{content:"✓";position:absolute;right:10px}
+[role=option] b{font-weight:460}
+[role=option] em{font:400 11px/20px system-ui;color:#b9b9ba;background:#ffffff0d;border-radius:5px;padding:0 6px}
+#slide{position:absolute;top:4px;left:4px;right:4px;background:#303033;transition:transform .22s var(--ease)}
+@media(max-height:455px){.picker:has(#menu:not([hidden])){align-self:start;margin-top:max(7px,calc(100dvh - 235px))}}
+@media(max-height:240px){#menu{max-height:calc(100dvh - 58px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="picker"><button id="button" aria-label="Image format, PNG" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span>PNG</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div id="menu" role="listbox" aria-label="Image format" tabindex="-1" hidden><div id="slide"></div></div></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const trigger=$('#button'),menu=$('#menu'),slide=$('#slide');
+let selected=0,cursor=0;
+const formats=['PNG','JPG','WebP','SVG','PDF'];
+const uses=['Lossless','Smallest','Modern','Vector','Print'];
+function highlight(n){
+ cursor=(n+formats.length)%formats.length;
+ slide.style.transform='translateY('+35*cursor+'px)';
+ if(!menu.hidden)$('#format'+cursor).scrollIntoView({block:'nearest'});
+ menu.setAttribute('aria-activedescendant','format'+cursor);
+}
+function close(){
+ menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+ trigger.focus({preventScroll:true});
+}
+function choose(i){
+ selected=i;
+ $$('[role=option]').forEach((item,k)=>item.setAttribute('aria-selected',String(k===i)));
+ $('span').textContent=formats[i];
+ trigger.setAttribute('aria-label','Image format, '+formats[i]);
+ highlight(i);close();
+}
+formats.forEach((name,i)=>{
+ const item=document.createElement('div');
+ item.id='format'+i;item.role='option';item.innerHTML='<div><b>'+name+'</b><em>'+uses[i]+'</em></div>';
+ item.setAttribute('aria-selected',String(i===0));
+ item.onpointermove=()=>highlight(i);item.onclick=()=>choose(i);menu.append(item);
+});
+function openMenu(){
+ menu.hidden=false;trigger.setAttribute('aria-expanded','true');
+ highlight(selected);menu.focus({preventScroll:true});
+}
+trigger.onclick=()=>menu.hidden?openMenu():close();
+$('.picker').onkeydown=e=>{
+ if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+  e.preventDefault();if(menu.hidden)openMenu();
+  highlight(e.key==='Home'?0:e.key==='End'?formats.length-1:cursor+(e.key==='ArrowDown'?1:-1));
+ }else if(!menu.hidden){
+  if(e.key==='Escape'){e.preventDefault();close()}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(cursor)}
+  if(e.key==='Tab')close();
+ }
+};
+document.onpointerdown=e=>{if(!menu.hidden&&!e.target.closest('.picker'))close()};
+</script>
+</body>
+</html>

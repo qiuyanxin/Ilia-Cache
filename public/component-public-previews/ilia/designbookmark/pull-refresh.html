@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pull to refresh</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 32px);height:min(360px,100dvh - 24px);background:var(--face);border-radius:28px;overflow:hidden;touch-action:none;user-select:none}
+header{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:600;font-size:18px}
+output{font-size:12px;color:var(--mute);font-weight:500}
+section{position:relative;height:calc(100% - 52px);overflow:hidden;cursor:grab}
+section:active{cursor:grabbing}
+article{display:flex;align-items:center;gap:10px;padding:6px 16px;height:50px;font-size:13px}
+article i{display:block;width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,hsl(var(--h) 86% 79%),hsl(calc(var(--h) + 48) 60% 43%))}
+small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
+time{margin-left:auto;align-self:flex-start;font-size:11px;color:var(--mute)}
+.new time:after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:#ff9f0a;margin:8px 0 0 auto}
+aside{position:absolute;inset:0;filter:url(#drop);pointer-events:none;opacity:.24}
+aside i,aside b,u{position:absolute;left:50%;background:var(--ink);border-radius:18px;top:6px}
+aside i{width:44px;height:6px;margin-left:-22px}
+aside b{width:32px;height:32px;margin:-16px;scale:.25}
+u{top:23px;width:18px;height:18px;margin-left:-9px;opacity:0;background:none;border:2px solid var(--on);border-top-color:transparent;animation:turn .8s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+header{padding:0 20px}section>div{position:relative;background:var(--face)}
+article{height:58px;padding-inline:20px;gap:12px}
+article i{flex:none;background:radial-gradient(at 18% 24%,#fff6,transparent 65%),linear-gradient(35deg,hsl(var(--h) 100% 48%),hsl(calc(var(--h) + 39) 90% 65%))}
+time{align-self:center;display:flex;align-items:center;min-width:33px;justify-content:space-between}
+.new time:after{margin:0}
+aside i{top:2px}
+u{width:32px;height:32px;background:var(--ink);top:16px;margin-left:-16px;border-radius:50%;border:none;display:grid;place-items:center}
+u:after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid transparent;border-top-color:var(--on);border-right-color:var(--on);rotate:5deg}
+
+</style>
+</head>
+<body>
+<main tabindex="0" aria-label="Inbox. Pull down or press R to refresh"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="drop" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9.4"/></filter></svg><header>Inbox<output>Updated just now</output></header><section><aside><i></i><b></b></aside><u></u><div></div></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const list=$('div'),out=$('output'),drop=$('aside b')
+const samples=[['Coffee club','Meet us on the terrace'],['Design notes','New color samples'],['Local market','Sunday at nine'],['Field journal','Along the river'],['Book shelf','Your picks this month'],['Photo walk','Bring a light jacket'],['Open studio','See the new prints'],['Night sky','A clear forecast tonight']]
+let items=[0,1,2,3,4,5],next=6,id=null,start=0,armed=false,busy=false
+function paint(){
+ list.replaceChildren(...items.map((n,i)=>{
+  const row=document.createElement('article'),[subject,body]=samples[n%samples.length]
+  row.className=i%3===0?'new':''
+  row.innerHTML='<i style="--h:'+[295,196,163,340,24,71,167,221][n%8]+'"></i><span>'+subject+'<small>'+body+'</small></span><time>'+(i?i*8+'m':'now')+'</time>'
+  return row
+ }))
+}
+const pull=spring(0,900,50,p=>{list.style.translate='0 '+p+'px';$('aside').style.opacity=clamp(p/12)})
+const fall=spring(0,380,20,(p,v)=>{drop.style.translate='0 '+p+'px';drop.style.transform='scaleY('+(1+Math.min(.35,Math.abs(v)/1600))+')'})
+const size=spring(.25,420,18,p=>drop.style.scale=p)
+const spin=spring(0,400,26,p=>{$('u').style.opacity=p;drop.style.opacity=1-p})
+function home(){
+ pull(0,0,260,18);fall(0);size(.25);spin(0);out.textContent='Updated just now';armed=false
+}
+function refresh(){
+ if(busy)return
+ busy=true;out.textContent='Updating…';spin(1);pull(64,0,260,18);fall(26);size(1)
+ delay(()=>{
+  items=[next++,...items.slice(0,5)];paint();home()
+  if(!reduced)list.firstChild.animate([{opacity:0,transform:'translateY(-16px)',filter:'blur(4px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:700})
+  delay(()=>busy=false,600)
+ },1300)
+}
+main.onpointerdown=e=>{if(busy||id!==null||e.button)return;id=e.pointerId;start=e.clientY;main.setPointerCapture(id)}
+main.onpointermove=e=>{
+ if(id!==e.pointerId)return
+ const d=Math.max(0,e.clientY-start),offset=d<=180?.55*d:99+60*(1-Math.exp(-(d-180)/109))
+ const ready=offset>=88
+ pull(offset,undefined,900,50);fall(.44*offset);size(.25+.75*clamp(offset/88),ready&&!armed?4:undefined)
+ out.textContent=ready?'Release to refresh':'Pull to refresh';armed=ready
+}
+main.onpointerup=main.onpointercancel=main.onlostpointercapture=e=>{
+ if(id!==e.pointerId)return
+ id=null;if(armed)refresh();else home()
+}
+document.onkeydown=e=>{if(e.key.toLowerCase()==='r'&&!e.repeat&&id===null)refresh()}
+paint()
+</script>
+</body>
+</html>

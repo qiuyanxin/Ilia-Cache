@@ -1,0 +1,47 @@
+Create Gooey Button inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: Small beads push out of the edges of a pill and merge into it again.
+
+Build a centered 166×56 fully rounded pill labeled Try it, 15px system semibold. Stage #fafaf8. Base #ededeb with a hairline #222 border and text. On hover, keyboard focus or pointer hold turn the pill #5445e8 and its text white over .35s. Under the crisp text put a solid rounded shape and four flat 24px circles in a filtered group, extending its bounds to prevent clipping. Use an SVG Gaussian blur of 6 and remap alpha with 20 times alpha minus 9. On activation loop the circles independently over 1.7s with smooth in-out easing. The first bead sits one quarter from the left and goes up 26px. The bottom one sits three quarters along and goes down 28px. Side beads move outward 26px from the midline. Use delays 0, .5, .85, .2 seconds respectively. Reach around 80% scale at maximum separation near 60% of each cycle, then melt back. Stop and restore when the pointer or focus leaves. Handle touch cancellation. Keep the label sharp and motionless.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Hover or hold the button, then move away. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Keep the goo layer behind the outline and hide it at rest. Leave the full dark 1px outline visible until the bead animation starts.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gooey Button</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#fafaf8}
+button{position:relative;isolation:isolate;width:166px;height:56px;border-radius:29px;background:#ededeb;border:1px solid #222;color:#222;font:600 15px system-ui;transition:background-color .35s,color .35s,border-color .35s}
+span{z-index:-1;position:absolute;inset:0;filter:url(#join);pointer-events:none}
+span:before,i{content:'';position:absolute;border-radius:50px;background:inherit}
+span:before{inset:0}
+button:not(:hover,:focus-visible,.on) span{visibility:hidden}
+i{width:24px;height:24px}
+i:first-child{top:0;left:24%;--excursion:0 -26px}
+i:nth-child(2){right:26%;bottom:0;--excursion:0 28px;--phase:.5s}
+i:nth-child(3){top:16px;left:0;--excursion:-26px 0;--phase:.85s}
+i:last-child{top:16px;right:0;--excursion:26px 0;--phase:.2s}
+button:is(:hover,:focus-visible,.on){color:white;background:#5445e8;border-color:transparent}
+span{background:inherit;border-radius:29px}
+button:is(:hover,:focus-visible,.on) i{animation:rise 1.7s ease-in-out var(--phase,0s) infinite}
+@keyframes rise{60%{translate:var(--excursion);scale:.8}}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button>Try it<span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="join" x="-45%" y="-95%" width="190%" height="290%"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/></filter></svg>
+<script>
+
+const b=document.querySelector('button');
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);b.classList.add('on')};
+b.onlostpointercapture=b.onblur=()=>b.classList.remove('on');
+
+</script></html>
+```

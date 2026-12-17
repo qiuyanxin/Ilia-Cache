@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metaball Menu</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fan{position:relative;width:180px;height:122px;translate:0 -5px}.defs{position:absolute}.mass{position:absolute;inset:0;filter:url(#join);pointer-events:none}
+.fan :is(i,button){position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;display:grid;place-items:center}
+.mass i{background:var(--ink)}.fan button{color:var(--bg)}
+.fan .arm{width:45px;height:45px;margin:-22.5px;transform:translate(0,0);transition:transform 490ms cubic-bezier(.31,.68,.31,1.08),opacity 145ms}
+.fan[data-open] .arm{transform:translate(var(--x),var(--y))}
+.fan button.arm{opacity:0;pointer-events:none}
+.fan[data-open] button.arm{opacity:1;pointer-events:auto;transition-delay:0ms,82ms}
+.fan svg{transition:transform 325ms var(--ease)}
+.fan[data-open] #reveal svg{transform:rotate(45deg)}
+.fan button.arm:hover svg{transform:scale(1.17)}
+#reveal{z-index:2}#reveal:active{scale:.92}
+@media(max-height:245px){.fan{translate:0 1px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><div class="fan"><svg class="defs" width="0" height="0" aria-hidden="true"><defs><filter id="join" x="-70%" y="-100%" width="240%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5.8"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -10"/></filter></defs></svg><div class="mass" aria-hidden="true"><i></i><i class="arm" style="--x:-63px;--y:-38px"></i><i class="arm" style="--x:0px;--y:-68px"></i><i class="arm" style="--x:63px;--y:-38px"></i></div><button id="reveal" aria-label="Toggle actions" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="arm" aria-label="Comment" style="--x:-63px;--y:-38px" disabled><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a8 8 0 1 1 4 3l-5 1z"/></svg></button><button class="arm" aria-label="Bookmark" style="--x:0px;--y:-68px" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V5q0-2 2-2h8q2 0 2 2v15l-6-3z"/></svg></button><button class="arm" aria-label="Share" style="--x:63px;--y:-38px" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l6-4M9 13l6 4M9 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0M21 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg></button><span class="sr" role="status"></span></div><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const fan=$('.fan'),trigger=$('#reveal'),options=$$('button.arm');
+function toggle(on){
+ fan.toggleAttribute('data-open',on);
+ trigger.setAttribute('aria-expanded',String(on));
+ options.forEach(el=>el.disabled=!on);
+}
+let settle
+const demo=setTimeout(()=>{if(!motion.matches){toggle(true);settle=setTimeout(()=>toggle(false),1240)}},1250)
+function stop(){clearTimeout(demo);clearTimeout(settle)}
+addEventListener('pointerdown',e=>{stop();if(!fan.contains(e.target))toggle(false)});
+addEventListener('keydown',e=>{stop();if(e.key==='Escape'){toggle(false);trigger.focus()}});
+trigger.onclick=()=>{stop();toggle(!fan.hasAttribute('data-open'))};
+for(const b of options)b.onclick=()=>{$('[role=status]').textContent=b.getAttribute('aria-label')+' selected';toggle(false);trigger.focus({preventScroll:true})};
+})();</script></body></html>

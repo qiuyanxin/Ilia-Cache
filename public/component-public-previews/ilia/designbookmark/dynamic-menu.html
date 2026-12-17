@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamic menu</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:150px;height:52px;border-radius:26px;overflow:hidden;background:var(--face)}
+button{width:100%;justify-content:flex-start;font-weight:600;padding:0 20px;border-radius:14px}
+button:focus-visible{outline-offset:-4px}
+#studio{height:var(--head,52px);justify-content:space-between;font-size:15px}
+i{display:grid;width:18px;height:18px;place-items:center}
+i:before,i:after{content:"";grid-area:1/1;display:block;height:2px;width:18px;border-radius:2px;background:currentColor;transform:translateY(calc(-4px * (1 - var(--q,0)))) rotate(calc(45deg * var(--q,0)))}
+i:after{transform:translateY(calc(4px * (1 - var(--q,0)))) rotate(calc(-45deg * var(--q,0)))}
+nav{padding-top:4px}
+nav button{height:var(--row,48px);opacity:0;font-size:22px;gap:9px}
+nav button:hover{color:var(--soft)}
+small{margin-left:auto;padding:3px 8px;background:var(--f9);font:500 12px/15px Inter,system-ui,sans-serif;border-radius:11px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><button id="studio" aria-expanded="false" aria-controls="links">Studio<i></i></button><nav id="links" aria-label="Studio" inert><button>Work<small>12</small></button><button>About</button><button>Journal<small>New</small></button><button>Contact</button></nav></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const header=$('#studio'),nav=$('nav'),rows=all('nav button')
+let opened=false,timer,ticks=[]
+function geometry(){
+ const h=Math.min(258,innerHeight-12)
+ main.style.setProperty('--head',Math.min(52,h*.22)+'px')
+ main.style.setProperty('--row',(h-Math.min(52,h*.22)-Math.min(14,h*.05+1.1))/4+'px')
+}
+geometry()
+const width=spring(0,320,26,p=>main.style.width=150+(Math.min(300,innerWidth-48)-150)*p+'px')
+const height=spring(0,240,22,p=>{main.style.height=52+(Math.min(258,innerHeight-12)-52)*p+'px';main.style.borderRadius=26-4*p+'px'})
+const cross=spring(0,380,24,p=>main.style.setProperty('--q',p))
+const lines=rows.map(el=>spring(0,260,22,p=>{el.style.opacity=p;el.style.translate='0 '+18*(1-p)+'px'}))
+function toggle(){
+ clearTimeout(timer);ticks.forEach(clearTimeout);opened=!opened
+ header.setAttribute('aria-expanded',opened);nav.inert=!opened
+ width(+opened);height(+opened);cross(+opened)
+ ticks=lines.map((s,i)=>delay(()=>s(+opened),reduced?0:opened?80+50*i:30*(3-i)))
+ if(!reduced)timer=delay(()=>{if(idle())toggle()},Math.max(opened?2800:1400,resumeAt-performance.now()+5))
+}
+header.onclick=()=>{pause(8000);toggle()}
+addEventListener('resize',()=>{geometry();width.reset(+opened);height.reset(+opened)})
+main.onkeydown=e=>{if(e.key==='Escape'&&opened){header.click();header.focus()}}
+if(!reduced)toggle()
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+Implement “Mention picker” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Center a 320 × 144 comment surface capped at available width minus 32 with 24 radius and padding 16. Provide a 64-high two-line contenteditable at 16px on 32, 12px hint, round 36 send button with an upward arrow and 5% ink fill when empty, 14% when ready. Detect the current @ plus alphabetic suffix immediately before the caret with a DOM Range. Filter case-insensitive prefixes of name tokens and handles. Use five fictional people including Nora, Noel and Sia so no matches two and s one.
+
+Position a 212-wide listbox at query.left−10 clamped to 12px viewport margins. Use 4 padding and 40-high rows with gradient avatars, names and handles. Prefer 8 below the query; if the full list cannot fit, place it above, with the top clamped to at least 8px, keeping that side until closed. On short stages cap the popup height to available room, scroll selected rows into view. Spring height and row motion at 260/24, opacity 420/32, position 900/50. Move the highlight leading edge at 620/36 and trailing edge at 190/19, reversing with direction.
+
+Up/Down wrap. Enter, Tab or click replaces the exact range with a noneditable chip and a separate space text node, then places the caret after it. Pop from .6 at 520/16. Backspace removes the space first, then the chip. Escape preserves literal input. Send clears locally and restores the arrow after 560ms. Demo begins at 800ms, types two mentions at 80ms per letter and waits 350ms after @. Focus cancels demo. Test @no, second selection with Enter, two Backspaces, @s via Tab, unmatched Escape and send.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mention picker</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 32px);height:144px;padding:16px;border-radius:24px;background:var(--face)}
+#editor{height:64px;line-height:32px;font-size:16px;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border-radius:7px;scrollbar-width:none}
+#editor:empty:before{content:"Write a comment";color:var(--mute);pointer-events:none}
+#editor b{display:inline-block;font-size:14px;font-weight:500;background:#559cfc30;color:var(--ink);padding:0 6px;border-radius:7px;line-height:25px}
+footer{display:flex;align-items:center;justify-content:space-between;color:var(--mute);margin-top:12px;font-size:12px}
+footer button{width:36px;height:36px;border-radius:50%;background:var(--rev);color:var(--on)}
+section{position:fixed;width:212px;padding:4px;overflow:auto;scrollbar-width:none;border-radius:16px;background:var(--face);z-index:2;box-shadow:0 5px 17px #0002}
+section button,i{position:relative;display:flex;width:100%;height:40px;justify-content:flex-start;gap:9px;padding:0 9px;border-radius:12px;font-size:13px}
+section i{position:absolute;width:calc(100% - 8px);background:var(--f9);padding:0}
+u{width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,hsl(var(--h) 87% 78%),hsl(calc(var(--h) + 60) 64% 44%))}
+small{margin-left:0;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+footer button{background:var(--f14);color:var(--ink)}
+main:has(#editor:empty) footer button{background:var(--f5);color:var(--mute)}
+#editor:focus-visible{outline:1px solid var(--f14);outline-offset:5px}
+section{background:color-mix(in srgb,var(--face) 95%,var(--ink))}
+</style>
+</head>
+<body>
+<main><div id="editor" contenteditable="true" role="textbox" aria-label="Comment" aria-controls="people" aria-autocomplete="list" spellcheck="false"></div><footer>Type @ to mention someone<button aria-label="Send comment"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M12 20V4 M5 11 12 4 19 11"/></svg></button></footer><section id="people" role="listbox" hidden><i></i></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const editor=$('#editor'),menu=$('section'),mark=$('i'),send=$('footer button')
+const people=[['Nora Pike','nora'],['Noel West','noel'],['Sia Kim','sia'],['Ari Fox','ari'],['Lia Park','lia']]
+let query=null,options=[],index=0,above=null,demo=[],manual=false,timer
+const height=spring(0,260,24,p=>menu.style.height=p+'px')
+const alpha=spring(0,420,32,p=>menu.style.opacity=p)
+const left=spring(0,900,50,p=>menu.style.left=p+'px')
+const topEdge=spring(0,900,50,p=>menu.style.top=p+'px')
+let a=4,b=44
+function draw(){mark.style.top=a+'px';mark.style.height=Math.max(0,b-a)+'px'}
+const start=spring(4,190,19,v=>{a=v;draw()}),end=spring(44,620,36,v=>{b=v;draw()})
+function close(){
+ above=null;query=null;menu.hidden=true;alpha.reset(0);height.reset(0)
+ editor.removeAttribute('aria-activedescendant')
+}
+function select(i){
+ const forward=i>=index;index=(i+options.length)%options.length
+ const y=4+40*index
+ start(y,undefined,forward?190:620,forward?19:36)
+ end(y+40,undefined,forward?620:190,forward?36:19)
+ options.forEach((el,j)=>el.setAttribute('aria-selected',index===j))
+ editor.setAttribute('aria-activedescendant',options[index].id)
+ if(y<menu.scrollTop)menu.scrollTop=y-4
+ else if(y+44>menu.scrollTop+menu.clientHeight)menu.scrollTop=y+44-menu.clientHeight
+}
+function caret(node,offset){
+ const range=document.createRange();range.setStart(node,offset);range.collapse(true)
+ const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
+}
+function commit(person){
+ if(!query||!person)return
+ const chip=document.createElement('b');chip.textContent='@'+person[1];chip.contentEditable='false'
+ const space=document.createTextNode('\u00a0')
+ query.deleteContents();query.insertNode(chip);chip.after(space)
+ if(manual)editor.focus()
+ if(manual)caret(space,1);close()
+ const pop=spring(.6,520,16,p=>chip.style.scale=p);pop.reset(.6);pop(1)
+}
+function update(autoNode=null){
+ const sel=getSelection(),node=autoNode||sel.focusNode,k=autoNode?autoNode.length:sel.focusOffset
+ if(!node||!editor.contains(node)||node.nodeType!==3||(!autoNode&&!sel.isCollapsed)){close();return}
+ const match=node.data.slice(0,k).match(/@([a-zA-Z]*)$/)
+ if(!match){close();return}
+ const needle=match[1].toLowerCase()
+ const matches=people.filter(p=>p.join(' ').toLowerCase().split(' ').some(word=>word.startsWith(needle)))
+ if(!matches.length){close();return}
+ query=document.createRange();query.setStart(node,k-match[0].length);query.setEnd(node,k)
+ const rect=query.getBoundingClientRect(),initial=above===null
+ if(initial){
+  const roomBelow=innerHeight-rect.bottom-16,roomAbove=rect.top-16
+  above=roomBelow<208
+ }
+ const limit=Math.max(48,innerHeight-16)
+ const h=Math.min(limit,8+matches.length*40)
+ const x=clamp(rect.left-10,12,innerWidth-224),y=above?Math.max(8,rect.top-8-h):rect.bottom+8
+ menu.replaceChildren(mark);menu.hidden=false;menu.scrollTop=0
+ options=matches.map(person=>{
+  const el=document.createElement('button'),id=people.indexOf(person)
+  el.id='member'+id;el.tabIndex=-1;el.setAttribute('role','option')
+  el.innerHTML='<u style="--h:'+68*id+'"></u>'+person[0]+'<small>@'+person[1]+'</small>'
+  el.onpointerdown=e=>e.preventDefault();el.onclick=()=>{take();commit(person)}
+  el.person=person;menu.append(el);return el
+ })
+ if(initial){left.reset(x);topEdge.reset(y)}else{left(x);topEdge(y)}
+ height(h);alpha(1);select(0);menu.scrollTop=0
+}
+function take(){manual=true;demo.forEach(clearTimeout)}
+editor.onfocus=take
+editor.oninput=()=>{take();update()}
+editor.onkeydown=e=>{
+ take()
+ if(e.isComposing)return
+ if(query&&['ArrowDown','ArrowUp','Enter','Tab','Escape'].includes(e.key)){
+  e.preventDefault()
+  if(e.key==='Escape')close()
+  else if(e.key==='Tab'||e.key==='Enter')commit(options[index].person)
+  else select(index+(e.key==='ArrowDown'?1:-1))
+  return
+ }
+ if(e.key==='Backspace'){
+  const s=getSelection(),n=s.focusNode
+  if(!n||!s.isCollapsed)return
+  let prev=n===editor?editor.childNodes[s.focusOffset-1]:s.focusOffset===0?n.previousSibling:null
+  while(prev&&prev.nodeType===3&&!prev.length)prev=prev.previousSibling
+  if(prev?.tagName==='B'){e.preventDefault();prev.remove();close()}
+ }
+}
+editor.onpaste=e=>{
+ e.preventDefault();take()
+ const s=getSelection()
+ if(!s.rangeCount)return
+ const r=s.getRangeAt(0),text=document.createTextNode(e.clipboardData.getData('text/plain'))
+ r.deleteContents();r.insertNode(text);caret(text,text.length);update()
+}
+function clear(){
+ close();editor.replaceChildren();clearTimeout(timer)
+ send.style.scale=.75;send.firstChild.style.opacity=0
+ timer=delay(()=>{send.style.scale=1;send.firstChild.style.opacity=1},560)
+}
+send.onclick=()=>{take();clear()}
+document.onpointerdown=e=>{if(!main.contains(e.target))close()}
+if(!reduced){
+ let t=800
+ for(const s of ['Hi @no','and @s']){
+  const node=document.createTextNode('')
+  for(const ch of s){
+   demo.push(delay(()=>{if(!node.parentNode)editor.append(node);node.data+=ch;update(node)},t))
+   t+=ch==='@'?350:80
+  }
+  demo.push(delay(()=>commit(options[0]?.person),t+340));t+=780
+ }
+ demo.push(delay(clear,t+1000))
+}
+</script>
+</body>
+</html>
+```

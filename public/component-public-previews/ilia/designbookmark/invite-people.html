@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invite people</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 32px);height:170px;border-radius:24px;background:var(--face);padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;height:20px}
+small{font-size:13px;font-weight:400;color:var(--mute)}
+section{height:40px;margin:17px 0;position:relative}
+section button,output{position:absolute;top:0;width:40px;height:40px;border-radius:50%;background:var(--face)}
+section button{background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 0 0 2px var(--face)}
+section button:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#fff1 0deg 1deg,transparent 2deg 4deg);opacity:.55}
+section button:after{content:attr(aria-label);position:absolute;left:50%;bottom:calc(100% + 4px);padding:5px 8px;border-radius:7px;background:var(--rev);color:var(--on);font-size:11px;display:none;max-width:155px;overflow:hidden;text-overflow:ellipsis}
+section button:nth-last-of-type(-n+2):after{left:auto;right:0}
+section button:first-of-type:after{left:0;right:auto}
+section button:is(:hover,:focus-visible):after{display:block}
+output{display:grid;place-items:center;background:var(--f14);font-size:13px}
+footer{display:flex;gap:8px}
+input,footer button{height:44px;border-radius:14px}
+input{background:var(--f5);padding:0 12px;flex:1;min-width:0}
+input[aria-invalid=true]{box-shadow:inset 0 0 0 1px #ff775f}
+footer button{width:86px;background:var(--rev);color:var(--on);font-weight:600}
+footer button.added{background:var(--ok);color:var(--deep)}
+aside{position:absolute;left:21px;top:115px;height:34px;min-width:34px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(130deg,#a1fbca,#359981);color:#102617;overflow:hidden;pointer-events:none;z-index:15;white-space:nowrap;font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+header small{max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input:focus-visible{outline:1px solid var(--mute);outline-offset:-1px}
+input,footer button{border-radius:22px}
+section button:is(:hover,:focus-visible):after{content:'×';display:grid;place-items:center;inset:0;border-radius:50%;background:#14141488;padding:0;color:white;font-size:18px}
+
+</style>
+</head>
+<body>
+<main><header>Share project<small></small></header><section><output></output></section><footer><input type="text" inputmode="email" aria-label="Email address" placeholder="Email address" autocomplete="off"><button>Invite</button></footer></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const lerp=(from,to,p)=>from+(to-from)*p
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const field=$('input'),submit=$('footer button'),extra=$('output'),row=$('section')
+let people=[],hover=-1,serial=0,feedback,invalid,demoTimers=[],example=0
+const colors=[['#82c9ff','#3746ae'],['#ffc491','#e34d45'],['#ffafea','#bd479d'],['#a1fbca','#359981']]
+function take(){pause(10000);demoTimers.forEach(clearTimeout)}
+function layout(){
+ $('small').textContent=hover>=0&&people[hover]?people[hover].el.getAttribute('aria-label'):people.length+(people.length===1?' person':' people');extra.hidden=people.length<=5
+ extra.textContent='+'+(people.length-5);extra.style.left='145px'
+ people.forEach((person,i)=>{
+  person.el.hidden=i>=5;person.el.style.zIndex=i===hover?12:5-i
+  person.move(28*i+(hover<0?0:Math.sign(i-hover)*8))
+  person.grow(+(i===hover))
+ })
+}
+function member(name,silent=false){
+ const el=document.createElement('button'),color=colors[serial++%4]
+ el.style.setProperty('--a',color[0]);el.style.setProperty('--b',color[1]);el.setAttribute('aria-label','Remove '+name)
+ row.insertBefore(el,extra)
+ const person={el,move:spring(0,260,24,p=>el.style.left=p+'px'),grow:spring(0,280,22,p=>{el.style.translate='0 '+(-5*p)+'px';el.style.scale=1+.08*p})}
+ person.pop=spring(.82,520,16,p=>el.style.transform='scale('+p+')')
+ el.onpointerenter=el.onfocus=()=>{hover=people.indexOf(person);layout()}
+ el.onpointerleave=el.onblur=()=>{hover=-1;layout()}
+ el.onclick=()=>{take();hover=-1;people=people.filter(item=>item!==person);el.remove();layout()}
+ if(silent){people.push(person);person.move.reset((people.length-1)*28)}
+ else{people.unshift(person);el.style.opacity=0;el.inert=true}
+ layout();return person
+}
+const shake=spring(0,700,12,p=>$('footer').style.translate=p+'px 0')
+const rollLabel=spring(0,420,32,p=>{submit.style.translate='0 '+p*4+'px';submit.style.opacity=1-.5*p})
+function buttonText(s){submit.textContent=s;rollLabel.reset(1);rollLabel(0)}
+function invite(){
+ const email=field.value.trim()
+ if(!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/.test(email)){
+  field.setAttribute('aria-invalid','true');shake(0,200);clearTimeout(invalid)
+  invalid=delay(()=>field.removeAttribute('aria-invalid'),900);return
+ }
+ field.value='';field.removeAttribute('aria-invalid')
+ const person=member(email),chip=document.createElement('aside')
+ chip.innerHTML='<span></span>';chip.firstChild.textContent=email;main.append(chip)
+ const w=field.clientWidth-10
+ function land(){
+  chip.remove();person.el.style.opacity=1;person.el.inert=false;person.pop.reset(.82);person.pop(1)
+ }
+ if(reduced)land()
+ else progress(950,p=>{
+  const t=clamp(p*950/300),f=clamp((p*950-300)/650)
+  chip.style.width=lerp(w,34,t)+'px';chip.firstChild.style.opacity=1-t;chip.firstChild.style.filter='blur('+3*t+'px)'
+  chip.style.transform='translate('+(-2*f)+'px,'+(-59*f-168*f*(1-f))+'px) scale('+(1+.1*Math.sin(Math.PI*f))+')'
+ },land)
+ submit.className='added';buttonText('✓ Sent');clearTimeout(feedback)
+ feedback=delay(()=>{buttonText('Invite');submit.className=''},1500)
+}
+field.oninput=field.onfocus=take
+field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();take();invite()}}
+submit.onclick=()=>{take();invite()}
+;['Rae','Kai','Sol'].forEach(n=>member(n,true))
+function demo(){
+ if(!idle()||document.activeElement===field)return
+ const sample=example++%2?'jun@':'lee@example.com'
+ field.value=''
+ demoTimers=Array.from(sample,(c,i)=>delay(()=>field.value+=c,70*i))
+ demoTimers.push(delay(()=>{invite();if(field.value)demoTimers.push(delay(()=>field.value='',1200))},70*sample.length+350))
+}
+if(!reduced){delay(demo,1000);setInterval(demo,6000)}
+</script>
+</body>
+</html>

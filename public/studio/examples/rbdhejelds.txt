@@ -1,0 +1,182 @@
+Build an interactive card swap in the current project. Stack four 460 by 340 framed prints with a 6 degree vertical skew. Put a blue evening sky in front. Shrink and shade the back cards as if separated by 90px in depth. Scale the full assembly as one unit.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 598px tall on desktop and 458px on narrow screens. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Wait for a four-second swap. Hover for another four seconds to confirm pause. Drag and release the front print to send it behind the others.
+
+Tap the visible edge of a rear print to bring it forward. Cycle intervening cards 110ms apart. Drag only the front print. Let a short slow pull fall back into place and a long or fast throw leave in the drag direction.
+
+Ilia authored starter
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Swap · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+html{overflow:hidden}
+main{width:626px;height:589px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--s,1));touch-action:none;cursor:grab}
+main:active{cursor:grabbing}
+figure{position:absolute;width:460px;height:340px;margin:0;left:32px;bottom:56.7px;transform-origin:center;background:linear-gradient(#393843,#21202a);padding:6px;border-radius:18px;box-shadow:0 12px 29px #0006,inset 0 1px 2px #ffffff26;transition:transform .74s cubic-bezier(.2,.92,.19,1.09),filter .46s}
+figcaption{height:36px;line-height:30px;font-size:14px;padding-left:10px}
+figcaption:before{content:'✧';border-radius:50%;padding:3px 6px;background:#ffffff14;margin-right:8px}
+canvas{width:100%;height:292px;border-radius:12px;object-fit:cover;display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<main tabindex="0" aria-label="A stack of four prints. Drag, press Enter or tap an exposed print."></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+function scene(id,n=350){
+ const card=document.createElement('canvas');card.width=card.height=n;
+ const ctx=card.getContext('2d'),p=ctx.createImageData(n,n),d=p.data;
+ let seed=73249+id*233;
+ const r=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+ const a=Float32Array.from({length:65536},()=>r()-.5),mix=(x,y,t)=>x+(y-x)*t;
+ function v(x,y){
+  const i=Math.floor(x),j=Math.floor(y),k=(i+251*j)&65535;
+  x-=i;y-=j;x*=x*(3-2*x);y*=y*(3-2*y);
+  return mix(mix(a[k],a[k+1&65535],x),mix(a[k+251&65535],a[k+252&65535],x),y);
+ }
+ function f(x,y){
+  let s=0,t=1;
+  for(let j=0;j<6;j++){s+=v(x,y)*t;const z=x; x=1.85*x+y*.88;y=1.85*y-.88*z;t*=.59}
+  return s;
+ }
+ const blue=id===5||id===8,warm=id===3||id===6||id===10;
+ const high=blue?[5,16,42]:warm?[100,102,146]:[47,124,188],low=blue?[47,85,148]:warm?[255,206,162]:[235,243,248];
+ for(let j=0;j<n*n;j++){
+  const x=j%n/n,y=(j/n|0)/n;
+  let l=high,h=low,t=clamp(y*1.85),grain=(r()-.5)*11;
+  const k=f(4*x+v(8*x,y),6*y+2*x);
+  if(id===5||id===6){
+   const z=f(x*7+y*3,12*y+k),q=clamp(.46+1.44*k+.41*z);
+   if(blue){l=[4,16,42];h=[70,128,215];t=.15+.26*y+.34*q+Math.max(0,.18-Math.abs(y-.74))*1.68;grain*=.68}
+   else{l=[63,51,87];h=[255,161,148];t=.45+.62*k+.41*z+.36*Math.sin((y+x*.29)*3.3);grain+=Math.max(.0,t-.8)*288}
+   grain+=Math.max(0,.15-Math.abs(q-.55))*300*clamp(z+.55);
+   if(id===6&&y<.5&&k<-.23){l=[83,105,153];h=[242,181,176];t=clamp(.39+(k+.35)*4+y*.46)}
+  }else if(id===7||id===10){
+   if(y>.49){
+    const q=y-.452;
+    l=id===7?[7,77,128]:[19,28,74];h=id===7?[100,214,221]:[224,140,177];
+    t=clamp(.21+q*.7+.36*v(6*x/q,12/q)+.41*v(20*x/q,22/q));grain+=Math.max(0,t-.61)*224
+   }else grain+=97*clamp((k-.07)*2.5)
+  }else if(id===8||id===9){
+   if(y>.58){l=blue?[18,21,18]:[69,105,19];h=blue?[103,88,30]:[255,221,8];t=.42+.66*v(x*8,y*71)+.61*r()-.6*(y-.56);grain*=1.5}
+   else grain+=(blue?32:98)*clamp((k+.02)*3)
+  }else{
+   l=id===14?[53,30,12]:[14,34,25];h=id===14?[255,197,87]:[167,190,110];
+   t=.42+.65*k+.24*v(x*40,y*29)-.26*y;grain+=Math.max(0,t-.45)*160
+  }
+  for(let c=0;c<3;c++)d[j*4+c]=mix(l[c],h[c],clamp(t))+grain;
+  d[j*4+3]=255;
+ }
+ ctx.putImageData(p,0,0);ctx.scale(n/400,n/400);
+ function line(x,y,u,w,color,width=1){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,w);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ if(id===7||id===10){
+  for(let y=0;y<41;y++)line(400,211+y*.84,36,198+y*.05,y<29?'#988477':'#534734',1.25);
+  for(let i of [1,.71,.52,.39,.28,.21,.16,.12,.09,.065,.044,.031,.019]){
+   const x=34+365*i,y=199+i*46;
+   line(x,y,x,y+i*(84+r()*86),'#342d2b',25*i);line(x+4*i,y,x+4*i,y+i*92,'#b8b4ad',16*i);
+   line(x,199+i*12,x,199-171*i,'#342b24',3*i);line(x,199-171*i,x-21*i,199-178*i,'#141319',4*i)
+  }
+  for(let i=0;i<4;i++)line(36,198+i,400,195+6*i,'#f4d4a6',2);
+  for(let i=37;i<404;i+=Math.max(2,(i-32)*.063))line(i,197,i,198+.068*i,'#584a47',1.1);
+ }else if(id===8||id===9){
+  const c=id===8?'#0e1020':'#53412c';
+  line(205,138,205,282,c,3);line(191,145,218,145,c,2);line(192,157,218,157,c,2);
+  for(let h of [142,155])for(let x=-5;x<410;x++)line(x,h-9+Math.sin(x*.016)*9,x+1,h-9+Math.sin((x+1)*.016)*9,c,.49);
+  if(id===8){ctx.fillStyle='#ebf2ed';ctx.beginPath();ctx.arc(331,64,8,0,7);ctx.fill()}
+ }
+ return card;
+}
+
+const root=$('main'),names=['Indigo sky','Moonlit plain','Twilight wharf','Rose clouds'];
+const pile=[5,8,10,6].map((n,i)=>{
+ const el=document.createElement('figure');el.innerHTML='<figcaption>'+names[i]+'</figcaption>';
+ el.append(scene(n,460));root.append(el);return el
+});
+let front=0,hold,hover=false,u=0,v=0,size=1,timer,swapping=false;
+function layout(){
+ root.dataset.front=front;
+ pile.forEach((card,i)=>{
+  const z=(4+i-front)%4,k=1/(1+z*.1),spread=hover&&!quiet.matches?1.12:1;
+  card.style.zIndex=4-z;
+  card.style.filter='brightness('+(1-z*.14)+')';
+  const x=z*k*(60*spread+u),y=z*k*(-70*spread+v);
+  card.style.transform='translate('+x+'px,'+y+'px) skewY(6deg) scale('+k+')';
+ });
+}
+function resetClock(){
+ clearTimeout(timer);
+ if(!hold&&!hover&&!quiet.matches)timer=setTimeout(()=>advance(),4000)
+}
+function fit(){
+ size=Math.min(document.documentElement.clientWidth/626,document.documentElement.clientHeight/589,1);
+ root.style.setProperty('--s',size);layout()
+}
+async function advance(dx=0,dy=0,count=1){
+ if(swapping||hold||!count)return;
+ clearTimeout(timer);swapping=true;
+ const prior=front;
+ const moving=Array.from({length:count},(_,i)=>pile[(prior+i)%4]);
+ const starts=moving.map(el=>getComputedStyle(el).transform);
+ front=(front+count)%4;layout();
+ if(!quiet.matches){
+  const angle=Math.atan2(dy||(!dx?1:0),dx),a=Math.cos(angle),b=Math.sin(angle);
+  const reach=1.3*(12+460*Math.abs(a)+340*Math.abs(b));
+  const out='translate('+a*reach+'px,'+b*reach+'px) rotate('+(dx*.035)+'deg) skewY(6deg)';
+  const flights=moving.map((card,i)=>card.animate([
+   {transform:starts[i],zIndex:9-i,easing:'cubic-bezier(.39,.05,.54,.4)'},
+   {transform:out,zIndex:9-i,offset:.38},
+   {transform:out,zIndex:0,offset:.39,easing:'cubic-bezier(.16,.91,.24,1.08)'},
+   {transform:card.style.transform,zIndex:0}
+  ],{duration:900,delay:i*110,fill:'backwards'}).finished);
+  await Promise.allSettled(flights)
+ }
+ swapping=false;resetClock()
+}
+root.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;resetClock();layout()}};
+root.onpointerleave=()=>{hover=false;u=v=0;resetClock();layout()};
+root.onpointerdown=e=>{
+ if(swapping||!e.isPrimary||e.button)return;
+ const hit=pile.indexOf(e.target.closest('figure'));
+ if(hit<0)return;
+ hold={x:e.clientX,y:e.clientY,dx:0,dy:0,hit,start:performance.now()};root.setPointerCapture(e.pointerId);
+ pile[front].style.transition='none';resetClock()
+};
+root.onpointermove=e=>{
+ if(swapping)return;
+ if(!hold){
+  if(!quiet.matches){u=(e.clientX-innerWidth/2)*.024;v=(e.clientY-innerHeight/2)*.024;layout()}
+  return
+ }
+ if(hold.hit!==front)return;
+ const x=hold.dx=(e.clientX-hold.x)/size,y=hold.dy=(e.clientY-hold.y)/size;
+ pile[front].style.transform='translate('+x+'px,'+y+'px) rotate('+x*.035+'deg) skewY(6deg) scale(1.018)'
+};
+root.onpointerup=root.onpointercancel=root.onlostpointercapture=e=>{
+ if(!hold)return;
+ const {dx,dy,hit,start,x,y}=hold;hold=null;pile[front].style.transition='';
+ const distance=Math.hypot(dx,dy);
+ if(e.type==='pointerup'&&hit!==front&&Math.hypot(e.clientX-x,e.clientY-y)<6)advance(0,0,(hit-front+4)%4);
+ else if(e.type==='pointerup'&&(distance>102||distance>.7*Math.max(16,performance.now()-start)))advance(dx,dy);
+ else layout();
+ resetClock()
+};
+root.onkeydown=e=>{if(['Enter','ArrowRight',' '].includes(e.key)){e.preventDefault();advance()}};
+window.onresize=fit;quiet.onchange=resetClock;fit();resetClock();
+</script>
+</body></html>
+```

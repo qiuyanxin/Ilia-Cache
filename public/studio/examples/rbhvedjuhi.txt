@@ -1,0 +1,114 @@
+Build Sling Button in my project. Place a dark up arrow on a white circular 56px button in a 70px well. Pull in any direction. Draw a band back to the well. Aim the arrow and a dotted guide in the opposite direction. Cancel short pulls. After 48px, launch on release, scatter white dots and briefly show Sent.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Test short pulls, full launches, a quick tap and a second send. No message leaves this preview. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sling Button</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .socket{width:70px;height:70px;position:relative;border-radius:50%;box-shadow:inset 0 4px 9px #0008,0 1px #ffffff22;background:#27272a}
+button{position:absolute;left:7px;top:7px;width:56px;height:56px;background:#f3f3f3;color:#171921;border-radius:50%;box-shadow:0 4px 12px #0003;touch-action:none;cursor:grab;transition:background .14s}
+button:active{cursor:grabbing}button.armed{background:#fff;color:#111}
+.band{position:absolute;left:35px;top:0;transform-origin:left center;width:0;height:70px;border-block:4px solid #f5f5f5}
+.socket.pulling:before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 4px #f5f5f5}
+.guide{display:none;position:absolute;left:35px;top:33px;transform-origin:left;width:min(83px,39dvh);height:4px;background:radial-gradient(circle,#fff 1.6px,transparent 2px) 0 0/10px 4px;mask-image:linear-gradient(90deg,transparent 30px,#000 31px,#0003)}
+.pulling .guide{display:block}
+i{position:absolute;left:33px;top:33px;width:4px;height:4px;border-radius:50%;background:#fafafa;pointer-events:none}
+.message{position:absolute;top:83px;left:0;width:100%;color:#a1a1aa;font-size:12px;text-align:center}
+.socket:not(.pulling) .band{display:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="socket"><div class="guide"></div><div class="band"></div><button aria-label="Pull back and release to send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11L12 5L18 11"/></svg></button><span class="message" role="status"></span></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const button=$('button'),band=$('.band'),socket=$('.socket'),statusBox=$('[role=status]');
+let messageTimer,start=null,busy=false,ignore=false;
+function pos(x,y){return 'translate('+x+'px,'+y+'px)'}
+function burst(x,y){
+ const direction=Math.atan2(y,x);
+ for(let i=0;i<14;i++){
+  const dot=document.createElement('i');
+  const a=direction+(Math.random()-.5)*Math.PI/3;
+  const d=i?83+Math.random()*58:125;
+  const px=d*Math.cos(a),py=d*Math.sin(a);
+  socket.append(dot);
+  dot.animate([{transform:'scale(.68)'},{transform:pos(px*.8,py*.8)+' scale('+(i?.68:1.15)+')',offset:.34},{transform:pos(px,py)+' scale(.2)',opacity:0}],{duration:380+Math.random()*105,easing:'cubic-bezier(.2,.61,.45,.9)'}).onfinish=()=>dot.remove();
+ }
+}
+function resetBand(){
+ socket.classList.remove('pulling');
+ band.style.width='0';
+ $('path').setAttribute('d','M12 19V5M6 11L12 5L18 11');
+ $('svg').style.transform='none';
+}
+function launch(x,y,go){
+ busy=true;start=null;button.classList.remove('armed');resetBand();
+ clearTimeout(messageTimer);statusBox.textContent=go?'Sent':'';
+ messageTimer=setTimeout(()=>statusBox.textContent='',1300);
+ const a=Math.atan2(y,x),cx=Math.cos(a),cy=Math.sin(a);
+ const extent=Math.min(120,(innerWidth/2-29)/Math.abs(cx),(innerHeight/2-29)/Math.abs(cy));
+ const frames=[{transform:pos(x,y)},{transform:pos(-cx*7,-cy*7),offset:.22},{transform:pos(2*cx,2*cy),offset:.64},{transform:'none'}];
+ const motion=button.animate(frames,{duration:quiet.matches?1:400});
+ if(go&&!quiet.matches)setTimeout(()=>burst(-cx*extent,-cy*extent),32);
+ motion.onfinish=()=>{busy=false;button.style.transform='none'};
+}
+button.onpointerdown=e=>{
+ if(busy||!e.isPrimary||e.button!==0)return;
+ ignore=false;start={x:e.clientX,y:e.clientY,dx:0,dy:0,d:0,id:e.pointerId};
+ button.setPointerCapture(e.pointerId);
+};
+button.onpointermove=e=>{
+ if(start?.id!==e.pointerId)return;
+ const x=e.clientX-start.x,y=e.clientY-start.y,d=Math.hypot(x,y);
+ const factor=Math.min(1,160/(d||1),(innerWidth/2-28)/(Math.abs(x)||1),(innerHeight/2-28)/(Math.abs(y)||1));
+ start.dx=x*factor;start.dy=y*factor;start.d=d*factor;
+ button.style.transform=pos(start.dx,start.dy);
+ button.classList.toggle('armed',start.d>=48);
+ const angle=Math.atan2(y,x);
+ socket.classList.toggle('pulling',start.d>=4);
+ band.style.width=start.d+'px';band.style.transform='rotate('+angle+'rad)';
+ $('.guide').style.transform='rotate('+(angle+Math.PI)+'rad)';
+ $('path').setAttribute('d','M5 12H19M13 6L19 12L13 18');
+ $('svg').style.transform='rotate('+(angle+Math.PI)+'rad)';
+};
+button.onpointerup=e=>{
+ if(start?.id!==e.pointerId)return;
+ const {dx,dy,d}=start;start=null;
+ if(d>=4){ignore=true;launch(dx,dy,d>=48)}
+ else{resetBand();button.style.transform='none'}
+};
+button.onpointercancel=()=>{if(start)launch(start.dx,start.dy,false)};
+button.onclick=e=>{
+ if(ignore&&e.detail){ignore=false;return}
+ if(!busy)launch(0,.01,true);
+};
+</script>
+</body>
+</html>
+```

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loading to success</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+button{width:168px;height:56px;background:color-mix(in srgb,var(--ok) var(--p,0%),var(--rev));color:var(--on);border-radius:999px;font-size:16px;font-weight:600;position:relative;overflow:hidden}
+span,i,strong{position:absolute}
+i{height:24px;width:24px;background:conic-gradient(transparent,currentColor);mask:radial-gradient(transparent 8.5px,#000 9.5px);border-radius:100%;animation:turn .7142857s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+strong{display:flex;align-items:center;gap:8px;color:var(--deep);font-weight:600}
+svg{stroke-dasharray:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><button aria-label="Submit"><span>Submit</span><i></i><strong><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" ><path pathLength=1 d="M4 12.5 9.5 18 20 6"/></svg>Sent</strong></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const btn=$('button'),label=$('span'),spinner=$('i'),sent=$('strong')
+const width=spring(168,300,22,x=>btn.style.width=x+'px')
+const base=spring(1,400,30,x=>{label.style.opacity=x;label.style.translate='0 '+14*(1-x)+'px'})
+const spin=spring(0,300,28,x=>{spinner.style.opacity=x;spinner.style.scale=.6+.4*x})
+const result=spring(0,220,20,x=>{sent.style.opacity=x;sent.style.translate='0 '+12*(1-x)+'px'})
+const tone=spring(0,200,30,x=>btn.style.setProperty('--p',100*clamp(x)+'%'))
+const check=spring(0,120,20,x=>$('svg').style.strokeDashoffset=1-x)
+spin.reset(0);result.reset(0)
+function state(name){btn.setAttribute('aria-label',name);btn.setAttribute('aria-disabled',name!=='Submit')}
+function submit(){
+ if(btn.getAttribute('aria-label')!=='Submit')return
+ state('Loading');width(56);base(0);spin(1);check.reset(0)
+ delay(()=>{state('Sent');width(140);spin(0);result(1);tone(1);delay(()=>check(1),150)},1600)
+ delay(()=>{state('Resetting');width(168);result(0);tone(0);delay(()=>{state('Submit');base(1)},120)},3600)
+}
+btn.onclick=()=>{if(btn.getAttribute('aria-label')==='Submit'){pause(6000);submit()}}
+loop(5200,submit)
+</script>
+</body>
+</html>

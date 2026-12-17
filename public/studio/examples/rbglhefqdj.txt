@@ -1,0 +1,67 @@
+Build an interactive bubble menu in the current project. Open a full-stage bubble menu from the white round button in the upper right. Set five oversized white capsules on a nearly black stage. Use alternating 8 degree angles and a centered 3 plus 2 arrangement.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 798px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Check a staggered half-second pop with about .12 seconds between starts. Hover a bubble to change its color. Narrow screens switch to five straight rows. Close with Escape or the same button.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Menu · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(#ffffff0e .8px,transparent .9px) 50%/15px 15px;mask:radial-gradient(ellipse at center,black,transparent 64%)}
+header{position:absolute;top:min(32px,6dvh);left:32px;right:32px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:7px;font:600 19px/1 system-ui;letter-spacing:-.9px}
+i:before,i:after{content:'';display:block;width:22px;height:2px;background:currentColor;border-radius:3px;transition:transform .28s}
+i:before{transform:translateY(-2px)}i:after{transform:translateY(2px)}
+[aria-expanded=true] i:before{transform:translateY(1px) rotate(45deg)}
+[aria-expanded=true] i:after{transform:translateY(-1px) rotate(-45deg)}
+
+header{z-index:1;color:#111;pointer-events:none}
+.brand{background:white;border-radius:50px;width:152px;height:56px;justify-content:center}
+.toggle{width:56px;height:56px;background:white;border-radius:50%;display:grid;place-items:center;pointer-events:auto}
+nav{position:relative;display:flex;justify-content:center;gap:4px 0;flex-wrap:wrap;width:calc(100% - 48px)}
+nav button{width:33.333%;border-radius:100vmax;font:400 min(5.45vw,55px)/1.2 system-ui;height:min(160px,25dvh);color:#111;background:white;transform:rotate(var(--r));opacity:0;scale:0;transition:opacity .12s,scale .19s}
+nav:not([inert]) button{opacity:1;scale:1;transition:scale .5s cubic-bezier(.12,.82,.29,1.35) calc(.12s * var(--i)),opacity .2s calc(.12s * var(--i)),transform .25s,background .25s}
+nav button:is(:hover,:focus-visible){background:var(--shade);color:white}
+@media(max-width:680px){
+ .brand,.toggle{height:48px}.toggle{width:48px}
+ nav{position:absolute;top:min(120px,24dvh);max-height:calc(100dvh - min(120px,24dvh) - 8px);gap:16px;overflow:auto;scrollbar-width:none}
+ nav button{width:100%;height:80px;transform:none;font-size:19px}
+}
+@media(max-height:350px){header{top:12px}nav{top:72px;max-height:calc(100dvh - 80px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<header><span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 14Q6 3 12 14T22 12M2 8Q6 -3 12 8T22 6M2 20Q6 9 12 20T22 18"/></svg>Ilia Studio</span><button class="toggle" aria-label="Menu" aria-controls="links" aria-expanded="false"><i></i></button></header><nav id="links" inert><button style="--i:0;--r:-8deg;--shade:#397ce6">home</button><button style="--i:1;--r:8deg;--shade:#10b981">about</button><button style="--i:2;--r:8deg;--shade:#5ac37d">projects</button><button style="--i:3;--r:8deg;--shade:#d398eb">blog</button><button style="--i:4;--r:-8deg;--shade:#eb836d">contact</button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const trigger=$('.toggle'),menu=$('nav'),items=$$('nav button');
+function show(open,keyboard=false){
+ trigger.setAttribute('aria-expanded',String(open));
+ menu.inert=!open;
+ if(open)menu.scrollTop=0;
+ if(keyboard&&open)items[0].focus();
+ if(!open)trigger.focus({preventScroll:true});
+}
+trigger.onclick=e=>show(menu.inert,!e.detail);
+items.forEach(button=>button.onclick=()=>{
+ $('[aria-current]')?.removeAttribute('aria-current');
+ button.setAttribute('aria-current','page');show(false);
+});
+document.onkeydown=e=>{if(e.key==='Escape')show(false)};
+document.onpointerdown=e=>{if(!menu.inert&&!e.target.closest('nav,.toggle'))show(false)};
+</script>
+</body></html>
+```

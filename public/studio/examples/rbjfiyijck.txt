@@ -1,0 +1,66 @@
+Build Call Chip in my project. Show a simulated terminal call inside a 200×34 dark rounded chip. Use a terminal icon, command name, monospace argument, tabular timer and a progress wash. The timer runs to 2800ms and a green check replaces the icon. The command is display text only. Never run a command.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Wait for the checkmark and activate the chip to replay it. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call Chip</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{position:relative;isolation:isolate;overflow:hidden;width:200px;height:34px;border-radius:10px;padding:0 10px;background:#1c1c1e;box-shadow:0 0 0 1px #ffffff0e inset;font-size:13px;gap:6px}
+button:before{content:"";position:absolute;z-index:-1;inset:0;background:#ffffff14;transform-origin:left;transform:scaleX(var(--progress,0))}
+time{margin-left:auto;font-variant-numeric:tabular-nums;color:#d2d4da}button.done svg{color:#22c55e}code{font-size:11px;color:#c2c5cc}strong{font-weight:500}
+button.done::before{opacity:0;transition:opacity .4s}
+button.done{animation:wash .52s ease-out}
+@keyframes wash{from{background:#223c2a}to{background:#1c1c1e}}
+time{font:12px ui-monospace,monospace;color:#aaa}code{font-size:12px;color:#aaa}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<button title="Restart sample" aria-label="Restart the simulated test timer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3Z M7 9l3 3-3 3M13 15h4"/></svg><strong>bash</strong><code>npm test</code><time>0 ms</time></button>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const chip=$('button'),clock=$('time');
+let frame;
+function start(){
+ cancelAnimationFrame(frame);
+ chip.classList.remove('done');$('path').setAttribute('d','M3 5h18v14H3Z M7 9l3 3-3 3M13 15h4');
+ const begin=performance.now();
+ function tick(){
+  const ms=clamp(Math.floor(performance.now()-begin),0,2800);
+  clock.textContent=ms+' ms';
+  chip.style.setProperty('--progress',quiet.matches?Number(ms===2800):clamp(ms/2500));
+  if(ms<2800) frame=requestAnimationFrame(tick);
+  else{chip.classList.add('done');$('path').setAttribute('d','M4 12L10 18L21 6')}
+ }
+ tick();
+}
+chip.onclick=start;
+start();
+</script>
+</body>
+</html>
+```

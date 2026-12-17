@@ -1,0 +1,443 @@
+Integrate Image Compare into the existing page. Deliver working client-side React 19 and TypeScript with react-dom, the automatic JSX runtime and plain CSS. Install missing packages using the existing package manager. Keep CSS scoped to the component. Place the supplied files together using their listed paths. Render the default export of Preview.tsx in the target section and load stage.css once. Preserve the surrounding page and its routing. Use no CDN scripts, external media, site navigation, hardware permissions or network requests at runtime.
+
+Build the supplied before/after viewer. Use the same balloon and mountain drawing twice at identical scale. Apply grayscale, 1.16 contrast and 94% brightness to the before side. Preserve the 270×360 frame, 20px corners, centered 36px knob and 2px white line. Fit the frame proportionally to short screens. Start at 50%. Compute the horizontal split in frame coordinates. The knob follows the pointer directly and the ends follow a spring with stiffness 620 and damping 44. Limit the bend to 9px. Use the same quadratic curve for the white line and the clip path so they cannot separate. Use the self-contained Print.tsx illustrations supplied below. No outside images, logos or photography are needed.
+
+For isolated checks, center the example at 600×375 with a mouse, 340×213 with touch and 800×500 for a poster. Match the user's light or dark preference. Use visible keyboard focus and respect prefers-reduced-motion. Keep the host page dimensions unrestricted. Test repeat actions, edges and unmount cleanup.
+
+A tap glides to the given position. A release above 0.0025 frame widths per ms carries the split to the edge. Hide the left tag below 30% and the right above 70%. Verify arrow keys move by ten points, Home and End reveal either extreme, and aria-valuenow stays clamped to 0–100. Test pointer cancellation, repeated opposite flicks and a reduced-motion mode with no bend or glide.
+
+Source credit: Lorenzo Cabra · Bencho, registered image-compare component. Keep the attribution, licensing terms below and runtime package notices in distributed copies.
+MIT License
+
+Copyright (c) 2026 Lorenzo Cabra
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The Bencho name, goat mark and photographs are excluded from the license. Third-party materials keep their own licenses. Use only the original inline artwork in these files.
+
+
+Preview.tsx
+```tsx
+'use client';
+import { useEffect,useRef,useState } from "react";
+import { Compare } from "./image-compare/Compare";
+export default function Preview(){
+  const stage=useRef<HTMLDivElement>(null);
+  const [width,setWidth]=useState(270);
+  useEffect(()=>{
+    const observer=new ResizeObserver(([entry])=>setWidth(Math.max(1,entry.contentRect.width)));
+    observer.observe(stage.current!);
+    return ()=>observer.disconnect();
+  },[]);
+  return <div ref={stage} className="ilia-stage image-compare"><Compare w={width} h={Math.round(width*4/3)}/></div>;
+}
+```
+
+Print.tsx
+```tsx
+'use client';
+import {useId} from 'react';
+
+type ArtProps = {name: string, className?:string};
+export function Print({name,className}:ArtProps){
+  const id=useId();
+  let image;
+  switch(name){
+    case "valley":
+      image=<><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#11446a"/><stop offset="1" stopColor="#ffd395"/>
+      </linearGradient></defs>
+      <path d="M0 0H240V320H0Z" fill={"url(#"+id+")"}/>
+      <circle cx="163" cy="83" r="36" fill="#ffe3a8"/>
+<g fill="#ffddb4" opacity=".6"><path d="M0 63Q16 47 28 54Q45 41 60 56Q81 49 102 62Z"/><path d="M123 85Q149 73 173 81Q185 69 204 79Q224 73 240 81V87Z"/></g>
+<path d="M0 146L25 117L52 138L79 100L96 119L126 78L159 127L178 108L218 147L240 130V232H0Z" fill="#8d94a2"/>
+<path d="M88 129L126 78L159 127L141 112L133 119L123 101L114 116L111 107L98 128L96 119ZM53 139L79 100L96 119L82 113L73 127L70 122Z" fill="#fff4d3"/>
+<path d="M126 78L159 127L178 108L205 136L195 134L163 167L130 155L151 146L133 131L127 139L132 117L141 112Z" fill="#49587a"/>
+<path d="M0 133L35 146L75 144L109 155L153 142L201 152L240 139V204H0Z" fill="#436780"/>
+<path d="M0 148Q62 189 123 176Q178 160 240 165V205H0Z" fill="#274f5d"/>
+<path d="M0 183H240V320H0Z" fill="#42a2a5"/>
+<path d="M134 184H179L158 193H184L154 201H170L132 212H118L143 205H129L147 195H118Z" fill="#70bcb1"/>
+<g stroke="#c1e6ca" strokeWidth="2" strokeLinecap="round"><path d="M26 197H89M123 191H148M55 209H117M153 204H208M73 220H101M128 222H157M52 231H61"/></g>
+<path d="M0 162Q34 188 95 202H0ZM240 184Q204 202 178 205Q209 205 240 215Z" fill="#173c46"/>
+<path d="M0 223Q66 240 108 264Q156 233 240 222V320H0Z" fill="#236159"/>
+<path d="M0 272Q144 293 240 240V320H0Z" fill="#142e3d"/>
+<g fill="#153743"><path d="M33 271L31 190L7 247H21L0 269ZM31 190L42 219H37L56 246H46L67 267H33ZM186 258L199 205L216 252ZM211 256L222 186L240 252Z"/></g>
+<g fill="#f7c151"><circle cx="57" cy="273" r="3"/><circle cx="48" cy="280" r="2"/><circle cx="159" cy="289" r="2.5"/><circle cx="167" cy="283" r="2.5"/><circle cx="179" cy="285" r="2"/></g>
+<g transform="translate(46 51)">
+ <path fill="#973543" d="M25 65C20 49 0 44 0 23C0 -11 57 -11 57 23C57 44 37 49 32 65Z"/>
+ <path fill="#df6343" d="M27 65Q7 35 11 14Q15 -3 29 -3Q44 -3 47 15Q50 35 30 65Z"/>
+ <path fill="#ffda83" d="M28 65C18 6 24 -3 29 -3C34 -3 39 4 29 65Z"/>
+ <path d="M26 65L27 72M32 65L30 72" stroke="#392934" strokeWidth="1.5"/>
+ <path d="M24 70H34L33 77H25Z" fill="#43323c"/>
+</g>
+<path d="M144 45q5 -3 10 1q5 -6 11 -6M177 48q5 -2 8 2q4 -5 10 -4M160 54q4 -2 7 2q4 -4 8 -3" fill="none" stroke="#1a3b55" strokeWidth="1.5" strokeLinecap="round"/></>;
+      break;
+  }
+  return <svg aria-hidden="true" className={className} viewBox="0 0 240 320"
+    preserveAspectRatio="xMidYMid slice" focusable="false">{image}</svg>;
+}
+```
+
+image-compare/Compare.tsx
+```tsx
+"use client";
+
+import "./Compare.css";
+import {Print} from "../Print";
+import "../bencho-tokens.css";
+import { useEffect, useRef, useState } from "react";
+
+const W = 270;
+const H = 360;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+export function Compare({
+
+  labels = true,
+  corner = 20,
+
+  before,
+  after,
+  w = W,
+  h = H,
+  tags = ["Before", "After"],
+}: {
+  labels?: boolean;
+  corner?: number;
+  before?: React.ReactNode;
+  after?: React.ReactNode;
+  w?: number;
+  h?: number;
+  tags?: [string, string];
+} = {}) {
+  const [p, setP] = useState(0.5);
+  const [bend, setBend] = useState(0);
+  const cur = useRef(0.5);
+  const target = useRef<number | null>(null);
+
+  const ends = useRef({ x: 0.5, v: 0 });
+  const raf = useRef(0);
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ v: number; t: number; last: number } | null>(null);
+  const [held, setHeld] = useState(false);
+
+  const loop = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (raf.current) cancelAnimationFrame(raf.current);
+      raf.current = 0;
+      cur.current = target.current ?? cur.current;
+      target.current = null;
+      ends.current = {x:cur.current,v:0};
+      setP(cur.current);
+      setBend(0);
+      return;
+    }
+    if (raf.current) return;
+    let prev = performance.now();
+    const step = (t: number) => {
+      const dt = Math.min(0.033, (t - prev) / 1000);
+      prev = t;
+      if (target.current !== null) {
+        cur.current += (target.current - cur.current) * (1 - Math.pow(0.0004, dt));
+        if (Math.abs(target.current - cur.current) < 0.0005) { cur.current = target.current; target.current = null; }
+      }
+
+      const e = ends.current;
+      e.v += ((cur.current - e.x) * 620 - e.v * 44) * dt;
+      e.x += e.v * dt;
+      setP(cur.current);
+      setBend(clamp((cur.current - e.x) * w * 0.5, -9, 9));
+      const still = target.current === null && Math.abs(cur.current - e.x) < 0.0006 && Math.abs(e.v) < 0.002;
+      if (still) { e.x = cur.current; e.v = 0; setBend(0); raf.current = 0; return; }
+      raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+  };
+  const glide = (to: number) => { target.current = to; loop(); };
+
+  const place = (v: number) => { target.current = null; cur.current = v; setP(v); loop(); };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  const at = (cx: number) => {
+    const r = box.current!.getBoundingClientRect();
+    return clamp((cx - r.left) / r.width, 0, 1);
+  };
+
+  const r = clamp(corner, 0, 28);
+
+  const x = p * w;
+  const top = x - bend;
+  const curve = `M ${top.toFixed(2)} 0 Q ${(x + bend).toFixed(2)} ${h / 2} ${top.toFixed(2)} ${h}`;
+  const cut = `path("M 0 0 L ${top.toFixed(2)} 0 Q ${(x + bend).toFixed(2)} ${h / 2} ${top.toFixed(2)} ${h} L 0 ${h} Z")`;
+
+  return (
+    <div
+      ref={box}
+      className="cmp"
+      data-held={held || undefined}
+      role="slider"
+      tabIndex={0}
+      aria-label="Image compare"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(p * 100)}
+      style={{ width: w, height: h, borderRadius: r, "--p": p } as React.CSSProperties}
+      onPointerDown={(e) => {
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch {  }
+        const v = at(e.clientX);
+        drag.current = { v: 0, t: performance.now(), last: v };
+        setHeld(true);
+        glide(v);
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d) return;
+        const v = at(e.clientX);
+        const now = performance.now();
+        d.v = (v - d.last) / Math.max(1, now - d.t);
+        d.t = now;
+        d.last = v;
+        place(v);
+      }}
+      onPointerUp={(e) => {
+        const d = drag.current;
+        drag.current = null;
+        setHeld(false);
+        try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {  }
+
+        if (d && Math.abs(d.v) > 0.0025) {
+          glide(d.v > 0 ? 1 : 0);
+        }
+      }}
+      onPointerCancel={() => { drag.current = null; setHeld(false); }}
+      onKeyDown={(e) => {
+        if (e.key === "Home") { e.preventDefault(); glide(0); }
+        if (e.key === "End") { e.preventDefault(); glide(1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); glide(clamp((target.current ?? cur.current) - 0.1, 0, 1)); }
+        if (e.key === "ArrowRight") { e.preventDefault(); glide(clamp((target.current ?? cur.current) + 0.1, 0, 1)); }
+      }}
+    >
+      {}
+      {after
+        ? <div className="cmp-layer">{after}</div>
+        : <Print className="cmp-img cmp-after" name="valley" />}
+      {}
+      <div className="cmp-before" style={{ clipPath: cut }}>
+        {before
+          ? <div className="cmp-layer">{before}</div>
+          : <Print className="cmp-img" name="valley" />}
+      </div>
+      {labels && (
+        <>
+          {}
+          <span className="cmp-tag" data-off={p < 0.3 || undefined}>{tags[0]}</span>
+          <span className="cmp-tag cmp-right" data-off={p > 0.7 || undefined}>{tags[1]}</span>
+        </>
+      )}
+      <svg className="cmp-line" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+        <path d={curve} />
+      </svg>
+      <span className="cmp-grip" style={{ left: x }}>
+        <span className="cmp-knob">
+          <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+            <path d="M5 1 1 5l4 4M11 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </span>
+    </div>
+  );
+}
+```
+
+image-compare/Compare.css
+```css
+.cmp {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--bencho-fill-on, var(--bencho-ink));}
+
+.cmp:focus-visible { box-shadow: 0 0 0 2px var(--bencho-signal, #2231dd); }
+
+.cmp-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-drag: none;}
+
+.cmp-before { position: absolute; inset: 0; }
+
+.cmp-layer { position: absolute; inset: 0; overflow: hidden; }
+
+.cmp-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(23, 24, 26, 0.36);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-family: var(--bencho-font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+  letter-spacing: 0em;}
+
+.cmp-tag.cmp-right { left: auto; right: 12px; }
+
+.cmp-tag { transition: opacity 120ms ease; }
+
+.cmp-tag[data-off] { opacity: 0; }
+
+.cmp-line {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));}
+
+.cmp-line path { fill: none; stroke: #fff; stroke-width: 2; }
+
+.cmp-grip { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; }
+
+.cmp-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bencho-fill-slab, var(--bencho-card));
+  color: var(--bencho-fill-on, var(--bencho-ink));
+  box-shadow: 0 2px 12px rgba(23, 24, 26, 0.25);
+  transition: scale 220ms cubic-bezier(0.24, 1.34, 0.38, 1);}
+
+.cmp:hover .cmp-knob { scale: 1.08; }
+
+.cmp[data-held] .cmp-knob { scale: 0.9; }
+```
+
+bencho-tokens.css
+```css
+.ilia-stage {
+  --bencho-font-ui: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --bencho-bg: #ffffff;
+  --bencho-board: #ffffff;
+  --bencho-card: #f7f7f6;
+  --bencho-surface: #f7f7f6;
+  --bencho-surface-2: #f1f1f0;
+  --bencho-surface-3: #ecebe7;
+  --bencho-ink: #17181a;
+  --bencho-ink-rgb: 23, 24, 26;
+  --bencho-ink-2: #3c3b37;
+  --bencho-ink-3: #5c5b56;
+  --bencho-ink-4: #6f6e68;
+  --bencho-ink-5: #85847e;
+  --bencho-on-ink: #ffffff;
+  --bencho-on-ink-rgb: 255, 255, 255;
+  --bencho-slab: #17181a;
+  --bencho-on-slab: #ffffff;
+  --bencho-slab-dark: #0e0f11;
+  --bencho-fill-slab: #ffffff;
+  --bencho-fill-on: #17181a;
+  --bencho-fill-on-rgb: 23, 24, 26;
+  --bencho-pane: var(--bencho-fill-slab);
+  --bencho-pane-edge: rgba(23, 24, 26, 0.08);
+  --bencho-pane-thumb: rgba(23, 24, 26, 0.07);
+  --bencho-inlay: rgba(255, 255, 255, 0.55);
+  --bencho-inlay-hi: rgba(23, 24, 26, 0.09);
+  --bencho-elev-rgb: 255, 255, 255;
+  --bencho-glass-rgb: 255, 255, 255;
+  --bencho-shadow-rgb: 23, 24, 26;
+  --bencho-wash: 0.06;
+  --bencho-pick: #0d99ff;
+  --bencho-signal: #2231dd;
+  --bencho-focus: #2231dd;
+  --bencho-ok: #15803d;
+  --bencho-ember: #b8431c;
+}
+
+
+@media(prefers-color-scheme:dark){.ilia-stage {
+  --bencho-bg: #000000;
+  --bencho-board: #1a1a1a;
+  --bencho-card: #0a0a0a;
+  --bencho-surface: #0f0f0f;
+  --bencho-surface-2: #181818;
+  --bencho-surface-3: #202020;
+  --bencho-ink: #ffffff;
+  --bencho-ink-rgb: 255, 255, 255;
+  --bencho-ink-2: #b4b4b4;
+  --bencho-ink-3: #9a9a9a;
+  --bencho-ink-4: #828282;
+  --bencho-ink-5: #6b6b6b;
+  --bencho-on-ink: #000000;
+  --bencho-on-ink-rgb: 0, 0, 0;
+  --bencho-slab: #1a1a1a;
+  --bencho-on-slab: #ffffff;
+  --bencho-slab-dark: #262626;
+  --bencho-fill-slab: #262626;
+  --bencho-fill-on: #ffffff;
+  --bencho-fill-on-rgb: 255, 255, 255;
+  --bencho-pane-edge: rgba(255, 255, 255, 0.08);
+  --bencho-pane-thumb: rgba(255, 255, 255, 0.07);
+  --bencho-inlay: rgba(255, 255, 255, 0.1);
+  --bencho-inlay-hi: rgba(255, 255, 255, 0.09);
+  --bencho-elev-rgb: 32, 32, 32;
+  --bencho-shadow-rgb: 0, 0, 0;
+  --bencho-wash: 0.09;
+  --bencho-pick: #3aa9ff;
+  --bencho-ok: #34d17a;
+}}
+```
+
+stage.css
+```css
+.ilia-stage{color-scheme:light dark;min-width:0;max-width:100%}
+.ilia-stage :focus-visible{outline:2px solid light-dark(#2254ab,#a7c9ff)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ .ilia-stage *,.ilia-stage *::before,.ilia-stage *::after{animation:none!important;transition:none!important}
+}
+.ilia-stage.image-compare{width:min(100%,270px);font:14px/1.4 var(--bencho-font-ui);box-sizing:border-box}
+.ilia-stage.image-compare *{box-sizing:border-box}
+.ilia-stage.image-compare svg{display:block}
+.ilia-stage .acc-cell > svg{width:100%;height:100%;pointer-events:none}
+.ilia-stage .acc-cell:focus-visible{outline-offset:-4px;outline:2px solid white!important;box-shadow:inset 0 0 0 5px #0007}
+.ilia-stage .cmp-img:first-child{filter:none}
+.ilia-stage .cmp-before > .cmp-img:first-child{filter:grayscale(1) contrast(1.16) brightness(.94)}
+
+@media(max-height:392px){.ilia-stage.image-compare{width:min(100%,270px,calc((100dvh - 12px) * 0.7500000))}}
+@media(max-height:260px){
+ .ilia-stage .csw-tag{font-size:18px;padding:5px 12px}
+ .ilia-stage .cmp-tag{padding:3px 7px;font-size:10px;top:9px;left:9px}
+ .ilia-stage .cmp-tag.cmp-right{left:auto;right:9px}
+}
+```

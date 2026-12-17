@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matcha Powder Reveal</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#ececed,#171c19)}
+canvas{display:block;width:100vw;height:100dvh}
+.packet{position:absolute;top:6%;left:38%;width:24%;height:47%;border-radius:8px}
+.controls{position:absolute;display:flex;align-items:center;justify-content:center;width:min(238px,95vw);height:56px;left:50%;bottom:13%;transform:translate(-50%,0);padding:6px 10px;gap:6px;border-radius:50px;background:light-dark(#f6faf1ee,#1f3829ef);color:light-dark(#175634,#d5f2d1);box-shadow:0 0 0 1px #56905233,0 7px 26px #143e2510;opacity:0;transition:opacity .25s}
+body.active .controls,.controls:focus-within,.controls:hover{opacity:1}
+.controls button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.controls button:is(:hover,:active){background:#3d916728}
+.controls input{min-width:0;flex:1;height:32px;accent-color:light-dark(#245f3f,#a0d3ac)}
+#play[aria-label=Play] svg+svg,#play[aria-label=Pause] svg:first-child{display:none}
+@media(max-height:260px){.controls{height:43px;bottom:10%}.controls button{height:33px}}
+@media(pointer:coarse){.controls{opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.controls{bottom:auto;top:49%;transition:opacity .25s}
+@media(max-height:480px){.controls{top:auto;bottom:13%}}
+@media(max-height:260px){.controls{bottom:10%}}
+</style></head><body><canvas aria-label="A foil tea pouch opens into a cloud of powder"></canvas><button class="packet" aria-label="Play tea reveal"></button><div class="controls"><button id="play" aria-label="Play"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16l14-8z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h3v16H6zM15 4h3v16h-3z"/></svg></button><button id="repeat" aria-label="Restart"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6M4 11a8 8 0 1 1 1 6"/></svg></button><input type="range" min="0" max="1000" value="245" aria-label="Reveal progress"></div><span class="sr" role="status">Tea pouch</span><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),foil=document.createElement('canvas'),q=foil.getContext('2d');
+foil.width=480;foil.height=558;
+function gradient(x,y,a,b,colors){const z=q.createLinearGradient(x,y,a,b);colors.forEach((c,i)=>z.addColorStop(i/(colors.length-1),c));return z}
+const green=['#005a2e','#0f8e4b','#006934','#168747','#0c6a36','#409b57'];
+q.fillStyle=gradient(0,330,480,100,green);q.fillRect(0,0,480,558);
+q.save();q.globalAlpha=.75;q.fillStyle=gradient(0,0,0,54,['#355f21','#96d686','#1e873c','#005027']);q.fillRect(0,0,480,54);q.restore();
+for(let k=0;k<480;k+=8){q.fillStyle='#eaffde33';q.fillRect(k,0,2,37);q.fillRect(k,533,2,25)}
+for(let k=0;k<558;k+=8){q.fillStyle='#002f1a44';q.fillRect(0,k,18,3);q.fillRect(462,k,18,3)}
+q.save();q.shadowBlur=8;q.shadowColor='#f3ffc3';q.strokeStyle='#d1f1ad94';q.lineWidth=6;q.beginPath();q.arc(240,265,92,0,7);q.stroke();q.restore();
+q.fillStyle='#d1ecc4';q.beginPath();q.moveTo(204,303);q.quadraticCurveTo(159,220,303,212);q.quadraticCurveTo(289,315,215,303);q.lineTo(268,240);q.closePath();q.fill();
+q.font='bold 24px Arial';q.fillText('STONE MILLED',33,95);q.font='17px monospace';q.fillText('MATCHA • 04',34,121);q.fillText('4 g',406,94);
+q.font='900 91px Arial';q.fillText('MATCHA',32,489,415);
+q.font='bold 14px monospace';q.fillText('SHADE GROWN     JAPANESE GREEN TEA',42,516);
+for(const [x,y,a,b] of [[13,71,205,291],[476,157,317,251],[40,412,341,335],[405,78,319,92]]){
+ q.save();q.translate(x,y);q.rotate(Math.atan2(b-y,a-x));q.fillStyle=gradient(0,-19,0,23,['#001d1400','#00351c50','#e5ffe884','#22512154','#0000']);q.beginPath();q.moveTo(0,-24);q.lineTo(Math.hypot(a-x,b-y),0);q.lineTo(0,23);q.fill();q.restore()
+}
+let seed=61;function random(){seed=seed*16807%2147483647;return seed/2147483647}
+const particles=Array.from({length:12300},()=>[random(),random(),random()-.5,random(),random()]),jag=Array.from({length:80},()=>random());
+let w,h,p=.245,playing=false,raf=0,then=0,hideTimer,drop=motion.matches?1:0;
+function draw(){
+ ctx.clearRect(0,0,w,h);
+ const scale=Math.min(w*.23,h*.374),cx=w/2,cy=h*.302;
+ ctx.save();ctx.translate(cx,cy-h*.36*(1-drop));ctx.scale(scale/200,scale/200);ctx.rotate((1-drop)*.095);
+ let peeling=clamp((p-.28)/.235,0,1),edge=-94+218*peeling;
+ if(p<.535){
+  ctx.save();ctx.transform(1,.05*Math.sin(p*7),-.016,1,0,0);
+  ctx.beginPath();ctx.moveTo(-100,117);
+  for(let j=0;j<80;j++){let y=edge+(peeling>0?jag[j]*10+5*Math.sin(j*.25):0);ctx.lineTo(-100+200*j/79,y)}
+  ctx.lineTo(100,117);ctx.closePath();ctx.clip();ctx.drawImage(foil,-100,-116,200,232);
+  let sheen=ctx.createRadialGradient(48+26*Math.cos(14*p),-82,1,36,-82,64);sheen.addColorStop(0,'#fffde5b8');sheen.addColorStop(1,'#fff0');ctx.fillStyle=sheen;ctx.fillRect(-100,-116,200,232);ctx.restore()
+ }
+ if(peeling<1){
+  ctx.save();ctx.translate(-7*peeling,-105-103*peeling);ctx.rotate(-.73*peeling);ctx.globalAlpha=1-Math.pow(peeling,3);ctx.drawImage(foil,0,0,480,54,-100,-11,200,23);ctx.restore()
+ }
+ if(p>.28&&p<.94){
+  ctx.fillStyle='#7d9a30';
+  const puff=clamp((p-.30)/.24,0,1)
+  ctx.save();ctx.filter='blur(11px)'
+  for(let j=0;j<13;j++){
+   ctx.globalAlpha=.18*puff*clamp((.95-p)/.28,0,1)
+   ctx.beginPath();ctx.ellipse(Math.sin(j*15)*59,-78-47*puff+Math.cos(j*4)*22,26+11*Math.sin(j*9),15+(j%4)*4,.31*Math.sin(j*21),0,7);ctx.fill()
+  }ctx.restore()
+  for(const [a,b,v,l,s] of particles){
+   const t=(p-.28-.235*b)/.46;if(t<0||t>1)continue;
+   const x=(a-.5)*196+v*190*t+6*Math.sin(s*29+t*5),y=-94+218*b-102*t*l+90*t*t+40*t*Math.sin(17*a);
+   ctx.globalAlpha=(1-t)*(.25+.7*s);ctx.fillRect(x,y,.45+l,.58+s*1.25)
+  }ctx.globalAlpha=1
+ }
+ if(p>.48){
+  ctx.globalAlpha=clamp((p-.48)*10,0,1);ctx.textAlign='center';ctx.font='900 30px Arial';ctx.fillStyle=dark.matches?'#d0eac9':'#155734';ctx.fillText('Pure green tea.',0,12,238)
+ }
+ ctx.restore()
+}
+function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+function set(v){drop=1;p=clamp(v,0,1);let state=p>.5?'Pure green tea.':p>.28?'Powder reveal':'Tea pouch';if($('.sr').textContent!==state)$('.sr').textContent=state;$('input').value=Math.round(p*1000);draw()}
+function pause(){playing=false;cancelAnimationFrame(raf);$('#play').setAttribute('aria-label','Play')}
+function tick(t){if(!playing)return;set(p+Math.max(0,t-then)/5600);then=t;if(p>=1){pause();$('.sr').textContent='Pure green tea.'}else raf=requestAnimationFrame(tick)}
+function start(){drop=1;pause();if(p>=1)set(0);if(motion.matches){set(1);return}playing=true;$('#play').setAttribute('aria-label','Pause');then=performance.now();raf=requestAnimationFrame(tick)}
+function controls(){clearTimeout(hideTimer);document.body.classList.add('active');hideTimer=setTimeout(()=>document.body.classList.remove('active'),2250)}
+$('#play').onclick=$('.packet').onclick=()=>{controls();playing?pause():start()};
+$('#repeat').onclick=()=>{pause();set(.245);controls()};
+$('input').oninput=e=>{pause();set(+e.target.value/1000);controls()};
+addEventListener('pointermove',controls);addEventListener('resize',resize);motion.onchange=()=>{if(motion.matches)pause()};dark.onchange=draw;resize();
+if(!motion.matches){
+ const startAt=performance.now()
+ function arrive(t){
+  if(drop===1)return
+  const x=clamp((t-startAt)/700,0,1)
+  drop=1-(1-x)**3;draw()
+  if(x<1)requestAnimationFrame(arrive)
+ }
+ requestAnimationFrame(arrive)
+}
+})();</script></body></html>

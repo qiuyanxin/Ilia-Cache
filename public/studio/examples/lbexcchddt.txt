@@ -1,0 +1,419 @@
+Integrate Blue Fluted Glass as a local interactive component. Vertical ridges scatter the light from a shifting blue field. Move over the surface to change the refraction.
+Use the complete implementation below, including the supplied lifecycle code. Keep the simulation offline, inside its own region. Do not add navigation, remote files, analytics, permissions, forms, storage or app-wide theme changes. Use system fonts. Preserve the attribution and licensing text in the output. There is no need to visit a reference or install dependencies.
+Return a single HTML file with inline CSS and a classic script. In a standalone page let html, body and the parent of #scene fill the viewport with margin 0 and background #eee. Put an empty div with id="scene" inside this parent. Use the CSS below. Place the script after the div. For integration keep all existing content and host styles, size the parent to its allocated region, scope the selector to the instance and call dispose on unmount. The demo must run with only scripts allowed in the sandbox.
+Test at 600 by 375 and 340 by 213 CSS pixels. Verify the named action or animation, no horizontal scrolling, no external network requests and no interference with surrounding controls.
+CSS
+```css
+#scene{width:min(100%,160.0dvh);height:100%;margin:auto;display:grid;align-content:center;overflow:clip;min-height:0;min-width:0}
+```
+JavaScript
+```js
+/* LeiBox — BlueFlutedGlass
+
+Complete source files from this project's existing framework package. Preserve included notices and reference attribution.
+Original design/source license not supplied or verified; no original code or video is included in the component package.
+
+Independent WebGL reconstruction from observed video frames; existing LeiBox vector artwork embedded locally.
+Design reference: x.com/sashabirukoff/status/2113002960892649916/video/1
+ */
+
+
+(()=>{
+"use strict";
+const fonts = /* @__PURE__ */ new Map();
+function createSurface(target, config, initial = {}) {
+  let options = { ...initial };
+  let destroyed = false;
+  let scale = 1;
+  const owner = target.ownerDocument;
+  const browser = owner.defaultView;
+  const element = owner.createElement("div");
+  element.dataset.motionSurface = "";
+  element.style.cssText = "display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;";
+  target.appendChild(element);
+  const root = element.attachShadow({ mode: "open" });
+  const style = owner.createElement("style");
+  style.textContent = `:host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}` + config.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g, "$1.motion-body").replace(/:root\b/g, ".motion-body").replace(/100(?:s|d|l)?vh/g, "var(--motion-height)").replace(/position\s*:\s*fixed/g, "position:absolute");
+  const frame = owner.createElement("div");
+  frame.className = "motion-frame";
+  const body = owner.createElement("div");
+  body.className = "motion-body";
+  body.innerHTML = config.markup;
+  frame.appendChild(body);
+  root.append(style, frame);
+  const frames = /* @__PURE__ */ new Set();
+  const deferredFrames = /* @__PURE__ */ new Set();
+  let painted = false;
+  const timeouts = /* @__PURE__ */ new Set();
+  const intervals = /* @__PURE__ */ new Set();
+  const observers = /* @__PURE__ */ new Set();
+  const cleanups = [];
+  for (const rule of config.css.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+    const name = rule[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim();
+    const source = rule[1].match(/src:\s*(url\([^)]*\))/)?.[1];
+    if (!name || !source) continue;
+    const key = `${name}:${source}`;
+    let cached = fonts.get(key);
+    if (!cached) {
+      const face = new FontFace(name, source, { weight: "100 900" });
+      owner.fonts.add(face);
+      void face.load().catch(() => {
+      });
+      cached = { face, users: 0 };
+      fonts.set(key, cached);
+    }
+    cached.users++;
+    cleanups.push(() => {
+      const entry = fonts.get(key);
+      if (entry && --entry.users === 0) {
+        owner.fonts.delete(entry.face);
+        fonts.delete(key);
+      }
+    });
+  }
+  const ready = [];
+  const listeners = [];
+  const on = (target2, type, listener, settings) => {
+    target2.addEventListener(type, listener, settings);
+    listeners.push({ target: target2, type, listener, options: settings });
+  };
+  const requestFrame = (callback) => {
+    if (destroyed) return 0;
+    if (owner.hidden || painted && reduced()) {
+      deferredFrames.add(callback);
+      return 0;
+    }
+    const id = browser.requestAnimationFrame((time) => {
+      frames.delete(id);
+      painted = true;
+      if (!destroyed) callback(time);
+    });
+    frames.add(id);
+    return id;
+  };
+  const cancelFrame = (id) => {
+    browser.cancelAnimationFrame(id);
+    frames.delete(id);
+  };
+  const timeout = (callback, ms) => {
+    const id = browser.setTimeout(() => {
+      timeouts.delete(id);
+      if (!destroyed) callback();
+    }, ms);
+    timeouts.add(id);
+    return id;
+  };
+  const interval = (callback, ms) => {
+    const id = browser.setInterval(() => {
+      if (!destroyed) callback();
+    }, ms);
+    intervals.add(id);
+    return id;
+  };
+  const clearTimeout = (id) => {
+    browser.clearTimeout(id);
+    timeouts.delete(id);
+  };
+  const clearInterval = (id) => {
+    browser.clearInterval(id);
+    intervals.delete(id);
+  };
+  const query = (selector) => selector === "body" || selector === "html" ? body : root.querySelector(selector);
+  const document = new Proxy(owner, {
+    get(original, key) {
+      if (key === "body" || key === "documentElement") return body;
+      if (key === "activeElement") return root.activeElement;
+      if (key === "getElementById") return (id) => root.getElementById(id);
+      if (key === "querySelector") return query;
+      if (key === "querySelectorAll") return (selector) => root.querySelectorAll(selector);
+      if (key === "addEventListener") return (type, listener, settings) => {
+        if (type === "DOMContentLoaded") ready.push(listener);
+        else on(owner, type, listener, settings);
+      };
+      if (key === "removeEventListener") return owner.removeEventListener.bind(owner);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    }
+  });
+  const reduced = () => options.reducedMotion ?? browser.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const resume = () => {
+    if (!owner.hidden && !reduced()) {
+      const callbacks = [...deferredFrames];
+      deferredFrames.clear();
+      callbacks.forEach(requestFrame);
+    }
+  };
+  on(owner, "visibilitychange", resume);
+  const matchMedia = (query2) => {
+    const media = browser.matchMedia(query2);
+    return new Proxy(media, { get(original, key) {
+      if (key === "matches" && query2.includes("prefers-reduced-motion")) return reduced();
+      if (key === "addEventListener") return (type, listener) => on(media, type, listener);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    } });
+  };
+  const window = new Proxy(browser, { get(original, key) {
+    if (key === "document") return document;
+    if (key === "innerWidth") return frame.offsetWidth;
+    if (key === "innerHeight") return config.height;
+    if (key === "requestAnimationFrame") return requestFrame;
+    if (key === "cancelAnimationFrame") return cancelFrame;
+    if (key === "setTimeout") return timeout;
+    if (key === "clearTimeout") return clearTimeout;
+    if (key === "setInterval") return interval;
+    if (key === "clearInterval") return clearInterval;
+    if (key === "matchMedia") return matchMedia;
+    if (key === "addEventListener") return (type, listener, settings) => on(browser, type, listener, settings);
+    const value = Reflect.get(original, key, original);
+    return typeof value === "function" ? value.bind(original) : value;
+  } });
+  const resize = () => {
+    const available = element.clientWidth || config.width;
+    scale = config.responsive ? 1 : Math.min(1, available / config.width);
+    const height = options.height ?? config.height;
+    element.style.setProperty("--motion-height", `${height}px`);
+    frame.style.width = `${config.responsive ? available : Math.max(config.width, available)}px`;
+    frame.style.height = config.responsive ? "auto" : `${height}px`;
+    frame.style.minHeight = config.responsive ? `${height}px` : "0";
+    frame.style.transform = `scale(${scale})`;
+    body.style.minHeight = `${height}px`;
+    element.style.height = config.responsive ? "auto" : `${height * scale}px`;
+    element.dataset.reducedMotion = String(reduced());
+  };
+  const resizeObserver = new browser.ResizeObserver(resize);
+  resizeObserver.observe(element);
+  resize();
+  const TrackedResizeObserver = class extends browser.ResizeObserver {
+    constructor(callback) {
+      super(callback);
+      observers.add(this);
+    }
+  };
+  const TrackedIntersectionObserver = class extends browser.IntersectionObserver {
+    constructor(callback, init) {
+      super(callback, init);
+      observers.add(this);
+    }
+  };
+  const controller = {
+    element,
+    root,
+    update(next) {
+      if (destroyed) return;
+      options = { ...options, ...next };
+      resize();
+      resume();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      frames.forEach((id) => browser.cancelAnimationFrame(id));
+      timeouts.forEach((id) => browser.clearTimeout(id));
+      intervals.forEach((id) => browser.clearInterval(id));
+      resizeObserver.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+      listeners.forEach(({ target: target2, type, listener, options: options2 }) => target2.removeEventListener(type, listener, options2));
+      cleanups.reverse().forEach((cleanup) => cleanup());
+      root.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+      element.remove();
+      frames.clear();
+      deferredFrames.clear();
+      timeouts.clear();
+      intervals.clear();
+    }
+  };
+  return {
+    ...controller,
+    controller,
+    body,
+    frame,
+    document,
+    window,
+    on,
+    reduced,
+    requestAnimationFrame: requestFrame,
+    cancelAnimationFrame: cancelFrame,
+    setTimeout: timeout,
+    clearTimeout,
+    setInterval: interval,
+    clearInterval,
+    ResizeObserver: TrackedResizeObserver,
+    IntersectionObserver: TrackedIntersectionObserver,
+    matchMedia,
+    addCleanup(cleanup) {
+      cleanups.push(cleanup);
+    },
+    ready() {
+      ready.splice(0).forEach((listener) => {
+        const event = new Event("DOMContentLoaded");
+        if (typeof listener === "function") listener.call(document, event);
+        else listener.handleEvent(event);
+      });
+    },
+    point(event) {
+      const rect = frame.getBoundingClientRect();
+      return { x: (event.clientX - rect.x) / scale, y: (event.clientY - rect.y) / scale };
+    },
+    rect(node) {
+      const rect = node.getBoundingClientRect();
+      const origin = frame.getBoundingClientRect();
+      return { x: (rect.x - origin.x) / scale, y: (rect.y - origin.y) / scale, left: (rect.left - origin.left) / scale, top: (rect.top - origin.top) / scale, right: (rect.right - origin.left) / scale, bottom: (rect.bottom - origin.top) / scale, width: rect.width / scale, height: rect.height / scale };
+    }
+  };
+}
+
+// Native DOM port of the preserved reference HTML. No iframe or runtime eval.
+
+function mountBlueFlutedGlass(target, options = {}) {
+const scope = createSurface(target, {"markup":"\n<!-- Design reference: sasha birukoff, x.com/sashabirukoff/status/2113002960892649916/video/1\n     Independent procedural reconstruction; original source and its license were not supplied.\n     The centered LeiBox artwork is the site's existing outlined wordmark. -->\n<main class=\"bfg-stage\" tabindex=\"0\" role=\"button\" aria-label=\"Pause background animation\" aria-pressed=\"false\" data-paused=\"false\">\n<canvas class=\"bfg-canvas\" aria-hidden=\"true\"></canvas>\n<svg class=\"bfg-logo\" width=\"603.900954\" height=\"208\" viewBox=\"0 0 603.900954 208\" role=\"img\" aria-label=\"LeiBox\"><title>LeiBox</title><g fill=\"currentColor\"><g transform=\"scale(0.499071) translate(-63.742 -47.613)\"><path d=\"M212 59.403 A88 88 0 0 1 300 59.403 L404.258 119.597 A88 88 0 0 1 448.258 195.807 L448.258 316.193 A88 88 0 0 1 404.258 392.403 L300 452.597 A88 88 0 0 1 212 452.597 L107.742 392.403 A88 88 0 0 1 63.742 316.193 L63.742 195.807 A88 88 0 0 1 107.742 119.597 Z M247 273.618802154 L247 392.618802154 A27 27 0 0 0 287.5 416.001488056 L390.55702305 356.501488056 A27 27 0 0 0 363.55702305 309.736116252 L301 345.85343035 L301 273.618802154 A27 27 0 0 0 247 273.618802154 Z\" fill-rule=\"evenodd\"/></g><g transform=\"translate(235.900954 60)\"><path d=\"M0 8 A8 8 0 0 1 16 8 V77 A7 7 0 0 0 23 84 H48 A8 8 0 0 1 48 100 H23 A23 23 0 0 1 0 77 Z\" fill-rule=\"evenodd\"/><path d=\"M123.944409 85.395136 A38 38 0 1 1 129.032923 47.27946 A8 8 0 0 1 114.282219 53.477582 A22 22 0 1 0 111.336237 75.544552 A8 8 0 0 1 123.944409 85.395136 Z\" fill-rule=\"evenodd\"/><path d=\"M75.097844 82.27721 L152.097844 44.27721 A7 7 0 0 0 145.902156 31.72279 L68.902156 69.72279 A7 7 0 0 0 75.097844 82.27721 Z\" fill-rule=\"evenodd\"/><path d=\"M142 38 A7 7 0 0 1 156 38 V100 H142 Z\" fill-rule=\"evenodd\"/><path d=\"M140 10 A10 10 0 1 1 160 10 A10 10 0 1 1 140 10 Z\" fill-rule=\"evenodd\"/><path d=\"M0 0 H33 C52 0 62 10 62 25 C62 36 55 43 47 46 C60 49 64 57 64 71 C64 90 53 100 33 100 H0 Z M16 15 H32 C42 15 47 20 47 28 C47 36 42 40 32 40 H16 Z M16 54 H32 C44 54 51 58 51 70 C51 81 43 85 32 85 H16 Z\" fill-rule=\"evenodd\" transform=\"translate(168 0)\"/><path d=\"M236 62 A36 38 0 1 1 308 62 A36 38 0 1 1 236 62 Z M252 62 A20 22 0 1 1 292 62 A20 22 0 1 1 252 62 Z\" fill-rule=\"evenodd\"/><path d=\"M304 24 L322 24 L336 48 L350 24 L368 24 L345 62 L368 100 L350 100 L336 76 L322 100 L304 100 L327 62 Z\" fill-rule=\"evenodd\"/></g></g></svg>\n<span class=\"bfg-sr\" aria-live=\"polite\"></span>\n</main>\n\n","css":"\n*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#f4f4f4}\n.bfg-stage{position:relative;display:grid;place-items:center;width:100%;height:100vh;min-height:1px;overflow:hidden;isolation:isolate;background:#f4f4f4;outline:none;cursor:default}\n.bfg-stage:focus-visible{outline:3px solid #fff;outline-offset:-7px;box-shadow:inset 0 0 0 9px #0b3c69}\n.bfg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;filter:blur(1.25px);transform:scale(1.008)}\n.bfg-logo{position:relative;display:block;width:22%;height:auto;color:#fff;pointer-events:none;filter:drop-shadow(0 1px 3px #00132e20)}\n.bfg-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}\n","width":1200,"height":833,"responsive":false}, options);
+const { document, window, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval, ResizeObserver, IntersectionObserver, matchMedia } = scope;
+
+const stage = document.querySelector('.bfg-stage');
+const canvas = document.querySelector('.bfg-canvas');
+const status = document.querySelector('.bfg-sr');
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+let gl = canvas.getContext('webgl', { alpha:false, antialias:false, depth:false, preserveDrawingBuffer:true });
+let program, buffer, timeLocation, sizeLocation;
+let frame = 0, last = 0, elapsed = 0, paused = false, visible = true, destroyed = false;
+const VERTEX = 'attribute vec2 position;void main(){gl_Position=vec4(position,0.,1.);}';
+const FRAGMENT = `
+precision highp float;
+uniform vec2 resolution;
+uniform float time;
+float blob(vec2 p,vec2 center,vec2 radius,float angle){
+  p-=center;float c=cos(angle),s=sin(angle);
+  p=mat2(c,-s,s,c)*p/radius;
+  return exp(-dot(p,p));
+}
+vec3 fluid(vec2 p,float t){
+  float s=sin(t),c=cos(t);
+  p.x+=.025*sin(p.y*7.0+t*2.0);
+  float trunk=blob(p,vec2(.52+.15*s-.07*sin(t*2.0),.76),vec2(.235,.46),-.12-.52*s);
+  float crown=blob(p,vec2(.77-.55*s,.20-.10*sin(t*2.0)),vec2(.235,.23),-.50+.45*s);
+  float baseY=1.045-.17*p.x+.075*sin(p.x*5.0+t*2.0);
+  float base=exp(-pow((p.y-baseY)/.092,2.0));
+  float hole=blob(p,vec2(.85-.55*s,.59-.13*s),vec2(.19+.025*c,.32),.1+.5*s);
+  float density=(trunk+.56*crown+.90*base)*(1.0-.78*hole);
+  vec3 color=mix(vec3(.957),vec3(.66,.80,.89),smoothstep(.015,.20,density));
+  color=mix(color,vec3(.10,.48,.73),smoothstep(.16,.49,density));
+  color=mix(color,vec3(.015,.135,.28),smoothstep(.40,.73,density));
+  color=mix(color,vec3(.008,.025,.087),smoothstep(.62,.93,density));
+  return color;
+}
+void main(){
+  vec2 uv=vec2(gl_FragCoord.x/resolution.x,1.0-gl_FragCoord.y/resolution.y);
+  // The lenses refract the fluid itself; they are not an opacity stripe overlay.
+  float rib=fract(uv.x*71.0)-.5;
+  vec2 refracted=uv+vec2(rib*.018,(rib*rib-.0833)*.034);
+  float t=time*6.28318530718/28.0;
+  vec3 color=fluid(refracted,t)*.40;
+  color+=fluid(refracted+vec2(0.,.025),t)*.24;
+  color+=fluid(refracted-vec2(0.,.025),t)*.24;
+  color+=fluid(refracted+vec2(0.,.055),t)*.06;
+  color+=fluid(refracted-vec2(0.,.055),t)*.06;
+  float edge=pow(abs(rib)*2.0,10.0);
+  float blue=(1.0-color.r)*smoothstep(.02,.18,color.b-color.r);
+  color+=vec3(.018,.025,.03)*(rib*.65+edge*.24)*blue;
+  gl_FragColor=vec4(clamp(color,0.0,1.0),1.0);
+}`;
+function shader(type, source) {
+  const value = gl.createShader(type);
+  gl.shaderSource(value, source); gl.compileShader(value);
+  if (!gl.getShaderParameter(value, gl.COMPILE_STATUS)) { gl.deleteShader(value); return null; }
+  return value;
+}
+function initialize() {
+  if (!gl) return false;
+  const vertex=shader(gl.VERTEX_SHADER,VERTEX), fragment=shader(gl.FRAGMENT_SHADER,FRAGMENT);
+  if (!vertex || !fragment) { if(vertex)gl.deleteShader(vertex);if(fragment)gl.deleteShader(fragment);return false; }
+  program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
+  gl.deleteShader(vertex);gl.deleteShader(fragment);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
+  gl.useProgram(program);
+  buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const position=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+  timeLocation=gl.getUniformLocation(program,'time');sizeLocation=gl.getUniformLocation(program,'resolution');
+  return true;
+}
+if (!initialize()) {
+  if(gl){if(program)gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}
+  gl=null;
+  const fallback=canvas.cloneNode();canvas.replaceWith(fallback);
+  // Keep a working static composition when WebGL is unavailable.
+  const ctx=fallback.getContext('2d');fallback.width=960;fallback.height=666;
+  ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,960,666);
+  const gradient=ctx.createRadialGradient(525,520,20,525,520,440);
+  gradient.addColorStop(0,'#020820');gradient.addColorStop(.45,'#073d69');gradient.addColorStop(.7,'#378fbe');gradient.addColorStop(1,'#f4f4f4');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,960,666);
+  stage.dataset.renderer='fallback';
+} else stage.dataset.renderer='webgl';
+function render() {
+  if(!gl||destroyed)return;
+  gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(sizeLocation,canvas.width,canvas.height);gl.uniform1f(timeLocation,elapsed);gl.drawArrays(gl.TRIANGLES,0,6);
+  stage.dataset.time=elapsed.toFixed(3);
+  document.body.dataset.motionReady='true';
+}
+function reduced(){return typeof scope!=='undefined'?scope.reduced():media.matches;}
+function running(){return gl&&!destroyed&&!paused&&!reduced()&&visible&&!document.hidden;}
+function tick(now){
+  frame=0;
+  if(!running()){last=0;stage.dataset.paused=String(paused||reduced());return;}
+  if(last)elapsed+=Math.min((now-last)/1000,.05);
+  last=now;render();frame=requestAnimationFrame(tick);
+}
+function sync(){
+  cancelAnimationFrame(frame);frame=0;last=0;
+  if(!gl){stage.dataset.paused='true';stage.tabIndex=-1;stage.setAttribute('role','img');stage.setAttribute('aria-label','LeiBox on a static blue background');stage.removeAttribute('aria-pressed');return;}
+  stage.dataset.paused=String(paused||reduced());
+  stage.setAttribute('aria-pressed',String(paused));
+  stage.setAttribute('aria-label',paused?'Resume background animation':'Pause background animation');
+  render();if(running())frame=requestAnimationFrame(tick);
+}
+function resize(){
+  const bounds=scope.rect(stage),dpr=Math.min(window.devicePixelRatio||1,1.5);
+  canvas.width=Math.max(1,Math.round(bounds.width*dpr));canvas.height=Math.max(1,Math.round(bounds.height*dpr));
+  sync();
+}
+function toggle(){paused=!paused;status.textContent=paused?'Animation paused':'Animation playing';sync();}
+stage.addEventListener('click',toggle);
+function keydown(event){if(event.key===' '||event.key==='Enter'){event.preventDefault();toggle();}}
+stage.addEventListener('keydown',keydown);
+media.addEventListener('change',sync);
+document.addEventListener('visibilitychange',sync);
+const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);
+const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});intersection.observe(stage);
+// Native package options can change independently of the system media query.
+const preferenceObserver=typeof scope!=='undefined'?new MutationObserver(sync):null;
+if(preferenceObserver)preferenceObserver.observe(scope.element,{attributes:true,attributeFilter:['data-reduced-motion']});
+function dispose(){
+  if(destroyed)return;destroyed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();intersection.disconnect();
+  preferenceObserver?.disconnect();
+  stage.removeEventListener('click',toggle);stage.removeEventListener('keydown',keydown);media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);
+  if(gl){gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}
+}
+window.addEventListener('pagehide',dispose,{once:true});
+if(typeof scope!=='undefined')scope.addCleanup(dispose);
+resize();
+document.body.dataset.motionReady='true';
+
+
+scope.ready();
+return scope.controller;
+}
+
+const container=document.getElementById("scene");
+const instance=mountBlueFlutedGlass(container);
+const resize = () => {
+ const frame = instance.root.querySelector('.motion-frame');
+ const factor = frame && frame.offsetWidth ? frame.getBoundingClientRect().width / frame.offsetWidth : 1;
+ instance.update({height: Math.round(container.clientHeight / (factor || 1))});
+};
+const observer = new ResizeObserver(resize);
+observer.observe(container);
+resize();
+const dispose=()=>{observer?.disconnect(); instance.destroy()};
+window.addEventListener("pagehide", event => { if (!event.persisted) dispose() }, {once:true});
+})();
+```

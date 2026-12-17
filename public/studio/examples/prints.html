@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optical Studies — print gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;--ink:#17130f;background:#ff4925;color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif}
+main{position:relative;overflow:hidden;isolation:isolate;min-height:max(100svh,58vw);display:flex;flex-direction:column;justify-content:space-between;padding:4vw}
+#art{position:absolute;inset:0 0 0 auto;z-index:-1;width:65%;height:100%;overflow:visible}
+h1{margin:0 0 1.7vw -.75vw;font-size:12.6vw;font-weight:700;letter-spacing:-.056em;line-height:.9}
+p{margin:0;font-size:2.3vw;line-height:1.05;font-weight:600;letter-spacing:-.025em}
+footer{display:grid;gap:1.8vw;justify-items:start}
+output{font-size:2.2vw;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-weight:600}
+nav{display:flex;gap:1.1vw}
+button{display:grid;place-items:center;background:transparent;cursor:pointer;border:solid max(1.5px,.25vw) currentColor;color:inherit;padding:0;width:max(44px,7vw);aspect-ratio:1;border-radius:50%;touch-action:manipulation}
+button svg{width:62%;stroke:currentColor;stroke-width:1.7;fill:none}
+button:focus-visible{outline:solid 3px;outline-offset:3px}
+@media(hover:hover){button:hover{background:var(--ink);border-color:var(--ink);color:white}}
+@media(max-aspect-ratio:1/1){
+main{min-height:max(100svh,140vw);padding:6vw}
+#art{inset:50% 0 auto;width:100%;height:auto;transform:translateY(-50%)}
+h1{font-size:16vw}
+p,output{font-size:4.3vw}
+header,footer{display:flex;align-items:center;justify-content:space-between}
+nav{gap:3vw}
+button{width:max(48px,11vw)}
+}
+@media(prefers-reduced-motion:no-preference){
+body,button{transition:background-color .18s,color .18s}
+button:active{transform:scale(.96)}
+}
+</style>
+<main>
+<header><h1>Phase</h1><p>Optical<br>Studies</p></header>
+<svg id="art" viewBox="0 0 520 500" role="img" aria-label="Loop of intersecting elliptical lines"></svg>
+<footer>
+<output aria-live="polite" aria-atomic="true"></output>
+<nav aria-label="Prints">
+<button aria-label="Previous print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+<button aria-label="Next print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+</nav>
+</footer>
+</main>
+<script>
+const art = document.querySelector('#art');
+const editions = [
+  ['Phase','#ff4925','A tilted loop made of overlapping black ellipses',t => {
+    const a=t*Math.PI*2;
+    return [260+128*Math.cos(a)-27*Math.sin(a),250+119*Math.sin(a)-36*Math.cos(a),100,55,360*t+28*Math.cos(3*a)];
+  }],
+  ['Drift','#bfd3ff','A wave of rings folding back on itself',t =>
+    [255+108*Math.sin(6.28*t),105+290*t,98,70,165*t]],
+  ['Orbit','#e3ed6d','A many-petaled flower of rotating ovals',t =>
+    [260,250,216,87,180*t]]
+];
+let index=0;
+function render(change){
+  index=(index+change+editions.length)%editions.length;
+  const [name,color,description,shape]=editions[index];
+  document.body.style.backgroundColor=color;
+  document.querySelector('h1').textContent=name;
+  document.querySelector('output').textContent='0'+(index+1)+' / 03';
+  art.setAttribute('aria-label',description);
+  const count=[84,64,44][index];
+  const rings=Array.from({length:count},(_,i)=>{
+    const [x,y,rx,ry,a]=shape(i/count);
+    const o=document.createElementNS(art.namespaceURI,'ellipse');
+    o.setAttribute('transform','translate('+x+' '+y+') rotate('+a+')');
+    o.setAttribute('rx',rx);
+    o.setAttribute('ry',ry);
+    return o;
+  });
+  art.setAttribute('fill','none');
+  art.setAttribute('stroke','currentColor');
+  art.setAttribute('stroke-width',index===0?3:2.5);
+  art.replaceChildren(...rings);
+  if(change && matchMedia('(prefers-reduced-motion:no-preference)').matches)
+    art.animate([{opacity:.3},{opacity:1}],{duration:200});
+}
+document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>render(i?1:-1));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    render(e.key==='ArrowRight'?1:-1);
+  }
+});
+render(0);
+</script>
+</html>

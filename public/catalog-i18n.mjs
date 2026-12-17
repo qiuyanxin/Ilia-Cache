@@ -1,4 +1,4 @@
-import { ambiguousTitles, editorialTranslations } from './catalog-translations.mjs';
+import { ambiguousTitles, editorialTranslations, interactionTitles } from './catalog-translations.mjs';
 
 const labels = new Map(Object.entries({
   '原创': ['Original', 'Originale'],
@@ -93,6 +93,7 @@ const labels = new Map(Object.entries({
   '平面与插画': ['Graphics and illustration', 'Grafica e illustrazione'],
   '数字与材质': ['Digital art and materials', 'Arte digitale e materiali'],
   '设计风格': ['Design styles', 'Stili di design'],
+  'AI 视频画风': ['AI video styles'],
   '视觉风格': ['Visual styles', 'Stili visivi'],
   '艺术史': ['Art history', 'Storia dell’arte'],
   'AI 视觉': ['AI visuals', 'Immagini generate con IA'],
@@ -230,8 +231,11 @@ function offerings(value, locale) {
 export function localizedRecord(record, locale) {
   if (!record) return record;
   const localized = { ...record };
+  const title = locale === 'en' && interactionTitles.get(record.id);
   for (const field of fields) {
-    if (typeof record[field] === 'string') localized[field] = editorialText(record[field], locale);
+    if (typeof record[field] !== 'string') continue;
+    localized[field] = title && ['title', 'name', 'description'].includes(field) && record[field] === title.zh
+      ? title.en : editorialText(record[field], locale);
   }
   if ((locale === 'en' || locale === 'it') && record.originalName) {
     for (const field of ['title', 'name']) {
@@ -250,6 +254,8 @@ export function localizedRecord(record, locale) {
 export function localizedSearchFields(record) {
   if (!record) return [];
   const variants = new Set();
+  const title = interactionTitles.get(record.id);
+  if (title && (record.title === title.zh || record.name === title.zh)) variants.add(title.en);
   for (const field of fields) {
     if ((field === 'title' || field === 'name') && record.originalName && ambiguousTitles.has(record[field])) {
       variants.add(record.originalName);

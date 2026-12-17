@@ -1,0 +1,124 @@
+Implement “OTP code” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Center a 320 × 88 group capped at stage width minus 40. Use a muted 13px delivery hint with a medium fictitious address, 16 gap, then six equal cells sharing the width with 8 gaps. Height 56, radius 14, 24 semibold tabular digits. Overlay one real labeled input, inputmode numeric, autocomplete one-time-code. Hide its native text and draw six matching cells with a blinking 2 × 24 caret on the next empty one.
+
+Filter after each edit or paste with value.replace(/[^0-9]/g,'').slice(0,6). Leave Backspace and keyboard selection native. Demo starts at 950ms, adding a digit every 220ms. Focus or user editing cancels demo timers. On any edit cancel obsolete success callbacks. Animate new digits from 14 above using 520/16, opacity at 400/28; tint the next cell at 300/26.
+
+At any six digits start local success: after 250ms animate merge p to 1 at 260/24. Gap=8(1−p), internal radii=14(1−p), outer corners fixed. After 550ms blend green at 220/28, hide digits and raise Verified with a 20px tick. Reverse after 2.4s of success, clear 350ms later. Confirm a mixed four-character input leaves three digits, Backspace removes one, six digits fuse and reset, and editing during success cancels it. Never send data.
+
+The real input spans all slots. Keep its native border invisible. For keyboard focus, draw a thin gray edge only on the next empty slot and hide that edge once the six cells merge.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OTP code</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 40px);text-align:center}
+label{font-size:13px;line-height:16px;display:block;margin-bottom:16px;color:var(--mute);font-weight:400}
+label b{color:var(--ink);font-weight:500}
+section{position:relative;height:56px;border-radius:14px}
+div{display:flex;height:100%;gap:calc((1 - var(--merge,0)) * 8px)}
+i{background:color-mix(in srgb,var(--ok) var(--green,0%),var(--base,var(--face)));height:56px;flex:1;border-radius:calc(14px * (1 - var(--merge,0)));display:grid;place-items:center;font-style:normal;font-size:24px;font-variant-numeric:tabular-nums;position:relative}
+i:first-child{border-top-left-radius:14px;border-bottom-left-radius:14px}
+i:last-child{border-top-right-radius:14px;border-bottom-right-radius:14px}
+i.next:after{content:"";height:24px;width:2px;background:currentColor;position:absolute;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+i b{font-weight:600;opacity:calc(var(--alpha,1) * (1 - var(--success,0)))}
+output,input{position:absolute;inset:0;height:100%;width:100%;border-radius:14px}
+output{display:flex;gap:8px;justify-content:center;align-items:center;font-size:16px;font-weight:600;color:var(--deep);opacity:var(--success,0);translate:0 calc(12px * (1 - var(--success,0)))}
+input{color:transparent;caret-color:transparent;font-size:18px}
+input::selection{background:transparent}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+input:focus-visible{outline:none}section:has(input:focus-visible) i.next{box-shadow:inset 0 0 0 1px var(--mute)}
+</style>
+</head>
+<body>
+<main><label for="digits">Code sent to <b>lee@example.com</b></label><section><div aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div><output><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M4 12.5 9.5 18 20 6"/></svg>Verified</output><input aria-label="One-time code" id="digits" autocomplete="one-time-code" inputmode="numeric"></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const field=$('input'),cells=all('i')
+let timers=[],demoTimers=[],editing=false
+const fuse=spring(0,260,24,p=>main.style.setProperty('--merge',clamp(p)))
+const green=spring(0,220,28,p=>{
+ main.style.setProperty('--green',100*clamp(p)+'%');main.style.setProperty('--success',clamp(p))
+ $('output').setAttribute('aria-hidden',p<.5)
+})
+const paint=cells.map((el,i)=>{
+ const digit=el.firstChild
+ const drop=spring(0,520,16,p=>digit.style.translate='0 '+14*(p-1)+'px')
+ const fade=spring(0,400,28,p=>digit.style.setProperty('--alpha',p))
+ const tint=spring(0,300,26,p=>el.style.setProperty('--base','color-mix(in srgb,var(--ink) '+9*clamp(p)+'%,var(--face))'))
+ return value=>{
+  const ch=value[i]||''
+  if(digit.textContent!==ch){digit.textContent=ch;drop.reset(0);fade.reset(0);drop(1);fade(1)}
+  const next=i===value.length
+  el.classList.toggle('next',next);tint(+next)
+ }
+})
+function render(){
+ timers.forEach(clearTimeout);timers=[];fuse(0);green(0)
+ field.value=field.value.replace(/[^0-9]/g,'').slice(0,6)
+ paint.forEach(draw=>draw(field.value))
+ if(field.value.length<6)return
+ timers.push(delay(()=>fuse(1),250),delay(()=>green(1),550),
+  delay(()=>{green(0);fuse(0)},2950),
+  delay(()=>{field.value='';render();if(!editing)demo()},3300))
+}
+function takeover(){editing=true;demoTimers.forEach(clearTimeout)}
+function demo(){
+ if(reduced||editing)return
+ demoTimers=Array.from('638052',(n,i)=>delay(()=>{field.value+=n;render()},950+i*220))
+}
+field.oninput=()=>{takeover();render()}
+field.onfocus=takeover
+field.onclick=()=>field.setSelectionRange(field.value.length,field.value.length)
+render();demo()
+</script>
+</body>
+</html>
+```

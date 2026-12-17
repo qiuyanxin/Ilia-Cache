@@ -1,4 +1,10 @@
-<!doctype html><html lang="zh-CN" data-theme="dark" data-ilia-shell-attrs="root"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f2"><!--ilia-shell:head:start--><title>Cache</title><!--ilia-shell:head:end--><!--ilia-shell:theme:start--><script>
+<!doctype html><html lang="zh-CN" data-theme="dark" data-ilia-shell-attrs="root"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f2"><!--ilia-shell:head:start--><title>Cache</title>
+<script type="module" blocking="render">
+  // Translate the local shell before the workspace mounts. Hosts supply their own head and locale.
+  import { initializeWorkspaceLocale } from '/i18n.mjs';
+  initializeWorkspaceLocale();
+</script>
+<!--ilia-shell:head:end--><!--ilia-shell:theme:start--><script>
   (() => {
     const root = document.documentElement;
     const themeKey = 'ilia-design-theme';

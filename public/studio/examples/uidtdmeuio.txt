@@ -1,0 +1,85 @@
+Build a working Minimal Switch for my project. Adapt the included MIT component to the current stack and keep the supplied geometry, color stops, layer order and timing. Do not add headings, surrounding panels or extra controls.
+Keep the native checkbox and its unchecked default. Give it an accessible name, an obvious keyboard focus ring, and a working label or direct hit area. Unhide inputs hidden with display:none or visibility:hidden using visually hidden, keyboard-focusable CSS. Preserve native change events. Press Space twice and also test two taps to confirm it returns to its starting state.
+If a host project exists, scope every style and keyframe to this component and preserve unrelated content. Give each instance unique IDs and keep all label and SVG references in sync. If starting from an empty project, return a complete offline HTML document with inline CSS. Use a zero-margin, single grid body with centered items, min-height 100dvh, border-box, 16px padding, 16px system-ui, #191a20 text and a #f3f4f6 background. Disable animation and transitions for reduced motion while preserving the final states. Check at 600 × 375 and 340 × 213 with no clipping. Use no remote assets. Retain the attribution and MIT notice in the file.
+
+Component fragment
+<label class="switch">
+  <input type="checkbox">
+  <span class="slider"></span>
+</label>
+<style>
+/* From Uiverse.io by aasisodiya - Tags: minimalist, switch */
+/* The switch - the box around the slider */
+.switch {
+ font-size: 1rem;
+ position: relative;
+ display: inline-block;
+ width: 4em;
+ height: 2em;
+}
+
+/* Hide default HTML checkbox */
+.switch input {
+ opacity: 0;
+ width: 0;
+ height: 0;
+}
+
+/* The slider */
+.slider {
+ position: absolute;
+ cursor: pointer;
+ inset: 0;
+ background-color: #eee;
+ transition: 0.4s;
+ border-radius: 0.5em;
+ box-shadow: 0 0.2em #dfd9d9;
+}
+
+.slider:before {
+ position: absolute;
+ content: "";
+ height: 1.5em;
+ width: 1.4em;
+ border-radius: 0.3em;
+ left: 0.3em;
+ bottom: 0.7em;
+ background-color: lightsalmon;
+ transition: 0.4s;
+ box-shadow: 0 0.4em #bcb4b4;
+}
+
+.slider:hover::before {
+ box-shadow: 0 0.2em #bcb4b4;
+ bottom: 0.5em;
+}
+
+input:checked+.slider:before {
+ transform: translateX(2em);
+ background: lightgreen;
+}
+</style>
+
+Attribution and license
+aasisodiya · Uiverse Galaxy
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

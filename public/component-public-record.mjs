@@ -3,6 +3,7 @@ export function publicBrowserRecord(entry, { sourceRevision } = {}) {
   const reference = entry.referencePreview || (['image', 'video'].includes(entry.preview.kind) ? entry.preview : null);
   return {
     id: entry.id, name: entry.title, originalName: entry.originalName,
+    ...(entry.iliaExample ? { iliaExample: entry.iliaExample } : {}),
     description: entry.description, tags: entry.tags, componentCategory: entry.category,
     caseType: '组件', category: '组件', kind: '案例', prompt: entry.prompt,
     url: entry.sourcePageUrl, sourcePageUrl: entry.sourcePageUrl, sourcePageKind: entry.sourcePageKind,

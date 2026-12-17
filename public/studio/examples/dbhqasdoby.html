@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number stepper</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 48px);height:72px;display:flex;align-items:center;gap:6px;padding:16px 16px 16px 20px;background:var(--face);border-radius:24px}
+div{font-size:16px;margin-right:auto}
+small{display:block;font-size:12px;font-weight:400;margin-top:2px;color:var(--mute)}
+button{width:40px;height:40px;border-radius:50%;background:var(--f9);transition:opacity .2s;flex:none}
+button:hover{background:var(--f14)}
+button.limit{opacity:.4}
+output{position:relative;width:40px;height:32px;overflow:hidden;text-align:center;font-size:24px;line-height:32px;font-variant-numeric:tabular-nums}
+b{position:absolute;inset:0;font-weight:600}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><div>Guests<small>Up to 8 people</small></div><button aria-label="Remove guest"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M5 12H19"/></svg></button><output aria-label="Guests"><b>2</b></output><button aria-label="Add guest"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M5 12H19M12 5V19"/></svg></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+let count=2,step=0
+const btn=all('button'),out=$('output')
+const bumps=btn.map(el=>spring(0,600,14,p=>el.style.translate=p+'px 0'))
+const nudge=spring(0,500,16,p=>out.style.translate=p+'px 0')
+let prev,next,dir=1
+const rollValue=spring(1,260,24,p=>{
+ prev.style.translate='0 '+(-32*p*dir)+'px';prev.style.opacity=1-p
+ next.style.translate='0 '+(32*(1-p)*dir)+'px';next.style.opacity=p
+ if(p===1)prev.remove()
+})
+function change(delta){
+ const value=clamp(count+delta,1,8)
+ if(value===count){bumps[delta>0?1:0](0,delta*180);nudge(0,delta*95);return}
+ dir=delta;prev=document.createElement('b');prev.textContent=count;prev.setAttribute('aria-hidden',true)
+ next=document.createElement('b');next.textContent=count=value
+ out.replaceChildren(prev,next);out.setAttribute('aria-label',count+' guests')
+ btn[0].classList.toggle('limit',count===1);btn[1].classList.toggle('limit',count===8)
+ rollValue.reset(0);rollValue(1)
+}
+btn.forEach((el,i)=>el.onclick=()=>{pause(6000);change(i?1:-1)})
+loop(550,()=>change(step++%15<7?1:-1))
+</script>
+</body>
+</html>
