@@ -26,7 +26,7 @@ const system = `你是一位耐心的中文 UI 和前端老师。用户不懂编
 将原文按语义分成小段，保留每段完整原文，逐段中文解释，长文不得静默遗漏。解释框架、库、CSS属性、动画原理，并用生活比喻说明。区分生成图片、生成视频、编写网页和设计规格。
 解释哪些参数可以改、改了会怎样、哪些是依赖，不要把库名翻译成中文。给最小复现步骤、三个可复用术语、一个很小的练习。原文不完整就说缺少什么。
 最后给适合直接交给编程AI的中文改写。使用中文Markdown，保持原意，标出推测，不宣称已运行或已核实授权。`;
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8','.tsv':'text/tab-separated-values; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf'};
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8','.tsv':'text/tab-separated-values; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.mp4':'video/mp4','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf'};
 function send(res, status, value) { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); }
 const previewHeaders = {
  'Content-Type':'text/html; charset=utf-8',
@@ -176,7 +176,23 @@ const server = http.createServer(async (req,res)=>{
    'Content-Type': mime[path.extname(target)] || 'application/octet-stream',
    'X-Content-Type-Options': 'nosniff'
   };
-  res.writeHead(200, { ...headers, 'Cache-Control': 'no-cache' });
+  headers['Cache-Control'] = 'no-cache';
+  if (relativeFile.startsWith('ai-video-styles/') && relativeFile.endsWith('.mp4')) {
+   headers['Accept-Ranges'] = 'bytes';
+   const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+   if (range) {
+    const start = Number(range[1]);
+    const end = Math.min(range[2] ? Number(range[2]) : data.length - 1, data.length - 1);
+    if (start > end || start >= data.length) {
+     res.writeHead(416, {...headers, 'Content-Range': `bytes */${data.length}`});
+     return res.end();
+    }
+    res.writeHead(206, {...headers, 'Content-Range': `bytes ${start}-${end}/${data.length}`, 'Content-Length': end - start + 1});
+    return res.end(data.subarray(start, end + 1));
+   }
+   headers['Content-Length'] = data.length;
+  }
+  res.writeHead(200, headers);
   res.end(data);
  } catch(error) {
   if(error instanceof ComponentRecordError)return send(res,error.status,{error:error.message});
