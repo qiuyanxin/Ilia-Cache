@@ -15,8 +15,8 @@ svg{display:block;flex:none}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 div{display:flex;align-items:flex-end;height:min(96px,86dvh);gap:0}
-button{width:49px;height:48px;position:relative}
-svg{transform:translateY(var(--lift,0));fill:#52525b;transition:transform .32s cubic-bezier(.18,1.33,.32,1),fill .15s}
+button{width:49px;height:48px;position:relative;touch-action:pan-y}
+svg{transform-origin:center bottom;transform:translateY(var(--lift,0));fill:#52525b;transition:transform .32s cubic-bezier(.18,1.33,.32,1),fill .15s}
 .lit svg{fill:#ffb627;filter:drop-shadow(0 2px 6px #ffb62722)}
 .peek svg{transform:translateY(-8px) scale(1.15)}
 span{position:absolute;color:white;bottom:67px;padding:5px 10px;background:#202023;border-radius:9px;opacity:0;font-size:14px;transition:opacity .14s;white-space:nowrap;pointer-events:none}
@@ -33,30 +33,69 @@ const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector))
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const row=$('div'),names=['Poor','Fair','Good','Great','Superb'];
-let score=3,preview=0;
+let score=3,preview=0,drag=null,blocked=0,afterDrag=false,pop;
 function paint(n=0){
  preview=n;
  $$('button').forEach((star,k)=>{
   star.classList.toggle('lit',k<(preview||score));
-  const amount=preview&&k+1<preview?8/(1+.65*(preview-k-1)):0;
+  const amount=preview&&k+1<preview?8*(1-.22*(preview-k-1)):0;
   star.style.setProperty('--lift',-amount+'px');
   star.classList.toggle('peek',k+1===preview);
   star.setAttribute('aria-pressed',String(k+1===score));
  });
 }
+function indexAt(x){
+ const rect=row.getBoundingClientRect();
+ return clamp(1+Math.floor(5*(x-rect.left)/rect.width),1,5);
+}
+function commit(value){
+ score=score===value?0:value;
+ // A selection ends the preview, even if the mouse has not moved.
+ blocked=value;paint();pop?.cancel();
+ if(!quiet.matches&&score){
+  pop=$('svg',row.children[value-1]).animate([
+   {scale:1,offset:0,easing:'ease-out'},
+   {scale:1.3,offset:.23,easing:'cubic-bezier(.2,.82,.22,1)'},
+   {scale:1,offset:1}
+  ],320);
+ }
+}
 names.forEach((name,i)=>{
  const star=document.createElement('button');
  star.innerHTML='<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M16.5 4.4Q20 -1 23.5 4.4L27 11.6L34.5 13Q41 14.4 36.6 20L31 25.6L32 32.3Q33 40 26.7 36.3L20 32.9L13.3 36.3Q7 40 8 32.3L9 25.6L3.4 20Q-1 14.4 5.5 13L13 11.6Z"/></svg><span>'+name+'</span>';
  star.setAttribute('aria-label',(i+1)+' of 5, '+name);
- star.onpointerenter=e=>{if(e.pointerType==='mouse')paint(i+1)};
- star.onfocus=()=>{if(star.matches(':focus-visible'))paint(i+1)};
- star.onblur=()=>paint();
- star.onpointerdown=e=>{if(e.pointerType!=='mouse')paint(i+1)};
- star.onpointercancel=()=>paint();
- star.onclick=()=>{
-  score=score===i+1?0:i+1;
-  paint(matchMedia('(hover:hover)').matches?score:0);
-  if(!quiet.matches)$('svg',star).animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+ star.type='button';
+ star.onpointerenter=e=>{
+  if(e.pointerType!=='mouse'||drag||blocked===i+1)return;
+  blocked=0;paint(i+1);
+ };
+ star.onfocus=()=>{if(star.matches(':focus-visible')&&!drag)paint(i+1)};
+ star.onblur=()=>{if(!drag)paint()};
+ star.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  afterDrag=false;
+  drag={id:e.pointerId,value:i+1};
+  star.setPointerCapture(e.pointerId);
+  paint(i+1);
+ };
+ star.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const value=indexAt(e.clientX);
+  if(value!==drag.value){drag.value=value;paint(value)}
+ };
+ star.onpointercancel=star.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return;
+  drag=null;paint();
+ };
+ star.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const value=drag.value;
+  drag=null;afterDrag=true;
+  commit(value);
+ };
+ star.onclick=e=>{
+  if(afterDrag&&e.detail){afterDrag=false;return}
+  commit(i+1);
  };
  star.onkeydown=e=>{
   const d={ArrowLeft:-1,ArrowRight:1}[e.key];
@@ -64,7 +103,7 @@ names.forEach((name,i)=>{
  };
  row.append(star);
 });
-row.onpointerleave=()=>paint();paint();
+row.onpointerleave=()=>{if(!drag){blocked=0;paint()}};paint();
 </script>
 </body>
 </html>

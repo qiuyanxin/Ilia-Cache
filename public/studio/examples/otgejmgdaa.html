@@ -32,8 +32,33 @@ function set(next){
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 toggle.addEventListener('modechange',e=>document.querySelector('output').textContent=e.detail.active?'Ink':'Daylight');
 </script></html>

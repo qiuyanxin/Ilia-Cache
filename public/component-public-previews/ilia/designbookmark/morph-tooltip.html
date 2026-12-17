@@ -84,8 +84,8 @@ function pick(i){
  active=i;tools.forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
  const el=tools[i];indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth);pops[i].reset(.75);pops[i](1,5)
 }
-function show(i){
- clearTimeout(timer)
+function show(i,snap=false){
+ if(!snap)clearTimeout(timer)
  const el=tools[i],x=el.offsetLeft+el.offsetWidth/2,old=shown
  if(old>=0&&old!==i&&!reduced){
   const clone=text.cloneNode(true);tip.append(clone)
@@ -96,7 +96,10 @@ function show(i){
  const key=document.createElement('kbd');key.textContent=el.dataset.key;text.append(key)
  const w=text.offsetWidth,root=main.getBoundingClientRect()
  const l=clamp(x-w/2,8-root.left,innerWidth-root.left-w-8)
- indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth);$('i').style.opacity=1;frame(l,l+w,old<0);arrow(x-l-6);enter(1)
+ indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth,snap);$('i').style.opacity=1
+ frame(l,l+w,snap||old<0)
+ if(snap)arrow.reset(x-l-6);else arrow(x-l-6)
+ enter(1)
  if(old!==i){label.reset(i>old?1:-1);label(0)}
  shown=i
 }
@@ -108,15 +111,32 @@ tools.forEach((el,i)=>{
  el.onclick=()=>{take();show(i);pick(i)}
 })
 function demo(){
- if(idle()){
-  const i=[0,1,2,3,4,2,0,3][autoStep++%8]
-  show(i);if(autoStep%3===0)selectTimer=delay(()=>pick(i),500)
- }
- const end=autoStep>0&&autoStep%8===0
+ if(!idle()){delay(demo,1050);return}
+ const i=[0,1,2,3,4,2,0,3][autoStep++%8]
+ show(i)
+ if(autoStep%3===0)selectTimer=delay(()=>pick(i),500)
+ const end=autoStep%8===0
  if(end)timer=delay(hide,1050)
  delay(demo,end?2350:1050)
 }
-pick(0);if(!reduced)demo()
+// Measure after a hidden or zero-sized preview has acquired layout.
+let started=false
+function layout(){
+ if(!innerWidth||!innerHeight||!main.offsetWidth)return
+ if(!started){
+  started=true
+  pick(0)
+  if(!reduced)demo()
+ }else if(shown>=0){
+  show(shown,true)
+ }else{
+  const el=tools[active]
+  indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth,true)
+ }
+}
+new ResizeObserver(layout).observe(main)
+window.addEventListener('resize',layout)
+layout()
 </script>
 </body>
 </html>

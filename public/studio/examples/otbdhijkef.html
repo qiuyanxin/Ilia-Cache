@@ -3,9 +3,9 @@
   transition: transform 0.3s;
   transform: scale(var(--scale, 1)) translateZ(0);
 }
-.neumorphism-toggle:active {
-  --scale: .96;
-}
+@media(hover:hover){.neumorphism-toggle:active{--scale:.96}}
+.neumorphism-toggle:has(label[data-held]){--scale:.96}
+.neumorphism-toggle label{touch-action:manipulation}
 .neumorphism-toggle input {
   display: none;
 }
@@ -185,4 +185,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
- --></body><!-- Ilia adapts the licensed Neumorphism Toggle demonstration by Aaron Iker. Changes: local stage, input support and motion preferences. Source: https://codepen.io/aaroniker/pen/qBdZEjQ. Notices retained below. --><style>html,body{margin:0;min-height:100svh;color-scheme:light}body{background-color:white}body :focus-visible{outline:2px solid #6256e6;outline-offset:4px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}.neumorphism-toggle input:not(:checked)+label{pointer-events:auto!important}.neumorphism-toggle label+span{display:none!important}body{background-color:#f6f8ff}</style><script>(()=>{const node=document.querySelector('input'),label=node.nextElementSibling;node.tabIndex=-1;label.tabIndex=0;label.setAttribute('role','switch');function sync(){label.setAttribute('aria-checked',String(node.checked))}node.addEventListener('change',sync);sync();label.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)node.click()}});})();</script></html>
+ --></body><!-- Ilia adapts the licensed Neumorphism Toggle demonstration by Aaron Iker. Changes: local stage, input support and motion preferences. Source: https://codepen.io/aaroniker/pen/qBdZEjQ. Notices retained below. --><style>html,body{margin:0;min-height:100svh;color-scheme:light}body{background-color:white}body :focus-visible{outline:2px solid #6256e6;outline-offset:4px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}.neumorphism-toggle input:not(:checked)+label{pointer-events:auto!important}.neumorphism-toggle label+span{display:none!important}body{background-color:#f6f8ff}</style><script>(()=>{const node=document.querySelector('input'),label=node.nextElementSibling;node.tabIndex=-1;label.tabIndex=0;label.setAttribute('role','switch');function sync(){label.setAttribute('aria-checked',String(node.checked))}node.addEventListener('change',sync);sync();label.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)node.click()}});function trackPress(target){
+ const release=()=>target.removeAttribute('data-held');
+ target.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&e.pointerType!=='mouse')target.setAttribute('data-held','');
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);
+ target.addEventListener('keydown',e=>{if(e.key===' ')target.setAttribute('data-held','')});
+ target.addEventListener('keyup',release);
+ window.addEventListener('blur',release);
+}
+trackPress(label);
+})();</script></html>

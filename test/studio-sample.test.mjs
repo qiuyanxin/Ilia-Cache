@@ -38,6 +38,27 @@ test("studio entries cover the categories with distinct IDs and locally runnable
       assert.match(code, /Copyright \(c\) 2026 Lorenzo Cabra/);
   }
 });
+test("independent switch prompts carry the same offline interaction as the preview", async () => {
+  for (const id of [
+    "interaction-anandita-toggle",
+    "interaction-teymr-soft-slider",
+    "interaction-dolza-prismatic",
+    "interaction-dolza-water",
+    "interaction-astronaut-reading",
+    "interaction-astronaut-world",
+  ]) {
+    const item = componentExamples.find((row) => row.id === id);
+    assert.ok(item, id);
+    const base = "public/studio/examples/" + item.key;
+    const [html, prompt] = await Promise.all([
+      readFile(base + ".html", "utf8"),
+      readFile(base + ".txt", "utf8"),
+    ]);
+    const document = prompt.match(/^```html\n([\s\S]+?)\n```$/m);
+    assert.equal(document?.[1], html.trim(), id);
+  }
+});
+
 test("single file export includes every prompt, preview, poster and font notice", async (t) => {
   const out = await mkdtemp(join(tmpdir(), "ilia-studio-"));
   t.after(() => rm(out, { recursive: true, force: true }));

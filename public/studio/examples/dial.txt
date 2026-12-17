@@ -1,8 +1,8 @@
 Create Soft Slider Switch inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A recessed switch changes from coral to mint as the thumb moves.
 
-Center a two-position horizontal toggle on a light #e8e8e8 stage. It is a binary switch, never a percentage input. Track 80×40px, 25px radius, soft inset upper-left shadow and a thin white bottom glint. Use a seamless two-color linear fill, coral #ff6666 on the left half and mint #66ff66 on the right half, 200% wide. Move its background position from 0% to 100% over 340ms. Start off coral. Use one convex porcelain-grey circular thumb 34px with a 3px inset, bright upper-left bevel, darker lower-right edge, soft contact shadow and small 10px recessed center dimple. Travel exactly 40px in 320ms with mild overshoot while turning mint. Shrink slightly during press. No labels or wrapper panel.
+Center a two-position horizontal toggle on a light #e8e8e8 stage. It is a binary switch, never a percentage input. Track 80×40px, 25px radius, soft inset upper-left shadow and a thin white bottom glint. Layer a vertical 10% black to 10% white glaze over a repeating horizontal stripe with coral #ff6666 and mint #66ff66 halves. Give both layers 200% width and 100% height. Hold the glaze at the origin. Start the stripe at x=25px and slide it to x=55px over 340ms, hiding the seam beneath the moving thumb. The exposed rail starts coral and turns mint. Use one convex porcelain-grey circular thumb 34px with a 3px inset, bright upper-left bevel, darker lower-right edge, soft contact shadow and small 10px recessed center dimple. Travel exactly 40px in 320ms with mild overshoot while turning mint. Shrink slightly during press. No labels or wrapper panel.
 
-Expose one native button with role switch and accessible name Enabled. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+Expose one native button with role switch and accessible name Enabled. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Ignore a press canceled by focus loss or released outside the control. The next keyboard or pointer activation must still work. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
 
 Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
 
@@ -23,10 +23,10 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
 
 body{background:#e8e8e8}
-button{width:80px;height:40px;border-radius:25px;background:linear-gradient(90deg,#f66 50%,#6f6 50%);background-size:200% 100%;background-position:0 0;box-shadow:inset 2px 3px 7px #0005,inset -1px -2px 4px #fff9,0 1px white;transition:background-position .34s}
+button{width:80px;height:40px;border-radius:25px;background-image:linear-gradient(rgb(0 0 0/.1),rgb(255 255 255/.1)),linear-gradient(90deg,#f66 50%,#6f6 50%);background-size:200% 100%,200% 100%;background-position:0 0,25px 0;box-shadow:inset 2px 3px 7px #0005,inset -1px -2px 4px #fff9,0 1px white;transition:background-position .34s}
 span{position:absolute;top:3px;left:3px;width:34px;height:34px;border-radius:50%;background:linear-gradient(144deg,#fff,#ccc);box-shadow:0 3px 7px #2226,inset 1px 2px white,inset -1px -2px 2px #9998;transition:transform .32s cubic-bezier(.23,.64,.3,1.2),scale .14s}
 span:after{content:'';position:absolute;inset:12px;border-radius:50%;box-shadow:inset 1px 2px 3px #80808066,0 1px white}
-.enabled button{background-position:100% 0}
+.enabled button{background-position:0 0,55px 0}
 .enabled span{transform:translateX(40px)}
 .pressed span{scale:.94}
 
@@ -40,9 +40,34 @@ function set(next){
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 
 </script></html>
 ```

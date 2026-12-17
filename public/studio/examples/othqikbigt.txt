@@ -2,7 +2,7 @@ Create World Mode inside the target page as an isolated, working component. Use 
 
 Draw one original retro console HUD switch on #f2ead6 parchment. Use a 144 by 62 sharp-cornered track, 4px ink outline, hard ink shadow 5px down and right, no blur. Fill sky cobalt #315ce2 with a bright 4px upper bevel. Place a cream bone-colored 56 by 46 thumb, with 3px black border and 5px tan bottom bevel. Two 30px icons rest at fixed positions: an eight-ray sun at left and a crescent at right. Use square-ended 2px strokes. The bone thumb sits behind the active glyph, which becomes ink. Initially the sun is selected at left. Clicking moves the thumb 72px to the right with a six-step 270ms transition, darkens the track to #171830, and selects the moon. Reverse on second click. Depress the control three pixels and shorten its shadow during a press. Keep the surrounding paper still. No text, characters, game assets or outer game interface.
 
-Expose one native button with role switch and accessible name Night sky. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+Expose one native button with role switch and accessible name Night sky. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Ignore a press canceled by focus loss or released outside the control. The next keyboard or pointer activation must still work. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
 
 Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
 
@@ -43,9 +43,34 @@ function set(next){
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 
 </script></html>
 ```

@@ -1,10 +1,14 @@
-Build Squish Switch in my project. Show an Airplane mode switch in the off position. Place a 76 by 38 graphite switch on the left. Stretch the thumb by 36% during travel. Reverse to a dark thumb on an off-white track in 320ms.
+Build Squish Switch in my project. Show an Airplane mode switch initially off. Place the fixed 76×38 graphite track to the left of the label with a 12px gap. A light gray 30px thumb sits 4px inside the track. In the on state the track becomes off-white and the thumb dark, with a 320ms color transition.
+
+Scale only the thumb. Mouse entry swells it to 103.5% and a press to 109%. Keep the track size fixed. Upon activation, slide the thumb by 38px with a damped motion. Use a 36% stretch control to vary the moving oval's proportions with distance while preserving area. The thumb settles back to 30px even if the mouse stays over the switch. Leave and re-enter to restore the hover preview. Keep touch taps free of a lingering hover state.
+
+Click or tap the track or label, press Space or Enter, or drag the thumb past the midpoint. During a drag the thumb follows the input, reversing as the pointer crosses the center. Release commits that side once. A cancelled drag restores the prior value. Keep a native button with role switch and aria-checked. Simulate the display only and never change a device setting.
 
 First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
 
 In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
 
-Check the result at 772px and 356px wide. Test the switch, the label and Space, and check that no device setting is touched. Repeat the interaction to verify that state resets cleanly.
+Check the result at 772px and 356px wide. Click and remain over the switch, leave, return, drag it both ways and press the label. Test a touch tap and cancelled drag, then Space and Enter. Confirm a single update per action. Repeat the interaction to verify that state resets cleanly.
 
 Ilia's independent starter
 
@@ -25,31 +29,100 @@ button{display:inline-flex;align-items:center;justify-content:center;cursor:poin
 svg{display:block;flex:none}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-button{gap:12px;font-size:15px;letter-spacing:-.02em;border-radius:22px}
-span{display:block;width:76px;height:38px;position:relative;background:#252528;border-radius:19px;transition:background .32s,transform .23s var(--ease)}
-button:hover span{transform:scale(1.035)}
-i{position:absolute;background:#acacaf;width:30px;height:30px;left:4px;top:4px;border-radius:16px;transition:background .32s,left .32s var(--ease),width .18s var(--ease)}
+button{gap:12px;font-size:15px;letter-spacing:-.02em;border-radius:22px;touch-action:pan-y}
+span{display:block;flex:none;width:76px;height:38px;position:relative;background:#252528;border-radius:19px;transition:background .32s}
+i{position:absolute;background:#acacaf;width:30px;height:30px;left:4px;top:4px;border-radius:50%;transition:background .32s,scale .21s cubic-bezier(.34,.86,.3,1)}
+span.peek i{scale:1.035}
+span.hold i{scale:1.09}
 [aria-checked=true] span{background:#f5f5f5}
 [aria-checked=true] i{left:42px;background:#252528}
-button:active i{width:40.8px}button:active[aria-checked=true] i{left:31.2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<button role="switch" aria-checked="false"><span><i></i></span>Airplane mode</button>
+<button type="button" role="switch" aria-checked="false"><span aria-hidden="true"><i></i></span>Airplane mode</button>
 <script>
 'use strict';
 const $=(selector,scope=document)=>scope.querySelector(selector);
 const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
-const button=$('button'),thumb=$('i'),speed=50;
-button.onclick=()=>{
- const on=button.getAttribute('aria-checked')!=='true';
- button.setAttribute('aria-checked',String(on));
- if(quiet.matches)return;
- const keyframes=[{left:'4px',width:'30px'},{left:'7px',width:'40.8px'},{left:'29px',width:'40.8px'},{left:'42px',width:'30px'}];
- thumb.animate(on?keyframes:keyframes.reverse(),{duration:16000/speed,easing:'cubic-bezier(.17,.77,.3,1)'});
+const button=$('button'),track=$('span'),thumb=$('i');
+const checked=()=>button.getAttribute('aria-checked')==='true';
+const mark=on=>button.setAttribute('aria-checked',String(on));
+const travel=38;
+let contact=null,skipClick=false,blockPeek=false,flight;
+function locationNow(){
+ const box=thumb.getBoundingClientRect();
+ return clamp(box.left+box.width/2-track.getBoundingClientRect().left-19,0,travel);
+}
+function settle(on){
+ const start=locationNow(),end=on?travel:0;
+ flight?.cancel();
+ mark(on);
+ thumb.style.left='';thumb.style.transform='';
+ track.classList.remove('peek','hold');
+ if(quiet.matches||Math.abs(start-end)<.2)return;
+ // Follow a damped slide and keep the moving oval's area constant.
+ const strength=.36*Math.abs(end-start)/travel;
+ const frames=Array.from({length:41},(_,i)=>{
+  const seconds=i*.016,decay=seconds*20;
+  const distance=i===40?0:(1+decay)*Math.exp(-decay);
+  const phase=seconds/.18;
+  const wide=i===40?1:1+strength*.25*Math.pow(phase*Math.exp(1-phase),4);
+  return {left:(4+end+(start-end)*distance)+'px',transform:'scale('+wide+','+1/wide+')'};
+ });
+ flight=thumb.animate(frames,640);
+}
+button.onpointerenter=e=>{
+ if(e.pointerType==='mouse'&&!contact&&!blockPeek)track.classList.add('peek');
+};
+button.onpointerleave=()=>{
+ track.classList.remove('peek');
+ if(!contact)blockPeek=false;
+};
+button.onpointerdown=e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ skipClick=false;blockPeek=true;
+ const on=checked(),start=locationNow();
+ contact={id:e.pointerId,x:e.clientX,start,on,dragging:false};
+ button.setPointerCapture(e.pointerId);
+ track.classList.remove('peek');
+ track.classList.add('hold');
+};
+button.onpointermove=e=>{
+ if(contact?.id!==e.pointerId)return;
+ const offset=e.clientX-contact.x;
+ if(!contact.dragging&&Math.abs(offset)<3)return;
+ contact.dragging=true;flight?.cancel();
+ const x=clamp(contact.start+offset,0,travel);
+ thumb.style.left=(4+x)+'px';
+ thumb.style.transform='scale(1.05,.95238)';
+ mark(x>=travel/2);
+};
+button.onpointerup=e=>{
+ if(contact?.id!==e.pointerId)return;
+ const moved=contact.dragging;
+ contact=null;track.classList.remove('hold');
+ if(moved){skipClick=true;settle(checked())}
+};
+function abort(){
+ if(!contact)return;
+ const on=contact.on;
+ contact=null;skipClick=true;blockPeek=false;
+ settle(on);
+}
+button.onpointercancel=button.onlostpointercapture=abort;
+window.addEventListener('blur',abort);
+button.onkeydown=e=>{
+ if(e.key==='Escape')abort();
+ if(e.key===' ')track.classList.add('hold');
+};
+button.onkeyup=button.onblur=()=>track.classList.remove('hold');
+button.onclick=e=>{
+ if(e.detail&&skipClick){skipClick=false;return}
+ blockPeek=button.matches(':hover');
+ settle(!checked());
 };
 </script>
 </body>

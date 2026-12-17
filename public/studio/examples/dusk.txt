@@ -1,8 +1,8 @@
 Create Cloud and Star Switch inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A warm sun crosses a slim track and turns into a silver crescent.
 
-On #e0e0e0 center just one compact sky toggle at its natural size: 17px base, 3.5em wide by 2em tall. Full radius with an inset top shade. Initially a sky gradient #419cec to #8bd7ff, warm yellow 26px sun with a halo inset 4px from the left and one three-lobed white cloud on the right. On activation move the sun 25.5px to the right with a softly overshooting 360ms ease. Darken the track toward midnight blue #111b3b to #344d78. Turn the sun off-white and slide a background-colored circular mask in from the top right to create a glowing crescent. Lower the cloud below the clipped pill, reveal five tiny star dots at the left. Reverse cleanly. Slightly shrink the knob while held. Do not draw scenery outside the switch.
+Center a single sky toggle at natural size on #e0e0e0. Use a 17px base, 3.5em by 2em capsule and a flat blue #2185d6 track. In daylight put a bright yellow #fdf906 disk 1.4em across at 10% left and 15% top, and two soft white cloud clusters at upper and lower right. Over 400ms ease, shift the disk exactly one diameter right, turn the sky #28096b purple and reveal a white crescent using an inset circular cutout offset 8px right and 4px up. Over 300ms replace the clouds with seven tiny white stars toward the left. Pulse the stars gently between full and half opacity every two seconds. On devices with hover, add a soft 15px blue glow and rotate the disk 45 degrees by day, −45 degrees at night. Shrink it slightly while pressed. Reverse cleanly and keep all scenery inside the pill.
 
-Expose one native button with role switch and accessible name Night mode. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+Expose one native button with role switch and accessible name Night mode. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Ignore a press canceled by focus loss or released outside the control. The next keyboard or pointer activation must still work. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
 
 Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
 
@@ -23,22 +23,31 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
 
 body{background:#e0e0e0}
-button{background:linear-gradient(#419cec,#8bd7ff);width:3.5em;height:2em;font-size:17px;border-radius:2em;box-shadow:inset 0 2px 5px #2336515c,0 1px 1px white;overflow:hidden;color:#1c3463}
-button:after{content:'';position:absolute;inset:0;background:linear-gradient(140deg,#111b3b,#344d78);z-index:-1;opacity:0;transition:opacity .36s}
-span{position:absolute;left:4px;width:26px;height:26px;background:#ffdd58;border-radius:50%;box-shadow:inset -2px -2px 1px #df921430,0 0 8px #fff5a6;transition:transform .36s cubic-bezier(.25,.85,.29,1.17),background .26s;overflow:hidden}
-span:after{content:'';position:absolute;inset:-4px -4px 5px 5px;border-radius:50%;background:#2e456a;transform:translate(16px,-16px);transition:transform .35s}
-i,i:after{position:absolute;right:8px;top:15px;width:9px;height:9px;border-radius:50%;background:white;box-shadow:-5px 3px white,4px 2px white;transition:transform .38s,opacity .26s}
-i:after{content:'';top:-12px;left:-21px;width:2px;height:2px;box-shadow:-4px 10px #fff,5px 3px #fff,9px 12px #fff,2px 18px #fff;opacity:0}
-.enabled button:after{opacity:1}
-.enabled span{transform:translateX(25.5px);background:#fffbef;box-shadow:0 0 7px #fffbefaa}
-.enabled span:after{transform:none}
-.enabled i{transform:translate(-11px,19px)}
-.enabled i:after{transform:translate(-3px,-16px);opacity:1}
+button{font-size:17px;width:3.5em;height:2em;border-radius:2em;background:#2185d6;color:#1c3463;transition:background-color .4s ease,box-shadow .4s ease}
+span{position:absolute;left:10%;top:15%;width:1.4em;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fdf906;mask:radial-gradient(circle .7em,transparent calc(100% - .5px),black 100%) calc(50% + 1.5em) calc(50% - 4px)/300% 300%;transition:translate .4s ease,rotate .4s ease,background-color .4s ease,mask-position .4s ease,scale .14s}
+.clouds,.stars{position:absolute;inset:0;transition:opacity .3s,translate .3s}
+.clouds{filter:blur(.55px)}
+.clouds:before,.clouds:after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:white}
+.clouds:before{top:7px;right:8px;box-shadow:-6px 0 0 1.6px white,-12px 0 white}
+.clouds:after{top:23px;right:8px;box-shadow:-6.5px 0 white}
+.stars{opacity:0;translate:20px}
+.stars:before{content:'';position:absolute;top:5px;left:11px;background:white;width:2px;height:2px;border-radius:50%;box-shadow:17px 0 white,-3px 10px white,10px 10px white,25px 15px white,10px 23px white,2px 25px white}
+button[aria-checked=true]{background:#28096b}
+[aria-checked=true] span{translate:100%;background:white;mask-position:calc(50% + 8px) calc(50% - 4px)}
+[aria-checked=true] .clouds{opacity:0;translate:-20px}
+[aria-checked=true] .stars{opacity:1;translate:0}
+[aria-checked=true] .stars:before{animation:twinkle 2s ease infinite}
+@keyframes twinkle{50%{opacity:.5}}
+@media(hover:hover){
+ button:hover{box-shadow:0 0 15px #2185d680}
+ button:hover span{rotate:45deg}
+ button[aria-checked=true]:hover span{rotate:-45deg}
+}
 .pressed span{scale:.91}
 
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
 </style>
-<button role="switch" aria-label="Night mode" aria-checked="false"><span></span><i></i></button>
+<button role="switch" aria-label="Night mode" aria-checked="false"><span></span><i class="clouds"></i><i class="stars"></i></button>
 <script>
 const toggle=document.querySelector('button');
 function set(next){
@@ -46,9 +55,34 @@ function set(next){
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 
 </script></html>
 ```

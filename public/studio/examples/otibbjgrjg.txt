@@ -2,7 +2,7 @@ Create Tidal Color Button inside the target page as an isolated, working compone
 
 Place one luminous 192×72 rectangle, radius 18px on a deep #080716 background. Its top-left to bottom-right gradient runs from aqua #42d5c6 through teal #10a7c1, blue #2b67de and deep blue #2b4883. Add subtle inset top and bottom bevels, a soft blue glow underneath and white Water text in 18px semibold system sans. Clip a 230px translucent cyan-white rounded square (44% radius) inside it, center almost entirely above the button. Rotate in six seconds for an undulating liquid surface. Scatter 4 translucent bubbles, 4 to 13px, at the sides, rising and falling by 10px every two seconds. Press shrinks to .94. On activation shift the liquid surface down 29px, dissolve the palette into wine pink #d35b7d, plum #a2267b, raspberry #97175b and #631e67 over 480ms, and change the label to Wine. Reverse on next activation. No imagery, bottle, brand or external navigation.
 
-Expose one native button with role switch and accessible name Wine mode. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+Expose one native button with role switch and accessible name Wine mode. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Ignore a press canceled by focus loss or released outside the control. The next keyboard or pointer activation must still work. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
 
 Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
 
@@ -45,9 +45,34 @@ function set(next){
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 toggle.addEventListener('modechange',e=>toggle.querySelector('strong').textContent=e.detail.active?'Wine':'Water')
 </script></html>
 ```

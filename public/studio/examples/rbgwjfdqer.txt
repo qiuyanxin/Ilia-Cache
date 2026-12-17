@@ -1,10 +1,10 @@
-Build Spring Check in my project. Put three release tasks in a graphite panel with only the last task completed. Use a 28px square with a 9px radius. Bounce the box and reveal the tick before drawing a left-to-right strike after 120ms. Dim completed labels to 55%.
+Build Spring Check in my project. Place three release tasks in a graphite panel with only the last task completed. Each checkbox is a native button with a 28px square, 9px corners and an accessible checked state. Hovering leaves the full row transparent. On mouse, touch or Space press, compress just the square to 91% of its size. On release, return to 28px, bounce to about 30px and settle at 28px. Show the tick first, draw a left-to-right strike across exactly the text width after 120ms and dim the completed label to 55%. Toggling again restores the task.
 
 First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
 
 In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
 
-Check the result at 772px and 356px wide. Toggle each row and undo it with Space. Do not wrap labels at phone width. Repeat the interaction to verify that state resets cleanly.
+Check the result at 772px and 356px wide. Hold the first row, release, then move away and back. Confirm the check and strike persist. Toggle each row with Space and touch and make sure no tint is left behind. Keep labels on one line at phone width. Repeat the interaction to verify that state resets cleanly.
 
 Ilia's independent starter
 
@@ -27,11 +27,11 @@ svg{display:block;flex:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .list{width:min(259px,95vw);padding:12px 14px;border-radius:20px;background:#151517;display:grid;gap:2px}
 button{height:44px;justify-content:start;padding:0 6px;gap:12px;border-radius:10px;font-size:18px;font-weight:480;letter-spacing:-.025em}
-button:hover{background:#ffffff07}
-svg{background:#222225;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff57;transition:background .17s}
+button.pressing svg{scale:.91}
+svg{background:#222225;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff57;transition:background .17s,scale .15s cubic-bezier(.17,.82,.3,1)}
 path{stroke:#101011;stroke-width:2.3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .2s}
 span{position:relative;transition:opacity .26s}
-span:after{content:"";position:absolute;height:1.5px;left:-2px;right:-2px;top:52%;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s var(--ease)}
+span:after{content:"";position:absolute;height:1.5px;left:0;right:0;top:52%;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s var(--ease)}
 [aria-checked=true] svg{background:#ffffff}
 [aria-checked=true] path{stroke-dashoffset:0;transition-delay:.04s}
 [aria-checked=true] span{opacity:.55}
@@ -50,14 +50,29 @@ const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const list=$('.list');
 ['Send the proof','Review the artwork','Book the print slot'].forEach((label,i)=>{
- const row=document.createElement('button');row.role='checkbox';
+ const row=document.createElement('button');row.type='button';row.role='checkbox';
  row.innerHTML='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 14L12 19L21 9" stroke-linecap="round" fill="none" stroke-linejoin="round" pathLength="1"/></svg><span>'+label+'</span>';
  row.setAttribute('aria-checked',String(i===2));
+ const box=$('svg',row);
+ const release=()=>row.classList.remove('pressing');
+ row.onpointerdown=e=>{
+  if(e.isPrimary&&e.button===0)row.classList.add('pressing');
+ };
+ row.onpointercancel=row.onpointerleave=row.onpointerup=row.onblur=release;
+ row.onkeydown=e=>{if(e.key===' ')row.classList.add('pressing')};
+ row.onkeyup=release;
+ let bounce;
  row.onclick=()=>{
+  release();
   const on=row.getAttribute('aria-checked')!=='true';
   row.setAttribute('aria-checked',String(on));
-  const bounce=.2;
-  if(!quiet.matches)$('svg',row).animate([1,.84,1+bounce,.97,1].map(k=>({transform:'scale('+k+')'})),{duration:365,easing:'ease-out'});
+  bounce?.cancel();
+  if(!quiet.matches)bounce=box.animate([
+   {transform:'scale(1)',offset:0},
+   {transform:'scale(1)',offset:.32,easing:'ease-out'},
+   {transform:'scale(1.07)',offset:.56,easing:'ease-in-out'},
+   {transform:'scale(1)',offset:1}
+  ],300);
  };
  list.append(row);
 });

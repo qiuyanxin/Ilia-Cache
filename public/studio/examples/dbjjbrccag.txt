@@ -2,7 +2,7 @@ Implement “Morph tooltip” as a self-contained, reusable interaction in the e
 
 Use a 288 × 56 surface toolbar capped at available minus 32, radius 18, padding 6, gaps 4. Place the toolbar with its top edge 5px above the midline to balance the tooltip above. Five 52 × 44 controls carry 22px original icons for Move V, Frame F, Pen P, Text T, Comment C. Begin with Move selected. A soft 12-radius highlight tracks the hovered or focused item alongside the tooltip. Fade it away when the tooltip closes without changing the selected item. Place a 34-high inverse tooltip 12 above, radius 11, 13 medium name, 20 shortcut tile and a rotated 12px square tail. Constrain its left to [8,stageWidth−tooltipWidth−8].
 
-Hover or focus reveals without selection. Tap or click selects and pops the icon at 520/16. Leave or blur waits 140ms to hide; cancel that timer on re-entry. Automatic preview visits 1,2,3,4,5,3,1,4 at 1050ms intervals, selects 500ms after every third stop and takes 1300ms intermission per sequence. Manual activity suppresses it for 5s.
+Hover or focus reveals without selection. Tap or click selects and pops the icon at 520/16. Leave or blur waits 140ms to hide; cancel that timer on re-entry. Measure only once the toolbar has space. On resize re-anchor the visible label and highlight without changing the selection or suppressing the pending dismiss. Automatic preview visits 1,2,3,4,5,3,1,4 at 1050ms intervals, selects 500ms after every third stop and takes 1300ms intermission per sequence. Manual activity suppresses autoplay for 5s. Schedule an end-of-cycle hide only after an actual autoplay step. Selecting Comment while the eighth stop is visible must cancel the pending hide and keep the focused label visible for the full pause.
 
 Track tooltip and highlight left/right edges separately. Leading uses 620/36 and trailing 190/19; switch roles on reversal. Tail x=buttonCenter−tooltipLeft−6 follows 300/22. Enter from .72 scale and 6 below at 420/24. Crossfade labels sliding 14 with 3px blur at 420/32. Test fourth to fifth, select fifth, leave then focus second. Comment must remain selected.
 
@@ -100,8 +100,8 @@ function pick(i){
  active=i;tools.forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
  const el=tools[i];indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth);pops[i].reset(.75);pops[i](1,5)
 }
-function show(i){
- clearTimeout(timer)
+function show(i,snap=false){
+ if(!snap)clearTimeout(timer)
  const el=tools[i],x=el.offsetLeft+el.offsetWidth/2,old=shown
  if(old>=0&&old!==i&&!reduced){
   const clone=text.cloneNode(true);tip.append(clone)
@@ -112,7 +112,10 @@ function show(i){
  const key=document.createElement('kbd');key.textContent=el.dataset.key;text.append(key)
  const w=text.offsetWidth,root=main.getBoundingClientRect()
  const l=clamp(x-w/2,8-root.left,innerWidth-root.left-w-8)
- indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth);$('i').style.opacity=1;frame(l,l+w,old<0);arrow(x-l-6);enter(1)
+ indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth,snap);$('i').style.opacity=1
+ frame(l,l+w,snap||old<0)
+ if(snap)arrow.reset(x-l-6);else arrow(x-l-6)
+ enter(1)
  if(old!==i){label.reset(i>old?1:-1);label(0)}
  shown=i
 }
@@ -124,15 +127,32 @@ tools.forEach((el,i)=>{
  el.onclick=()=>{take();show(i);pick(i)}
 })
 function demo(){
- if(idle()){
-  const i=[0,1,2,3,4,2,0,3][autoStep++%8]
-  show(i);if(autoStep%3===0)selectTimer=delay(()=>pick(i),500)
- }
- const end=autoStep>0&&autoStep%8===0
+ if(!idle()){delay(demo,1050);return}
+ const i=[0,1,2,3,4,2,0,3][autoStep++%8]
+ show(i)
+ if(autoStep%3===0)selectTimer=delay(()=>pick(i),500)
+ const end=autoStep%8===0
  if(end)timer=delay(hide,1050)
  delay(demo,end?2350:1050)
 }
-pick(0);if(!reduced)demo()
+// Measure after a hidden or zero-sized preview has acquired layout.
+let started=false
+function layout(){
+ if(!innerWidth||!innerHeight||!main.offsetWidth)return
+ if(!started){
+  started=true
+  pick(0)
+  if(!reduced)demo()
+ }else if(shown>=0){
+  show(shown,true)
+ }else{
+  const el=tools[active]
+  indicator(el.offsetLeft,el.offsetLeft+el.offsetWidth,true)
+ }
+}
+new ResizeObserver(layout).observe(main)
+window.addEventListener('resize',layout)
+layout()
 </script>
 </body>
 </html>

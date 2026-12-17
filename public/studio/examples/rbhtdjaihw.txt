@@ -1,6 +1,6 @@
 Build an interactive flex carousel in the current project. Create a horizontal gallery of twelve original art studies, each at its own aspect ratio. Start on a rainbow chrome head between a plaster sculpture and a dark figure in a light room. Use a half-height row, 12px gaps, a rise entrance and a twisting optical bend at the edges.
 
-For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. A newly mounted or hidden frame can briefly have zero width or height. Skip drawing while either dimension is zero, including pixel reads. Let the resize observer restart rendering at a valid size. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
 
 In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 538px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
 
@@ -248,6 +248,7 @@ function bend(amount){
 }
 function render(now){
  frame=0;
+ if(w<1||h<1)return;
  const dt=clamp((now-last)/1000,.002,.044);last=now;
  const before=pos;
  if(drag||quiet.matches)pos=goal;

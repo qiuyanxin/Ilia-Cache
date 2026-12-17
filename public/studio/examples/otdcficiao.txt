@@ -1,6 +1,6 @@
 Implement Soft Glass Button inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: A milky button sits over a diagonal ribbon pattern.
 
-Center a solid white 135×61 rounded control over a field of lilac, light blue and rose stripes. The thin sheen follows the pointer. Use 600 18px system text, 18px corners, 5% growth and a one-degree counterclockwise tilt on hover. Keep the button opaque and avoid an outer drop shadow. On press ease down and release.
+Center a 135×61 rounded control over a field of lilac, light blue and rose stripes. The thin sheen follows the pointer. Use 600 18px system text, 18px corners, 5% growth and a one-degree counterclockwise tilt on hover. Leave a translucent 13px strip on the right and 2px along the bottom around an opaque white inner face. Avoid a drop shadow. Hold the hover angle and scale during a mouse press. Return to the flat resting pose on pointer exit.
 
 Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
 
@@ -16,11 +16,11 @@ The self-contained Ilia starter is included below. For an offline preview, keep 
 <title>Soft Glass Button</title>
 <style>
 body{margin:0;display:grid;place-items:center;min-height:100svh;background:repeating-linear-gradient(35deg,#ddd7f7 0 22px,#c8deef 22px 48px,#dbabd3 48px 73px);font:16px system-ui}
-button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation}
-button:focus-visible{outline:3px solid #4786f4;outline-offset:4px}
-button{background:#fff;color:#000;position:relative;overflow:hidden;font:600 18px system-ui;width:135px;height:61px;border-radius:18px;transition:transform .3s ease-out}
+button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:auto}
+button:focus-visible{outline:2px solid #6256e6;outline-offset:4px}
+button{background:#fff2;color:#000;position:relative;overflow:hidden;isolation:isolate;font:600 18px system-ui;width:135.16px;height:61.38px;border-radius:18px;transition:transform .3s ease-out}
 button:hover{transform:scale(1.05) rotate(-1deg)}
-button:active{transform:scale(1.02)}
+button:before{content:'';position:absolute;inset:0 13px 2px 0;z-index:-1;background:white;border-radius:inherit}
 button:after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--sheen)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>

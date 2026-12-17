@@ -100,32 +100,61 @@ function resolution(cap=500,density=1){
  for(let i=3;i<data.length;i+=4)data[i]=255;
 }
 function show(){ctx.putImageData(pixels,0,0);g.drawImage(target,0,0,W,H)}
-function setup(){resolution(590)}
-function draw(){
- const scale=H*.673;
- const lookX=(p.x-.5)*.13*p.w,lookY=(p.y-.5)*.082*p.w;
- for(let y=0,i=0;y<V;y++)for(let x=0;x<U;x++,i+=4){
-  const u=(x/U-.5)*W/scale,v=(y/V-.5)*H/scale;
-  const side=abs(u),angle=atan2(v,u);
-  const radius=hypot(u,v);
-  const ember=noise(73*u-2*t,94*v+1.7*t);
-  const texture=noise(32*u-t*3.8,45*v+t)+.63*ember;
-  const drift=.049*texture*radius;
-  const noiseX=cos(angle+drift),noiseY=sin(angle+drift);
-  const radial=noise(noiseX*41+radius*5-t*2,noiseY*41+t*.55);
-  const fine=noise(noiseX*117+t*.7,noiseY*117+radius*15-t*3);
-  const cloud=noise(noiseX*16+radius*8-t*1.5,noiseY*16-radius*3+t*.48);
-  const heat=.084*radial+.034*fine+.109*cloud+.035*texture;
-  const shaft=abs(noise(noiseX*53+radius*2-t,noiseY*53+radius*4-t));
-  const edge=hypot(u*1.12,v*2.14)-.79;
-  const plume=exp(-abs(edge-heat*1.51)*3.3)*(.56+.31*fine+.43*shaft+.2*cloud);
-  const iris=exp(-abs(radius-.375-.32*heat)*11)*(.71+.47*shaft+.28*fine);
-  const interior=smooth((.46-radius)*4)*(.57+.32*fine+.29*cloud+.26*radial);
-  const pupil=pow(abs((u-lookX)/.045),.80)+pow(abs((v-lookY)/.221),2.68);
-  const k=1.5*clamp((plume+iris*.89+interior*.57)*(.78+.19*texture))*smooth((pupil-.86+.46*fine+.31*radial)*4.5)*smooth((.38-edge+.18*texture+.13*cloud)*4.8);
-  data[i]=9+246*k*1.28;data[i+1]=9+178*k*max(.56,k*1.06);data[i+2]=10+65*k*(.46+.87*k);
+// Cache geometry and intensity once per size. All distances use the stage height.
+let polar;
+function setup(){
+ resolution(780);
+ polar=new Float32Array(U*V*7);
+ for(let y=0,j=0;y<V;y++)for(let x=0;x<U;x++){
+  const u=((x+.5)/U-.5)*W/H,v=(y+.5)/V-.5;
+  const r=sqrt(u*u+v*v),a=atan2(v,u)/TAU+.5;
+  const q=u*u/max(.00001,r*r);
+  const ring=exp(-((r-.245)**2)*211);
+  const side=smooth((r-.26)/.15)*q*q;
+  polar[j++]=r;polar[j++]=a;
+  polar[j++]=.371+.201*q*q*q-r;
+  polar[j++]=.672+.5*exp(-189*r*r)+1.57*ring-.485*smooth((r-.26)/.128)+1.31*side;
+  polar[j++]=.364+.29*ring+.215*side;
+  polar[j++]=smooth((r-.12)/.256);
+  polar[j++]=.23*(1-exp(-8*r));
  }
- show();g.globalCompositeOperation='lighter';g.filter='blur(8px)';g.globalAlpha=.17;g.drawImage(target,0,0,W,H);
+}
+// Wrap angular samples at a power of two so there is no seam across the iris.
+function strand(x,y,wrap){
+ const i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
+ const row=(j&255)*256,next=(row+256)&65535;
+ const m=i&wrap,n=(i+1)&wrap;
+ return lerp(lerp(lattice[row+m],lattice[row+n],u),lerp(lattice[next+m],lattice[next+n],u),v);
+}
+function draw(){
+ const lookX=(p.x-.5)*.087*p.w,lookY=(p.y-.5)*.056*p.w;
+ for(let y=0,i=0,j=0;y<V;y++) {
+  const v=(y+.5)/V-.5,dy=(v-lookY)/.149,cut=dy*dy*abs(dy);
+  for(let x=0;x<U;x++,i+=4,j+=7){
+   const r=polar[j],margin=polar[j+2];
+   if(margin<-.245){data[i]=11;data[i+1]=11;data[i+2]=12;continue}
+   const u=((x+.5)/U-.5)*W/H,angle=polar[j+1],w=polar[j+5];
+   const drift=noise(u*36+.74*t,v*42+.49*t);
+   const fleck=noise(184*u-2.1*t,v*193-.91*t);
+   const fire=noise(404*u+2.11*t,v*469+1.08*t);
+   const a=angle+(.0054-.004*w)*drift+(.00131-.00091*w)*fleck+.00057*fire;
+   const depth=r+(.013*drift+.007*fleck+.004*fire)*(1.5-w);
+   const path=depth+polar[j+6];
+   const hot=strand(a*64,r*7.4-t*1.76,63);
+   const tongues=strand(a*64,path*21-1.21*t,63);
+   const ribs=strand(a*128-.28*t,path*33-1.85*t,127);
+   const rays=strand(a*256+.26*drift,path*30-2.72*t,255);
+   const grain=noise(a*512+.23*fleck,depth*39-3.4*t);
+   // Separate the length of each flame from its local brightness.
+   const crest=margin+.085*hot+.022*tongues+.031*ribs+.033*rays+.027*drift+.011*fleck+.012*grain;
+   const plume=smooth(.48+crest*(5.65+1.45*w));
+   const energy=polar[j+3]+polar[j+4]*(1.06*tongues+.83*ribs+.81*rays+.54*grain+.51*drift+.21*fire+.3*fleck);
+   const mask=abs(u-lookX)/.029+cut+.27*rays+.22*ribs+.18*grain+.19*fleck+.13*drift+.12*fire;
+   const k=max(0,energy)*plume*smooth((mask-.83)*2.27);
+   data[i]=11+244*k;data[i+1]=11+106*k;data[i+2]=12+53*k;
+  }
+ }
+ show();
 }
 const resize=new ResizeObserver(fit);
  const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
