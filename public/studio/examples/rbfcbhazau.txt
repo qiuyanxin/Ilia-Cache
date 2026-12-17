@@ -1,10 +1,12 @@
-Build Fuse Button in my project. Create a reversible Archive action with a four-second undo window. Replace the archive icon with a circular countdown and a live rounded-up number. Pause on mouse hover. Let the user press Escape or click Undo, and automatically reset the demo on expiry. Do not modify a real archive.
+Build Fuse Button in my project. Center a dark 119×44 Archive button. Clicking it swaps the icon for a circular countdown with a rounded-up number and reveals Undo. Keep this example local, with no archive action outside the demo.
+
+Start the four-second timer immediately, including when the pointer stays over the button after its first click. The number and ring freeze only when the mouse leaves and re-enters during the countdown. Resume from the remaining time when it leaves again. A touch tap must start the countdown without pausing or leaving a hover tint. Activating Undo or pressing Escape cancels it. Expiration also restores Archive.
 
 First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
 
 In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
 
-Check the result at 772px and 356px wide. Press Archive, hover it for two seconds, leave the control, and then press Escape. Repeat and let it expire. Repeat the interaction to verify that state resets cleanly.
+Check the result at 772px and 356px wide. Click Archive and leave the mouse in place for two seconds. Check that time passes. Move away, re-enter, wait two seconds and check that the same time remains. Leave to resume, press Escape and verify focus. Repeat with a short tap, then let it expire. Repeat the interaction to verify that state resets cleanly.
 
 Ilia's independent starter
 
@@ -25,8 +27,9 @@ button{display:inline-flex;align-items:center;justify-content:center;cursor:poin
 svg{display:block;flex:none}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-button{background:#202022;width:119px;height:44px;border-radius:13px;position:relative}
-button:hover{background:#29292c}.dial{position:relative;display:grid;place-items:center}.dial b{position:absolute;font-size:11px;font-weight:500}button>span{position:absolute;display:flex;align-items:center;gap:8px;transition:opacity .2s}
+button{background:#202022;transition:background-color .14s ease,scale .12s ease;width:119px;height:44px;border-radius:13px;position:relative}
+@media (hover:hover){button:hover{background:#2f2f31}}
+.dial{position:relative;display:grid;place-items:center}.dial b{position:absolute;font-size:11px;font-weight:500}button>span{position:absolute;display:flex;align-items:center;gap:8px;transition:opacity .2s}
 .undo,.pending .idle{opacity:0}.pending .undo{opacity:1}
 button:active{scale:.97}
 .dial{font-variant-numeric:tabular-nums}.dial b{font-size:10px}.undo{transition:opacity .2s}.pending .undo{color:#f5f5f5}
@@ -42,37 +45,42 @@ const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector))
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const button=$('button'),ring=$('#time');
-let left=0,over=false,frame,last;
+let due=0,pausedAt=0,frame;
 function reset(){
  cancelAnimationFrame(frame);
- left=0;
+ due=pausedAt=0;
  button.classList.remove('pending');
  button.setAttribute('aria-label','Archive');
  $('[role=status]').textContent='';
 }
-function update(now){
- if(!over)left=Math.max(0,left-Math.max(0,now-last));
- last=now;
+function draw(){
+ const left=due-(pausedAt||performance.now());
+ if(left<=0){reset();return}
  ring.setAttribute('stroke-dashoffset',1-left/4000);
  $('b').textContent=String(Math.ceil(left/1000));
- if(!left){reset();return}
- if(!over)frame=requestAnimationFrame(update);
+ if(!pausedAt)frame=requestAnimationFrame(draw);
 }
-button.onpointerenter=e=>{if(e.pointerType==='mouse')over=true};
-button.onpointerleave=e=>{
- if(!over)return;
- over=false;
- if(left){cancelAnimationFrame(frame);last=performance.now();update(last)}
+button.onpointerenter=event=>{
+ if(event.pointerType!=='mouse'||!due||pausedAt)return;
+ // Only a fresh entry during the countdown pauses it.
+ pausedAt=performance.now();
+ cancelAnimationFrame(frame);draw();
+};
+button.onpointerleave=event=>{
+ if(event.pointerType!=='mouse'||!pausedAt)return;
+ due+=performance.now()-pausedAt;
+ pausedAt=0;draw();
 };
 button.onclick=()=>{
- if(left){reset();return}
+ if(due){reset();return}
  button.classList.add('pending');
  button.setAttribute('aria-label','Undo');
  $('[role=status]').textContent='Press Escape or activate again to undo within four seconds.';
- left=4000;last=performance.now();update(last);
+ due=performance.now()+4000;
+ draw();
 };
 document.addEventListener('keydown',event=>{
- if(left&&event.key==='Escape'){event.preventDefault();reset();button.focus()}
+ if(due&&event.key==='Escape'){event.preventDefault();reset();button.focus()}
 });
 </script>
 </body>

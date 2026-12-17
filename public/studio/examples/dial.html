@@ -12,10 +12,10 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
 
 body{background:#e8e8e8}
-button{width:80px;height:40px;border-radius:25px;background:linear-gradient(90deg,#f66 50%,#6f6 50%);background-size:200% 100%;background-position:0 0;box-shadow:inset 2px 3px 7px #0005,inset -1px -2px 4px #fff9,0 1px white;transition:background-position .34s}
+button{width:80px;height:40px;border-radius:25px;background-image:linear-gradient(rgb(0 0 0/.1),rgb(255 255 255/.1)),linear-gradient(90deg,#f66 50%,#6f6 50%);background-size:200% 100%,200% 100%;background-position:0 0,25px 0;box-shadow:inset 2px 3px 7px #0005,inset -1px -2px 4px #fff9,0 1px white;transition:background-position .34s}
 span{position:absolute;top:3px;left:3px;width:34px;height:34px;border-radius:50%;background:linear-gradient(144deg,#fff,#ccc);box-shadow:0 3px 7px #2226,inset 1px 2px white,inset -1px -2px 2px #9998;transition:transform .32s cubic-bezier(.23,.64,.3,1.2),scale .14s}
 span:after{content:'';position:absolute;inset:12px;border-radius:50%;box-shadow:inset 1px 2px 3px #80808066,0 1px white}
-.enabled button{background-position:100% 0}
+.enabled button{background-position:0 0,55px 0}
 .enabled span{transform:translateX(40px)}
 .pressed span{scale:.94}
 
@@ -29,8 +29,33 @@ function set(next){
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 
 </script></html>

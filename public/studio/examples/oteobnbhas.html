@@ -78,6 +78,12 @@ var border = document.getElementById("border");
 var container = document.getElementById("container");
 var disclaimer = document.getElementById("disclaimer");
 var flag = 0;
+let lightTimer;
+function switchLight(apply){
+  clearTimeout(lightTimer);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)apply();
+  else lightTimer=setTimeout(apply,250);
+}
 
 function togglel() {
   toggle.style.boxShadow =
@@ -101,7 +107,7 @@ function roll() {
       "2px 5px 10px rgb(236, 235, 235) inset, -2px 0px 2px rgb(254, 254, 1) inset";
     bod.style.backgroundColor = "rgb(233, 253, 253)";
     disclaimer.style.color = "black";
-    setTimeout(togglel, 250);
+    switchLight(togglel);
     flag = 1;
   } else {
     toggle.style.animation = "rollback 1.5s forwards";
@@ -112,7 +118,7 @@ function roll() {
       "5px 5px 30px rgba(23, 23, 23, .2) inset, -4px -10px 40px rgba(25, 25, 25,.1) inset";
     bod.style.backgroundColor = "rgb(33, 33, 33)";
     disclaimer.style.color = "rgb(235, 235, 235)";
-    setTimeout(toggled, 250);
+    switchLight(toggled);
     flag = 0;
   }
 }</script><!-- https://codepen.io/SpectacledCoder/pen/KKJEwGL

@@ -82,7 +82,7 @@ export const items = [
     "source": "Anandita / Alex Ruiz · Uiverse",
     "url": "https://uiverse.io/anandita-3217/fresh-parrot-42",
     "keywords": "Attempting a Toggle Anandita / Alex Ruiz Attempting a Toggle Anandita / Alex Ruiz · Uiverse",
-    "credit": "Original Ilia interpretation based on the public description. The source demo could not be verified. No source files from that post are included."
+    "credit": "Original Ilia interpretation informed by the author’s related sky switches. The source demo could not be verified. No source files from that post are included."
   },
   {
     "key": "silk",
@@ -178,7 +178,7 @@ export const items = [
     "source": "teymr / Shoh2008 · Uiverse",
     "url": "https://uiverse.io/teymr/massive-goat-92",
     "keywords": "Soft Slider teymr / Shoh2008 Soft Slider teymr / Shoh2008 · Uiverse",
-    "credit": "Original Ilia interpretation based on the public description. The source demo could not be verified. No source files from that post are included."
+    "credit": "Original Ilia interpretation informed by the track colors and offsets in the public excerpt. The source demo could not be verified. No source files from that post are included."
   },
   {
     "key": "otgddlbrcc",
@@ -1434,7 +1434,7 @@ export const items = [
     "source": "Marcelo Dolza · Uiverse",
     "url": "https://uiverse.io/marcelodolza/lazy-crab-18",
     "keywords": "Prismatic Glass Marcelo Dolza Prismatic Glass Marcelo Dolza · Uiverse",
-    "credit": "Original Ilia interpretation based on the public description. The source demo could not be verified. No source files from that post are included."
+    "credit": "Original Ilia interpretation informed by the stepped distortion in the public excerpt. The source demo could not be verified. No source files from that post are included."
   },
   {
     "key": "otibbjgrjg",
@@ -1446,7 +1446,7 @@ export const items = [
     "source": "Marcelo Dolza · Uiverse",
     "url": "https://uiverse.io/marcelodolza/silly-lizard-69",
     "keywords": "Water into Wine Marcelo Dolza Water into Wine Marcelo Dolza · Uiverse",
-    "credit": "Original Ilia interpretation based on the public description. The source demo could not be verified. No source files from that post are included."
+    "credit": "Original Ilia interpretation informed by the palette in the public excerpt. The source demo could not be verified. No source files from that post are included."
   },
   {
     "key": "uiewgngrfo",
@@ -1717,7 +1717,7 @@ export const items = [
     "title": "Soft Relief Toggle",
     "category": "Components",
     "id": "interaction-research-aaron-neumorphism",
-    "description": "A tiny moon moves across a recessed track as the label changes depth.",
+    "description": "A pale disk slides along a blue track as the raised label flattens.",
     "hint": "Tap the label or focus it and press Space.",
     "source": "CodePen",
     "url": "https://codepen.io/aaroniker/pen/qBdZEjQ",
@@ -3905,7 +3905,7 @@ export const items = [
     "category": "Components",
     "id": "reactbits-fuse-button",
     "description": "Give a local archive action a short undo window.",
-    "hint": "Click Archive, then move away to run the countdown or click Undo.",
+    "hint": "Click Archive to start the timer. Hover again to pause, or click Undo.",
     "source": "React Bits",
     "url": "https://reactbits.dev/micro/fuse-button",
     "keywords": "archive undo timeout pause countdown icon button FuseButton React Bits",
@@ -4531,7 +4531,7 @@ export const items = [
     "category": "Components",
     "id": "reactbits-peek-rating",
     "description": "Preview a score before committing a star rating.",
-    "hint": "Hover over a star, click to save or click the selected score again to clear.",
+    "hint": "Hover to preview, drag or click to rate, and click the same star to clear.",
     "source": "React Bits",
     "url": "https://reactbits.dev/micro/peek-rating",
     "keywords": "stars rating review preview tooltip feedback PeekRating React Bits",
@@ -4976,7 +4976,7 @@ export const items = [
     "category": "Components",
     "id": "reactbits-squish-switch",
     "description": "Toggle a simulated airplane mode with a soft stretching thumb.",
-    "hint": "Click the switch or press Space to change the setting.",
+    "hint": "Click, drag the switch, or press Space to toggle airplane mode.",
     "source": "React Bits",
     "url": "https://reactbits.dev/micro/squish-switch",
     "keywords": "switch setting toggle stretch squish boolean SquishSwitch React Bits",

@@ -238,6 +238,7 @@ function bend(amount){
 }
 function render(now){
  frame=0;
+ if(w<1||h<1)return;
  const dt=clamp((now-last)/1000,.002,.044);last=now;
  const before=pos;
  if(drag||quiet.matches)pos=goal;

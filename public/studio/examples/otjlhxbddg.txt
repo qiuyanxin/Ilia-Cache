@@ -1,8 +1,8 @@
 Create Prismatic Glass inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A dark glass button catches a band of refracted color along its upper edge.
 
-Center a 225×62 black glass pill on #f1f1f1 with white Get Started text in a medium 16px system sans. Give the pill a 3px variable chrome perimeter using a conic gradient of icy blue, dark graphite, white, lavender, silver and warm pink. Cast a soft indigo shadow below. Clip a single midnight navy inset panel to the rounded shape, black toward bottom. A reflected spectral ribbon runs diagonally through its upper half. Layer a wide thin radial gradient with a white-hot center at 62%,51%, fading into golden peach, fuchsia and violet above a restrained cyan rim. Add a pair of translucent polygonal reflections and a narrow lower glint. The text must stay sharp and still. On hover slide the highlight 7px left. Press lowers the pill 3px. On activation flip the ribbon tilt from +7 to −14 degrees and move it 48px left and 12px down. Use 16 steps through a 620ms cycle of refraction hues, then settle. A second activation restores the initial light.
+Center a 225×62 black glass pill on #f1f1f1 with white Get Started text in a medium 16px system sans. Give the pill a 3px variable chrome perimeter using a conic gradient of icy blue, dark graphite, white, lavender, silver and warm pink. Cast a soft indigo shadow below. Clip a single midnight navy inset panel to the rounded shape, black toward bottom. A reflected spectral ribbon runs diagonally through its upper half. Layer a wide thin radial gradient with a white-hot center at 62%,51%, fading into golden peach, fuchsia and violet above a restrained cyan rim. Overlay a translucent, angular double reflection with a narrow lower glint. The text must stay sharp and still. While off, a hover-capable pointer moves the highlight 7px left and 2px up. Press lowers the pill 3px. On activation flip the ribbon tilt from +7 to −14 degrees and move it 48px left and 12px down. Hold this position even if a mouse or finger remains on the control. Refract only the ribbon with inline SVG fractal noise and a 28px displacement map. Step through 16 noise seeds in 620ms, then return to the 2px blur. Skip distortion with reduced motion. A second activation cancels the effect and returns to the off or hover position. Cancel any pending frame when unmounting.
 
-Expose one native button with role switch and accessible name Activate glass. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+Expose one native button with role switch and accessible name Activate glass. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Ignore a press canceled by focus loss or released outside the control. The next keyboard or pointer activation must still work. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
 
 Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
 
@@ -29,24 +29,83 @@ i{position:absolute;inset:-34% -17% 19% -12%;rotate:7deg;z-index:-1;background:r
 span:after{content:'';position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 23%,67% 89%,39% 44%,13% 92%,0 60%);background:#fff1}
 strong{font:500 16px/1 system-ui;position:relative;text-shadow:0 1px 3px black}
 button:focus-visible{outline-color:#6459bd}
-button:hover i{translate:-7px -2px}
+@media(hover:hover){button[aria-checked=false]:hover i{translate:-7px -2px}}
 button.pressed{translate:0 3px;box-shadow:0 7px 12px #28225f44}
-.enabled i{rotate:-14deg;translate:-48px 12px;animation:spectral .62s steps(16)}
-@keyframes spectral{from{rotate:8deg;filter:hue-rotate(0deg) blur(3px)}to{rotate:-14deg;filter:hue-rotate(360deg) blur(2px)}}
+button[aria-checked=true] i{rotate:-14deg;translate:-48px 12px}
+@media(prefers-reduced-motion:no-preference){
+  i.refracting{filter:url(#ripple) blur(2px)}
+}
+#effects{position:absolute;width:0;height:0;overflow:hidden}
 
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
 </style>
+<svg id="effects" aria-hidden="true" focusable="false">
+  <filter id="ripple" color-interpolation-filters="sRGB">
+    <feTurbulence baseFrequency=".019 .06" numOctaves="2" type="fractalNoise" result="grain" seed="1"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 <button role="switch" aria-label="Activate glass" aria-checked="false"><span><i></i></span><strong>Get Started</strong></button>
 <script>
 const toggle=document.querySelector('button');
+const light=toggle.querySelector('i');
+const grain=document.querySelector('feTurbulence');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let frame;
+function stopRipple(){
+ cancelAnimationFrame(frame);
+ light.classList.remove('refracting');
+}
+function startRipple(){
+ const start=performance.now();
+ let last=-1;
+ function tick(now){
+  const step=Math.floor(Math.max(0,now-start)*16/620);
+  if(step>=16||reduced.matches)return stopRipple();
+  if(step!==last){
+   grain.setAttribute('seed',String(step+1));
+   last=step;
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ light.classList.add('refracting');
+ tick(start);
+}
 function set(next){
+ stopRipple();
+ if(next&&!reduced.matches)startRipple();
  toggle.setAttribute('aria-checked',String(next));
  document.body.classList.toggle('enabled',next);
  toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
 }
-toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
-toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
-toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+let held=null, canceled=false;
+function finish(abort){
+ if(held===null)return;
+ const id=held;
+ held=null;
+ canceled=abort;
+ toggle.classList.remove('pressed');
+ if(toggle.hasPointerCapture(id))toggle.releasePointerCapture(id);
+}
+toggle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ held=e.pointerId;
+ canceled=false;
+ toggle.setPointerCapture(held);
+ toggle.classList.add('pressed');
+};
+toggle.onpointerup=e=>{
+ if(e.pointerId===held)finish(!toggle.contains(document.elementFromPoint(e.clientX,e.clientY)));
+};
+toggle.onlostpointercapture=toggle.onpointercancel=e=>{
+ if(e.pointerId===held)finish(true);
+};
+toggle.onblur=()=>finish(true);
+window.addEventListener('blur',toggle.onblur);
+toggle.addEventListener('click',e=>{
+ if(e.detail&&canceled)return;
+ set(toggle.getAttribute('aria-checked')!=='true');
+});
 
 </script></html>
 ```
