@@ -1,0 +1,47 @@
+Create Button Fill Progress inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: The button itself shows how much of an action is complete.
+
+Reproduce only the horizontal example. The full surface is #27ae60. Center a square-cornered 185 by 64 submit button in #1d9550. Put a subdued dark green FILL HORIZONTAL caption in uppercase 13px system bold 22px above it. Use SUBMIT in white 15px semibold with 1px tracking. On click, touch or Enter, fill the rectangle with #0e713a from the left edge in 26 steps every 154ms, below the label. Ignore extra input while busy. At full width replace the word with a white tick for 840ms, announce success and return to empty. The demonstration is local. Keep a real integration open to binding the fraction to asynchronous progress. Mark busy and announce starts and finishes, not every tick. Never post data.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Press Submit, wait for confirmation and repeat. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Button Fill Progress</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#27ae60}
+section{position:relative;text-align:center}
+h2{position:absolute;bottom:100%;width:100%;margin:0 0 22px;text-transform:uppercase;color:#116638;letter-spacing:.5px;font:700 13px system-ui}
+button{position:relative;background:#1d9550;color:white;min-width:185px;height:64px;letter-spacing:1px;font-weight:600;font-size:15px;text-transform:uppercase}
+button:hover{background:#218e50}
+button:before{content:'';position:absolute;inset:0;transform:scaleX(var(--amount,0));transform-origin:0 0;background:#0e713a}
+span{position:relative;z-index:1}
+output{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<section><h2>Fill horizontal</h2><button aria-label="Submit"><span>Submit</span></button><output aria-live="polite"></output></section>
+<script>
+
+const b=document.querySelector('button'),live=document.querySelector('output'),face=b.querySelector('span');
+b.onclick=()=>{
+ if(b.ariaBusy==='true')return;
+ b.ariaBusy='true';live.textContent='Submitting';const t=performance.now();
+ function tick(now){
+   const amount=Math.min(1,Math.floor((now-t)/154)/26);
+   b.style.setProperty('--amount',amount);
+   if(amount<1){requestAnimationFrame(tick);return}
+   face.textContent='✓';live.textContent='Submitted';
+   setTimeout(()=>{face.textContent='Submit';b.style.setProperty('--amount',0);b.ariaBusy='false';live.textContent=''},840);
+ }
+ requestAnimationFrame(tick)
+}
+
+</script></html>
+```

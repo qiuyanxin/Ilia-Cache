@@ -1,0 +1,127 @@
+Add a working Notes Text Color interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Create a charcoal mobile notebook, centered on a nearly black surface in both schemes. Use a 52% width clamped between 280 and 416px, an 8% top inset and a dark 7–9px metallic rim with 35–46px corners. Let the phone continue past the bottom edge. Keep the article scrolling internally. Show a compact status row, then Notes, Field notebook and Done. The scrolling article contains five original paragraphs in system text at 2.5% of the container width (clamp to 15–20px), 1.31 line height, 18–23px side padding. Start at the very top. Focus paragraph three and dim its neighbors to .17. Keep the preceding two paragraphs visible on desktop. Write a field journal about birdwatching. Embed six inline buttons for morning, evening, Book 12, a circular paragraph color control, Maps and tape. Begin with gold, aqua, violet, pearl, pink and pink. At short heights use 79% width, hide the status row, use a 34px header, 15px body type and 4px rim.
+
+Press any paragraph to bring it to full opacity. Drag across arbitrary text in a paragraph, including line breaks caused by wrapping. At pointer release convert the native range to offsets from the start of the paragraph. On touch accept a settled native selection as well as taps on the preselected phrases. Trim whitespace, replace the range with an inline keyboard-operable span and leave the surrounding text unchanged. Preserve the color of any previously colored portions outside the new range. Reopening an overlapping recent entry restores its range from saved offsets. Start a new selection in pearl with a white handle before the first and after the last character. Truncate long recent labels with ellipses. Press a colored phrase to give it a 28% tint selection and 8px white start and end handles. Animate in a dark rounded floating panel over 240ms. Include a 3×3 grid of luminous pearl, rose, gold, green, aqua, blue, violet, pink and rainbow buttons. A thin white ring marks the current hue. Rainbow advances hue by 72 degrees. On the right, keep four small entries with colored bars, most recent first. Clicking an entry selects that word, reveals its paragraph and repositions the panel. Clicking a swatch updates both the selected phrase and its recent entry in place. The circular control recolors its entire paragraph. Panel positioning uses coordinates local to the phone content box. Given word center x and panel width w, left=clamp(x−w/2,7,clientWidth−w−7). Place 12px above if possible, else below, inset at least 7px from either edge. Point a 14px diamond toward the selection. Recalculate on scroll and resize. Keep the native scrolling surface operable. Escape closes and restores focus, a press outside dismisses, Done reveals all paragraphs, Notes scrolls to the first one.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Select Book 12, change to rose and select morning from recents. Verify the two colors remain independent and the panel stays inside the phone. Repeat with the keyboard and verify Escape.
+
+Drag across two lines in paragraph three. Color the selection aqua. Overlap a portion with another range, confirm uncovered characters keep their prior hue and use the first recent entry to restore its old range.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes Text Color</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:#090a0c;color:#f3f3f5}main{position:relative;width:min(96vw,416px);height:min(95dvh,840px);border:9px solid #232326;box-shadow:0 0 0 2px #4c4c50,0 0 0 5px #151518,0 16px 55px #0009;background:#111114;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;--pad:23px}header{padding:9px var(--pad) 5px}nav,.status{display:flex;align-items:center;justify-content:space-between;height:44px}.status{font-size:16px;font-weight:650;height:35px;padding:0 25px}.status b{background:#000;border-radius:50px;width:120px;height:35px;position:absolute;left:50%;transform:translateX(-50%)}.status i{width:22px;height:12px;border:1px solid #aaa;border-radius:3px;padding:1px;background:linear-gradient(90deg,#fff 90%,transparent 90%) content-box}.status i:before{content:"";display:block;width:16px;height:11px;margin-left:-24px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px);clip-path:polygon(0 78%,100% 0,100% 100%,0 100%)}#notes{color:#aaa}#done{font-weight:650}nav strong{position:absolute;left:50%;transform:translateX(-50%)}article{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding:0 var(--pad) 34px;position:relative;font-size:clamp(15px,3.5vw,20px);line-height:1.31;letter-spacing:-.25px;scroll-padding:10px}p{opacity:.22;transition:opacity .32s;margin:1.25em 0}p.active,p:focus-within,main.review p{opacity:1}p button{display:inline-block;color:var(--tone);position:relative;letter-spacing:inherit}p button[aria-expanded=true]{background:color-mix(in srgb,var(--tone) 28%,transparent);border-radius:3px}p button[aria-expanded=true]:before,p button[aria-expanded=true]:after{content:"";position:absolute;left:-3px;top:-3px;background:#eee;border-radius:50%;width:8px;height:8px}p button[aria-expanded=true]:after{left:auto;top:auto;bottom:-3px;right:-3px}
+aside{position:absolute;display:flex;align-items:center;gap:8px;padding:10px;border-radius:19px;background:linear-gradient(135deg,#393a3d,#262628);box-shadow:inset 0 1px 1px #fff1,0 7px 21px #0008;animation:grow .24s var(--ease)}aside:before{content:"";position:absolute;left:var(--at);top:-6px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#333437;border-radius:3px}aside.above:before{top:auto;bottom:-6px;background:#2b2b2e}.colors{display:grid;grid-template-columns:repeat(3,28px);gap:2px}.colors button{width:28px;height:28px;display:grid;place-items:center}.colors button:after{content:"";width:20px;height:20px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 7px #fff8,0 0 8px #ffffff18}.colors button[aria-pressed=true]:after{outline:1px solid #fff;outline-offset:3px}.colors button:last-child:after{background:radial-gradient(circle closest-side,#28292d 78%,transparent 81%),conic-gradient(#ff7878,#f6d54d,#76f391,#50d1ff,#be71fd,#ff7878);box-shadow:none}.recent{display:grid;gap:2px;width:92px}.recent button{height:20px;font-size:10px;padding:0 6px;text-align:left;background:#ffffff08;border-radius:4px;opacity:.52}.recent button:first-child{opacity:1}.recent button:before{content:"";display:inline-block;vertical-align:middle;height:9px;width:3px;margin-right:6px;background:var(--accent);border-radius:2px;box-shadow:0 0 5px var(--accent)}@keyframes grow{from{transform:scale(.85) translateY(4px);opacity:.5}}
+@media(max-height:290px){main{height:calc(100dvh - 12px);border-width:4px;border-radius:23px;--pad:15px}.status{display:none}header{padding:0 var(--pad)}nav{height:34px;font-size:12px}article{font-size:15px}p{margin:12px 0}aside{padding:5px 9px;gap:5px;border-radius:15px}.colors{grid-template-columns:repeat(3,25px);gap:0}.colors button{width:25px;height:25px}.colors button:after{width:18px;height:18px}.recent button{height:17px}}@media(prefers-color-scheme:light){body{background:#111215}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}body{background:#090a0c;align-items:start}main{width:clamp(280px,52vw,416px);max-width:calc(100vw - 14px);height:min(100dvh,830px);margin-top:min(8dvh,42px);border-width:clamp(7px,1.125vw,9px);--pad:clamp(18px,2.9vw,23px);border-radius:clamp(32px,5.8vw,46px)}header{padding-top:clamp(6px,1.35vw,11px)}.status{height:clamp(26px,4.35vw,35px);padding:0 2.8vw;font-size:clamp(12px,2vw,16px)}.status b{width:30%;height:clamp(26px,4.35vw,35px)}nav{font-size:clamp(11px,1.75vw,14px);height:clamp(34px,5.5vw,44px)}article{font-size:clamp(15px,2.5vw,20px);flex:1;padding-bottom:74px}p{opacity:.17;margin:1.25em 0}p:first-child{margin-top:2.6em}p button{vertical-align:baseline}main:after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;box-shadow:inset 0 0 2px 1px #000}@media(max-height:290px){main{margin-top:7px;width:min(79vw,320px);border-width:4px;--pad:15px;border-radius:25px}header{padding-top:0}p{margin:11px 0}p:first-child{margin-top:.5em}}
+html,body{overflow:clip}p,p button,.selection{user-select:text;-webkit-user-select:text}.selection{cursor:text;position:relative;color:var(--tone);box-decoration-break:clone;-webkit-box-decoration-break:clone}.selection[aria-expanded=true]{background:color-mix(in srgb,var(--tone) 30%,transparent);border-radius:2px}.selection[aria-expanded=true]:before,.selection[aria-expanded=true]:after{content:"";display:inline-block;width:1px;height:1px;margin-left:-1px;vertical-align:top;position:relative;box-shadow:0 0 0 3.5px #fff;background:white;border-radius:100%}.selection[aria-expanded=true]:after{vertical-align:bottom}.recent{grid-template-columns:minmax(0,1fr)}.recent button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.selection::selection,p::selection{background:#85828e87}
+</style></head><body><main><header><div class="status"><span>9:41</span><b></b><i></i></div><nav><button id="notes">‹ Notes</button><strong>Field notebook</strong><button id="done">Done</button></nav></header>
+<article aria-label="Notes" tabindex="0"><p>For the <button data-index="0">morning</button> session, count the calls before sunrise. Return in the <button data-index="1">evening</button> to compare.</p>
+<p>Collect stems near the reservoir and label each bundle. Keep all the sketches in <button data-index="2">Book 12</button>.</p>
+<p class="active">One thing I learned in the marsh today. Stand still for a while, then wait another minute. The birds will come to you. <button data-index="3" aria-label="Change paragraph color">◉</button></p>
+<p><button data-index="4">Maps</button> go in the outer pocket. Bring a dry pair of socks and a roll of <button data-index="5">tape</button> for the broken lens.</p>
+<p>On the way home take the long path along the dunes. Save an hour to sit at the hide.</p></article>
+<aside hidden aria-label="Text colors" role="group"><div class="colors"></div><div class="recent"></div></aside></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const rows=$$('p'), words=$$('p button'), art=$('article'), panel=$('aside'), box=$('main'), colors=['#ededf0','#ff6487','#f5d656','#51eb5b','#5fe8ea','#8273fb','#bb83fb','#f482d7'], labels=['Pearl','Rose','Gold','Lime','Aqua','Blue','Violet','Pink','Cycle hue'];
+let active=null, recent=[2,0,1,4], hue=14;
+function tint(w,tone){w.style.setProperty('--tone',tone);if(w===words[3])w.parentElement.style.color=tone}
+words.forEach((w,i)=>{tint(w,colors[[2,4,6,0,7,7][i]]);w.setAttribute('aria-expanded',false);w.setAttribute('aria-label','Change color of '+(i===3?'paragraph':w.textContent))});
+function focusRow(row){box.classList.remove('review');rows.forEach(r=>r.classList.toggle('active',r===row))}
+function hide(restore=false){if(!active)return;const last=active;active=null;panel.hidden=true;last.setAttribute('aria-expanded',false);if(restore)last.focus({preventScroll:true})}
+function update(){
+ const tone=active.style.getPropertyValue('--tone');$$('.colors button').forEach((b,i)=>b.setAttribute('aria-pressed',i===8?!colors.includes(tone):colors[i]===tone));
+ $('.recent').replaceChildren(...recent.map(i=>{const b=document.createElement('button');b.textContent=i===3?'Paragraph':words[i].textContent;b.style.setProperty('--accent',words[i].style.getPropertyValue('--tone'));b.onclick=()=>{const w=words[i],a=anchors.get(w);if(!w.isConnected&&a)selectRange(a.row,a.from,a.to,w);else open(w,true)};return b}))
+}
+function position(adjust=true){
+ if(!active)return;
+ const field=box.getBoundingClientRect(), b=active.getBoundingClientRect(), h=panel.offsetHeight,w=panel.offsetWidth, y=b.top-field.top-box.clientTop, x=b.left+b.width/2-field.left-box.clientLeft;
+ const topGap=y-h-16,bottomGap=box.clientHeight-y-b.height-h-16;
+ if(adjust&&topGap<-.75&&bottomGap<-.75){
+  const shift=art.scrollTop>=-topGap?topGap:-bottomGap;
+  const before=art.scrollTop;art.scrollTop+=shift;if(before!==art.scrollTop){position(false);return}
+ }
+ const left=clamp(x-w/2,7,box.clientWidth-w-7),above=y>=h+15;
+ panel.style.left=left+'px';panel.style.top=clamp(above?y-h-12:y+b.height+12,7,box.clientHeight-h-7)+'px';panel.style.setProperty('--at',clamp(x-left,20,w-20)+'px');panel.classList.toggle('above',above)
+}
+function open(w,key){
+ hide();active=w;focusRow(w.parentElement);w.setAttribute('aria-expanded',true);
+ const f=art.getBoundingClientRect(),r=w.getBoundingClientRect();if(r.bottom>f.bottom-5||r.top<f.top+5)art.scrollTop+=r.top-f.top-f.height*.55;
+ const i=words.indexOf(w);recent=[i,...recent.filter(j=>j!==i)].slice(0,4);update();panel.hidden=false;position();if(key)$('.colors button[aria-pressed=true]').focus({preventScroll:true})
+}
+labels.forEach((label,i)=>{const b=document.createElement('button');b.ariaLabel=label;b.style.setProperty('--fill',colors[i]||'#fff');b.onclick=()=>{if(!active)return;tint(active,colors[i]||'hsl('+(hue=(hue+72)%360)+' 88% 73%)');update()};$('.colors').append(b)});
+rows.forEach(r=>r.onclick=()=>{hide();focusRow(r)});document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!e.target.closest('p button,.selection'))hide()});
+$('#done').onclick=()=>{hide();box.classList.add('review')};$('#notes').onclick=()=>{hide();art.scrollTop=0;focusRow(rows[0])};
+addEventListener('keydown',e=>{if(e.key==='Escape')hide(true)});art.onscroll=()=>{if(!active)return;const f=art.getBoundingClientRect(),r=active.getBoundingClientRect();if(r.bottom<f.top+2||r.top>f.bottom-2)hide();else position(false)};addEventListener('resize',()=>position());
+const anchors=new WeakMap();
+function bind(w) {
+ w.setAttribute('aria-expanded','false');
+ w.onclick=ev=>{
+  ev.stopPropagation();
+  if(window.getSelection()?.isCollapsed===false)return;
+  open(w,ev.detail===0);
+ };
+}
+words.forEach(bind);
+function token(text,color) {
+ const w=document.createElement('span');
+ w.className='selection';w.textContent=text;w.dataset.index=words.length;
+ w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-label','Change color of '+text);
+ w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(w,true)}};
+ bind(w);tint(w,color);words.push(w);return w
+}
+function selectRange(row,from,to,known=null) {
+ const value=row.textContent;
+ while(from<to&&/\s/.test(value[from]))from++;
+ while(from<to&&/\s/.test(value[to-1]))to--;
+ if(from>=to||value.slice(from,to).includes('◉'))return;
+ let start=0,entered=false;
+ const nodes=[],chosen=known||token(value.slice(from,to),colors[0]);
+ hide();
+ for(const node of [...row.childNodes]){
+  const text=node.textContent, end=start+text.length;
+  if(start>=to||end<=from)nodes.push(node);
+  else {
+   const style=node.style?.getPropertyValue('--tone');
+   if(start===from&&end===to&&style&&!known) {
+    words.pop();open(node,false);return;
+   }
+   if(style)anchors.set(node,{row,from:start,to:end});
+   function piece(t){if(t)nodes.push(style?token(t,style):document.createTextNode(t))}
+   if(start<from)piece(text.slice(0,from-start));
+   if(!entered){nodes.push(chosen);entered=true}
+   if(end>to)piece(text.slice(to-start));
+  }
+  start=end
+ }
+ row.replaceChildren(...nodes);row.normalize();open(chosen,!!known);
+}
+function selectText(){
+ const sel=window.getSelection();
+ if(!sel||sel.isCollapsed||!sel.rangeCount)return;
+ const range=sel.getRangeAt(0),row=rows.find(r=>r.contains(range.startContainer)&&r.contains(range.endContainer));
+ if(!row)return;
+ const head=document.createRange();head.selectNodeContents(row);head.setEnd(range.startContainer,range.startOffset);
+ const from=head.toString().length,to=from+range.toString().length;
+ sel.removeAllRanges();selectRange(row,from,to)
+}
+let selecting=false,selectionTimer;
+function scheduleSelection(ms){clearTimeout(selectionTimer);selectionTimer=setTimeout(selectText,ms)}
+art.addEventListener('pointerdown',()=>{selecting=true});
+document.addEventListener('pointerup',()=>{if(selecting)scheduleSelection(0);selecting=false});
+document.addEventListener('pointercancel',()=>{selecting=false;scheduleSelection(400)});
+document.addEventListener('selectionchange',()=>{if(!selecting&&!getSelection()?.isCollapsed)scheduleSelection(380)});
+art.addEventListener('keyup',e=>{if(e.key==='Shift')selectText()});
+art.scrollTop=0;
+})();</script></body></html>
+```

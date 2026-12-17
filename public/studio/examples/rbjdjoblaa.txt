@@ -1,0 +1,87 @@
+Build an interactive reflective card in the current project. Show a 320 by 500 polished steel pass with a verification badge, status dot and fictional staff identity over a shifting diagonal band of reflected light. Generate the reflected environment procedurally.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 638px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Move across the card or use arrows to move the highlight and tilt by up to 12 degrees. The upper left should come closer when pointing there. Check the 3px bevel, 24px corners and soft 6px blur. The badge and fingerprint are decorative only. Never request camera access.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reflective Card · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.shell{width:min(320px,92vw,61dvh);aspect-ratio:16/25;container-type:inline-size;perspective:1000px}
+article{isolation:isolate;position:relative;overflow:hidden;height:100%;padding:6cqw;display:flex;flex-direction:column;color:#f4f4f5;background:#272727;border-radius:7.5cqw;box-shadow:0 19px 30px #0006;animation:rise .9s ease-out}
+@keyframes rise{from{opacity:0;translate:0 32px;rotate:y -14deg}}
+canvas,article:after,article:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit}
+canvas{z-index:-2;filter:grayscale(1) blur(6px);scale:1.08}
+article:before{z-index:-1;content:"";background:radial-gradient(ellipse at var(--gx,35%) var(--gy,20%),#ffffff42,transparent 75%);mix-blend-mode:screen}
+article:after{content:"";box-shadow:inset 1px 1px 1px #ffffff2d,inset -1px -1px 1px #0008,inset 0 0 0 3px #1116,inset 0 4px 1px #fff5,inset 0 0 10px #0004}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:4cqw}
+header{margin-bottom:auto}
+svg{vertical-align:-1cqw}
+span,small,code{opacity:.64}
+span:before{display:inline-block;content:'';margin-right:2cqw;background:#25cc67;width:2cqw;height:2cqw;border-radius:50%;vertical-align:.1em}
+strong{font-size:7.5cqw;letter-spacing:-.025em;line-height:1.15;font-weight:440}
+small{font-size:4.3cqw;margin-top:1.2cqw}
+footer{margin-top:7.5cqw}
+code{font:3.75cqw/1.4 system-ui;display:block;margin-bottom:1cqw}
+div{font:4.7cqw/1.3 monospace}
+footer svg{color:#aaa8ae;padding:3.5cqw;width:14cqw;height:14cqw;background:linear-gradient(#393542,#292530);border-radius:3.75cqw;box-shadow:0 5px 8px #0004,inset 0 1px 1px #fff3}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<main class="shell"><article tabindex="0" aria-label="Metallic staff pass"><canvas width="144" height="225" aria-hidden="true"></canvas><header><div style="font:inherit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8L5 4L10 3L14 1L18 5L22 8L20 13L20 17L15 20L10 22L7 19L3 17L3 12L4 8M8 12L11 15L16 9"/></svg> Verified</div><span>Active</span></header><strong>Soren Graham</strong><small>Senior designer</small><footer><div><code>ID number</code>6035 4382 1017</div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8Q6 2 12 2T21 9M2 12Q2 20 7 22M6 16V11Q6 6 12 6T18 11V15M21 13V15Q18 23 12 22M12 19Q6 19 6 15M15 14V11Q15 9 12 9T9 12V14M12 12V15Q13 18 16 16"/></svg></footer></article></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const card=$('article'),box=$('.shell'),c=$('canvas'),ctx=c.getContext('2d');
+const width=c.width,height=c.height,film=ctx.createImageData(width,height);
+let pitch=0,yaw=0,a=0,b=0,t=0,last=0,frame=0,visible=true;
+function illuminate(time){
+ frame=0;
+ const dt=clamp((time-last)*.001,0,.065);last=time;
+ if(!quiet.matches)t+=dt;
+ a+=(yaw-a)*(quiet.matches?1:.19);b+=(pitch-b)*(quiet.matches?1:.19);
+ card.style.transform=quiet.matches?'none':'rotateX('+(12*b)+'deg) rotateY('+(-12*a)+'deg)';
+ card.style.setProperty('--gx',50+45*a+'%');card.style.setProperty('--gy',50+45*b+'%');
+
+ const drift=.045*Math.sin(t*.86)+.25*a+.07*b;
+ for(let i=0;i<width*height;i++){
+  const x=i%width/width-.5,y=Math.floor(i/width)/height-.5;
+  const curve=.6*(.17*x*x+.022*Math.sin(9*y+6*x+t*.8)+.17*a*y);
+  const u=x-.9*y-curve-drift;
+  const strip=Math.exp(-35*u*u)+.14*Math.exp(-145*(y+.24+.05*b-.045*Math.sin(x*5+t))**2);
+  const side=Math.cos(7*(x+a*.41+.17*Math.sin(y*7+t*.25)))**2;
+  const value=19+11*side+(88-27*(a*a+b*b))*strip+50*Math.max(.2,.18-y)+10*Math.sin(t*.76+y*6)+27*(a*a+b*b);
+  const k=i*4;
+  film.data[k]=film.data[k+1]=film.data[k+2]=value;film.data[k+3]=255;
+ }
+ ctx.putImageData(film,0,0);
+ if(visible&&!quiet.matches)frame=requestAnimationFrame(illuminate);
+}
+function draw(){if(!frame&&visible)frame=requestAnimationFrame(illuminate)}
+function aim(x,y){yaw=clamp(x,-1,1);pitch=clamp(y,-1,1);draw()}
+box.onpointermove=box.onpointerdown=e=>{
+ const r=box.getBoundingClientRect();aim((e.clientX-r.left)*2/r.width-1,(e.clientY-r.top)*2/r.height-1);
+};
+box.onpointercancel=box.onpointerleave=card.onblur=()=>aim(0,0);
+box.onpointerup=e=>{if(e.pointerType==='touch')aim(0,0)};
+card.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();aim(yaw+(e.key==='ArrowLeft'?-.5:e.key==='ArrowRight'?.5:0),pitch+(e.key==='ArrowUp'?-.5:e.key==='ArrowDown'?.5:0));
+};
+new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;draw()}).observe(box);
+quiet.onchange=draw;draw();
+</script>
+</body></html>
+```

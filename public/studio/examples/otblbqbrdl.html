@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thinking Orb</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button{width:96px;height:96px;border-radius:50%}canvas{width:96px;height:96px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><button aria-label="Thinking, start processing"><canvas width="192" height="192"></canvas><span class="sr" role="status"></span></button><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const ctx=$('canvas').getContext('2d'),orb=$('button'),names=['Thinking','Processing','Complete'],N=204,TAU=2*Math.PI;
+ctx.scale(2,2);ctx.translate(48,48);
+let state=0, hover=false, started=-9999, frame=0,prev=null;
+const points=Array.from({length:N},()=>[0,0,1,1,0]);
+function target(i,t){
+ const u=i/N,band=Math.floor(i/68),a=TAU*(i%68)/68+t*.62,theta=band*Math.PI/3;
+ if(state===0&&!hover){
+  const x=36*Math.cos(a),y=15.6*Math.sin(a),z=(1-Math.sin(a+theta))/2;
+  return [x*Math.cos(theta)-y*Math.sin(theta),x*Math.sin(theta)+y*Math.cos(theta),.31+.6*z,.75+.72*z,0]
+ }
+ if(state===1&&!hover){
+  const r=36*Math.sqrt((i+.5)/N),b=i*2.3999632+t*.16,k=Math.exp(-.009*((r*Math.cos(b)-24*Math.cos(-2*t))**2+(r*Math.sin(b)-24*Math.sin(-2*t))**2));
+  return [r*Math.cos(b),r*Math.sin(b),.24+.58*k,1.3,0]
+ }
+ if(state===2&&!hover){
+  const s=u<.33?u/.33:(u-.33)/.67,dx=u<.33?-20+13*s:-7+27*s,dy=u<.33?1+12*s:13-26*s;
+  return [dx+1.24*Math.cos(i*33.1),dy+1.56*Math.sin(i*44.65),.83,1.32,1]
+ }
+ if(state===2){const b=Math.PI-(Math.PI+.61)*u;return [34.6*Math.cos(b)+Math.sin(i*71)*1.29,34.6*Math.sin(b)+Math.cos(i*29)*1.3,.78,1.12,1]}
+ const b=TAU*u,ph=state===1?b*61:b*3+t;
+ const k=state===1?Math.pow(.5+.5*Math.cos(b-t*3),14):.53+.47*Math.cos(b+t*2.5);
+ const r=state===1?36.7+2.9*Math.cos(ph):36+2.95*Math.cos(ph+band*2.1)+1.35*Math.sin(i*11.8);
+ return [r*Math.cos(b),r*Math.sin(b),.21+.57*k,.72+.49*k,0]
+}
+function draw(now){
+ const t=motion.matches?0:now*.001,f=motion.matches?1:clamp((now-started)/565,0,1),mix=f*f*(3-2*f);
+ ctx.clearRect(-48,-48,96,96);
+ for(let i=0;i<N;i++){
+  const dest=target(i,t),p=points[i];
+  for(let j=0;j<5;j++)p[j]=!prev||f===1?dest[j]:prev[i][j]+(dest[j]-prev[i][j])*mix;
+  const scattered=6*Math.sin(f*Math.PI),x=p[0]+scattered*Math.cos(i*73),y=p[1]+scattered*Math.sin(i*83);
+  ctx.globalAlpha=p[2];ctx.fillStyle=p[4]>.5?'#26cd53':dark.matches?'#fcfcff':'#16161a';ctx.beginPath();ctx.arc(x,y,p[3],0,TAU);ctx.fill()
+ }
+ if(!motion.matches&&(f<1||state!==2))frame=requestAnimationFrame(draw)
+}
+function change(){
+ cancelAnimationFrame(frame);prev=points.map(p=>p.slice());started=performance.now();orb.ariaLabel=names[state]+'. Change to '+names[(state+1)%3];$('.sr').textContent=names[state];draw(started)
+}
+orb.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;change()}};orb.onpointerleave=e=>{if(e.pointerType==='mouse'){hover=false;change()}};
+orb.onclick=()=>{state=(state+1)%3;change()};dark.onchange=motion.onchange=change;$('.sr').textContent=names[state];draw(performance.now());
+})();</script></body></html>

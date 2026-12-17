@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid Focus Modes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#2700ee}
+div{position:relative;isolation:isolate;display:grid;grid-template-rows:repeat(3,54px);gap:12px;padding:12px;width:min(244px,98vw);background:#ffffff70;box-shadow:inset 0 1px 9px #ffffff60;border-radius:32px}
+button{position:relative;display:flex;align-items:center;gap:14px;padding-left:24px;color:#090014;font:600 14px system-ui;border-radius:28px;transition:color .18s}
+button:before,span{content:'';position:absolute;inset:0;border-radius:28px;z-index:-2;background:linear-gradient(#dc00fc,#ec02ff);box-shadow:inset 0 1px 8px #550a9c88,0 0 18px #ffffffe0}
+span{inset:12px 12px auto;height:54px;background:#00f6ff;z-index:-1;box-shadow:inset 0 0 7px #499fff,0 0 13px #fff;transition:transform .46s cubic-bezier(.2,.84,.26,1.17)}
+svg{width:15px;height:15px;fill:currentColor}
+[aria-checked=true]{color:white}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<div role="radiogroup" aria-label="Focus">
+ <span aria-hidden="true"></span>
+ <button role="radio" aria-checked="true"><svg viewBox="0 0 16 16"><path d="M1 3h2v6h12v5h-2v-2H3v2H1zM4 5h4v3H4zM9 4h4q2 0 2 3v1H9Z"/></svg>Sleep</button>
+ <button role="radio" aria-checked="false" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M7 1a7 7 0 1 1-6 7 6 6 0 0 0 6-7"/></svg>Do Not Disturb</button>
+ <button role="radio" aria-checked="false" tabindex="-1"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3.4"/><path d="M2 14c0-6 12-6 12 0z"/></svg>Personal</button>
+</div>
+<script>
+
+const tab=[...document.querySelectorAll('button')],shine=document.querySelector('span');let which=0;
+function choose(next){
+  const from=which*66,to=next*66;
+  tab.forEach((b,i)=>{b.setAttribute('aria-checked',String(i===next));b.tabIndex=i===next?0:-1});
+  shade(to);tab[next].focus({preventScroll:true});which=next;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&from!==to){
+    shine.getAnimations().forEach(a=>a.cancel());
+    const pose=(y,f)=>({transform:'translateY('+y+'px) scale('+f+')'});
+    shine.animate([pose(from,'1'),pose((from+to)/2,'.83,1.54'),pose(to,'1.018,.91'),pose(to,'1')],{duration:445,easing:'cubic-bezier(.22,.7,.32,1)'})
+  }
+}
+function shade(y){shine.style.transform='translateY('+y+'px)'}
+tab.forEach((b,i)=>{b.onclick=()=>choose(i);b.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:2,ArrowLeft:2,ArrowRight:1}[e.key];if(d){e.preventDefault();choose((i+d)%3)}}})
+
+</script></html>

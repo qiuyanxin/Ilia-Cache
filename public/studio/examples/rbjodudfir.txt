@@ -1,0 +1,65 @@
+Build an interactive rolling counter in the current project. Show a countdown in a dark raised card. Give every digit its own narrow recessed window. Start at two days, fourteen hours, thirty-seven minutes and nine seconds.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 498px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Watch an individual digit roll down as time elapses. Verify the minute carry after ten seconds. Use a 700ms settle, 40ms stagger for simultaneous changes and a small blur during travel.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rolling Counter · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+section{padding:28px 32px 26px;background:linear-gradient(#1c1c1e,#151517);border-radius:24px;box-shadow:0 20px 35px #0004,inset 0 1px 0 #ffffff17,inset 0 0 0 1px #ffffff0e;text-align:center}
+h2{font:400 15px/20px system-ui;margin:0 0 22px;color:#99999c}
+.time{display:flex;gap:30px;font:600 56px/1.36 system-ui;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.unit{position:relative}.unit+.unit:before{content:":";position:absolute;left:-30px;width:30px;height:1.36em;line-height:1.36em;color:#606063;scale:.55;font-weight:500}
+.pair{display:flex;gap:6px}
+.wheel{width:.904em;overflow:hidden;border-radius:.18em;background:linear-gradient(#363638,#252527);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #ffffff11;position:relative}
+.wheel:after{content:"";position:absolute;inset:0;background:linear-gradient(#363638,transparent 22% 78%,#252527)}
+span{display:block;position:relative}
+span[data-from]:before{content:attr(data-from);position:absolute;left:0;top:-100%;width:100%}
+small{font:400 13px/18px system-ui;letter-spacing:normal;color:#99999c;margin-top:10px;display:block}
+@media(max-width:625px){
+ section{padding:20px 14px 18px}.time{font-size:clamp(24px,7.86vw,49px);gap:9px}
+ h2{margin-bottom:18px}.unit+.unit:before{left:-9px;width:9px;scale:.6}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<section><h2>Exhibition opens in</h2><div class="time" role="timer"><div class="unit"><div class="pair"><div class="wheel"><span></span></div><div class="wheel"><span></span></div></div><small>Days</small></div><div class="unit"><div class="pair"><div class="wheel"><span></span></div><div class="wheel"><span></span></div></div><small>Hours</small></div><div class="unit"><div class="pair"><div class="wheel"><span></span></div><div class="wheel"><span></span></div></div><small>Minutes</small></div><div class="unit"><div class="pair"><div class="wheel"><span></span></div><div class="wheel"><span></span></div></div><small>Seconds</small></div></div></section>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const digits=$$('span'),begin=performance.now(),seconds=2*86400+14*3600+37*60+9;
+let previous='';
+function tick(){
+ const elapsed=(performance.now()-begin)/1000;
+ const t=Math.max(0,seconds-Math.floor(elapsed));
+ const parts=[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60];
+ const next=parts.map(v=>String(v).padStart(2,'0')).join('');
+ $('.time').setAttribute('aria-label',parts.join(':'));
+ let count=0;
+ for(let i=7;i>=0;i--){
+  if(next[i]===previous[i])continue;
+  const digit=digits[i];digit.textContent=next[i];
+  if(quiet.matches)continue;
+  digit.dataset.from=previous[i]??'0';
+  digit.animate([{transform:'translateY(100%)',filter:'blur(0)'},{transform:'translateY(45%)',filter:'blur(1.8px)',offset:.44},{transform:'translateY(-5%)',filter:'blur(0)',offset:.81},{transform:'none'}],{duration:700,delay:40*count++,fill:'backwards',easing:'cubic-bezier(.26,.72,.35,1)'}).onfinish=()=>delete digit.dataset.from;
+ }
+ previous=next;
+ if(t>0)setTimeout(tick,Math.max(5,1000-elapsed%1*1000));
+}
+tick();
+</script>
+</body></html>
+```

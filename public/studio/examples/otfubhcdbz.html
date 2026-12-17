@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Particle Texture Trio</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:#000}button{width:min(100vw,294dvh);display:block;position:relative;translate:0 -5dvh}
+canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+button:focus-visible{outline-offset:-3px;outline-color:#8e99aa}
+@media(prefers-color-scheme:light){body{background:#020203}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><button aria-label="Pause particle textures" aria-pressed="false"><canvas width="1200" height="380"></canvas></button><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const b=$('button'),c=$('canvas'),g=c.getContext('2d');g.scale(2,2);
+const data=[],pos=[114,300,486];let seed=132;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let k=0;k<3;k++)for(let i=-27;i<=27;i++)for(let j=-27;j<=27;j++){
+ const x=i*3,y=j*3,r=Math.hypot(x,y)/77,a=Math.atan2(y,x),tint=(y+77)/154;
+ if(r>1.06)continue;
+ const rgb=k===0?[115,150,10].map((v,a)=>v+( [152,161,187][a]-v )*clamp((tint-.31)*1.9,0,1)):k===1?[220,225,235]:[194,120,62].map((v,a)=>v+([162,34,79][a]-v)*clamp(tint*1.5,0,1));
+ data.push({k,x,y,r,a,bright:rand(),phase:rand()*6.28,color:'rgb('+rgb.map(Math.round).join(',')+')'})
+}
+let paused=false,raf=0,time=0,last=0,mx=-300,my=-300;
+function paint(){
+ g.clearRect(0,0,600,190);
+ for(const p of data){
+  const {k,x,y,r,a,bright,phase,color}=p;
+  const wave=Math.sin(a*4-time*.27)*Math.cos(r*12+time*.5);
+  let rim=k===0?.876+.099*Math.cos(8*a)+.038*wave:k===1?.875+.112*Math.cos(8*a+time*.23):.854+.146*Math.cos(4*a);
+  if(r>rim)continue;
+  let intensity=.23+.91*bright*bright,size=.69+bright*.64;
+  if(k===1){
+   const holes=Math.min(Math.abs(r-rim),Math.abs(r-.67-.19*Math.sin(6*a+time*.74)),Math.abs(r-.78-.18*Math.cos(5*a-time*.65)));
+   if(r>.115&&holes>.06)continue;
+   intensity*=r<.115?1.23:1.62;size*=.92;
+  }else{
+   const ripple=.5+.5*Math.sin(x*.12+time+Math.cos(y*.17-time)+phase*.32);
+   intensity*=.63+ripple*.61;size+=.54*ripple;
+  }
+  const px=pos[k]+x,py=95+y,dist=Math.hypot(px-mx,py-my);
+  const force=motion.matches?0:Math.max(0,1-dist/36);
+  g.fillStyle=color;g.globalAlpha=Math.min(1,intensity+force*.4);
+  const jitter=k===1?.11:.65;
+  g.beginPath();g.arc(px+jitter*Math.cos(time+phase)+force*(px-mx)*.35,py+jitter*Math.sin(time+phase)+force*(py-my)*.35,size+force*.5,0,Math.PI*2);g.fill()
+ }
+}
+function frame(t){time+=Math.min(50,t-(last||t))/1000;last=t;paint();if(!paused&&!motion.matches)raf=requestAnimationFrame(frame)}
+function sync(){cancelAnimationFrame(raf);last=0;b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Resume particle textures':'Pause particle textures');if(paused||motion.matches)paint();else raf=requestAnimationFrame(frame)}
+b.onclick=()=>{paused=!paused;sync()};
+b.onpointermove=e=>{const r=c.getBoundingClientRect();mx=600*(e.clientX-r.left)/r.width;my=190*(e.clientY-r.top)/r.height};
+b.onpointerleave=()=>mx=my=-300;motion.onchange=sync;sync();
+})();</script></body></html>

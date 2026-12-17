@@ -1,0 +1,50 @@
+Create Bubble Burst Button inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A pink button breaks into bubbles at opposite corners, then reforms.
+
+Use a #f6f6f6 flat stage. Center a 158 by 56 rectangle #222. Set CLICK ME in 13px white uppercase semi-bold system text with 1px tracking. On hover/focus turn the fill #ff85f7; press scales to .98. On release make it warm pink #ff85be for 1.3s. Keep the label still and sharp. Behind it combine the rectangle and eight 24px circular drops in a separate SVG-filtered layer: 5px Gaussian blur followed by alpha = 23*alpha-11. Launch alternating drops from the upper left and lower right corners, four per corner. Stagger by 37ms. Push each drop out diagonally 36–76px in each axis, leaving the surface after an initially sticky bulge. Over 750–960ms ease out and shrink from .7 through 1 to .14 while fading. Clear the layer and remove the filter when done. Restart cleanly on repeated activation, and skip the burst for reduced motion.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Hover, press once, then trigger another burst. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Burst Button</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#f6f6f6}
+button{position:relative;isolation:isolate;width:158px;height:56px;letter-spacing:1px;text-transform:uppercase;font:600 13px system-ui;color:#fff;--ink:#222}
+button:hover,button:focus-visible{--ink:#ff85f7}
+button:active{--ink:#ff85bc;transform:scale(.98)}
+span,span:before,span i{position:absolute;inset:0;pointer-events:none}
+span{z-index:-1}
+.go span{filter:url(#syrup)}
+span:before,span i{content:'';background:var(--ink);transition:background .18s}
+span i{inset:auto;width:24px;height:24px;border-radius:50%;opacity:0}
+.go{--ink:#ff85be}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button>Click me<span aria-hidden="true"></span></button>
+<svg width="0" height="0" style="position:absolute"><filter id="syrup" x="-70%" y="-140%" width="240%" height="380%"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 23 -11"/></filter></svg>
+<script>
+
+const button=document.querySelector('button'),root=button.querySelector('span'),quiet=matchMedia('(prefers-reduced-motion:reduce)');let reset;
+button.addEventListener('click',()=>{
+  if(quiet.matches)return;
+  clearTimeout(reset);root.replaceChildren();button.classList.add('go');
+  for(let i=0;i<8;i++){
+    const edge=i%2?1:-1, drop=document.createElement('i');
+    drop.style[edge<0?'left':'right']='3px';drop.style[edge<0?'top':'bottom']='3px';root.append(drop);
+    const dist=edge*(36+Math.random()*40), rise=edge*(36+Math.random()*39);
+    const point=(p,s,o)=>({transform:'translate('+p*dist+'px,'+p*rise+'px) scale('+s+')',opacity:o});
+    drop.animate([point(0,.7,1),{...point(.25,1,1),offset:.21},{...point(.76,.72,.72),offset:.58},point(1,.14,0)],{duration:750+i*30,delay:i*37,easing:'ease-out'});
+  }
+  reset=setTimeout(()=>{button.classList.remove('go');root.replaceChildren()},1300)
+});
+
+</script></html>
+```

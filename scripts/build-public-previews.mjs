@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { componentExamples } from '../public/studio/items.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -135,13 +137,21 @@ export async function buildMikeLiquidGlassPreview(outputDirectory = publicPrevie
   const bundle = JSON.parse(await readFile(source, 'utf8'));
   const files = new Map(bundle.files.map(({ name, content }) => [name, content]));
   const origin = JSON.parse(files.get('ORIGIN.json'));
-  const standalone = files.get('index.html')
-    .replace('<link rel="stylesheet" href="style.css">', [
-      `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https://i.ibb.co; style-src 'unsafe-inline'; base-uri 'none'">`,
-      `<!-- ${origin.codepen}\n${files.get('LICENSE')}-->`,
-      `<style>\n${files.get('style.css')}</style>`,
-    ].join('\n'))
-    .replace('<button id="btn" class="glass">', '<button aria-label="Liquid glass" id="btn" class="glass">');
+  // Keep the upstream package intact. Only the local illustration may render here.
+  const item = componentExamples.find(({ id }) => id === bundle.id);
+  if (item?.id !== 'interaction-research-mike-x-glass' || !/^[a-z]+$/.test(item.key))
+    throw new Error('Liquid Glass example is not registered');
+  const file = new URL('../public/studio/examples/' + item.key + '.html', import.meta.url);
+  const html = await readFile(file, 'utf8');
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  if (scripts.length !== 1 || !html.includes(files.get('LICENSE').trim()) ||
+      !html.includes(origin.codepen) || /<img\b|<iframe\b|\bfetch\s*\(|(?:src=|url\()\s*["']?(?:https?:)?\/\//i.test(html))
+    throw new Error('Check Liquid Glass artwork, code and attribution');
+  const hash = createHash('sha256').update(scripts[0][1].replace(/\r\n?/g, '\n')).digest('base64');
+  const policy = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-" +
+    hash + "'; base-uri 'none'; form-action 'none'";
+  const standalone = html.replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '">');
+  if (standalone === html) throw new Error('Liquid Glass CSP is missing');
   const directory = resolve(outputDirectory, 'codepen');
   const output = resolve(directory, 'mike-liquid-glass.html');
   await mkdir(directory, { recursive: true });

@@ -1,6 +1,6 @@
 import { materialNavigation } from './material-navigation.mjs';
 import { icon as renderIcon } from './icons.mjs';
-import { currentLocale, initializeWorkspaceLocale, t } from './i18n.mjs';
+import { currentLocale, t } from './i18n.mjs';
 import { installTransitionStageLinks } from './component-iframe-verified.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
 import {renderCounter} from './counter.mjs';
@@ -24,7 +24,6 @@ installTransitionStageLinks(document);
 const $=id=>document.getElementById(id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=(value,obsidian=false)=>{try{const u=new URL(value);return (['http:','https:'].includes(u.protocol)||(obsidian&&u.protocol==='obsidian:'))?u.href:'';}catch{return '';}};
-initializeWorkspaceLocale();
 
 const NAV=[['home','⌂','首页'],...materialNavigation.map(({view,icon,zh})=>[view,renderIcon(icon),zh]),['projects','◩','工作台'],['sources','↗','来源说明']];
 const WORKBENCH_VIEWS=new Set(['projects','capture','favorites','learn']);
@@ -247,5 +246,7 @@ async function init(){try{
  if(!syncBaseline)state=cached||await fallbackLibrary();
  state.resources=state.resources.map(normalizeOriginalMotionRecord);
  extensions=installExtensions({getState:()=>state,syncBaseline,save:persist,openComponentRoute:id=>componentNavigation.open(id),readComponentFilters:readLocalComponentFilters,writeComponentFilters:writeLocalComponentFilters,playRecipe,toast,copy,sites,choose,render:renderList,nav,screenshot:homeScreenshot,filtered,cardMedia,readMetadata,queueMedia,setTheme,switchView,toggleWebsiteFavorite,learn:r=>{switchView('learn');$('lesson-title').value=r.name;$('lesson-source').value=r.url;$('prompt-text').value=r.prompt||'';updateCount();}});const styleSeed=await(await fetch('/design-styles.json')).json();const ui=installInterface(extensions,styleSeed);Object.assign(extensions,ui);if(needsSync)persist();
- try{const selection=JSON.parse(localStorage.getItem('ilia-library-selection')||'{}');selected=selection.site||'';$('search').value=selection.query||'';}catch{}nav();renderList();renderLessons();bindDetailRoutes();routeFromHash();try{const status=await(await fetch('/api/status')).json();aiReady=status.aiReady===true;}catch{}$('ai-status').textContent=aiReady?t('AI 已连接'):t('AI 未连接');}catch(error){$('resource-list').innerHTML=`<div class="empty">${t('无法加载收藏，请刷新页面重试。')}</div>`;toast(error.message);}}
+ try{const selection=JSON.parse(localStorage.getItem('ilia-library-selection')||'{}');selected=selection.site||'';$('search').value=selection.query||'';}catch{}nav();
+ // Route first. Rendering an unrelated website here checks an embed and saves its result.
+ renderLessons();bindDetailRoutes();routeFromHash();try{const status=await(await fetch('/api/status')).json();aiReady=status.aiReady===true;}catch{}$('ai-status').textContent=aiReady?t('AI 已连接'):t('AI 未连接');}catch(error){$('resource-list').innerHTML=`<div class="empty">${t('无法加载收藏，请刷新页面重试。')}</div>`;toast(error.message);}}
 init();

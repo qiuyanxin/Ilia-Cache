@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tactile Push Button</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#e1e1e1,#1e1f21)}#push{--d:0px;position:relative;width:min(263px,88vw);height:min(151px,50.4vw);border-radius:100px;background:linear-gradient(153deg,#fbfbfb 0%,#bcbcbc 39%,#464646 85%);box-shadow:0 2px 1px #151515,-4px -4px 8px #19191970,5px 12px 4px #24242446,5px -5px 5px #fff6;transition:box-shadow 220ms,background-color 220ms}
+#push span{position:absolute;display:grid;place-items:center;inset:1px;border-radius:inherit;background:linear-gradient(150deg,#e5e5e5,#cacaca 72%,#b7b7b7);box-shadow:inset 3px 5px 6px #fff9,inset 0 -7px 7px #10101044,inset -3px -3px 3px #0002;color:#252525;font:400 min(48px,15vw)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-2.6px;text-shadow:0 2px 3px #25252530;transition:transform 210ms cubic-bezier(.2,.75,.32,1.2),box-shadow 170ms,inset 170ms,filter 150ms}
+@media(hover:hover){
+#push:hover{box-shadow:-4px -5px 8px #1a1a1a59,3px -4px 3px #fff4;background:#242424}
+#push:hover span{inset:5px 3px 2px;box-shadow:inset 3px 5px 9px #141414bf,inset 0 -10px 12px #fffa,inset 0 0 0 10px #0000000c;filter:blur(.35px);transform:scale(.991)}
+}
+#push:is(:active,.down){background:#373737;box-shadow:-3px -6px 8px #1818183d,3px -4px 6px #fff6}
+#push:is(:active,.down) span{inset:10px 12px 8px;box-shadow:inset 2px 6px 8px #1119,inset 0 -12px 11px #fff9;transform:scale(.978);transition-duration:85ms;font-size:min(44px,14vw)}
+@media(prefers-color-scheme:dark){#push{filter:brightness(.72)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}#push span{text-shadow:none;-webkit-font-smoothing:antialiased}#push:not(:hover):not(.down){box-shadow:0 2px 2px #151515,-4px -4px 8px #19191970,7px 13px 6px #24242459,5px -5px 5px #fff6}
+</style></head><body><button id="push"><span>button</span></button><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const b=$('#push');function release(){b.classList.remove('down')}
+b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){b.setPointerCapture(e.pointerId);b.classList.add('down')}};
+b.onkeydown=e=>{if([' ','Enter'].includes(e.key))b.classList.add('down')};
+for(const name of ['pointerup','pointercancel','lostpointercapture','blur','keyup'])b.addEventListener(name,release);
+addEventListener('blur',release);
+})();</script></body></html>

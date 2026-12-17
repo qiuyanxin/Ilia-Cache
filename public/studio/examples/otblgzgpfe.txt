@@ -1,0 +1,69 @@
+Add a working OTP Verification interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Build a local demonstration only. Do not connect to any authentication service, store digits or use a real code. Center a 200×72 white capsule on #f6f3ef with 7px padding. Inside it use a pale warm 58px pill, an original lock outline and 20px text reading Enter code. Use charcoal and muted warm surfaces in dark mode. On activation expand the shell to 372px, capped at viewport width minus 20px, over 380ms. Place six equal cells 7px apart with rounded outer ends. Use one numeric input over the cells, retaining native paste, deletion and focus behavior. Show 26px tabular digits.
+
+Filter out nondigits, limit to six and cancel stale checks after editing. After a complete code settles for 195ms, contract back to 200px and display Verifying with a 780ms rotating partial ring. Resolve after 1240ms. Give focused inputs and the completion pill a quiet one-pixel neutral outline. Demo code 123456 yields a 170px green Verified pill and checkmark. Other codes reopen the row with rose cells, a short horizontal shake and a 48ms staggered digit blur. Clear and refocus after 890ms.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Test paste, backspace, a wrong code, a corrected code and Escape while checking. The success control resets to idle. Announce verification results with a live region. A correction during the initial delay must cancel the old check.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OTP Verification</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#f6f3ef,#191916)}
+#otp{--slot:light-dark(#eceae3,#37362e);--fg:light-dark(#20201d,#faf8f0);position:relative;height:72px;width:min(200px,94vw);padding:7px;background:var(--card);color:var(--fg);border-radius:50px;box-shadow:0 0 0 1px var(--line),0 10px 15px -7px #30211421,0 2px 3px #0001;transition:width .38s cubic-bezier(.23,1,.32,1)}
+#otp[data-state=entry],#otp[data-state=error]{width:min(372px,calc(100vw - 20px))}
+#otp[data-state=done]{width:170px}
+#otp button,#check{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--slot);border-radius:40px;font-size:20px;font-weight:550;letter-spacing:-.7px;white-space:nowrap}
+#otp #good{color:white;background:#22bb52}
+#otp button,#row,#check{animation:show .25s var(--ease)}
+#check svg{animation:spin .78s linear infinite}
+#row{display:block;width:100%;height:100%;position:relative}
+#row input{position:absolute;inset:0;border-radius:99px;width:100%;height:100%;font-size:20px;opacity:.001;z-index:1}
+#row:has(:focus-visible){outline:2px solid light-dark(#2950a7,#9ac6ff);outline-offset:4px;border-radius:36px}
+.digits{display:flex;height:100%;gap:7px}
+.digits b{flex:1;min-width:0;display:grid;place-items:center;background:var(--slot);border-radius:17px;font:500 26px/1 system-ui}
+.digits b:first-child{border-radius:32px 17px 17px 32px}
+.digits b:last-child{border-radius:17px 32px 32px 17px}
+.digits b.filled{animation:digit .22s var(--ease)}
+#otp[data-state=error] b{background:light-dark(#fbe3e5,#622e35);color:light-dark(#c13b4a,#ffcece);animation:reject .58s ease both;animation-delay:calc(var(--i)*48ms)}
+#otp[data-state=error]{animation:shake .37s ease}
+@keyframes reject{66%{filter:blur(2px)}to{color:transparent;filter:blur(5px)}}
+@keyframes shake{25%{translate:-6px}50%{translate:5px}75%{translate:-3px}}
+@keyframes digit{from{opacity:0;transform:translateY(4px)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes show{from{opacity:.2;filter:blur(4px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}#row:has(:focus-visible){outline-color:var(--line);outline-width:1px;outline-offset:2px}#otp button:focus-visible{outline:1px solid var(--dim);outline-offset:4px}
+</style></head><body><section id="otp" data-state="idle"><button id="launch"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>Enter code</button><label id="row" hidden><span class="sr">Six digit demo code</span><input inputmode="numeric" autocomplete="off" maxlength="12" spellcheck="false"><span class="digits" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></span></label><button id="good" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Verified</button><div id="check" hidden><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a9 9 0 1 1-1 10"/></svg>Verifying</div><span role="status" class="sr"></span></section><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const deck=$('#otp'),boxes=$$('.digits b'),field=$('#row input'),live=$('[role=status]');let run;
+boxes.forEach((b,i)=>b.style.setProperty('--i',i));
+function draw(){boxes.forEach((b,i)=>{b.textContent=field.value[i]||'';b.classList.toggle('filled',Boolean(b.textContent))})}
+function show(name){
+ clearTimeout(run);deck.dataset.state=name;
+ const entry=name==='entry',error=name==='error';
+ $('#row').hidden=!(entry||error);$('#launch').hidden=name!=='idle';$('#good').hidden=name!=='done';$('#check').hidden=name!=='check';
+ field.readOnly=!entry;live.textContent=({done:'Verified',check:'Verifying',error:'Invalid code. Try again.',entry:'Enter six digits',idle:''})[name];
+ if(entry||name==='idle'){field.value='';draw();(entry?field:$('#launch')).focus({preventScroll:true})}
+ if(name==='done')$('#good').focus({preventScroll:true})
+}
+$('#launch').onclick=()=>show('entry');$('#good').onclick=()=>show('idle');
+field.oninput=()=>{
+ field.value=field.value.replace(/\D/g,'').slice(0,6);draw();
+ if(field.value.length===6){
+  const success=field.value==='123456';
+  run=setTimeout(()=>{show('check');run=setTimeout(()=>{show(success?'done':'error');if(!success)run=setTimeout(()=>show('entry'),890)},1240)},195)
+ }else clearTimeout(run)
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')show('idle')});
+document.addEventListener('pointerdown',e=>{if(!deck.contains(e.target)&&deck.dataset.state==='entry'&&!field.value)show('idle')});
+})();</script></body></html>
+```

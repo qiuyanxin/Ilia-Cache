@@ -1,0 +1,468 @@
+Integrate Image Accordion into the existing page. Deliver working client-side React 19 and TypeScript with react-dom, the automatic JSX runtime and plain CSS. Install missing packages using the existing package manager. Keep CSS scoped to the component. Place the supplied files together using their listed paths. Render the default export of Preview.tsx in the target section and load stage.css once. Preserve the surrounding page and its routing. Use no CDN scripts, external media, site navigation, hardware permissions or network requests at runtime.
+
+Build a 340×300 strip with five equal growing cells. Keep the original open 50, reach 35, bounce 10 and gap 8. Crop the artwork to the center at a fixed height and reveal more of it as a cell expands. A pointer over index i gives each distance d a weight exp(−(d/0.665)²). Spring these weights in parallel over 0–100 and feed them into flex-grow as 1 + 1.8 * weight. Keep minimum cell width zero and the gap and corner radii at 8px. Scale the entire strip to fit a small viewport. Use the self-contained Print.tsx illustrations supplied below. No outside images, logos or photography are needed.
+
+For isolated checks, center the example at 600×375 with a mouse, 340×213 with touch and 800×500 for a poster. Match the user's light or dark preference. Use visible keyboard focus and respect prefers-reduced-motion. Keep the host page dimensions unrestricted. Test repeat actions, edges and unmount cleanup.
+
+Check the first, middle and final cells. The active cell widens and its immediate neighbors gain a smaller share without horizontal overflow. Mouse exit collapses all. Touch must stay expanded after release, allow a second tap to close and track a horizontal slide. Escape and arrow keys must work. Reduced motion must set final widths immediately. Cleanup removes the listener and pending animation frames.
+
+Source credit: Lorenzo Cabra · Bencho, registered image-accordion component. Keep the attribution, licensing terms below and runtime package notices in distributed copies.
+MIT License
+
+Copyright (c) 2026 Lorenzo Cabra
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The Bencho name, goat mark and photographs are excluded from the license. Third-party materials keep their own licenses. Use only the original inline artwork in these files.
+
+
+Preview.tsx
+```tsx
+'use client';
+import { useEffect,useRef,useState } from "react";
+import { Accordion } from "./image-accordion/Accordion";
+export default function Preview(){
+  const stage=useRef<HTMLDivElement>(null);
+  const [width,setWidth]=useState(340);
+  useEffect(()=>{
+    const observer=new ResizeObserver(([entry])=>setWidth(Math.max(1,entry.contentRect.width)));
+    observer.observe(stage.current!);
+    return ()=>observer.disconnect();
+  },[]);
+  return <div ref={stage} className="ilia-stage image-accordion"><div style={{zoom:width/340}}><Accordion/></div></div>;
+}
+```
+
+Print.tsx
+```tsx
+'use client';
+import {useId} from 'react';
+
+type ArtProps = {name: string, className?:string};
+export function Print({name,className}:ArtProps){
+  const id=useId();
+  let image;
+  switch(name){
+    case "bird":
+      image=<><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#395b8e"/><stop offset="1" stopColor="#f9ab8d"/>
+      </linearGradient></defs>
+      <path d="M0 0H240V320H0Z" fill={"url(#"+id+")"}/>
+      <circle cx="112" cy="107" r="54" fill="#ffda9b"/>
+<path fill="#bd7482" d="M0 202Q83 124 143 189L240 133V320H0Z"/>
+<path fill="#6d5082" d="M0 172Q63 198 106 243L198 210L240 211V320H0Z"/>
+<path fill="#233356" d="M0 245L77 230L148 259L240 220V320H0Z"/>
+<path d="M36 142Q74 109 119 142Q166 100 211 120Q168 122 144 152L125 161L115 186L104 172L111 156Q81 129 36 142Z" fill="#242544"/>
+<path d="M135 99Q149 87 162 97Q179 76 191 82M42 73Q64 66 71 80Q79 73 96 75" stroke="#382a58" strokeWidth="3" fill="none"/></>;
+      break;
+    case "cow":
+      image=<><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#c9e6cf"/><stop offset="1" stopColor="#ddad5e"/>
+      </linearGradient></defs>
+      <path d="M0 0H240V320H0Z" fill={"url(#"+id+")"}/>
+      <path d="M0 146Q64 97 124 136T240 130V320H0Z" fill="#729758"/>
+<path d="M0 179Q87 127 174 171T240 181V320H0Z" fill="#426c42"/>
+<path d="M41 126Q20 97 14 82Q49 85 76 108L100 172H32Z" fill="#784636"/>
+<path d="M119 97Q46 114 42 219V320H212Q232 197 180 127Z" fill="#b86538"/>
+<path d="M60 126Q25 101 48 79Q54 104 87 98M174 125Q212 108 194 76Q186 95 150 102" fill="#feefbf"/>
+<path d="M73 115Q27 104 23 126Q30 143 62 141M171 117Q214 104 216 127Q207 143 178 143" fill="#623a27"/>
+<path d="M65 126Q78 89 122 94Q172 90 179 137L153 214L86 217Z" fill="#f5e1b9"/>
+<path d="M84 111Q112 113 108 143Q93 169 68 156L65 125ZM161 106L179 137L166 172Q138 161 143 129Z" fill="#783b22"/>
+<ellipse cx="120" cy="198" rx="43" ry="25" fill="#d18464"/>
+<g fill="#361f1b"><circle cx="93" cy="138" r="5"/><circle cx="155" cy="138" r="5"/><ellipse cx="100" cy="198" rx="6" ry="5"/><ellipse cx="137" cy="198" rx="6" ry="5"/></g>
+<path d="M91 237L126 256L170 237L166 249L126 270L88 248Z" fill="#822f25"/>
+<path d="M113 259H135L144 284H106Z" fill="#edc969"/></>;
+      break;
+    case "house":
+      image=<><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#247d87"/><stop offset="1" stopColor="#c4dbb3"/>
+      </linearGradient></defs>
+      <path d="M0 0H240V320H0Z" fill={"url(#"+id+")"}/>
+      <circle cx="162" cy="72" r="31" fill="#ffdf86"/>
+<path d="M0 144L55 78L94 124L176 90L240 156V320H0Z" fill="#469381"/>
+<path d="M0 171Q81 129 145 168T240 172V320H0Z" fill="#235e59"/>
+<path d="M0 244Q102 196 240 203V320H0Z" fill="#a4c586"/>
+<path d="M62 165L114 111L169 161V230H62Z" fill="#f5dfab"/>
+<path d="M169 161L198 165V221L169 230Z" fill="#d79868"/>
+<path d="M51 165L114 98L161 109L209 169L160 164L114 119L67 171Z" fill="#a7463a"/>
+<path d="M83 105V135L99 117V100Z" fill="#ab6048"/><path d="M91 97Q88 73 113 70Q135 66 135 42Q151 71 124 80Q96 85 91 97" fill="#e4efd5" opacity=".65"/>
+<path d="M103 234V185H128V231ZM72 174H93V193H72ZM136 174H157V193H136Z" fill="#2a4b4f"/>
+<circle cx="114" cy="151" r="11" fill="#f5b452"/>
+<path d="M103 230Q154 256 104 277L40 320H98Q209 262 128 230Z" fill="#f7d696"/></>;
+      break;
+    case "man":
+      image=<><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#2a2447"/><stop offset="1" stopColor="#99778c"/>
+      </linearGradient></defs>
+      <path d="M0 0H240V320H0Z" fill={"url(#"+id+")"}/>
+      <circle cx="93" cy="90" r="42" fill="#e9d0bf"/>
+<g fill="#f9ead9"><circle cx="140" cy="51" r="2"/><circle cx="81" cy="29" r="1.5"/><circle cx="175" cy="87" r="2"/><circle cx="167" cy="32" r="1.5"/></g>
+<path d="M0 210L64 111L108 167L173 97L240 183V320H0Z" fill="#695c80"/>
+<path d="M0 205L80 165L160 196L240 142V320H0Z" fill="#393c63"/>
+<path d="M0 250L106 221L147 223L199 258L240 255V320H0Z" fill="#151c32"/>
+<path d="M109 166L134 168L143 226H135L121 186L113 224H103Z" fill="#171934"/>
+<path d="M95 172L105 121L122 115L143 126L155 164L145 170L137 145L137 174Z" fill="#ea6856"/>
+<circle cx="120" cy="111" r="13" fill="#28203b"/><path d="M105 108Q107 89 122 92Q134 93 135 109Z" fill="#f9b854"/>
+<rect x="108" y="127" width="25" height="39" rx="7" fill="#8c3d49"/>
+<path d="M151 166L161 230" stroke="#171934" strokeWidth="3"/></>;
+      break;
+    case "queue":
+      image=<><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#d86547"/><stop offset="1" stopColor="#ffbf6e"/>
+      </linearGradient></defs>
+      <path d="M0 0H240V320H0Z" fill={"url(#"+id+")"}/>
+      <circle cx="117" cy="95" r="44" fill="#ffebad"/>
+<path d="M0 154L69 122L109 152L184 115L240 144V320H0Z" fill="#ad594b"/>
+<path d="M0 166H240V320H0Z" fill="#e6aa6f"/>
+<path d="M0 226Q126 189 240 195V320H0Z" fill="#eece8f"/>
+<path d="M0 256L88 222L134 247L240 228V320H0Z" fill="#b2715e"/>
+<path d="M13 162L229 208" stroke="#542b36" strokeWidth="2"/>
+<g fill="#552d33"><circle cx="67" cy="141" r="8"/><circle cx="119" cy="144" r="10"/><circle cx="178" cy="150" r="12"/></g>
+<path d="M57 158Q67 144 76 155L83 188H48ZM159 177Q176 150 195 177L207 232H148Z" fill="#376060"/>
+<path d="M103 166Q116 148 133 164L142 209H96Z" fill="#b64332"/>
+<path d="M62 183L55 210M73 186L80 212M108 206L101 240M128 207L138 236M163 226L157 264M185 225L196 262" stroke="#542b36" strokeWidth="6" strokeLinecap="round"/>
+<path d="M50 136L76 134L84 139H46ZM97 141L134 142L138 146L96 145ZM153 145L198 146L202 150H154Z" fill="#efc47b"/></>;
+      break;
+  }
+  return <svg aria-hidden="true" className={className} viewBox="0 0 240 320"
+    preserveAspectRatio="xMidYMid slice" focusable="false">{image}</svg>;
+}
+```
+
+image-accordion/Accordion.tsx
+```tsx
+"use client";
+
+import "./Accordion.css";
+import {Print} from "../Print";
+import "../bencho-tokens.css";
+import { useEffect, useRef, useState } from "react";
+
+const springOf = (tune: number) => ({
+
+  k: 0.08 + (tune / 100) * 0.16,
+
+  d: 0.62 + (tune / 100) * 0.2,
+});
+
+function useSpring(target: number, tune = 50, instant = false) {
+  const [at, setAt] = useState(target);
+  const cur = useRef(target);
+  const vel = useRef(0);
+  const raf = useRef(0);
+
+  useEffect(() => {
+    if (instant) {
+      cur.current = target;
+      vel.current = 0;
+      setAt(target);
+      return;
+    }
+    const { k, d } = springOf(tune);
+    let prev = 0;
+    const tick = (t: number) => {
+      const dt = prev ? clamp((t - prev) / 16.67, 0, 2.5) : 1;
+      prev = t;
+      vel.current += (target - cur.current) * k * dt;
+      vel.current *= Math.pow(d, dt);
+      cur.current += vel.current * dt;
+      if (Math.abs(target - cur.current) < 0.02 && Math.abs(vel.current) < 0.02) {
+        cur.current = target;
+        vel.current = 0;
+        setAt(target);
+        raf.current = 0;
+        return;
+      }
+      setAt(cur.current);
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+    };
+
+  }, [target, tune, instant]);
+
+  return at;
+}
+
+const stillness = () =>
+  typeof window !== "undefined" &&
+  !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+const W = 340;
+const H = 300;
+
+const KEEP = ["bird", "cow", "house", "man", "queue"];
+const PICS = KEEP.map((name) => ({name}));
+
+const RMAX = 12;
+
+const lift = (open: number) => 0.4 + (clamp(open, 0, 100) / 100) * 2.8;
+
+const fall = (d: number, reach: number) => {
+  const s = 0.35 + (clamp(reach, 0, 100) / 100) * 0.9;
+  return Math.exp(-((d / s) ** 2));
+};
+
+export function Accordion({
+
+  open = 50,
+
+  reach = 35,
+
+  bounce = 10,
+
+  gap = 8,
+}: {
+  open?: number;
+  reach?: number;
+  bounce?: number;
+  gap?: number;
+} = {}) {
+
+  const [at, setAt] = useState<number | null>(null);
+  const [still, setStill] = useState(stillness);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion:reduce)");
+    const update = () => setStill(media.matches);
+    update();
+    media.addEventListener("change",update);
+    return () => media.removeEventListener("change",update);
+  },[]);
+  const finger = useRef<number | null>(null);
+
+  const want = (i: number) => (at === null ? 0 : fall(Math.abs(i - at), reach) * 100);
+  const a0 = useSpring(want(0), bounce, still);
+  const a1 = useSpring(want(1), bounce, still);
+  const a2 = useSpring(want(2), bounce, still);
+  const a3 = useSpring(want(3), bounce, still);
+  const a4 = useSpring(want(4), bounce, still);
+  const swell = [a0, a1, a2, a3, a4];
+
+  const g = clamp(gap, 0, 20);
+  const k = lift(open);
+
+  return (
+    <div
+      className="acc"
+
+      style={{ width: W, height: H, gap: g, borderRadius: Math.min(RMAX, g) }}
+
+      onPointerDown={(ev) => {
+        if (ev.pointerType !== "touch" || !ev.isPrimary) return;
+        const item = (ev.target as Element).closest<HTMLElement>("[data-cell]");
+        if (!item) return;
+        finger.current = ev.pointerId;
+        const index = Number(item.dataset.cell);
+        setAt(index === at ? null : index);
+        ev.currentTarget.setPointerCapture(ev.pointerId);
+      }}
+      onPointerMove={(ev) => {
+        if (finger.current !== ev.pointerId) return;
+        const item = document.elementFromPoint(ev.clientX,ev.clientY)?.closest<HTMLElement>("[data-cell]");
+        if (item && ev.currentTarget.contains(item)) setAt(Number(item.dataset.cell));
+      }}
+      onPointerUp={() => { finger.current = null; }}
+      onPointerOut={(e) => {
+        if (e.pointerType === "touch") return;
+        const to = e.relatedTarget as Node | null;
+        if (!to || !e.currentTarget.contains(to)) setAt(null);
+      }}
+      onPointerCancel={() => {finger.current = null; setAt(null);}}
+    >
+      {PICS.map((pic, i) => {
+        const u = swell[i] / 100;
+        return (
+          <div
+            key={pic.name}
+            className="acc-cell"
+            role="button" tabIndex={0}
+            aria-label={["Bird at sunset","Grazing cow","Hillside cabin","Hiker","Walkers"][i]}
+            aria-pressed={at===i} data-cell={i}
+            onFocus={ev => { if(ev.currentTarget.matches(":focus-visible")) setAt(i); }}
+            onBlur={ev => { if (ev.currentTarget.matches(":focus-visible")) setAt(null); }}
+            onKeyDown={ev => {
+              if (ev.key === "Escape") setAt(null);
+              if (ev.key === " " || ev.key === "Enter") {
+                ev.preventDefault();
+                setAt(at===i ? null : i);
+              }
+              if(ev.key === "ArrowLeft" || ev.key === "ArrowRight"){
+                ev.preventDefault();
+                const j=(i+(ev.key==="ArrowLeft"?4:1))%5;
+                (ev.currentTarget.parentElement?.children[j] as HTMLElement)?.focus();
+                setAt(j);
+              }
+            }}
+            data-open={at === i || undefined}
+            style={{
+
+              flexGrow: 1 + k * u,
+              borderRadius: Math.min(RMAX, g),
+            }}
+            onPointerEnter={(ev) => {
+              if(ev.pointerType === "touch") return;
+              if (at === i) return;
+              setAt(i);
+
+            }}
+          >
+            {}
+            <Print name={pic.name}/>
+            {}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+```
+
+image-accordion/Accordion.css
+```css
+.acc {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+
+  touch-action: pan-y;}
+
+.acc-cell {
+  position: relative;
+
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  }
+
+.acc-cell > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  -webkit-user-drag: none;}
+```
+
+bencho-tokens.css
+```css
+.ilia-stage {
+  --bencho-font-ui: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --bencho-bg: #ffffff;
+  --bencho-board: #ffffff;
+  --bencho-card: #f7f7f6;
+  --bencho-surface: #f7f7f6;
+  --bencho-surface-2: #f1f1f0;
+  --bencho-surface-3: #ecebe7;
+  --bencho-ink: #17181a;
+  --bencho-ink-rgb: 23, 24, 26;
+  --bencho-ink-2: #3c3b37;
+  --bencho-ink-3: #5c5b56;
+  --bencho-ink-4: #6f6e68;
+  --bencho-ink-5: #85847e;
+  --bencho-on-ink: #ffffff;
+  --bencho-on-ink-rgb: 255, 255, 255;
+  --bencho-slab: #17181a;
+  --bencho-on-slab: #ffffff;
+  --bencho-slab-dark: #0e0f11;
+  --bencho-fill-slab: #ffffff;
+  --bencho-fill-on: #17181a;
+  --bencho-fill-on-rgb: 23, 24, 26;
+  --bencho-pane: var(--bencho-fill-slab);
+  --bencho-pane-edge: rgba(23, 24, 26, 0.08);
+  --bencho-pane-thumb: rgba(23, 24, 26, 0.07);
+  --bencho-inlay: rgba(255, 255, 255, 0.55);
+  --bencho-inlay-hi: rgba(23, 24, 26, 0.09);
+  --bencho-elev-rgb: 255, 255, 255;
+  --bencho-glass-rgb: 255, 255, 255;
+  --bencho-shadow-rgb: 23, 24, 26;
+  --bencho-wash: 0.06;
+  --bencho-pick: #0d99ff;
+  --bencho-signal: #2231dd;
+  --bencho-focus: #2231dd;
+  --bencho-ok: #15803d;
+  --bencho-ember: #b8431c;
+}
+
+
+@media(prefers-color-scheme:dark){.ilia-stage {
+  --bencho-bg: #000000;
+  --bencho-board: #1a1a1a;
+  --bencho-card: #0a0a0a;
+  --bencho-surface: #0f0f0f;
+  --bencho-surface-2: #181818;
+  --bencho-surface-3: #202020;
+  --bencho-ink: #ffffff;
+  --bencho-ink-rgb: 255, 255, 255;
+  --bencho-ink-2: #b4b4b4;
+  --bencho-ink-3: #9a9a9a;
+  --bencho-ink-4: #828282;
+  --bencho-ink-5: #6b6b6b;
+  --bencho-on-ink: #000000;
+  --bencho-on-ink-rgb: 0, 0, 0;
+  --bencho-slab: #1a1a1a;
+  --bencho-on-slab: #ffffff;
+  --bencho-slab-dark: #262626;
+  --bencho-fill-slab: #262626;
+  --bencho-fill-on: #ffffff;
+  --bencho-fill-on-rgb: 255, 255, 255;
+  --bencho-pane-edge: rgba(255, 255, 255, 0.08);
+  --bencho-pane-thumb: rgba(255, 255, 255, 0.07);
+  --bencho-inlay: rgba(255, 255, 255, 0.1);
+  --bencho-inlay-hi: rgba(255, 255, 255, 0.09);
+  --bencho-elev-rgb: 32, 32, 32;
+  --bencho-shadow-rgb: 0, 0, 0;
+  --bencho-wash: 0.09;
+  --bencho-pick: #3aa9ff;
+  --bencho-ok: #34d17a;
+}}
+```
+
+stage.css
+```css
+.ilia-stage{color-scheme:light dark;min-width:0;max-width:100%}
+.ilia-stage :focus-visible{outline:2px solid light-dark(#2254ab,#a7c9ff)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ .ilia-stage *,.ilia-stage *::before,.ilia-stage *::after{animation:none!important;transition:none!important}
+}
+.ilia-stage.image-accordion{width:min(100%,340px);font:14px/1.4 var(--bencho-font-ui);box-sizing:border-box}
+.ilia-stage.image-accordion *{box-sizing:border-box}
+.ilia-stage.image-accordion svg{display:block}
+.ilia-stage .acc-cell > svg{width:100%;height:100%;pointer-events:none}
+.ilia-stage .acc-cell:focus-visible{outline-offset:-4px;outline:2px solid white!important;box-shadow:inset 0 0 0 5px #0007}
+.ilia-stage .cmp-img:first-child{filter:none}
+.ilia-stage .cmp-before > .cmp-img:first-child{filter:grayscale(1) contrast(1.16) brightness(.94)}
+
+@media(max-height:332px){.ilia-stage.image-accordion{width:min(100%,340px,calc((100dvh - 12px) * 1.1333333))}}
+@media(max-height:260px){
+ .ilia-stage .csw-tag{font-size:18px;padding:5px 12px}
+ .ilia-stage .cmp-tag{padding:3px 7px;font-size:10px;top:9px;left:9px}
+ .ilia-stage .cmp-tag.cmp-right{left:auto;right:9px}
+}
+.ilia-stage .acc-cell{cursor:pointer}
+```

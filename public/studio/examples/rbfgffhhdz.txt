@@ -1,0 +1,142 @@
+Build an interactive stack in the current project. Center six illustrated cottage prints in a small fan. Show four square 230px layers with 16px radii. Keep the front level, offset each following card by 5% of its width, rotate by 4 more degrees and reduce scale by .06.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 478px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. A tap alone should leave the order intact. Release a short drag and check the rebound. Pull past 90px and release to send the print to the back. No autoplay.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stack · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.port{width:100vw;height:100dvh;overflow:clip;display:grid;place-items:center}
+.pile{width:min(230px,77vw,85dvh);aspect-ratio:1;position:relative;touch-action:none;cursor:grab;border-radius:16px;}
+.pile:active{cursor:grabbing}
+.print{width:100%;height:100%;position:absolute;inset:0;border-radius:16px;box-shadow:0 11px 24px #0009;overflow:hidden;transition:transform .5s cubic-bezier(.16,1.38,.24,1);pointer-events:none}
+.print.free{transition:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="port"><div tabindex="0" class="pile" role="group"></div></div><div class="sr" aria-live="polite"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+function cabin(i){
+ const print=document.createElement('canvas');print.width=print.height=460;
+ const g=print.getContext('2d');g.scale(1.15,1.15);
+ let s=91+71*i,r=()=>((s=Math.imul(s,1664525)+1013904223|0)>>>0)/4294967296;
+ const fill=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+ function poly(color,...p){
+  g.fillStyle=color;g.beginPath();for(let j=0;j<p.length;j+=2)g.lineTo(p[j],p[j+1]);g.fill()
+ }
+ function tree(x,y,h,w,detail){
+  const end=x+h*(r()-.42)*.49;
+  poly('#423934',x-w/2,y,end-w/4,y-h,end+w/4,y-h,x+w/2,y);
+  poly('#d4cbc055',x-w/2,y,end-w/4,y-h,end-w*.08,y-h,x-w/6,y);
+  if(detail>0)for(let a=0;a<3;a++)tree(end,y-h,h*(.43+r()*.58),w*.59,detail-1);
+  else for(let j=0;j<16;j++)fill(leaf[r()*leaf.length|0],end+r()*33-17,y-h+r()*36-17,2+r()*7,1+r()*6);
+ }
+ const day=i%2===0,leaf=day?['#aa854c92','#e3bf57ac','#6d6431b5','#ebd274ce','#c46728ac']:['#21393dad','#53613eaf','#0b242fc1','#182c3edd'];
+ const sky=g.createLinearGradient(0,0,0,330);sky.addColorStop(0,day?'#afd2e2':'#5b7196');sky.addColorStop(.86,day?'#f5eedb':'#fee2ba');
+ fill(sky,0,0,400,400);
+ for(let k=0;k<38;k++)tree(r()*420-10,331,47+r()*71,3+r()*6,3);
+ fill(day?'#ad9c76':'#514847',0,305,400,100);
+ for(let j=0;j<9300;j++)fill(leaf[j%leaf.length],r()*400,303+r()*98,r()*8,r()*4);
+ g.save();g.translate([60,168,37,78,18,89][i],day?0:45);g.scale(day?1:.85,day?1:.85);
+ const wall=['#e4e2dc','#6d3933','#967961','#a99c84','#d4c29f','#394957'][i];
+ poly('#50474a',231,113,281,146,281,306,231,316);
+ fill(wall,0,93,235,223);
+ for(let j=0;j<36;j++)fill('#3828212f',0,104+j*6,235,.8);
+ const roof=day?'#686259':'#213454';
+ poly(roof,-19,110,12,23,246,23,278,110);
+ for(let j=0;j<930;j++)fill(j%2?'#19212931':'#ededeb20',r()*230+8,24+r()*80,6+r()*14,3+r()*3);
+ fill('#383238',-19,105,297,8);
+ poly(wall,72,119,138,24,203,119);
+ poly('#524f45',63,110,138,12,210,110,199,108,138,34,74,110);
+ fill('#ded8cf',96,184,76,131);fill('#341e1d',106,198,57,117);fill('#502b29',109,205,51,108);
+ for(let j=0;j<4;j++)fill(j%2?'#9c998c':'#cec7bf',87-4*j,309+j*4,99+8*j,4);
+ poly('#4e4b41',79,195,132,162,186,195);
+ for(const [x,y,w,h] of [[20,194,38,68],[184,194,38,68],[118,82,33,49]]){
+  fill('#f5ede1',x-4,y-4,w+8,h+8);fill('#373032',x,y,w,h);
+  for(let u=0;u<2;u++)for(let v=0;v<3;v++)fill(day?'#787374':'#d99036',x+2+u*w/2,y+2+h*v/3,w/2-4,h/3-4);
+  fill('#fff4dc',x-6,y+h+1,w+12,4)
+ }
+ g.restore();
+ if(!day)poly('#867372',0,311,56,316,400,392,400,400,222,400,0,326);
+ for(let j=0;j<3;j++)tree([day?370:112,8,398][j],326+r()*28,126,9+r()*16,4);
+ for(let j=0;j<900;j++)fill(leaf[j%leaf.length],r()*408,r()**3*126,2+r()*7,1+r()*5);
+ const p=g.getImageData(0,0,460,460),a=p.data;
+ for(let j=0;j<a.length;j+=4){
+  let noise=(r()-.5)*39;
+  for(let k=0;k<3;k++)a[j+k]+=noise
+ }
+ g.putImageData(p,0,0);return print
+}
+
+for(let i=0;i<6;i++){
+ const pic=cabin(i);pic.className='print';pic.dataset.name='Cottage '+(i+1);$('.pile').append(pic)
+}
+const deck=$$('.print'),pile=$('.pile');
+let hand=null,locked=false;
+function layout(){
+ deck.forEach((card,i)=>{
+
+  card.style.visibility=i>3?'hidden':'visible';
+  card.style.zIndex=String(6-i);
+  card.style.transform='translateX('+(i*5)+'%) rotate('+(i*4)+'deg) scale('+(1-i*.06)+')';
+ });
+ pile.setAttribute('aria-label','Print stack, showing '+deck[0].dataset.name);
+ $('.sr').textContent=deck[0].dataset.name;
+}
+function send(x,y){
+ if(locked)return;
+ const front=deck[0],length=Math.max(Math.hypot(x,y),1);
+ locked=true;front.classList.add('free');
+ function finish(){
+  deck.push(deck.shift());layout();
+  requestAnimationFrame(()=>{front.classList.remove('free');locked=false});
+ }
+ if(quiet.matches){finish();return}
+
+ const start=front.style.transform;
+ deck.push(deck.shift());layout();
+ const to=front.style.transform;
+ front.style.visibility='visible';
+ const move=front.animate([{transform:start},{transform:to}],{duration:520,easing:'cubic-bezier(.16,.88,.27,1.04)'});
+ move.onfinish=()=>{front.style.visibility='hidden';front.classList.remove('free');locked=false};
+}
+pile.onpointerdown=e=>{
+ if(e.button!==0||locked||hand)return;
+ hand={x:e.clientX,y:e.clientY,id:e.pointerId};
+ deck[0].classList.add('free');pile.setPointerCapture(e.pointerId);
+};
+pile.onpointermove=e=>{
+ if(hand?.id!==e.pointerId)return;
+ const x=e.clientX-hand.x,y=e.clientY-hand.y;
+ const angle=clamp(x*.125,-30,30);
+ deck[0].style.transform='translate('+x+'px,'+y+'px) perspective(800px) rotateY('+angle+'deg) rotateX('+clamp(-y*.125,-30,30)+'deg) rotate('+(angle*.15)+'deg) scale(1.035)';
+};
+function settle(e){
+ if(hand?.id!==e.pointerId)return;
+ const x=e.clientX-hand.x,y=e.clientY-hand.y;hand=null;
+ if(e.type==='pointerup'&&Math.hypot(x,y)>90)send(x,y);
+ else{deck[0].classList.remove('free');layout()}
+}
+pile.onpointerup=pile.onpointercancel=pile.onlostpointercapture=settle;
+pile.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')&&!hand){e.preventDefault();send(e.key==='ArrowLeft'?-1:1,0)}
+};layout();
+</script>
+</body></html>
+```

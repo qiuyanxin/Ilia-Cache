@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fluid Tooltip</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#37383c,#222328);color:#fff}canvas{position:absolute;left:0;top:0;width:15vw;height:100dvh;box-shadow:1px 0 2px #ffffff49}
+nav{--u:min(7.75vw,14dvh);position:absolute;left:18.35vw;top:54%;transform:translateY(-50%);display:grid;gap:calc(var(--u)*.09)}
+button{display:grid;place-items:center;width:var(--u);height:var(--u);border-radius:34%;transition:background .27s,transform .27s var(--ease)}
+button:hover,button:focus-visible{background:#ffffff0b}button[aria-pressed=true]{background:#ffffff1f}button svg{width:43%;height:43%;stroke-width:1.55}button:nth-child(2) svg path{fill-rule:evenodd}button:active{transform:scale(.9)}button:focus-visible{outline-color:white;outline-offset:1px}
+.tip{position:absolute;left:calc(var(--u)*1.2);top:calc(var(--u)*.07);border-radius:80px;height:calc(var(--u)*.86);background:#202125;overflow:hidden;pointer-events:none;font-size:max(12px,calc(var(--u)*.38));font-weight:550;letter-spacing:-.045em;transform:translateY(var(--shift,0)) scale(.86);opacity:0;transition:width .35s var(--ease),transform .35s var(--ease),opacity .16s}
+.tip.on{opacity:1;transform:translateY(var(--shift,0)) scale(1)}.tip span{position:absolute;inset:0 auto 0 0;display:flex;gap:.52em;align-items:center;white-space:nowrap;padding:0 .94em}.tip kbd{font:inherit;color:#909095}.tip.instant{transition:none}
+@media(max-height:275px){nav{--u:14.65dvh;top:50%}.tip{height:var(--u);top:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media(min-height:276px){nav{top:min(27dvh,calc(100dvh - 6.6 * var(--u)));transform:none}}nav button:nth-child(6) svg{background:white;color:#1a1a1c;width:65%;height:65%;padding:8%;border-radius:50%;stroke-width:2.7}
+</style></head><body><canvas width="240" height="1040" aria-hidden="true"></canvas><nav aria-label="Workspace"><button aria-label="Today"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button><button aria-label="Tasks"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a9 9 0 1 0 11 11M13 2v9h9q-.8-8-9-9Z"/></svg></button><button aria-label="Calendar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q1 0 1 2v14q0 1-1 1H4q-1 0-1-1V6q0-2 1-2ZM3 10h18M8 2v5m8-5v5"/></svg></button><button aria-label="Focus"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 11a1 1 0 1 1-.1 0"/></svg></button><button aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l1 3 3 1 3-1 1 4-3 3 3 3-1 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-1-4 3-3-3-3 1-4 3 1 3-1ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button><button aria-label="Archive"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8L12 4L20 8V16L12 20L4 16ZM4 8L12 12L20 8M12 12V20"/></svg></button><div class="tip" aria-hidden="true"></div></nav><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const c=$('canvas').getContext('2d'),nav=$('nav'),rows=$$('button'),tip=$('.tip');
+let seed=1172;const random=()=>((seed=seed*48271%2147483647)/2147483647);
+const hues=['#77add5','#89b3dd','#a4adb5','#cac8cd','#ece6e3','#b89ca2','#d9d5ca','#7c9ca9','#7a9fae','#b8b4a2'];
+for(let j=0;j<10;j++){c.fillStyle=hues[j];c.fillRect(0,j*104,240,104)}
+for(let i=0;i<2120;i++){
+ const x=300*random()-33,y=1110*random()-55;const s=clamp(Math.floor((y+85*Math.sin(x/88+y/98)+random()*140-72)/104),0,9);c.save();c.translate(x,y);c.rotate((random()-.5)*.86);c.globalAlpha=.22+random()*.58;
+ c.fillStyle=hues[s];const w=random()*132+23,h=3+random()**3*49;c.beginPath();c.moveTo(0,0);c.lineTo(w,-h*.4);c.lineTo(w*.79,h*.7);c.lineTo(3,h);c.fill();c.fillStyle=random()>.5?'#ffffff48':'#393c4f41';for(let k=0;k<4;k++)c.fillRect(0,random()*h,w*random(),.95);c.restore()
+}
+let index=-1,selected=0,closeTimer;
+function select(i){selected=i;rows.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function hide(){clearTimeout(closeTimer);tip.classList.remove('on');index=-1}
+function reveal(i){
+ clearTimeout(closeTimer);if(index===i)return;const before=index,delta=i>before?1:-1;index=i;
+ if(before<0)tip.classList.add('instant');
+ for(const old of Array.from(tip.children)){
+  if(old.dataset.old||motion.matches||before<0){old.remove();continue}
+  old.dataset.old='1';old.animate([{transform:'translateY(0)'},{transform:'translateY('+(-105*delta)+'%)'}],{duration:203,easing:'ease-in',fill:'forwards'}).onfinish=()=>old.remove()
+ }
+ const s=document.createElement('span');s.innerHTML=rows[i].ariaLabel+(i===5?'':'<kbd>⌘'+(i+1)+'</kbd>');tip.append(s);tip.style.width=s.offsetWidth+'px';tip.style.setProperty('--shift',rows[i].offsetTop+'px');
+ if(before>=0&&!motion.matches)s.animate([{transform:'translateY('+(105*delta)+'%)'},{transform:'translateY(0)'}],{duration:271,delay:47,fill:'backwards',easing:'cubic-bezier(.17,.81,.23,1)'});
+ void tip.offsetHeight;tip.classList.remove('instant');tip.classList.add('on')
+}
+rows.forEach((b,i)=>{b.onpointerenter=ev=>{if(ev.pointerType==='mouse')reveal(i)};b.onfocus=()=>reveal(i);b.onclick=()=>{select(i);reveal(i)};
+ b.onkeydown=ev=>{if(ev.key==='Escape'){hide();return}if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();rows[(i+(ev.key==='ArrowDown'?1:5))%6].focus()}}
+});
+nav.onpointerleave=e=>{if(e.pointerType==='mouse')closeTimer=setTimeout(hide,95)};
+nav.onfocusout=e=>{if(!nav.contains(e.relatedTarget))hide()};document.onpointerdown=e=>{if(!nav.contains(e.target))hide()};
+addEventListener('resize',hide);select(0);
+})();</script></body></html>

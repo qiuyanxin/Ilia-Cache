@@ -1,0 +1,36 @@
+Create Two Arc Spinner inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: Two opposing curved strokes rotate together while content loads.
+
+Use one span with role status and accessible name Loading. Center two opposite quarter-circle strokes, black on matte white, 66px outside diameter, 8px thickness, 25px inner radius, flat radial ends. Do not add visible text, shadow or any other UI. Use two quarter-turn black sectors alternating with two transparent sectors in a conic gradient; cut a 50px diameter hole using a radial mask. Rotate the intact pair clockwise one turn over 1 second with CSS ease and infinite repeat. This is a noninteractive status indicator: no focus target, no mouse events. Under reduced motion freeze in the initial position. In a real host insert only while busy and expose status text once to screen readers.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Preserve the accessible name and stop the spin when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Watch a complete rotation. Enable reduced motion to pause. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Arc Spinner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:white}
+[role=status]{
+ display:block;
+ border-radius:50%;
+ width:66px;
+ height:66px;
+ background:conic-gradient(black 0 25%,transparent 25% 50%,black 50% 75%,transparent 75% 100%);
+ mask:radial-gradient(closest-side,transparent 73%,black 77% 97%,transparent 100%);
+ animation:orbit 1s ease infinite
+}
+@keyframes orbit{to{transform:rotate(1turn)}}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<span role="status" aria-label="Loading"></span>
+<script>
+
+</script></html>
+```

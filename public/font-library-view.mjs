@@ -100,7 +100,7 @@ function fontDetail(record, canDelete) {
 }
 
 /** Mount onto the native directory and accept write actions from its local host. */
-export function mountFontLibrary(page, { getRecords, onAdd, onDelete, onCollect, canCollect = Boolean(onCollect), showAdd = Boolean(onAdd), isFavorite, isCollected, hydrate = false }) {
+export function mountFontLibrary(page, { getRecords, onAdd, onDelete, onCollect, onPreview, canCollect = Boolean(onCollect), showAdd = Boolean(onAdd), isFavorite, isCollected, hydrate = false }) {
   const document = page.ownerDocument;
   const dialog = document.createElement('dialog');
   dialog.id = 'font-dialog';
@@ -189,8 +189,9 @@ export function mountFontLibrary(page, { getRecords, onAdd, onDelete, onCollect,
     renderResults();
   }
 
-  function openDetail(record) {
+  function openDetail(record, original = false) {
     if (!record) return;
+    if (!original && onPreview?.(dialog, record, () => openDetail(record, true))) return;
     dialog.setAttribute('aria-labelledby', 'font-detail-title');
     dialog.innerHTML = fontDetail(record, permissions.canDelete);
     dialog.showModal();

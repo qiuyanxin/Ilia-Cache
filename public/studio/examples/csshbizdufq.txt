@@ -1,0 +1,85 @@
+Build a working Eclipse inside my project. A circular cutout turns the sun into a crescent. Click or press Space twice to reverse the eclipse. Keep a native button with aria-pressed initially false. Toggle the theme-toggle--toggled class in sync with aria-pressed on activation. Change only the icon. The entire shape must return to the initial view on a second activation. Preserve the moving cutout and SVG clip reference.
+With no existing project, return one complete offline HTML file with no other UI. Use a margin-free grid body with centered items, minimum height 100dvh, 16px system-ui text colored #191a20, and a solid #f3f4f6 background. Use the component as a direct child. Preserve native sizing and the supplied styles with no universal reset. Stop transitions and pause loops for reduced motion. Check the result at 600 × 375 and 340 × 213 including keyboard or touch as applicable. Do not fetch any dependencies or media.
+When integrating into a host page, use the local stack and scope selectors, custom properties, animations and IDs to each instance. Preserve unrelated host styles and working actions. Keep all included attribution and license notices in the file.
+
+Component markup
+<button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><svg aria-hidden="true" width="1em" height="1em" class="theme-toggle__eclipse" fill="currentColor" viewBox="0 0 32 32">
+  <clipPath id="theme-toggle__eclipse__cutout">
+    <path d="M0 0h64v32h-64zm36 16a1 1 0 0024 1 1 1 0 00-24-1"/>
+  </clipPath>
+  <g clip-path="url(#theme-toggle__eclipse__cutout)">
+    <circle cx="16" cy="16" r="16"/>
+  </g>
+</svg></button>
+
+Scoped style source
+button.theme-toggle{color:inherit;font-size:48px}
+.theme-toggle.theme-toggle--reversed .theme-toggle__eclipse {
+  transform: scale(-1, 1);
+}
+.theme-toggle {
+  --theme-toggle__eclipse--duration: 500ms;
+}
+.theme-toggle__eclipse :first-child path {
+  transition-property: transform, d;
+  transition-duration: calc(var(--theme-toggle__eclipse--duration));
+  transition-timing-function: ease;
+}
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__eclipse :first-child path,
+.theme-toggle input[type=checkbox]:checked ~ .theme-toggle__eclipse :first-child path {
+  d: path("M-32 0h64v32h-64zm36 16a1 1 0 0024 1 1 1 0 00-24-1");
+}
+@supports not (d: path("")) {
+  .theme-toggle--toggled:not(label).theme-toggle .theme-toggle__eclipse :first-child path,
+.theme-toggle input[type=checkbox]:checked ~ .theme-toggle__eclipse :first-child path {
+    transform: translate3d(-32px, 0, 0);
+  }
+}
+.theme-toggle {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.theme-toggle input[type=checkbox] {
+  display: none;
+}
+.theme-toggle .theme-toggle-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle:not(.theme-toggle--force-motion) * {
+    transition: none !important;
+  }
+}
+
+Attribution and license
+Alfie Jones · Eclipse
+MIT License
+
+Copyright (c) 2021 Alfie Jones
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

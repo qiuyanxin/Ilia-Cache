@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whole-Page Theme Gallery</title>
+<style>
+*{box-sizing:border-box}
+:root{font:400 14px/1.4 system-ui,sans-serif;color-scheme:light}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button svg{display:block}
+[hidden]{display:none!important}
+html{background:#121212;scrollbar-width:none}
+body{overflow-x:clip}
+.page{background:#121212;color:#e5e7eb;--line:#232326;--icon:#e5e7eb;--highlight:#ffbf00;color-scheme:dark}
+.page.day{background:#f4f4f6;color:#1e293b;--line:#e3e3e6;--icon:#121212;--highlight:#497bff;color-scheme:light}
+.deck{display:grid;grid-template-columns:1fr;max-width:700px;width:100%;padding:32px 56px;margin:auto;gap:24px}
+.example{height:126px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:17px 0 16px;border:1px solid var(--line);border-radius:8px}
+h2{font:520 18px/28px system-ui,sans-serif;letter-spacing:-.025em;margin:0}
+.example button{color:var(--icon);border-radius:50%;display:grid;place-items:center;width:48px;height:48px}
+.example button svg{grid-area:1/1}
+.page:not(.day) .moon,.day .sun{display:none}
+@media(hover:hover){.example button:hover{color:var(--highlight)}}
+@media(min-width:768px){.deck{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.deck{padding:16px clamp(12px,calc(50vw - 114px),56px)}}
+.film,.scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.film{z-index:10;background:#ececec}
+.scene{position:absolute;will-change:clip-path,opacity,transform}
+.scene .page{min-height:100%}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="page"><div class="deck"></div></main>
+<template><section class="example"><h2></h2><button type="button"><span class="sun"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM12 2v1.5M12 20.5V22M2 12h1.5m17 0H22M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></span><span class="moon"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3A9 9 0 1 0 21 12A6.9 6.9 0 0 1 12 3Z"/></svg></span></button></section></template>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const $$=selector=>Array.from(document.querySelectorAll(selector));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const root=$('main'),deck=$('.deck'),sample=$('template');
+const labels=['None','Circle Spread','Round Morph','Fade In Out','Swipe Left','Swipe Right','Swipe Up','Swipe Down','Diag Down Right','Wave Ripple','Shrink Grow','Flip X In','Split Vertical'];
+let film=null;
+function dismiss(){if(film)film.remove();film=null}
+function snapshot(){
+ const frame=document.createElement('div');
+ frame.className='scene';
+ const copy=root.cloneNode(true);
+ copy.style.transform='translateY('+(-scrollY)+'px)';
+ frame.append(copy);return frame;
+}
+function palette(day){
+ root.classList.toggle('day',day);
+ document.documentElement.style.backgroundColor=day?'#f4f4f6':'#121212';
+ root.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-label',labels[i]+', switch to '+(day?'dark':'light')));
+}
+function transition(i,button){
+ dismiss();
+ const day=!root.classList.contains('day');
+ if(!i||quiet.matches){palette(day);return}
+ const rect=button.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ const w=innerWidth,h=innerHeight;
+ const radius=Math.ceil(Math.hypot(Math.max(x,w-x),Math.max(y,h-y)));
+ const before=snapshot();
+ palette(day);
+ const after=snapshot();
+ const wrapper=document.createElement('div');
+ wrapper.className='film';wrapper.inert=true;wrapper.setAttribute('aria-hidden','true');
+ wrapper.append(before,after);document.body.append(wrapper);film=wrapper;
+ let duration=430,easing='cubic-bezier(.36,0,.29,1)',enter,leave=null;
+ const clip=(from,to)=>[{clipPath:from},{clipPath:to}];
+ if(i===1){
+  duration=650;easing='cubic-bezier(.46,0,.54,1)';
+  const at='px at '+x+'px '+y+'px)';
+  enter=clip('circle(0'+at,'circle('+radius+at);
+ }else if(i===2){
+  duration=760;easing='ease-in-out';
+  enter=[{opacity:0,transform:'scale(.76) rotate(6deg)',offset:0},{opacity:0,transform:'scale(.78) rotate(5deg)',offset:.35},{opacity:1,transform:'none'}];
+ }else if(i===3){
+  enter=[{opacity:0},{opacity:1}];
+ }else if(i>=4&&i<=7){
+  const edges=['0 0 0 100%','0 100% 0 0','100% 0 0 0','0 0 100% 0'];
+  enter=clip('inset('+edges[i-4]+')','inset(0 0 0 0)');
+ }else if(i===8){
+  duration=920;easing='cubic-bezier(.43,.03,.4,1)';
+  enter=clip('inset(0 100% 100% 0)','inset(0 0% 0% 0)');
+ }else if(i===9){
+  duration=965;easing='ease-in-out';
+  enter=[{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)',offset:.29},{clipPath:'circle('+Math.hypot(w,h)/2+'px at 50% 50%)'}];
+ }else if(i===10){
+  enter=[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'scale(1)'}];
+  leave=[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}];
+ }else if(i===11){
+  enter=[{opacity:0,transform:'perspective(1200px) rotateY(-87deg)'},{opacity:1,transform:'perspective(1200px) rotateY(0deg)'}];
+  leave=[{opacity:1},{opacity:0}];
+ }else{
+  enter=[{opacity:0,transform:'scaleX(.45)'},{opacity:1,transform:'scaleX(1)'}];
+  leave=[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.94)'}];
+ }
+ const options={duration,easing,fill:'both'};
+ if(leave)before.animate(leave,options);
+ after.animate(enter,options).onfinish=()=>{if(film===wrapper)dismiss()};
+}
+labels.forEach((label,i)=>{
+ const node=sample.content.cloneNode(true),button=node.querySelector('button');
+ node.querySelector('h2').textContent=label;
+ button.onclick=()=>transition(i,button);
+ deck.append(node);
+});
+palette(false);
+addEventListener('scroll',dismiss,{passive:true});
+addEventListener('resize',dismiss);
+quiet.onchange=dismiss;
+</script>
+</body>
+</html>

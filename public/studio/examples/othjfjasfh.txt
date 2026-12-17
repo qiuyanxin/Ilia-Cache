@@ -1,0 +1,106 @@
+Add a working Crumpled Paper interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+On a warm stone #e8e3db surface or a deeper warm charcoal in dark mode, center three unframed paper buttons on one horizontal line, with centers at 24%, 50% and 76% of the available width. Use a group width min(78% width,125% height,820px), rising to 95% width on small phones. Each logical slot is 208×264. Each 220×268 logical canvas has 2× backing resolution. Give each sheet an accessible name, aria-expanded and an outline only on keyboard focus.
+
+Draw three original paper textures on separate 372×468 offscreen canvases. Use a fine cream grain base. Set a blue italic handwritten-style letter about herons and a lakeside visit on the first, an inset blue alpine print with six misty ridges and a thin caption on the second, and a small typewritten studio reply with a tilted red stamp on the third. Keep a complete sheet about 186×234 logical units. Render each as a textured grid of 17×21 cells split diagonally, using random diagonal orientation and jittering interior vertices by ±.32 grid spacing in both texture and object coordinates. Use a seeded generator for all irregularity so folds never shimmer.
+
+For normalized grid coordinates u,v in [−1,1], compute x=u*sqrt(1−v²/2), y=v*sqrt(1−u²/2), z=sqrt(max(0,1−x²−y²)). The folded projection uses radii (44,63) for letters and (55,55) for the print. Apply up to ±6.4% radial crinkling, ±3 units of planar jitter, a 5*sin(8u+5v) fold and 9*z*cos(8v+3u) vertical bias. Interpolate these vertices to flat (93u,117v), leaving half a unit of edge roughness. Sort triangles by mean depth (30z plus ±11 noise, multiplied by the remaining fold). Clip each slightly enlarged about its barycenter at scale 1.11 to avoid cracks. For triangle corners A,B,C with source texture coordinates tx,ty, compute u=B.tx−A.tx, v=C.ty−A.ty, r=C.tx−A.tx, s=B.ty−A.ty, D=u*v−r*s. Use the affine canvas transform a=((B.x−A.x)*v−(C.x−A.x)*s)/D, c=((C.x−A.x)*u−(B.x−A.x)*r)/D. Apply the same equations to y for b and d. Then e=A.x−a*A.tx−c*A.ty and f=A.y−b*A.tx−d*A.ty. Blit the same texture patch with a 3px fringe. Restore and tint each facet using fixed light and shadow values, reducing strength from .67 to .12 during unfolding. Shrink the shadow offset from 12px to 2px.
+
+Start closed. A mouse entering the folded silhouette unfolds it immediately. Keep it open while the mouse remains there, including after a click. Fold it back when the mouse leaves. Use 105×136 hit bounds for the folded letters, 115×116 for the folded print and approximately 186×234 once open. Touch taps, Enter and Space toggle the selected paper. Use progress 1−(1−p)^6.9, with p clamped elapsed time divided by 414ms to unfold or 469ms to fold. If a different paper opens, close the previous one simultaneously. Cancel superseded frames without snapping. Escape closes and focuses the last open paper. Skip interpolation on reduced motion.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Open the middle print, inspect its half-open folds and crisp final edges, close with Escape, and switch directly between the two letters. Only one sheet may remain flat.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crumpled Paper</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#e8e3db,#35322e)}main{position:relative;display:flex;align-items:center;justify-content:space-between;width:min(78vw,125dvh,820px)}button{position:relative;width:33.333%;aspect-ratio:208/264;border-radius:8px;touch-action:manipulation;isolation:isolate}button canvas{display:block;width:106%;position:absolute;left:-3%;top:-1%;height:102%;pointer-events:none}
+button:focus-visible{outline:0}button:focus-visible:before{content:"";position:absolute;inset:21% 17%;border-radius:15px;outline:2px solid #57839a;outline-offset:4px}button[aria-expanded=true]:focus-visible:before{inset:5% 4%;border-radius:2px}
+@media(max-width:480px){main{width:min(95vw,147dvh)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}button{pointer-events:none}button:after{content:"";position:absolute;inset:24% 24%;pointer-events:auto}button:nth-child(2):after{inset:28% 22%}button[aria-expanded=true]:after{inset:6% 5%}
+</style></head><body><main><button aria-label="Handwritten field letter" aria-expanded="false"><canvas width="440" height="536"></canvas></button><button aria-label="Blue mountain print" aria-expanded="false"><canvas width="440" height="536"></canvas></button><button aria-label="Typed studio letter" aria-expanded="false"><canvas width="440" height="536"></canvas></button></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const papers=$$('button'),N=17,M=21;let seed=120;const rnd=()=>((seed=seed*48271%2147483647)/2147483647);
+function stationery(id){
+ const el=document.createElement('canvas');el.width=372;el.height=468;const c=el.getContext('2d');c.scale(2,2);c.fillStyle=id===0?'#f2ead9':'#f9f6ef';c.fillRect(0,0,186,234);
+ for(let j=0;j<6400;j++){c.fillStyle=rnd()>.5?'#7363550c':'#ffffff38';c.fillRect(186*rnd(),234*rnd(),rnd()+.7,.7)}
+ if(id===1){
+  c.save();c.beginPath();c.rect(9,8,168,189);c.clip();
+  const g=c.createLinearGradient(0,0,0,115);g.addColorStop(0,'#b2d1e4');g.addColorStop(1,'#e7ebde');c.fillStyle=g;c.fillRect(0,0,186,200);
+  const shades=['#7fb3cf','#549cc6','#3883b6','#2178a8','#21598f','#133f73'];
+  shades.forEach((shade,k)=>{c.fillStyle=shade;c.beginPath();c.moveTo(0,201);for(let i=0;i<187;i++){const y=47+21*k+11*Math.sin(i*.041+3*k)+4*Math.cos(i*.067+k)+(rnd()-.5)*(k+1);c.lineTo(i,y)}c.lineTo(186,201);c.closePath();c.fill()});
+  c.restore();c.fillStyle='#404954';c.font='italic 10px Georgia';c.fillText('Blue hour, pine ridge',12,214);c.font='7px Georgia';c.fillText('No. 04',150,214)
+ }else if(id===0){
+  c.fillStyle='#112e54';c.font='italic 10px "Snell Roundhand",Georgia';c.fillText('18 April',138,22);
+  ['Dear Finn,','','The snow left the far ridge today.','I walked down to the lake before','the light had reached our pier.','','A pair of herons stood exactly','where you left your old blue boat.','','I tucked a print into this note.','Save it for the first day of winter.'].forEach((s,i)=>{c.save();c.translate(16+rnd()*2,43+i*13.3);c.rotate((rnd()-.5)*.035);c.fillText(s,0,0);c.restore()});
+  c.font='italic 17px "Snell Roundhand",Georgia';c.fillText('Mara',118,211)
+ }else{
+  c.fillStyle='#2f2b27';c.font='bold 8px Georgia';c.fillText('N O R T H   S T U D I O',45,24);c.font='7px Georgia';c.fillText('Field archive',76,35);c.fillText('18 April',135,55);
+  ['Dear Mara,','','We received your mountain studies.','The print with the blue pines will open','our summer exhibition in the reading room.','','Please join us for the opening on June 7.','We saved a seat by the window for you.','','Warmly,'].forEach((s,i)=>c.fillText(s,17,72+i*10));c.font='italic 13px Georgia';c.fillStyle='#254c75';c.fillText('Iris',19,181);c.translate(122,165);c.rotate(-.22);c.strokeStyle=c.fillStyle='#bf4438';c.lineWidth=.8;c.strokeRect(0,0,48,20);c.font='bold 7px ui-monospace';c.fillText('FILED',12,9);c.font='6px Georgia';c.fillText('18 APRIL',10,16)
+ }
+ return el
+}
+function sheet(id){
+ const b=papers[id],c=b.querySelector('canvas').getContext('2d'),image=stationery(id),vertices=[],mesh=[];
+ for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+  const u=2*(i+(i&&i<N?(rnd()-.5)*.64:0))/N-1,v=2*(j+(j&&j<M?(rnd()-.5)*.64:0))/M-1,x=u*Math.sqrt(1-.5*v*v),y=v*Math.sqrt(1-.5*u*u),z=Math.sqrt(Math.max(0,1-x*x-y*y));
+  const rough=(rnd()-.5)*.128,fold=Math.sin(u*8+v*5+id)*5;
+  vertices.push({tx:(u+1)*186,ty:(v+1)*234,a:93*u+(rnd()-.5)*1.2,b:117*v+(rnd()-.5)*1.2,fx:x*(id===1?55:44)*(1+rough)+fold*(.16+z)+(rnd()-.5)*6,fy:y*(id===1?55:63)*(1+rough)+Math.cos(v*8+u*3)*z*9+(rnd()-.5)*6,z:z*30+(rnd()-.5)*22})
+ }
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){
+  const p=j*(N+1)+i;if(rnd()<.5)mesh.push([p+1,p,p+N+2,rnd()],[p+N+1,p+N+2,p,rnd()]);else mesh.push([p,p+1,p+N+1,rnd()],[p+N+2,p+N+1,p+1,rnd()])
+ }
+
+ let progress=0,animation=0;
+ function draw(f){
+  progress=f;const fold=1-f;
+  c.setTransform(2,0,0,2,220,268);c.clearRect(-110,-134,220,268);
+  const pts=vertices.map(p=>({x:p.fx*fold+p.a*f,y:p.fy*fold+p.b*f,z:p.z*fold,tx:p.tx,ty:p.ty}));
+  mesh.sort((a,b)=>(pts[a[0]].z+pts[a[1]].z+pts[a[2]].z)-(pts[b[0]].z+pts[b[1]].z+pts[b[2]].z));
+  for(const [i,j,k,grain] of mesh){
+   const A=pts[i],B=pts[j],C=pts[k],u=B.tx-A.tx,v=C.ty-A.ty;
+   const r=C.tx-A.tx,s=B.ty-A.ty,det=u*v-r*s;
+   const a=((B.x-A.x)*v-(C.x-A.x)*s)/det,b=((B.y-A.y)*v-(C.y-A.y)*s)/det,h=((C.x-A.x)*u-(B.x-A.x)*r)/det,d=((C.y-A.y)*u-(B.y-A.y)*r)/det;
+   const midX=(A.x+B.x+C.x)/3,midY=(A.y+B.y+C.y)/3;
+   c.save();c.beginPath();for(const p of [A,B,C])c.lineTo(midX+1.111*(p.x-midX),midY+1.111*(p.y-midY));c.closePath();c.clip();
+   c.transform(a,b,h,d,A.x-a*A.tx-h*A.ty,A.y-b*A.tx-d*A.ty);
+   const x=Math.min(A.tx,B.tx,C.tx)-3,y=Math.min(A.ty,B.ty,C.ty)-3,w=Math.max(A.tx,B.tx,C.tx)-x+3,H=Math.max(A.ty,B.ty,C.ty)-y+3;
+   c.drawImage(image,x,y,w,H,x,y,w,H);c.setTransform(2,0,0,2,220,268);
+   const shade=(grain-.58)*(.12+.55*fold)-.097*fold*(midX+midY)/100-.055*fold;
+   c.fillStyle=shade>0?'rgba(255,255,255,'+shade+')':'rgba(35,28,21,'+(-shade)+')';c.fillRect(-110,-134,220,268);c.restore()
+  }
+  c.canvas.style.filter='drop-shadow('+(1+11*fold)+'px '+(2+10*fold)+'px '+(2.1+f*2)+'px #281d1638)'
+ }
+ draw(0);
+ return expanded=>{
+  cancelAnimationFrame(animation);b.setAttribute('aria-expanded',expanded);
+  const start=performance.now(),from=progress,to=expanded?1:0;
+  if(from===to||motion.matches){draw(to);return}
+  function tick(now){const f=motion.matches?1:clamp((now-start)/(expanded?414:469),0,1);draw(from+(to-from)*(1-(1-f)**6.9));if(f<1)animation=requestAnimationFrame(tick)}
+  animation=requestAnimationFrame(tick)
+ }
+}
+const show=papers.map((_,i)=>sheet(i));let open=-1;
+function reveal(i){
+ if(i===open)return;
+ if(open>=0)show[open](false);open=i;if(open>=0)show[open](true)
+}
+papers.forEach((b,i)=>{
+ b.onpointerenter=e=>{if(e.pointerType==='mouse')reveal(i)};
+ b.onpointerleave=e=>{if(e.pointerType==='mouse'&&open===i)reveal(-1)};
+ b.onclick=e=>{
+  if(e.detail&&e.pointerType==='mouse'){reveal(i);return}
+  reveal(open===i?-1:i)
+ };
+ b.onkeydown=e=>{if(e.key==='Escape'&&open>=0){const past=open;reveal(-1);papers[past].focus()}}
+});
+})();</script></body></html>
+```

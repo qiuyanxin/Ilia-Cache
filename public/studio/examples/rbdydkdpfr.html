@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Slots</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .code{width:min(299px,calc(100vw - 24px));padding:5px;border-radius:17px;background:#242426;position:relative}
+input{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;cursor:text}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.slot,.check{display:grid;place-items:center;width:100%;height:52px;border-radius:12px;background:#171719}
+.slot:empty:before{content:'';width:22%;height:2px;border-radius:1px;background:#56575c}input:focus~.row .current:empty:before{opacity:0}
+.slot{color:#fafafa;font:500 21px system-ui;position:relative;transition:transform .35s var(--ease),opacity .3s}
+.slot span{animation:enter .22s var(--ease) var(--delay) both}
+input:focus~.row .current{background:#303032}
+input:focus~.row .current:after{content:"";width:2px;height:19px;background:white;position:absolute;left:var(--caret,21px);animation:blink 1s steps(1) infinite}
+.check{position:absolute;inset:5px;width:auto;height:52px;background:#20302c;color:#76dcb4;opacity:0;transform:scale(.84,.7);transition:opacity .26s,transform .32s var(--ease)}.check svg{width:32px;height:32px;stroke-width:2.3}
+.done .slot{transform:translateX(var(--travel));opacity:0}
+.done .check{opacity:1;transform:scale(1);transition-delay:.17s}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+@keyframes blink{50%{opacity:0}}
+.code:focus-within{box-shadow:0 0 0 1px #fff3}.slot span{font-size:20px;font-weight:600}.code.done{background:#1c2825}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="code"><input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Six digits for this demo"><div class="row" aria-hidden="true"></div><span class="check"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></span><div class="sr" role="status"></div></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const input=$('input'),shell=$('.code'),statusNode=$('[role=status]');
+for(let i=0;i<6;i++){
+ const box=document.createElement('div');
+ box.className='slot';
+ box.style.setProperty('--travel',(2.5-i)*49+'px');
+ $('.row').append(box);
+}
+let pending=false;
+function render(){
+ const value=input.value;
+ const cursor=input.selectionStart;
+ let delay=0;
+ $$('.slot').forEach((box,i)=>{
+  const digit=value[i]||'';
+  if(box.textContent!==digit){
+   box.replaceChildren();
+   if(digit){
+    const span=document.createElement('span');
+    span.textContent=digit;
+    span.style.setProperty('--delay',delay+'ms');
+    delay+=20;
+    box.append(span);
+   }
+  }
+  box.classList.toggle('current',i===cursor&&!pending);
+  box.style.setProperty('--caret',digit?'7px':'21px');
+ });
+}
+function success(){
+ shell.classList.add('done');
+ statusNode.textContent='Complete';
+ setTimeout(()=>{
+  input.value='';
+  input.readOnly=pending=false;
+  shell.classList.remove('done');
+  statusNode.textContent='';
+  render();
+ },1800);
+}
+input.oninput=()=>{
+ if(pending)return;
+ const position=input.value.slice(0,input.selectionStart).replace(/\D/g,'').length;
+ input.value=input.value.replace(/\D/g,'').slice(0,6);
+ input.setSelectionRange(position,position);
+ if(input.value.length===6){
+  input.readOnly=pending=true;
+  setTimeout(success,350);
+ }
+ render();
+};
+input.onpointerup=e=>{
+ const i=Math.floor((e.clientX-input.getBoundingClientRect().left-5)/(($('.row').clientWidth+5)/6));
+ const caret=clamp(i,0,input.value.length);
+ input.setSelectionRange(caret,caret);
+ render();
+};
+input.addEventListener('selectionchange',render);
+input.onfocus=render;
+render();
+</script>
+</body>
+</html>

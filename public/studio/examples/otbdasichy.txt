@@ -1,0 +1,40 @@
+Implement Three Loading Rhythms inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: A ring, bubbles and bars loop side by side.
+
+Display a 48px thin ring with one orange quadrant, two orbiting beads shrinking to zero, then a sequence of three vertical white bars. The middle bar dips between 40px and 10px. Each outer bar goes between 48px and 4.8px. Use 300ms alternating phases, starting left, center and right at 0, 300 and 450ms. Maintain the staggered baseline and start positions.
+
+Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
+
+Verify this by testing both sizes: Compare the three motion cycles. Confirm it still works inside an already styled page. Keep any examples of state local, with no external navigation or real system settings changed.
+
+The self-contained Ilia starter is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Loading Rhythms</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:#252728;font:16px system-ui}
+button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #4786f4;outline-offset:4px}
+main{display:flex;align-items:center;gap:12px;margin-right:0;color:#fff}
+b,i{width:48px;height:48px;box-sizing:border-box;position:relative}
+b{border-radius:50%;border:5px solid;border-bottom-color:#ff3d00;animation:turn 1s infinite linear}
+i{animation:vanish 1s linear infinite alternate}
+i:before,i:after{content:'';width:16px;height:16px;position:absolute;border-radius:50%;background:#ff3d00;left:-8px;top:8px}
+i:after{left:40px;top:16px}
+section{display:block;width:28px;height:50px;position:relative}
+span{width:8px;height:40px;bottom:0;position:absolute;background:currentColor;border-radius:8px;animation:fall .3s infinite linear alternate}
+span:nth-child(2){left:20px;animation:drop .3s .3s infinite linear alternate}
+span:last-child{left:40px;animation-delay:.45s}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes vanish{from{transform:rotate(0) scale(1)}to{transform:rotate(1turn) scale(0)}}
+@keyframes drop{to{height:10px;bottom:-15px}}
+@keyframes fall{from{height:48px}to{height:4.8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<body>
+<main role="img" aria-label="Loading"><b></b><i></i><section><span></span><span></span><span></span></section></main>
+</body></html>
+```

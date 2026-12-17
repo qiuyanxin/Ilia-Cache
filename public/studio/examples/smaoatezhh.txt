@@ -1,0 +1,870 @@
+Integrate the SmoothUI Unlock Face ID example in an existing React page. Deliver working client-side TypeScript and styles. Keep the page's existing navigation, content and layout intact. Build the controls from the supplied files with react 19, react-dom 19, motion, Tailwind CSS 4, clsx and tailwind-merge, plus class-variance-authority. Use the automatic JSX runtime and the project's existing Tailwind build. Include these TSX files in its source scan. Install any missing dependencies with the project's own package manager. Serve the finished component locally with no runtime CDN, frames, remote fonts, media URLs, permissions or external requests.
+
+Build a local visual simulation of a biometric scan. Keep the supplied custom rounded frame and curved eye paths. Do not add brand artwork, real authentication, camera access, persistence or security decisions. Use the 176px glyph in a 100-unit viewBox, with a 1.5s scan sweep and 1.7s outcome timer. A successful scan draws a green check with a 400ms spring and 0.28 bounce. Simulated failure triggers a 400ms horizontal shake. Use the supplied SmoothButton files for the replay and failure controls. Short previews shrink the glyph to roughly 111px.
+
+Put the files below in one folder. Import Demo from its demo.tsx, import the CSS once after the Tailwind entry, and render <div className="ilia-stage"><Demo /></div> in the target section. Keep the flex and grid wrappers. For an isolated preview center this stage on #f3f4f6 in light mode or #17191d in dark mode. Give the preview 16px of padding, 8px inline below 361px width and 4px vertically below 301px height. Keep the section background transparent when embedded. Test at 600×375 desktop, 340×213 touch and 800×500 poster size. Follow prefers-color-scheme. Preserve native tab order and visible keyboard focus. Respect prefers-reduced-motion in CSS and Motion, keeping state changes available. Do not apply the preview dimensions or page resets globally.
+
+Check that the scan trigger disables while busy or confirmed. Replay cancels any timer and returns to ready immediately. Simulate failure must produce a retry label after 1.7s, then tapping the face returns to ready. Another tap starts a fresh success run. The polite status must change even when reduced motion suppresses every sweep and shake. Unmount must cancel all pending timeouts.
+
+The component and example shown below are adapted from SmoothUI by Eduardo Calvo, commit 3f7b18f4ecf979e0b614c8636739fc512b9fa6c3. Preserve this notice and the MIT license in distributed copies or substantial portions. Retain the installed runtime packages' license notices in any bundle.
+
+MIT License
+
+Copyright (c) 2024 Eduardo Calvo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+utils.ts
+```ts
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...values: ClassValue[]) {
+  return twMerge(clsx(values));
+}
+```
+
+smooth-button/smooth-button.base.tsx
+```tsx
+"use client";
+
+import { cn } from "../utils";
+import { cva, type VariantProps } from "class-variance-authority";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  type ButtonHTMLAttributes,
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useRef,
+} from "react";
+
+/**
+ * SmoothButton — the first primitive of the SmoothUI Design System.
+ *
+ * Three orthogonal axes (see design-system/components/button.md):
+ *   variant → appearance only (solid | soft | outline | ghost | link | candy)
+ *   color   → hue (accent | neutral | destructive | blue | amber | green)
+ *   size    → xs | sm | default | lg + icon-*
+ *
+ * The `color` axis only sets CSS custom props (--btn, --btn-hover, --btn-fg);
+ * each `variant` consumes them generically, so 6 variants × 6 colors stay 12
+ * class strings, not 36. When no `color` is given, CSS var fallbacks apply
+ * (candy → brand, everything else → neutral/foreground).
+ *
+ * Legacy variants `default` / `secondary` / `destructive` are preserved verbatim
+ * for back-compat with existing call sites and ignore the `color` axis.
+ */
+const smoothButtonVariants = cva(
+  "relative inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium outline-none ring-offset-background transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:outline-offset-2 active:scale-[0.97] disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:ring-1 disabled:ring-foreground/20 motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  {
+    defaultVariants: {
+      shape: "default",
+      size: "default",
+      variant: "default",
+    },
+    variants: {
+      color: {
+        accent:
+          "[--btn-fg:var(--color-on-brand)] [--btn-hover:var(--color-brand-secondary)] [--btn-text:var(--color-brand-ink)] [--btn:var(--color-brand)]",
+        amber:
+          "[--btn-fg:var(--color-amber-fg)] [--btn-hover:var(--color-amber-hover)] [--btn-text:var(--color-amber-ink)] [--btn:var(--color-amber)]",
+        blue: "[--btn-fg:var(--color-blue-fg)] [--btn-hover:var(--color-blue-hover)] [--btn-text:var(--color-blue-ink)] [--btn:var(--color-blue)]",
+        destructive:
+          "[--btn-fg:var(--color-destructive-fg)] [--btn-hover:var(--color-destructive-hover)] [--btn-text:var(--color-destructive-ink)] [--btn:var(--color-destructive)]",
+        green:
+          "[--btn-fg:var(--color-green-fg)] [--btn-hover:var(--color-green-hover)] [--btn-text:var(--color-green-ink)] [--btn:var(--color-green)]",
+        neutral:
+          "[--btn-fg:var(--color-background)] [--btn-hover:var(--color-smooth-900)] [--btn:var(--color-foreground)]",
+      },
+      shape: {
+        default: "",
+        pill: "rounded-full!",
+        square: "rounded-none!",
+      },
+      size: {
+        default: "h-10 gap-2 rounded-md px-4 py-2 text-sm [&_svg]:size-4",
+        icon: "size-10 rounded-md [&_svg]:size-4",
+        "icon-lg": "size-11 rounded-lg [&_svg]:size-5",
+        "icon-sm":
+          "pointer-coarse:after:-translate-1/2 size-9 rounded-md pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-10 pointer-coarse:after:min-w-10 pointer-coarse:after:content-[''] [&_svg]:size-4",
+        lg: "h-11 gap-2 rounded-lg px-8 text-base [&_svg]:size-5",
+        sm: "pointer-coarse:after:-translate-1/2 h-9 gap-1.5 rounded-md px-3 text-sm pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-10 pointer-coarse:after:min-w-10 pointer-coarse:after:content-[''] [&_svg]:size-4",
+        xs: "pointer-coarse:after:-translate-1/2 h-7 gap-1.5 rounded-sm px-2.5 text-xs pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-10 pointer-coarse:after:min-w-10 pointer-coarse:after:content-[''] [&_svg]:size-3.5",
+      },
+      variant: {
+        candy:
+          "border-[0.5px] border-on-brand/25 bg-gradient-to-b from-[var(--btn,var(--color-brand))] to-[var(--btn-hover,var(--color-brand-secondary))] text-[var(--btn-fg,var(--color-on-brand))] text-shadow-sm shadow-black/20 shadow-md ring-1 ring-[color-mix(in_oklab,var(--color-foreground)_15%,var(--btn,var(--color-brand)))] hover:from-[var(--btn-hover,var(--color-brand-secondary))] hover:to-[var(--btn-hover,var(--color-brand-secondary))] [&_svg]:drop-shadow-sm",
+        // --- legacy (preserved verbatim, ignore `color`) ---
+        default:
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        destructive:
+          "bg-gradient-to-b from-destructive-top to-destructive text-destructive-fg text-shadow-sm shadow-[0px_1px_2px_var(--color-btn-drop),0px_0px_0px_1px_var(--color-destructive-edge),inset_0px_0.75px_0px_var(--color-btn-sheen)] hover:from-destructive hover:to-destructive",
+        ghost:
+          "text-[var(--btn-text,var(--btn,var(--color-foreground)))] hover:bg-[color-mix(in_oklab,var(--btn,var(--color-foreground))_10%,transparent)]",
+        link: "text-[var(--btn-text,var(--btn,var(--color-foreground)))] underline-offset-4 hover:underline",
+        outline:
+          "border border-transparent bg-background text-[var(--btn-text,var(--btn,var(--color-foreground)))] shadow-black/15 shadow-sm ring-1 ring-foreground/10 hover:bg-primary dark:ring-foreground/15",
+        secondary:
+          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
+        soft: "bg-[color-mix(in_oklab,var(--btn,var(--color-foreground))_12%,transparent)] text-[var(--btn-text,var(--btn,var(--color-foreground)))] hover:bg-[color-mix(in_oklab,var(--btn,var(--color-foreground))_18%,transparent)]",
+        // --- new decoupled system (consume --btn / --btn-hover / --btn-fg) ---
+        solid:
+          "bg-[var(--btn,var(--color-foreground))] text-[var(--btn-fg,var(--color-background))] shadow-xs hover:bg-[var(--btn-hover,var(--color-smooth-900))]",
+      },
+    },
+  }
+);
+
+export type SmoothButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "prefix" | "color"
+> &
+  VariantProps<typeof smoothButtonVariants> & {
+    asChild?: boolean;
+    /** Show a spinner that morphs the button width without layout jump. */
+    loading?: boolean;
+    /** Content before the label (icon, Kbd…). */
+    prefix?: ReactNode;
+    /** Content after the label. */
+    suffix?: ReactNode;
+    /** Opt-in Safari force-press depth (scales to 0.94 under pressure). */
+    forcePress?: boolean;
+    ref?: Ref<HTMLButtonElement>;
+  };
+
+const Spinner = () => (
+  <svg
+    aria-hidden="true"
+    className="size-[1em] animate-spin"
+    fill="none"
+    viewBox="0 0 24 24"
+  >
+    <circle
+      className="opacity-25"
+      cx="12"
+      cy="12"
+      r="10"
+      stroke="currentColor"
+      strokeWidth="3"
+    />
+    <path
+      className="opacity-90"
+      d="M12 2a10 10 0 0 1 10 10"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="3"
+    />
+  </svg>
+);
+
+const mergeRefs =
+  <T,>(...refs: (Ref<T> | undefined)[]) =>
+  (node: T | null) => {
+    for (const ref of refs) {
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        (ref as { current: T | null }).current = node;
+      }
+    }
+  };
+
+/**
+ * SmoothUI SmoothButton — Base UI twin (default).
+ * Same visuals/variants as the Radix twin; `asChild` via cloneElement (no Slot).
+ */
+function SmoothButton({
+  className,
+  variant,
+  color,
+  size,
+  shape,
+  asChild = false,
+  loading = false,
+  forcePress = false,
+  prefix,
+  suffix,
+  disabled,
+  children,
+  ref,
+  ...props
+}: SmoothButtonProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const localRef = useRef<HTMLButtonElement>(null);
+
+  // Safari-only force-press: deepen the press past the normal active scale.
+  useEffect(() => {
+    const node = localRef.current;
+    if (!(forcePress && node) || shouldReduceMotion) {
+      return;
+    }
+    const FORCE_THRESHOLD = 2; // Safari's "force click" boundary
+    const onForce = (e: Event) => {
+      const force = (e as Event & { webkitForce?: number }).webkitForce ?? 0;
+      node.style.transform = force >= FORCE_THRESHOLD ? "scale(0.94)" : "";
+    };
+    const reset = () => {
+      node.style.transform = "";
+    };
+    node.addEventListener("webkitmouseforcechanged", onForce);
+    node.addEventListener("mouseup", reset);
+    node.addEventListener("mouseleave", reset);
+    return () => {
+      node.removeEventListener("webkitmouseforcechanged", onForce);
+      node.removeEventListener("mouseup", reset);
+      node.removeEventListener("mouseleave", reset);
+    };
+  }, [forcePress, shouldReduceMotion]);
+
+  const classes = cn(
+    smoothButtonVariants({ className, color, shape, size, variant })
+  );
+  const variantName = variant ?? "default";
+
+  // asChild defers all rendering to the consumer's element — slots/loading
+  // are not injected (single-child contract, Slot-compatible).
+  if (asChild) {
+    if (!isValidElement(children)) {
+      return null;
+    }
+    const child = children as ReactElement<{
+      className?: string;
+      ref?: Ref<HTMLButtonElement>;
+    }>;
+    return cloneElement(child, {
+      ...props,
+      className: cn(classes, child.props.className),
+      "data-variant": variantName,
+      ref: mergeRefs(ref, child.props.ref, localRef),
+    } as never);
+  }
+
+  const setRefs = mergeRefs(ref, localRef);
+
+  return (
+    <button
+      aria-busy={loading || undefined}
+      className={classes}
+      data-variant={variantName}
+      disabled={disabled || loading}
+      ref={setRefs}
+      type={props.type ?? "button"}
+      {...props}
+    >
+      {/* The spinner overlays the label instead of pushing it aside, so the
+          button keeps its width and only opacity and scale animate. */}
+      <span
+        className={cn(
+          "inline-flex items-center justify-center gap-[inherit] transition-opacity duration-150 ease-out motion-reduce:transition-none",
+          loading && "opacity-0"
+        )}
+      >
+        {prefix}
+        {children}
+        {suffix}
+      </span>
+      <AnimatePresence initial={false}>
+        {loading ? (
+          <motion.span
+            animate={{ opacity: 1, scale: 1 }}
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center"
+            exit={{ opacity: 0, scale: 0.95 }}
+            initial={
+              shouldReduceMotion
+                ? { opacity: 1, scale: 1 }
+                : { opacity: 0, scale: 0.95 }
+            }
+            key="spinner"
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { bounce: 0.1, duration: 0.25, type: "spring" }
+            }
+          >
+            <Spinner />
+          </motion.span>
+        ) : null}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+export default SmoothButton;
+export { smoothButtonVariants };
+```
+
+smooth-button/index.tsx
+```tsx
+"use client";
+
+export type { SmoothButtonProps } from "./smooth-button.base";
+export { default, smoothButtonVariants } from "./smooth-button.base";
+```
+
+unlock-face-id/index.tsx
+```tsx
+"use client";
+
+import { cn } from "../utils";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+
+export type UnlockStatus = "idle" | "scanning" | "success" | "error";
+
+export type UnlockFaceIdProps = {
+  /** Content gated behind the scan — blurred while locked, sharp once unlocked */
+  children?: ReactNode;
+  /** Additional CSS classes */
+  className?: string;
+  /** Message shown when the status is `error` */
+  errorMessage?: string;
+  /** Accessible label for the scan trigger */
+  label?: string;
+  /** Fired when an uncontrolled scan resolves successfully */
+  onComplete?: () => void;
+  /** Fired whenever the trigger is activated */
+  onScan?: () => void;
+  /** How long an uncontrolled scan takes, in ms */
+  scanDuration?: number;
+  /** Rendered size of the glyph, in px */
+  size?: number;
+  /** Controlled status — omit for uncontrolled behaviour */
+  status?: UnlockStatus;
+};
+
+const DEFAULT_SIZE = 128;
+const DEFAULT_SCAN_DURATION = 1800;
+const DEFAULT_ERROR_MESSAGE = "Face not recognized. Try again.";
+
+/* -------------------------------------------------------------------------- */
+/* Motion tokens                                                              */
+/* -------------------------------------------------------------------------- */
+
+const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+const EASE_IN_OUT: [number, number, number, number] = [0.645, 0.045, 0.355, 1];
+const INSTANT = { duration: 0 };
+const CHECK_SPRING = { bounce: 0.28, duration: 0.4, type: "spring" as const };
+const GLYPH_SPRING = { bounce: 0.1, duration: 0.25, type: "spring" as const };
+const BRACKET_DRAW = 0.4;
+const BRACKET_STAGGER = 0.07;
+const FACE_DELAY = 0.26;
+const FACE_DRAW = 0.42;
+const FACE_STAGGER = 0.07;
+const SCAN_SWEEP = 1.5;
+const SHAKE_DURATION = 0.4;
+const CONTENT_REVEAL = 0.4;
+const SHAKE_KEYFRAMES = [0, -7, 7, -5, 5, -2, 0];
+
+/* -------------------------------------------------------------------------- */
+/* A rounded viewfinder with a smiling face    */
+/* -------------------------------------------------------------------------- */
+
+const VIEWBOX = 100;
+const STROKE_WIDTH = 4;
+const CHECK_STROKE_WIDTH = 5;
+
+/** Four independent rounded corners. */
+const BRACKET_PATHS = [
+  "M8 35 V28 Q8 8 28 8 H35",
+  "M65 8 H72 Q92 8 92 28 V35",
+  "M92 65 V72 Q92 92 72 92 H65",
+  "M35 92 H28 Q8 92 8 72 V65",
+];
+
+/** Two curved eyes, a short angled nose and a smile. */
+const FACE_PATHS = [
+  "M35 37 Q34 42 35 46",
+  "M65 37 Q66 42 65 46",
+  "M51 42 L46 53 Q46 55 52 55",
+  "M36 64 C39 70 54 71 60 69",
+];
+
+const CHECK_PATH = "M30 52 L44 66 L72 34";
+
+const SCAN_CLIP = { height: 84, rx: 19, width: 84, x: 8, y: 8 };
+const SCAN_BAND_HEIGHT = 18;
+const SCAN_TRAVEL = 34;
+
+const STATUS_MESSAGES: Record<Exclude<UnlockStatus, "error">, string> = {
+  idle: "Ready to scan.",
+  scanning: "Scanning face…",
+  success: "Identity confirmed. Unlocked.",
+};
+
+const STROKE_BY_STATUS: Record<UnlockStatus, string> = {
+  error: "var(--color-destructive, #ef4444)",
+  idle: "currentColor",
+  scanning: "currentColor",
+  success: "var(--color-green, #22c55e)",
+};
+
+/* -------------------------------------------------------------------------- */
+/* Glyph                                                                      */
+/* -------------------------------------------------------------------------- */
+
+type FaceGlyphProps = {
+  canAnimate: boolean;
+  clipId: string;
+  gradientId: string;
+  isScanning: boolean;
+  stroke: string;
+};
+
+const FaceGlyph = ({
+  canAnimate,
+  clipId,
+  gradientId,
+  isScanning,
+  stroke,
+}: FaceGlyphProps) => (
+  <motion.g
+    animate={{ opacity: 1, scale: 1 }}
+    exit={
+      canAnimate
+        ? { opacity: 0, scale: 0.82 }
+        : { opacity: 0, transition: INSTANT }
+    }
+    initial={
+      canAnimate ? { opacity: 0, scale: 0.94 } : { opacity: 1, scale: 1 }
+    }
+    style={{ transformOrigin: "50px 50px" }}
+    transition={canAnimate ? GLYPH_SPRING : INSTANT}
+  >
+    {BRACKET_PATHS.map((path, index) => (
+      <motion.path
+        animate={{ pathLength: 1 }}
+        d={path}
+        fill="none"
+        initial={canAnimate ? { pathLength: 0 } : { pathLength: 1 }}
+        key={path}
+        stroke={stroke}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={STROKE_WIDTH}
+        transition={
+          canAnimate
+            ? {
+                delay: index * BRACKET_STAGGER,
+                duration: BRACKET_DRAW,
+                ease: EASE_OUT,
+              }
+            : INSTANT
+        }
+      />
+    ))}
+
+    {FACE_PATHS.map((path, index) => (
+      <motion.path
+        animate={{ pathLength: 1 }}
+        d={path}
+        fill="none"
+        initial={canAnimate ? { pathLength: 0 } : { pathLength: 1 }}
+        key={path}
+        stroke={stroke}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={STROKE_WIDTH}
+        transition={
+          canAnimate
+            ? {
+                delay: FACE_DELAY + index * FACE_STAGGER,
+                duration: FACE_DRAW,
+                ease: EASE_OUT,
+              }
+            : INSTANT
+        }
+      />
+    ))}
+
+    {isScanning && canAnimate ? (
+      <g clipPath={`url(#${clipId})`}>
+        <motion.g
+          animate={{ y: SCAN_TRAVEL }}
+          initial={{ y: -SCAN_TRAVEL }}
+          transition={{
+            duration: SCAN_SWEEP,
+            ease: EASE_IN_OUT,
+            repeat: Number.POSITIVE_INFINITY,
+            repeatType: "reverse",
+          }}
+        >
+          <rect
+            fill={`url(#${gradientId})`}
+            height={SCAN_BAND_HEIGHT}
+            width={SCAN_CLIP.width}
+            x={SCAN_CLIP.x}
+            y={50 - SCAN_BAND_HEIGHT / 2}
+          />
+          <line
+            opacity={0.9}
+            stroke="var(--color-brand, #6366f1)"
+            strokeLinecap="round"
+            strokeWidth={1.5}
+            x1={SCAN_CLIP.x + 2}
+            x2={SCAN_CLIP.x + SCAN_CLIP.width - 2}
+            y1={50 + SCAN_BAND_HEIGHT / 2}
+            y2={50 + SCAN_BAND_HEIGHT / 2}
+          />
+        </motion.g>
+      </g>
+    ) : null}
+  </motion.g>
+);
+
+type CheckGlyphProps = {
+  canAnimate: boolean;
+};
+
+const CheckGlyph = ({ canAnimate }: CheckGlyphProps) => (
+  <motion.g
+    animate={{ opacity: 1, scale: 1 }}
+    initial={canAnimate ? { opacity: 0, scale: 0.6 } : { opacity: 1, scale: 1 }}
+    style={{ transformOrigin: "50px 50px" }}
+    transition={canAnimate ? CHECK_SPRING : INSTANT}
+  >
+    <motion.path
+      animate={{ pathLength: 1 }}
+      d={CHECK_PATH}
+      fill="none"
+      initial={canAnimate ? { pathLength: 0 } : { pathLength: 1 }}
+      stroke="var(--color-green, #22c55e)"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={CHECK_STROKE_WIDTH}
+      transition={canAnimate ? CHECK_SPRING : INSTANT}
+    />
+  </motion.g>
+);
+
+/* -------------------------------------------------------------------------- */
+/* Root                                                                      */
+/* -------------------------------------------------------------------------- */
+
+const UnlockFaceId = ({
+  children,
+  className,
+  errorMessage = DEFAULT_ERROR_MESSAGE,
+  label = "Scan to unlock",
+  onComplete,
+  onScan,
+  scanDuration = DEFAULT_SCAN_DURATION,
+  size = DEFAULT_SIZE,
+  status: controlledStatus,
+}: UnlockFaceIdProps) => {
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const canAnimate = !shouldReduceMotion;
+  const isControlled = controlledStatus !== undefined;
+  const [internalStatus, setInternalStatus] = useState<UnlockStatus>("idle");
+  const status = isControlled ? controlledStatus : internalStatus;
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reactId = useId();
+  const uid = reactId.replace(/:/g, "");
+  const statusMessageId = `unlock-face-id-status-${uid}`;
+  const clipId = `unlock-face-id-clip-${uid}`;
+  const gradientId = `unlock-face-id-gradient-${uid}`;
+
+  useEffect(
+    () => () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    },
+    []
+  );
+
+  const beginScan = useCallback(() => {
+    onScan?.();
+    if (isControlled) {
+      return;
+    }
+    setInternalStatus("scanning");
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = setTimeout(() => {
+      setInternalStatus("success");
+      onComplete?.();
+    }, scanDuration);
+  }, [isControlled, onComplete, onScan, scanDuration]);
+
+  const handleTriggerClick = useCallback(() => {
+    if (status === "error") {
+      onScan?.();
+      if (!isControlled) {
+        setInternalStatus("idle");
+      }
+      return;
+    }
+    if (status === "idle") {
+      beginScan();
+    }
+  }, [beginScan, isControlled, onScan, status]);
+
+  const isBusy = status === "scanning";
+  const isUnlocked = status === "success";
+  const statusMessage =
+    status === "error" ? errorMessage : STATUS_MESSAGES[status];
+
+  return (
+    <div className={cn("flex w-full flex-col items-center gap-4", className)}>
+      <button
+        aria-busy={isBusy}
+        aria-describedby={statusMessageId}
+        aria-label={label}
+        className="relative flex shrink-0 cursor-pointer items-center justify-center rounded-3xl text-foreground outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background active:scale-[0.97] disabled:cursor-default disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100"
+        disabled={isBusy || isUnlocked}
+        onClick={handleTriggerClick}
+        style={{ height: size, width: size }}
+        type="button"
+      >
+        <motion.svg
+          animate={{
+            x: status === "error" && canAnimate ? SHAKE_KEYFRAMES : 0,
+          }}
+          aria-hidden="true"
+          className="h-full w-full overflow-visible"
+          transition={
+            canAnimate
+              ? { duration: SHAKE_DURATION, ease: EASE_IN_OUT }
+              : INSTANT
+          }
+          viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
+        >
+          <defs>
+            <clipPath id={clipId}>
+              <rect
+                height={SCAN_CLIP.height}
+                rx={SCAN_CLIP.rx}
+                width={SCAN_CLIP.width}
+                x={SCAN_CLIP.x}
+                y={SCAN_CLIP.y}
+              />
+            </clipPath>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor="var(--color-brand, #6366f1)"
+                stopOpacity={0}
+              />
+              <stop
+                offset="100%"
+                stopColor="var(--color-brand, #6366f1)"
+                stopOpacity={0.45}
+              />
+            </linearGradient>
+          </defs>
+
+          <AnimatePresence mode="wait">
+            {isUnlocked ? (
+              <CheckGlyph canAnimate={canAnimate} key="check" />
+            ) : (
+              <FaceGlyph
+                canAnimate={canAnimate}
+                clipId={clipId}
+                gradientId={gradientId}
+                isScanning={isBusy}
+                key="face"
+                stroke={STROKE_BY_STATUS[status]}
+              />
+            )}
+          </AnimatePresence>
+        </motion.svg>
+      </button>
+
+      <p
+        aria-live="polite"
+        className={cn(
+          "text-center font-medium text-sm transition-colors duration-200",
+          status === "error" && "text-destructive",
+          status === "success" && "text-green",
+          (status === "idle" || status === "scanning") &&
+            "text-muted-foreground"
+        )}
+        id={statusMessageId}
+        role="status"
+      >
+        {statusMessage}
+      </p>
+
+      {children ? (
+        <motion.div
+          animate={{
+            filter: isUnlocked ? "blur(0px)" : "blur(9px)",
+            opacity: isUnlocked ? 1 : 0.5,
+          }}
+          className={cn("w-full", isUnlocked ? "" : "pointer-events-none")}
+          initial={false}
+          transition={
+            canAnimate ? { duration: CONTENT_REVEAL, ease: EASE_OUT } : INSTANT
+          }
+        >
+          {children}
+        </motion.div>
+      ) : null}
+    </div>
+  );
+};
+
+export default UnlockFaceId;
+```
+
+demo.tsx
+```tsx
+"use client";
+
+import SmoothButton from "./smooth-button";
+import type { UnlockStatus } from "./unlock-face-id";
+import UnlockFaceId from "./unlock-face-id";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const SCAN_DURATION = 1700;
+const GLYPH_SIZE = 176;
+
+export default function UnlockFaceIdDemo() {
+  const [status, setStatus] = useState<UnlockStatus>("idle");
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTimer, [clearTimer]);
+
+  const runScan = useCallback(
+    (outcome: UnlockStatus) => {
+      clearTimer();
+      setStatus("scanning");
+      timerRef.current = setTimeout(() => {
+        setStatus(outcome);
+      }, SCAN_DURATION);
+    },
+    [clearTimer]
+  );
+
+  const handleScan = useCallback(() => {
+    if (status === "error") {
+      clearTimer();
+      setStatus("idle");
+      return;
+    }
+    runScan("success");
+  }, [clearTimer, runScan, status]);
+
+  const handleReplay = useCallback(() => {
+    clearTimer();
+    setStatus("idle");
+  }, [clearTimer]);
+
+  return (
+    <div className="flex h-[26rem] w-full flex-col items-center justify-center gap-10 px-6">
+      <UnlockFaceId
+        errorMessage="Face not recognized. Tap to try again."
+        label={
+          status === "error" ? "Retry Face ID scan" : "Scan your face to unlock"
+        }
+        onScan={handleScan}
+        size={GLYPH_SIZE}
+        status={status}
+      />
+
+      <div className="flex items-center gap-2">
+        <SmoothButton
+          onClick={handleReplay}
+          shape="pill"
+          size="xs"
+          variant="outline"
+        >
+          Replay
+        </SmoothButton>
+        <SmoothButton
+          color="destructive"
+          onClick={() => runScan("error")}
+          shape="pill"
+          size="xs"
+          variant="soft"
+        >
+          Simulate failure
+        </SmoothButton>
+      </div>
+    </div>
+  );
+}
+```
+
+stage.css
+```css
+@theme inline{
+ --color-background:var(--background);
+ --color-foreground:var(--foreground);
+ --color-muted:var(--muted);
+ --color-muted-foreground:var(--muted-foreground);
+ --color-brand:var(--brand);
+ --color-ring:var(--ring);
+ --color-border:var(--border);
+ --color-destructive:var(--destructive);
+ --color-green:var(--green);
+}
+.ilia-stage{
+ --background:light-dark(#f8fafc,#17191d);
+ --foreground:light-dark(#15171b,#f8fafc);
+ --muted:light-dark(#e8e9ee,#303138);
+ --muted-foreground:light-dark(#51545d,#c9cad2);
+ --border:light-dark(#15171b26,#f8fafc28);
+ --ring:light-dark(#2853c1,#93bcff);
+ --brand:#bc5894;
+ --destructive:light-dark(#a62121,#f58e8e);
+ --green:light-dark(oklch(.7 .17 152),oklch(.73 .16 152));
+ color:var(--foreground);
+ color-scheme:light dark;
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ place-items:center;
+ width:min(100%,40rem);
+ min-width:0;
+ font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.ilia-stage > *{min-width:0;max-width:100%}
+.ilia-stage :focus-visible{outline:2px solid var(--ring)!important;outline-offset:3px}
+.ilia-stage button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ilia-stage button:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){
+ .ilia-stage *,.ilia-stage *::before,.ilia-stage *::after{animation:none!important;transition:none!important}
+}
+.ilia-stage{--color-destructive:var(--destructive);--color-destructive-ink:var(--destructive);--color-foreground:var(--foreground);--color-background:var(--background);--color-brand:#6366f1;--color-green:#22c55e}
+.ilia-stage .gap-10{height:auto}
+.ilia-stage .gap-2 > button:last-child{color:var(--destructive);background:color-mix(in oklab,var(--destructive) 11%,transparent)}
+.ilia-stage .gap-2 > button:first-child{border:1px solid var(--border)}
+@media(max-height:330px){
+ .ilia-stage .gap-10{gap:12px;padding-inline:4px}
+ .ilia-stage .gap-4{gap:5px}
+ .ilia-stage button[aria-busy]{width:min(113px,52dvh)!important;height:min(113px,52dvh)!important}
+ .ilia-stage [role=status]{font-size:13px}
+}
+.ilia-stage .gap-2 > button:last-child{background:transparent;color:inherit}
+@media(min-height:350px){.ilia-stage .gap-10{gap:33px;padding-top:29px}}
+```

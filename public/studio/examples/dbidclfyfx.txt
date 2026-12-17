@@ -1,0 +1,133 @@
+Implement “File drop” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Create a 296 × 216 drop target capped at width minus 32 and height minus 12, radius 28. Place a 72px disc 38 from top, 26 upload icon, 16 semibold title around y130 and a 13 muted example note near y157 mentioning PDF, PNG, MP4 and 20 MB. These are illustrative hints, without enforcement. Use a native button to trigger a hidden file input by mouse or keyboard. Reset input value before opening so a repeated selection works. Accept the first dropped file. Read only the name and byte count. Never read bytes or send data.
+
+While idle demo mode starts after 1s. Float in a 44px tile from the lower right, travel 90/15. After 700ms scale the zone to 1.025 at 380/16 and lift the disc 5 at 420/14. Approach at 1250ms with 150/18 then absorb at 520/36 and start progress at 2000ms. Manual input cancels autoplay for 8s. Ignore new inputs while uploading.
+
+Roll text 16 at 360/30. Over 2100ms linearly interpolate progress through (0,0),(.35,.49),(.60,.59),(1,1). During progress show “Uploading” with the file name on line one and the current amount of the total on line two. Display the numeric 19 semibold percentage without a percent glyph and normalized radius-33 progress ring. On completion transition to green at 260/21 and draw a dark 30px tick at 200/26. Show file name and total size below the success heading. Clip long file names with an ellipsis. Reset after 2600ms. Verify a local PDF selection near 41% after 608ms and 59% after 1264ms, success, reset and simulated image drop.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File drop</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(296px,100vw - 32px);height:min(216px,100dvh - 12px)}
+button{display:flex;flex-direction:column;width:100%;height:100%;border-radius:28px;background:var(--face)}
+div{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--ok) var(--p,0%),var(--f9));margin-bottom:20px}
+div>*{grid-area:1/1}
+svg:nth-child(2){rotate:-90deg}
+div svg:last-child{color:var(--deep);stroke-dasharray:1;stroke-dashoffset:1}
+b{font-size:19px;font-variant-numeric:tabular-nums;font-weight:600}
+strong{font-size:16px;font-weight:600}
+small{font-size:13px;font-weight:400;color:var(--mute);margin-top:6px;max-width:85%;overflow:hidden;text-overflow:ellipsis}
+aside{position:absolute;top:calc(50% - 54px);left:calc(50% - 22px);height:44px;width:44px;border-radius:12px;background:var(--rev);color:var(--on);display:grid;place-items:center;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+strong{max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<main><input type="file" hidden><button aria-label="Choose a sample file"><div><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M12 4V20 M5 11 12 4 19 11"/></svg><svg aria-hidden="true" viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="33" stroke="currentColor" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-linecap="round"/></svg><b></b><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" ><path pathLength="1" d="M4 12.5 9.5 18 20 6"/></svg></div><strong></strong><small></small></button><aside aria-hidden="true"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M7 7V4Q7 2 9 2H19Q21 2 21 4V15Q21 17 19 17H17 M4 7H15Q17 7 17 9V20Q17 22 15 22H4Q2 22 2 20V9Q2 7 4 7Z"/></svg></aside></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const btn=$('button'),field=$('input'),tile=$('aside'),disk=$('div'),meter=$('b'),title=$('strong'),note=$('small'),arrow=$('div svg')
+let busy=false,timers=[],manualUntil=0
+const zone=spring(1,380,16,p=>btn.style.scale=p)
+const lift=spring(0,420,14,p=>disk.style.translate='0 '+p+'px')
+const paint=spring(0,260,21,p=>disk.style.setProperty('--p',100*clamp(p)+'%'))
+const check=spring(0,200,26,p=>$('div svg:last-child').style.strokeDashoffset=1-p)
+const travel=spring(0,90,15,p=>tile.style.translate=(162*(1-p))+'px '+(135*(1-p))+'px')
+const textMove=spring(0,360,30,p=>{title.style.translate='0 '+16*p+'px';title.style.opacity=1-p})
+function message(s,d){title.textContent=s;note.textContent=d;textMove.reset(1);textMove(0)}
+function enter(yes){zone(yes?1.025:1);lift(yes?-5:0)}
+function manual(){
+ manualUntil=performance.now()+8000;timers.forEach(clearTimeout);tile.style.opacity=0;enter(false)
+}
+function reset(){
+ busy=false;arrow.style.opacity=1;meter.textContent='';paint(0);check.reset(0)
+ message('Drop a file here','PDF, PNG or MP4, up to 20 MB')
+ btn.setAttribute('aria-label','Choose a sample file')
+}
+function human(n){return n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB'}
+function upload(name,bytes=1423360){
+ if(busy)return
+ busy=true;enter(false);tile.style.opacity=0;arrow.style.opacity=0
+ message('Uploading '+name,human(0)+' of '+human(bytes));btn.setAttribute('aria-label','Uploading')
+ progress(2100,p=>{
+  const value=p<.35?p*1.4:p<.6?.49+(p-.35)*.4:.59+.41*(p-.6)/.4
+  note.textContent=human(bytes*value)+' of '+human(bytes);meter.textContent=Math.round(value*100);$('circle').setAttribute('stroke-dashoffset',1-value)
+ },()=>{
+  meter.textContent='';$('circle').setAttribute('stroke-dashoffset',1);paint(1);check(1)
+  message('Upload complete',name+' · '+human(bytes));btn.setAttribute('aria-label','Upload complete');delay(reset,2600)
+ })
+}
+btn.onclick=()=>{if(!busy){manual();field.value='';field.click()}}
+field.onchange=()=>{if(field.files[0]){manual();upload(field.files[0].name,field.files[0].size)}}
+btn.ondragover=e=>{e.preventDefault();if(!busy){manual();enter(true)}}
+btn.ondragleave=e=>{if(!btn.contains(e.relatedTarget))enter(false)}
+btn.ondrop=e=>{e.preventDefault();if(busy)return;manual();const file=e.dataTransfer.files[0];if(file)upload(file.name,file.size)}
+function demo(){
+ if(busy||reduced||performance.now()<manualUntil)return
+ tile.style.opacity=1;travel.reset(0);travel(.28,0,90,15)
+ timers=[delay(()=>enter(true),700),delay(()=>travel(.78,0,150,18),1250),
+ delay(()=>travel(1,0,520,36),1780),delay(()=>upload('Field notes.pdf'),2000)]
+}
+reset();if(!reduced){delay(demo,1000);setInterval(demo,8000)}
+</script>
+</body>
+</html>
+```

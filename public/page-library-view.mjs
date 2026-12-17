@@ -67,7 +67,7 @@ export function renderPageReferenceCards(items, { preview, actions = () => '' })
       <div class="favorite-surface"><div class="page-reference-media">${preview(item)}</div>
       ${actions(item)}</div>
       <h3><button type="button" data-open-page="${id}">${title}</button></h3>
-      <div class="page-reference-meta"><span>${escape(catalogLabel(pageCategory(item),currentLocale()))}</span><span>${escape(item.sourceShort || item.source || t('手动收藏'))}</span><span>${escape(t(pagePromptLabel(item)))}</span></div>
+      <div class="page-reference-meta"><span>${escape(catalogLabel(pageCategory(item),currentLocale()))}</span><span>${escape(t(item.sourceShort || item.source || '手动收藏'))}</span><span>${escape(t(pagePromptLabel(item)))}</span></div>
     </article>`;
   }).join('');
 }

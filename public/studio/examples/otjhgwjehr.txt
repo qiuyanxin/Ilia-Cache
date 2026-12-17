@@ -1,0 +1,59 @@
+Implement Calibration Orbit inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: Dotted rings rotate around a tiny point of light.
+
+Build a 144px gyroscope with three rings of 48 pinpoints each. Use depth shading in cyan, blue and violet, and a small unmoving golden center. Each ring turns on two axes with its own rate and tilt. Keep the orbits orthographic and use the exact clock below.
+
+Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
+
+Verify this by testing both sizes: Watch the tilted rings cross the center. Confirm it still works inside an already styled page. Keep any examples of state local, with no external navigation or real system settings changed.
+
+The self-contained Ilia starter is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibration Orbit</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:white;font:16px system-ui}
+button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #4786f4;outline-offset:4px}
+canvas{display:block;width:min(144px,100vw);height:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<body>
+<canvas role="img" aria-label="Calibrating"></canvas>
+<script>
+const canvas=document.querySelector('canvas'),pen=canvas.getContext('2d');
+const unit=144,ratio=Math.min(3,devicePixelRatio||1);
+canvas.width=canvas.height=unit*ratio;
+pen.scale(ratio,ratio);pen.translate(72,72);
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let frame,epoch=performance.now();
+function draw(now){
+ const seconds=.6+(motion.matches?0:(now-epoch)*.00115);
+ pen.clearRect(-72,-72,144,144);
+ const cloud=[];
+ for(const [index,rate] of [.62,-.72,.62].entries()){
+  const theta=seconds*rate+index*2*Math.PI/3,tilt=.2+.45*index;
+  const a=Math.cos(theta),b=Math.sin(theta),c=Math.cos(tilt),d=Math.sin(tilt);
+  for(let n=0;n<48;n++){
+   const lat=Math.PI*n/24,u=Math.cos(lat),v=Math.sin(lat);
+   const x=u*a-v*b*b,y=u*b+v*a*b;
+   const depth=(1+v*a*d+y*c)*.5;
+   cloud.push({left:59.04*x,top:59.04*(y*d-v*a*c),depth,hue:190+index*42});
+  }
+ }
+ for(const dot of cloud.sort((a,b)=>a.depth-b.depth)){
+  const {left,top,depth,hue}=dot;
+  pen.fillStyle='hsl('+hue+' 86% '+(33.52+depth*10.88)+'% / '+(.16+.48*depth)+')';
+  pen.beginPath();pen.arc(left,top,.44+1.1*depth,0,2*Math.PI);pen.fill();
+ }
+ pen.fillStyle='hsl(43 86% 44.4% / .92)';pen.beginPath();pen.arc(0,0,3.4,0,2*Math.PI);pen.fill();
+ if(!motion.matches&&!document.hidden)frame=requestAnimationFrame(draw);
+}
+function refresh(){cancelAnimationFrame(frame);draw(performance.now())}
+motion.onchange=refresh;document.onvisibilitychange=refresh;refresh();
+</script>
+</body></html>
+```

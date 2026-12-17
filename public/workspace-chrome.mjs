@@ -28,7 +28,9 @@ export function installWorkspaceChrome({
   function storedSidebarState() {
     try { return localStorage.getItem("ilia-sidebar-compact") === "true"; } catch { return false; }
   }
-  let compact = smallScreen.matches || storedSidebarState();
+  const fallbackMenu = $(".workspace-menu-fallback input");
+  const transferFocus = fallbackMenu && document.activeElement === fallbackMenu;
+  let compact = smallScreen.matches ? !fallbackMenu?.checked : storedSidebarState();
   let activeCopy = null;
   $(".brand-sub")?.remove();
   const sidebar = $(".sidebar");
@@ -75,7 +77,9 @@ export function installWorkspaceChrome({
   sidebar.addEventListener('click', event => {
     if (smallScreen.matches && !compact && event.target.closest('#navigation [data-view]')) setCompact(true);
   });
-  if (smallScreen.matches) setCompact(true);
+  if (smallScreen.matches) setCompact(compact);
+  fallbackMenu?.closest('label')?.remove();
+  if (transferFocus) toggle.focus({ preventScroll: true });
   $(".workspace-label")?.remove();
   // Move the highlight with the active navigation row.
   const highlight = document.createElement("span");

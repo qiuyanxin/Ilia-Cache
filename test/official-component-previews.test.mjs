@@ -10,6 +10,7 @@ import { documentPreviewThumbnail } from '../public/component-card.mjs';
 import { componentMedia } from '../public/component-media.mjs';
 import { isBundledComponentPreview } from '../public/official-component-previews.mjs';
 import { installTransitionStageLinks, isAuthorDocumentPreview, isVerifiedComponentFrame, verifiedComponentFrame } from '../public/component-iframe-verified.mjs';
+import { iliaLeiBoxPreviews } from '../public/component-source-previews.mjs';
 import { leiboxPorts } from '../public/leibox-source-packages.mjs';
 import { referenceMedia } from '../public/component-workspace.mjs';
 
@@ -177,27 +178,35 @@ test('已核源码预览文件在仓库里，iframe 必须匹配审核时的组�
   for (const row of sources) {
     const html = await readFile(new URL('../public' + row.preview.url, import.meta.url), 'utf8');
     assert.match(html, /<!doctype html>/i, row.id);
-    if (row.id === 'b8c03de3-a582-4489-a7a0-def7eca7afb1') {
+    if (iliaLeiBoxPreviews.has(row.id)) {
       assert.equal(row.sourcePolicy, 'source-link-only');
       assert.deepEqual(row.files, []);
-      assert.match(html, /<script src="https:\/\/leibox\.pantoria\.cn\/assets\/motion\/[a-f0-9]+\.js" crossorigin="anonymous" integrity="sha384-[^"]+"/);
-      assert.match(html, /Design reference by Lattice Node/);
+      assert.equal(verifiedComponentFrame(row), null);
+      assert.deepEqual(displayedComponentPreview({ ...row, catalogPreview: {kind:'html', url:'https://example.org/old'} }), row.preview);
+      assert.doesNotMatch(html, /pantoria|<script[^>]+src=|<iframe/i, row.id);
     } else if (leiboxPorts.has(row.id)) {
       const notices = JSON.parse(html.match(/<script type="application\/json" id="source-notices">([^<]*)<\/script>/)[1]);
       assert.equal(notices.license, row.license, row.id);
       assert.ok(notices.implementation && notices.notice, row.id);
       assert.equal(notices.package, 'https://leibox.pantoria.cn/ai/packages/' + leiboxPorts.get(row.id).slug + '/vanilla.json');
-    } else if (['leibox-album-cover-tunnel', 'leibox-ai-brand-cover-cards', 'leibox-reasoning-effort-slider', 'leibox-deep-agent-composer'].includes(row.id)) {
-      assert.match(html, /<script src="https:\/\/leibox\.pantoria\.cn\/assets\/motion\/[a-f0-9]+\.js" integrity="sha384-[^"]+"/, row.id);
+    } else if (row.id === 'builtin-swipe-deck' || row.id === 'leibox-ascii-object') {
+      const key = row.id === 'builtin-swipe-deck' ? 'deck' : 'ascii';
+      assert.equal(row.preview.url, '/component-public-previews/ilia/' + key + '.html');
+      assert.equal(row.sourcePolicy, 'source-link-only');
+      assert.deepEqual(row.files, []);
+      assert.equal(html, await readFile(new URL('../public/studio/examples/' + key + '.html', import.meta.url), 'utf8'));
+      if (key === 'deck') assert.equal(html, await readFile(new URL('../public/motion/swipe-deck.html', import.meta.url), 'utf8'));
+      assert.doesNotMatch(html, /motion-src|pantoria|canvasui[.]dev|data:image\/webp/i);
+      assert.deepEqual(displayedComponentPreview({ ...row, catalogPreview: {kind:'html', url:'https://example.org/old'} }), row.preview);
     } else if (row.sourceName === 'DesignBookmark' && row.id !== 'builtin-command-button') {
       const copy = designBookmarkCopyForRecord(row);
-      assert.ok(html.includes(copy.sourceUrl), row.id);
-      assert.ok(html.includes('<meta name="ilia-source" content="' + copy.codeUrl + '"'), row.id);
-      assert.match(html, /<meta name="ilia-source-sha256" content="[a-f0-9]{64}"/, row.id);
+      assert.equal(copy.independentPreview, true, row.id);
+      assert.equal(row.sourcePolicy, 'source-link-only', row.id);
+      assert.deepEqual(row.files, [], row.id);
+      assert.doesNotMatch(html, /ilia-source-sha256|designbookmark\.com|motion-src/i, row.id);
     } else if (/Apache/i.test(row.license)) assert.match(html, /Apache License/i, row.id);
     else if (row.id === 'interaction-research-wai-switch-button') assert.match(html, /Permission to copy, modify, and distribute this work/);
     else if (row.id === 'interaction-research-svisciano-wordpress') assert.match(html, /GNU GENERAL PUBLIC LICENSE/i);
-    else if (['leibox-otp-verification', 'leibox-metaball-menu', 'leibox-share-invite'].includes(row.id)) assert.match(html, /Retain source notices and design-reference attribution/);
     else if (row.id !== 'ilia-kash-card-pack') assert.match(html, /MIT License|Permission is hereby granted/i, row.id);
   }
   const entry = byId.get('reactbits-animated-content');
@@ -306,13 +315,16 @@ test('公开目录区分可单独打开运行的演示和仅有出处的条目',
   assert.equal(catalog.get('interaction-research-codrops-progress-button').preview.url, 'https://codrops.com/Development/ProgressButtonStyles/');
 });
 
-test('DesignBookmark 全部 56 个原作在两端使用同一源码文件，旧卡片和旧详情也直接打开它', () => {
+test('DesignBookmark 两端及旧卡片、旧详情均使用 55 份 Ilia 独立预览及已授权的 Command Button', () => {
   const originals = [...catalog.values()].filter(row => row.sourceName === 'DesignBookmark');
   assert.equal(originals.length, 56);
   const paths = new Set();
   for (const row of originals) {
     const slug = new URL(row.sourcePageUrl).hash.match(/^#db-([a-z0-9-]+)$/)[1];
-    const url = '/component-public-previews/designbookmark/' + slug + '.html';
+    const oldPath = '/component-public-previews/designbookmark/' + slug + '.html';
+    const url = slug === 'command-button' ? oldPath
+      : slug === 'swipe-deck' ? '/component-public-previews/ilia/deck.html'
+        : '/component-public-previews/ilia/designbookmark/' + slug + '.html';
     paths.add(url);
     assert.deepEqual(row.preview, { kind: 'html', url }, row.id);
     const oldProxy = '/api/designbookmark-preview/' + row.id;
@@ -320,7 +332,7 @@ test('DesignBookmark 全部 56 个原作在两端使用同一源码文件，旧�
     assert.deepEqual(interactiveComponentPreview(legacy), row.preview);
     for (const catalogPreview of [
       undefined, { kind: 'external', label: 'original-demo', url: 'https://designbookmark.com/motion-src/' + slug + '/' },
-      { kind: 'html', url: oldProxy },
+      { kind: 'html', url: oldProxy }, { kind: 'html', url: oldPath },
     ]) {
       const saved = { ...legacy, catalogPreview };
       assert.deepEqual(displayedComponentPreview(saved), row.preview);
@@ -335,6 +347,7 @@ test('DesignBookmark 全部 56 个原作在两端使用同一源码文件，旧�
     assert.equal(designBookmarkCopyForRecord({ id: row.id, url: 'https://example.org/#db-' + slug }), undefined);
   }
   assert.equal(paths.size, 56);
+  assert.equal(isBundledComponentPreview('/component-public-previews/designbookmark/swipe-deck.html'), false);
   assert.equal(isBundledComponentPreview('/component-public-previews/designbookmark/db-bottom-bar.html'), false);
   assert.equal(isBundledComponentPreview('/component-public-previews/designbookmark/unlisted.html'), false);
   for (const row of catalog.values()) {
@@ -381,5 +394,19 @@ test('Orbit 详情通过原站自己的语言菜单切换，同一个预览框�
     assert.ok(html.includes('href="' + url + '" target="ilia-orbit-author-preview"'));
     assert.match(html, /<iframe name="ilia-orbit-author-preview"[^>]+src="https:\/\/leibox\.pantoria\.cn\/demos\/orbit-not-found"[^>]+sandbox="allow-scripts allow-same-origin"/);
     assert.match(html, /Switch to English[\s\S]+Open full preview/);
+  }
+});
+
+
+test('失效的官方演示不再作为已核实的 iframe', async () => {
+  const { componentExamples } = await import('../public/studio/items.mjs');
+  for (const id of ['reactbits-evil-eye', 'reactbits-flying-button']) {
+    const origin = byId.get(id);
+    assert.ok(origin);
+    assert.equal(verifiedComponentFrame(origin), null);
+    const entry = componentExamples.find((item) => item.id === id);
+    assert.match(entry.url, /^https:\/\/github\.com\/DavidHDev\/react-bits\/blob\/[a-f0-9]{40}\/src\/demo\//);
+    assert.equal(catalog.get(id).sourcePolicy, 'official-source-only');
+    assert.deepEqual(catalog.get(id).files, []);
   }
 });

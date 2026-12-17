@@ -2463,7 +2463,6 @@
     "cost": "免费",
     "gets": "源码、提示词",
     "created": "2026-11-22",
-    "prompt": "Add the \"Swipe deck\" animated component to my project.\n\nHow it should look and move: https://designbookmark.com/motion#db-swipe-deck\nCode: https://designbookmark.com/motion-src/swipe-deck/index.html, with the CSS and JS files next to it and the shared springs in https://designbookmark.com/motion-src/shared/ (tokens.css, base.css, motion.js). It is plain HTML, CSS and JavaScript with no dependencies.\n\n1. Read those files first, then look at my project.\n2. Rebuild the component with what my project already uses. Keep the springs: the same stiffness and damping values from tokens.css, so it moves the same way.\n3. Use my colors, fonts and corner radius, and write real text for my product in place of the demo text.\n4. If I did not say where it goes, ask me before you add it to a page.\n5. Run the project, check that it works, then tell me in simple words where to see it.",
     "previewUrl": "/motion/swipe-deck.html",
     "originalName": "Swipe deck",
     "sourceShort": "DesignBookmark",
@@ -2478,7 +2477,6 @@
     "sourcePolicy": "source-link-only",
     "upstreamUsage": {
       "sourceUrl": "https://designbookmark.com/motion-src/code/db-swipe-deck.txt",
-      "prompt": "Add the \"Swipe deck\" animated component to my project.\n\nHow it should look and move: https://designbookmark.com/motion#db-swipe-deck\nCode: https://designbookmark.com/motion-src/swipe-deck/index.html, with the CSS and JS files next to it and the shared springs in https://designbookmark.com/motion-src/shared/ (tokens.css, base.css, motion.js). It is plain HTML, CSS and JavaScript with no dependencies.\n\n1. Read those files first, then look at my project.\n2. Rebuild the component with what my project already uses (React, Vue, Svelte, SwiftUI or plain HTML). Keep the springs: the same stiffness and damping values from tokens.css, so it moves the same way.\n3. Use my colors, fonts and corner radius, and write real text for my product in place of the demo text.\n4. If I did not say where it goes, ask me before you add it to a page.\n5. Run the project, check that it works, then tell me in simple words where to see it.",
       "usage": "https://designbookmark.com/motion-src/swipe-deck/index.html"
     },
     "note": "把网站叠成卡组，拖动浏览，向右加入精选。"
@@ -2842,7 +2840,6 @@
       }
     ],
     "created": "2026-11-22",
-    "previewUrl": "https://leibox.pantoria.cn/assets/motion/focus-switch-5cd79fe32daf3e03aaec92a6.html",
     "sourceNotice": "已读取原站公开文件；依赖与素材请查看源码。",
     "componentCategory": "按钮与输入",
     "collectionSource": {

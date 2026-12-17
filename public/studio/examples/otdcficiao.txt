@@ -1,0 +1,39 @@
+Implement Soft Glass Button inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: A milky button sits over a diagonal ribbon pattern.
+
+Center a solid white 135×61 rounded control over a field of lilac, light blue and rose stripes. The thin sheen follows the pointer. Use 600 18px system text, 18px corners, 5% growth and a one-degree counterclockwise tilt on hover. Keep the button opaque and avoid an outer drop shadow. On press ease down and release.
+
+Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
+
+Verify this by testing both sizes: Press and release the glass surface. Confirm it still works inside an already styled page. Keep any examples of state local, with no external navigation or real system settings changed.
+
+The self-contained Ilia starter is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft Glass Button</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:repeating-linear-gradient(35deg,#ddd7f7 0 22px,#c8deef 22px 48px,#dbabd3 48px 73px);font:16px system-ui}
+button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #4786f4;outline-offset:4px}
+button{background:#fff;color:#000;position:relative;overflow:hidden;font:600 18px system-ui;width:135px;height:61px;border-radius:18px;transition:transform .3s ease-out}
+button:hover{transform:scale(1.05) rotate(-1deg)}
+button:active{transform:scale(1.02)}
+button:after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--sheen)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<body>
+<button type="button">Glass</button>
+<script>
+const lens=document.querySelector('button');
+lens.onpointermove=e=>{
+ const box=lens.getBoundingClientRect();
+ lens.style.setProperty('--sheen','radial-gradient(42px circle at '+(e.clientX-box.left)+'px '+(e.clientY-box.top)+'px,#ffffff42,transparent)');
+};
+lens.onpointerleave=lens.onpointercancel=()=>lens.style.removeProperty('--sheen');
+lens.onpointerup=e=>{if(e.pointerType!=='mouse')lens.onpointerleave()};
+</script>
+</body></html>
+```

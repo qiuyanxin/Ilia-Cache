@@ -1,0 +1,84 @@
+Add a working Velocity Calendar Drag interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Center a rounded white or charcoal browser-like calendar at 92% width × 88% height on a soft sage-green radial background. Add three red, amber and green dots, a gray address lozenge labeled week.local, a Today button, Aug 2026, and a header with Sun 9 through Sat 15. Highlight Monday 10 with a red circle. Keep all seven columns visible and let only the hours scroll vertically. Use a left time gutter of clamp(29px,8% width,64px) and seven hourly rows from 8 AM to 3 PM, each clamp(35px,18% height,90px). On short screens compact the browser bars to around 20px, 27px and 30px and use 95% width × 94% height. Show six pastel rounded events for Review design changes (Mon 9, pink), Sync (Mon 12, blue), Packing for the trip (Tue 10, mint), Market for fruit and milk (Wed 8, gray), Jog through the park (Wed 9, yellow), Launch (Thu 11, lilac). Review, Packing and Jog run for 1.5 hours and the others one hour.
+
+Make each event a native button with touch-action:none. Capture a primary pointer, preserve its original grab offset, and show the original position as a faint dashed outline. Move a non-interactive duplicate above the grid. For each axis calculate velocity in px/ms as .47*previous+.53*delta/max(8,dt). Apply rotation=clamp(1.65*vx,−9,9) degrees and blur=clamp(.64*hypot(vx,vy),0,2.55)px. Clear those effects after 98ms stationary. On release, column=clamp(round(startColumn+dx/(gridWidth/7)),0,6). Round the hour similarly using dy/rowHeight and clamp to 0..floor(7−duration). Move to the chosen slot and animate the remaining translation to zero in 390ms using cubic-bezier(.21,1.33,.32,1). Update the time, accessible name and live status. Cancel on Escape, lost capture, blur or resize. Today returns the scroll to 8 AM. Arrow keys move one column or hour and keep the focused event in view. Skip the velocity effects and settling tween under reduced motion.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Move Review to Friday at the same hour, drag Market to Monday at 9 AM, then hit Escape during a second drag. Check original locations remain visible only while dragging. The title, day and time must agree on both input paths.
+
+Let desktop hour slots be 18% of the available height up to 90px. The three browser header rows are about 10.4%, 12% and 12%, capped at 52, 60 and 60px. Place an optional Once marker after the start time, suppressing it in the compact layout. Keep keyboard focus visible and avoid displaying a focus outline on touch drag.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velocity Calendar Drag</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:radial-gradient(ellipse,light-dark(#477957,#15281f),light-dark(#82a78b,#2c483b));--time:clamp(29px,7.5vw,64px);--hour:clamp(35px,15dvh,90px);--pd:clamp(3px,1vw,9px)}
+main{background:var(--card);width:min(92vw,1060px);height:88dvh;border-radius:12px;box-shadow:0 22px 47px #10201165;display:flex;flex-direction:column;overflow:hidden}
+header,nav,.days{display:flex;align-items:center;flex-shrink:0;border-bottom:1px solid var(--line)}header{height:min(9.6dvh,52px);background:light-dark(#fafafa,#27272b);position:relative;justify-content:center}
+header i{position:absolute;left:2vw;background:#ff6059;width:clamp(6px,1.5vw,12px);aspect-ratio:1;border-radius:50%;box-shadow:2.45vw 0 #ffbe30,4.9vw 0 #29c846}header span{width:41%;text-align:center;font-size:clamp(8px,1.65vw,13px);padding:.45em;background:var(--tint);border-radius:6px;color:var(--dim)}
+nav{height:min(11dvh,60px);gap:16px;padding-left:3vw;font-size:clamp(11px,2vw,16px)}nav button{font-size:.8em;padding:.33em .85em;border-radius:7px;border:1px solid var(--line)}nav button:hover{background:var(--tint)}
+.days{height:min(12.1dvh,60px);padding-left:var(--time)}.days div{height:100%;display:grid;align-content:center;justify-items:center;gap:1px;color:var(--dim);flex:1;border-left:1px solid var(--line);font-size:clamp(8px,1.45vw,12px)}.days b{display:grid;place-items:center;aspect-ratio:1;width:1.5em;border-radius:50%;font-size:clamp(11px,2.2vw,18px);font-weight:600;color:var(--ink)}.days div:nth-child(2) b{background:#f44749;color:#fff}
+section{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;min-height:0;flex:1}.grid{position:relative;isolation:isolate;margin-left:var(--time);height:calc(7 * var(--hour));background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/14.285714% 100%,linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) 1px) 0 0/100% var(--hour)}
+time{position:absolute;left:calc(-1 * var(--time));width:var(--time);text-align:center;font-size:clamp(7px,1.4vw,11px);color:var(--dim);font-variant-numeric:tabular-nums}
+.event{position:absolute;display:block;text-align:left;padding:var(--pd);width:calc(100% / 7 - 5px);border-radius:8px;line-height:1.16;font-size:clamp(8px,1.57vw,12px);font-weight:550;overflow:hidden;touch-action:none;cursor:grab;color:var(--fg);background:var(--paint);user-select:none}
+.event small{display:block;font-size:.9em;font-weight:650;opacity:.9;margin-bottom:.4em}.event span{display:block}.event:nth-of-type(1):after,.event:nth-of-type(5):after{content:"";position:absolute;bottom:4px;left:var(--pd);width:min(2vw,15px);height:min(2vw,15px);border-radius:50%;background:radial-gradient(white 23%,#528df9 26%);box-shadow:5px 0 0 #fff9}
+.event.origin{opacity:.31;border:2px dashed #405467}.event.drag{pointer-events:none;z-index:6;cursor:grabbing;box-shadow:0 9px 19px #0002}.event.origin:focus-visible{outline:none}.event:focus-visible{outline-offset:-2px;outline-color:#2050b0;z-index:4}
+@media(max-width:480px),(max-height:285px){main{height:94dvh;width:95vw;border-radius:9px}.days{height:30px}nav{height:27px}header span{padding:2px}nav button{font-size:10px}.event{width:calc(100% / 7 - 2px);padding:3px 2px;font-size:8px;border-radius:5px}.event small{font-size:7px;margin-bottom:2px}.event:nth-of-type(1):after,.event:nth-of-type(5):after{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.event.pointer:focus-visible{outline:none}.event em{font-style:normal}@media(min-width:481px) and (min-height:286px){body{--time:clamp(29px,8vw,64px);--hour:clamp(35px,18dvh,90px)}header{height:min(10.4dvh,52px)}nav{height:min(12dvh,60px)}.days{height:min(12dvh,60px)}.event{padding-top:var(--pd);display:flex;flex-direction:column}.event small{margin:0 0 .2em}.event:nth-of-type(1):after,.event:nth-of-type(5):after{bottom:-3px;left:calc(var(--pd) + 9px);box-shadow:-9px 0 0 white}}@media(max-width:480px),(max-height:285px){.event em{display:none}}
+</style></head><body><main><header><i></i><span>week.local</span></header><nav><button>Today</button><strong>Aug 2026</strong></nav><div class="days"></div><section><div class="grid"></div></section><div class="sr" role="status"></div></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],items=[
+ ['Review design changes',1,1,1.5,'#fce5f1','#aa1749'],['Sync',1,4,1,'#dce9ff','#224f9e'],['Packing for the trip',2,2,1.5,'#d8fbe5','#196739'],
+ ['Market for fruit and milk',3,0,1,'#f1f2f5','#404d62'],['Jog through the park',3,1,1.5,'#fff286','#80510c'],['Launch',4,3,1,'#f0e5f9','#704088']];
+const grid=$('.grid'),view=$('section'),clock=h=>(h%12||12)+':00 '+(h>=12?'PM':'AM');
+$('.days').innerHTML=days.map((day,i)=>'<div>'+day+'<b>'+(i+9)+'</b></div>').join('');
+for(let i=0;i<7;i++){const t=document.createElement('time');t.style.top='calc('+i+' * var(--hour) + 3px)';t.textContent=clock(8+i).replace(':00','');grid.append(t)}
+const point=(day,row)=>[grid.clientWidth*day/7+2,grid.clientHeight*row/7+3];
+function locate(b,item){
+ const [title,d,h,len,bg,fg]=item,[x,y]=point(d,h);b.innerHTML='<small>'+clock(h+8)+'<em> · Once</em></small><span>'+title+'</span>';b.style.cssText='left:'+x+'px;top:'+y+'px;height:'+(grid.clientHeight*len/7-6)+'px;--paint:'+bg+';--fg:'+fg;b.ariaLabel=title+', '+days[d]+', '+clock(h+8)
+}
+let drag=null;
+function commit(button,item,d,h,sx=0,sy=0,tilt=0){
+ item[1]=clamp(d,0,6);item[2]=clamp(h,0,Math.floor(7-item[3]));
+ locate(button,item);$('.sr').textContent=button.ariaLabel;
+ if(!motion.matches&&(sx||sy))button.animate([{transform:'translate('+sx+'px,'+sy+'px) rotate('+tilt+'deg)'},{transform:'translate(0,0) rotate(0deg)'}],{duration:390,easing:'cubic-bezier(.21,1.33,.32,1)'})
+}
+function start(e,b,it){
+ if(e.button!==0||drag)return;e.preventDefault();b.classList.add("pointer");b.focus({preventScroll:true});b.setPointerCapture(e.pointerId);
+ const clone=b.cloneNode(true);clone.setAttribute('aria-hidden',true);clone.tabIndex=-1;clone.classList.add('drag');grid.append(clone);b.classList.add('origin');
+ drag={id:e.pointerId,b,it,clone,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0,dy:0,vx:0,vy:0,tilt:0}
+}
+function move(e){
+ const d=drag;if(!d||d.id!==e.pointerId)return;
+ const dx=e.clientX-d.x,dy=e.clientY-d.y,dt=Math.max(8,e.timeStamp-d.t);d.t=e.timeStamp;
+ d.vx=.47*d.vx+.53*(dx-d.dx)/dt;d.vy=.47*d.vy+.53*(dy-d.dy)/dt;d.dx=dx;d.dy=dy;
+ d.tilt=motion.matches?0:clamp(d.vx*1.65,-9,9);const blur=motion.matches?0:clamp(Math.hypot(d.vx,d.vy)*.64,0,2.55);
+ d.clone.style.transform='translate('+dx+'px,'+dy+'px) rotate('+d.tilt+'deg)';d.clone.style.filter='blur('+blur+'px)';
+ clearTimeout(d.idle);d.idle=setTimeout(()=>{d.clone.style.filter='none';d.clone.style.transform='translate('+dx+'px,'+dy+'px)'},98)
+}
+function stop(cancel=false){
+ if(!drag)return;const d=drag;drag=null;
+ clearTimeout(d.idle);d.clone.remove();d.b.classList.remove('origin');if(d.b.hasPointerCapture(d.id))d.b.releasePointerCapture(d.id);
+ const orig=point(d.it[1],d.it[2]),x=orig[0]+d.dx,y=orig[1]+d.dy;
+ if(cancel){commit(d.b,d.it,d.it[1],d.it[2],d.dx,d.dy,d.tilt);return}
+ const day=clamp(Math.round((x-2)*7/grid.clientWidth),0,6),hour=clamp(Math.round((y-3)*7/grid.clientHeight),0,Math.floor(7-d.it[3])),dest=point(day,hour);
+ commit(d.b,d.it,day,hour,x-dest[0],y-dest[1],d.tilt)
+}
+items.forEach(it=>{
+ const b=document.createElement('button');b.className='event';grid.append(b);locate(b,it);
+ b.onpointerdown=e=>start(e,b,it);b.onpointermove=move;b.onlostpointercapture=b.onpointercancel=e=>{if(e.pointerId===drag?.id)stop(true)};
+ b.onpointerup=e=>{if(e.pointerId===drag?.id)stop()};
+ b.onblur=()=>b.classList.remove("pointer");b.onkeydown=e=>{b.classList.remove("pointer");if(e.key==='Escape'){stop(true);return}if(drag||!e.key.startsWith('Arrow'))return;e.preventDefault();commit(b,it,it[1]+Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),it[2]+Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'));b.scrollIntoView({block:'nearest'})}
+});
+$('.days').ariaLabel='August 9 to 15, 2026';$('nav button').onclick=()=>view.scrollTop=0;
+addEventListener('resize',()=>{stop(true);$$('.event').forEach((b,i)=>locate(b,items[i]))});addEventListener('blur',()=>stop(true));
+})();</script></body></html>
+```

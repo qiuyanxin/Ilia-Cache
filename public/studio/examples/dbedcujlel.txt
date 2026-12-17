@@ -1,0 +1,108 @@
+Implement “Profile card” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Use a 320 × 228 profile surface, capped at available width minus 48, 24 radius and 18 padding. Add a 52px circular teal-green gradient avatar, 12 gap and fictional creator name in 16 semibold with 13 muted handle. Include two lines of original 14px bio and 13px metrics. Compact vertical padding and gaps below 240 height to keep the actions visible.
+
+An inverse 40-high full-width Follow button toggles to Following beside a same-height Message with an 8 gap. Use 20px radii. When following, both controls become equally subtle, 9% ink fills with foreground text, easing colors over 200ms. Spring width to half of (available−8) at 300/22. Crossfade labels vertically by 12 and bring Message from 24 right at .9 scale. Disable its focus when closed. Kick avatar with +4 velocity at 520/14. Toggle followers 12,489↔12,490; 312 following stays fixed. Use two clipped 18-high paired digit reels for 8→9 and 9→0. Move one step at 260/22, rightmost first and tens 60ms later, reversing on unfollow. Give the total a matching accessible value.
+
+Demo follows on load, waits 2.6s before unfollow, then 1.6s before follow. Any manual action pauses autoplay for 7s. Message only pauses, never communicates. Test unfollow, follow and Message, verifying carry, reverse, full-width and split states.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile card</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 48px);background:var(--face);border-radius:24px;padding:18px;height:228px}
+header{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600}
+i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 66% 32%,#b5faad,transparent 53%),linear-gradient(125deg,#62dfa7,#007375 80%)}
+small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--mute)}
+p{font-size:14px;line-height:20px;font-weight:400;margin:12px 0;color:var(--soft)}
+aside{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:13px;font-weight:400}
+b{display:flex;line-height:18px;overflow:hidden;height:18px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+b+b{margin-left:12px}
+footer{display:flex;height:40px;position:absolute;left:18px;right:18px;bottom:18px}
+button{position:absolute;border-radius:20px;background:var(--rev);transition:background-color .2s,color .2s;color:var(--on);height:40px;width:100%;font-weight:600;overflow:hidden}
+button[aria-pressed=true]{background:var(--f9);color:var(--ink)}
+button+button{background:var(--f9);color:var(--ink);right:0;width:calc(50% - 4px)}
+em{position:absolute;font-style:normal}
+em+em{opacity:0}
+@media(max-height:240px){main{height:calc(100dvh - 10px);padding:12px 18px}p{margin:7px 0}footer{bottom:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><header><i></i><div>Mira Vale<small>@miravale</small></div></header><p>Drawing the coast in ink and paper.<br>Sharing small studies from my desk.</p><aside><b aria-label="12,489">12,4<span>8<br>9</span><span>9<br>0</span></b> followers <b>312</b> following</aside><footer><button aria-label="Follow" aria-pressed="false"><em>Follow</em><em>Following</em></button><button hidden>Message</button></footer></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const [follow,message]=all('button'),[off,on]=all('em'),avatar=$('i')
+let yes=false,timer,carry
+const reels=all('span').map(el=>spring(0,260,22,p=>el.style.translate='0 '+(-18*p)+'px'))
+const pop=spring(1,520,14,p=>avatar.style.scale=p)
+const split=spring(0,300,22,p=>{
+ follow.style.width='calc('+(100-50*p)+'% - '+4*p+'px)'
+ off.style.translate='0 '+(-12*p)+'px';off.style.opacity=1-p
+ on.style.translate='0 '+12*(1-p)+'px';on.style.opacity=p
+ message.style.translate=24*(1-p)+'px 0';message.style.scale=.9+.1*p;message.style.opacity=p
+ if(p<.012&&!yes)message.hidden=true
+})
+function schedule(ms){
+ clearTimeout(timer)
+ if(!reduced)timer=delay(toggle,ms)
+}
+function toggle(manual=false){
+ yes=!yes;message.hidden=false;message.inert=!yes
+ follow.setAttribute('aria-pressed',yes);follow.setAttribute('aria-label',yes?'Following':'Follow')
+ $('b').setAttribute('aria-label',yes?'12,490':'12,489')
+ clearTimeout(carry);reels[1](+yes);carry=delay(()=>reels[0](+yes),reduced?0:60)
+ pop(1,4);split(+yes);schedule(manual?7000:yes?2600:1600)
+}
+follow.onclick=()=>toggle(true)
+message.onclick=()=>schedule(7000)
+if(!reduced)toggle()
+</script>
+</body>
+</html>
+```

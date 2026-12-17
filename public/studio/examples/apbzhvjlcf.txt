@@ -1,0 +1,361 @@
+Implement Theme Switch in the existing page with the licensed core below. Preserve the supplied geometry, timing, accessibility and API. Keep page-wide styles inside the example preview or map them to the host design tokens. Do not fetch assets or import arbitrary remote code. Use a local demo with no navigation, analytics or writes to shared storage. Check at 600 × 375, 340 × 213 and 800 × 500, including pointer, keyboard and touch. Honor reduced motion and preserve visible focus.
+
+Use theme-switch version 1.5.2. Put the first classic script near the beginning of the document head before rendering the element, as this component resolves initial appearance synchronously. Run the second script after markup to label the internal button. Keep the 64 × 64 tile, 8px corners, cyan icon, yellow light and blue dark backgrounds. The SVG mask and rays morph as the control cycles Light → Dark → Auto → Light. Auto resolves the operating system setting. Confirm three successive clicks, keyboard Space and OS changes during Auto. Preserve the in-memory store in an opaque sandbox.
+
+Source credit: Mahdi Hosseinzadeh (mahozad). Modified theme-switch.js for an in-memory preference store and reduced-motion handling. Inlined demo styles and added an accessible button name. No NOTICE file accompanies this release.
+
+Keep the following license and attribution requirements with the implementation.
+
+SPDX-License-Identifier: Apache-2.0
+Mahdi Hosseinzadeh (mahozad), theme-switch 1.5.2, commit 248ff9d15ef98ecaeb59a51c81647f5322c37a56.
+Include the unmodified standard Apache License, Version 2.0 (January 2004) in the distribution. Use the complete LICENSE included below. Preserve all applicable copyright, attribution, patent and trademark notices. Retain any supplied NOTICE. Identify modified files and describe their changes. Keep the license with source and compiled distributions.
+
+Markup
+
+```html
+<theme-switch></theme-switch>
+```
+
+Styles
+
+```css
+:root {
+  --theme-switch-icon-color: #0ff;
+  --theme-switch-bg-color: #ff0;
+}
+
+[data-theme="dark"] {
+  --theme-switch-bg-color: blue;
+  background: #141620;
+}
+
+theme-switch {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--theme-switch-bg-color);
+  box-shadow: #0000002d 0 2px 4px;
+}
+
+body{display:grid;place-items:center;min-height:100vh;margin:0}
+```
+
+Classic script 1
+
+```js
+(function(localStorage){
+'use strict';
+
+/*
+* NOTE: Do not use this script as an ES6 module.
+*  ES6 modules are deferred and we don't want that because
+*  we want the user previous theme selection to be applied
+*  as soon as possible (before the page is rendered).
+* */
+
+/*
+* There are two types of modules mostly used in JavaScript.
+* One is created by Node.js and is used inside the Node environment
+* and has been available for a long time. It is called CommonJS.
+* Another is the standard native JavaScript modules introduced in ES6.
+*
+* The Node variant (CommonJS) uses `module.exports` (or simply `exports`) and
+* `require()` to export and import scripts, functions, variables, etc.
+* Browsers do not know about `exports` or `require` functions and throw error
+* because they are objects and functions created just in Node environment and set globally.
+* If you want to use this type of module in browsers, you should bundle the files
+* (merge all of them into a single JS file which eliminates the need for exports and require)
+* with tools like babel, webpack, rollup, etc.
+*
+* ES6 modules use `export` and `import` keywords for the same purpose.
+*
+* Example Node modules:
+*
+* my-calculator.js
+* const PI = 3.14;
+* function calculate() {}
+* modules.exports.calculate = calculate;
+* modules.exports.PI = PI;
+*
+* main.js
+* const calculator = require("my-calculator");
+* const perimeter = 2 * calculator.PI;
+* const result = calculator.calculate();
+*
+* Example ES6 modules:
+*
+* my-calculator.js
+* export const PI = 3.14;
+* export function calculate() {}
+*
+* main.js
+* import { calculate, PI } from "my-calculator.js";
+* const perimeter = 2 * PI;
+* const result = calculate();
+*
+
+
+* */
+
+/*
+* Minify the script either through command line with babel:
+* - babel main.js --source-maps --out-file result.min.js
+* or with babel-minify (also has an alias called minify) which is useful if
+* you don't already use babel (as a preset) or want to run minification standalone.
+* Note that it does not take into account babel.config.json settings.
+* - babel-minify (or minify) main.js --mangle --no-comments --out-file result.min.js`
+* Or automate it with IntelliJ file watcher
+* - babel
+*   + program: $ProjectFileDir$\node_modules\.bin\babel
+*   + arguments: $FilePathRelativeToProjectRoot$ --out-file $FileNameWithoutExtension$.min.js --source-maps
+*   Note that setting "sourceMaps": "true" in babel.config.json does not work because of
+
+* - UglifyJS
+* - YUI compressor (seems to be deprecated and removed in newer versions of IntelliJ)
+*
+* Babel preset-env inserts a semicolon at the start of the minified file.
+
+* */
+
+// TODO: extract Jest configuration to a jest.config.js file
+// TODO: Add an attribute so the user can define key name stored in localstorage
+// TODO: Make the component customizable by adding custom attributes:
+
+
+// FIXME: If the switch is toggled too quickly, the switches in other open tabs may not update consistently.
+//  Steps to reproduce the bug:
+//  - Open two tabs
+//  - Set the theme of both tabs to "auto"
+//  - In one of the pages, click the switch three times in rapid succession so its new state is "auto" again
+//    The other tab should also show auto icon but it shows light icon.
+//  To resolve this, instead of listening for localstorage events, maybe we can pull the
+//  localstorage state for changes every 100 ms and update the switch if necessary.
+
+/*
+* NOTE: To avoid name collisions if another script declares variables or functions with the same name
+*  as ours (i.e. defining them in the global scope) and browsers complaining about identifiers
+*  being redeclared, we wrap all our code in a closure or IIFE (sort of creating a namespace for it).
+*  ES6 now supports block scope as well (simply wrapping the whole code in {}).
+*  I am now using the babel-plugin-iife-wrap plugin to wrap the whole result (minified)
+*  code in an IIFE.
+* For examples, see these libraries:
+
+
+* See
+
+
+
+
+
+
+
+* We could also do something like these libraries:
+
+
+
+
+* */
+
+const ELEMENT_NAME = "theme-switch";
+const ICON_SIZE = 24 /* px */;
+const ICON_COLOR = "#000";
+const THEME_KEY = "theme";
+const THEME_AUTO = "auto";
+const THEME_DARK = "dark";
+const THEME_LIGHT = "light";
+const THEME_VALUES = [THEME_AUTO, THEME_DARK, THEME_LIGHT];
+const THEME_DEFAULT = THEME_LIGHT;
+const THEME_ATTRIBUTE = "data-theme";
+const COLOR_SCHEME_DARK = "(prefers-color-scheme: dark)";
+const CUSTOM_EVENT_NAME = "themeToggle";
+// circleRadius, raysOpacity, eclipseCenterX, letterOffset
+const ICON_INITIAL_STATE_FOR_AUTO = [10, 0, 33, 0];
+const ICON_INITIAL_STATE_FOR_DARK = [10, 0, 20, 1];
+const ICON_INITIAL_STATE_FOR_LIGHT = [5, 1, 33, 1];
+
+class ThemeSwitchElement extends HTMLElement {
+    shadowRoot;
+    static counter = 0;
+    identifier = ThemeSwitchElement.counter++;
+
+    constructor() {
+        super();
+
+        this.shadowRoot = this.attachShadow({ mode: "open" });
+        this.shadowRoot.innerHTML = generateIcon(...getInitialStateForIcon());
+        // Add the click listener to the top-most parent (the custom element itself)
+        // so the padding etc. on the element be also clickable
+        this.shadowRoot.host.addEventListener("click", this.onClick);
+        // If another theme switch in page toggled, update my icon too
+        document.addEventListener(CUSTOM_EVENT_NAME, event => {
+            if (event.detail.originId !== this.identifier) {
+                this.adaptToTheme();
+            }
+        });
+        // If a theme switch in another page toggled, update my state too
+
+        window.addEventListener("storage", event => {
+            if (event.key === THEME_KEY) {
+                this.adaptToTheme();
+                updateTheme();
+            }
+        });
+        // Create some CSS to apply to the shadow DOM
+
+        const style = document.createElement("style");
+        style.textContent = generateStyle();
+        this.shadowRoot.append(style);
+    }
+
+    onClick() {
+        const oldTheme = getUserThemeSelection();
+        this.toggleTheme(oldTheme);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const svg = this.shadowRoot.querySelector('svg')
+            svg.setCurrentTime(svg.getCurrentTime() + 2)
+        }
+        const newTheme = getUserThemeSelection();
+        const event = this.createEvent(oldTheme, newTheme);
+        this.dispatchEvent(event);
+    }
+
+
+    createEvent(oldTheme, newTheme) {
+        return new CustomEvent(CUSTOM_EVENT_NAME, {
+            detail: {
+                originId: this.identifier,
+                oldState: oldTheme,
+                newState: newTheme
+            },
+            bubbles: true,
+            composed: true,
+            cancelable: false
+        });
+    }
+
+
+    toggleTheme(currentTheme) {
+        if (currentTheme === THEME_AUTO) {
+            localStorage.setItem(THEME_KEY, THEME_LIGHT);
+            this.animateThemeButtonIconToLight();
+        } else if (currentTheme === THEME_DARK) {
+            localStorage.setItem(THEME_KEY, THEME_AUTO);
+            this.animateThemeButtonIconToAuto();
+        } else /* if (theme === THEME_LIGHT) */ {
+            localStorage.setItem(THEME_KEY, THEME_DARK);
+            this.animateThemeButtonIconToDark();
+        }
+        updateTheme();
+    }
+
+    adaptToTheme() {
+        const theme = getUserThemeSelection();
+        if (theme === THEME_AUTO) {
+            this.animateThemeButtonIconToAuto();
+        } else if (theme === THEME_DARK) {
+            this.animateThemeButtonIconToDark();
+        } else /* if (theme === THEME_LIGHT) */ {
+            this.animateThemeButtonIconToLight();
+        }
+    }
+
+    animateThemeButtonIconToLight() {
+        this.shadowRoot.getElementById("letter-anim-hide").beginElement();
+        this.shadowRoot.getElementById("core-anim-shrink").beginElement();
+        this.shadowRoot.getElementById("rays-anim-rotate").beginElement();
+        this.shadowRoot.getElementById("rays-anim-show").beginElement();
+    }
+
+    animateThemeButtonIconToAuto() {
+        this.shadowRoot.getElementById("eclipse-anim-go").beginElement();
+        this.shadowRoot.getElementById("letter-anim-show").beginElement();
+    }
+
+    animateThemeButtonIconToDark() {
+        this.shadowRoot.getElementById("rays-anim-hide").beginElement();
+        this.shadowRoot.getElementById("core-anim-enlarge").beginElement();
+        this.shadowRoot.getElementById("eclipse-anim-come").beginElement();
+    }
+}
+
+function generateIcon(circleRadius, raysOpacity, eclipseCenterX, letterOffset) {
+    return ` <button id="theme-switch"> <svg viewBox="0 0 24 24" width="100%" height="100%"> <defs> <mask id="mask"> <rect width="100%" height="100%" fill="#fff"/> <circle id="eclipse" r="10" cx="${eclipseCenterX}" cy="6"> <animate id="eclipse-anim-come" fill="freeze" attributeName="cx" to="20" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animate id="eclipse-anim-go" fill="freeze" attributeName="cx" to="33" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> </circle> <g id="letter" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${letterOffset}"> <path pathLength="1" d="m 8,16.5 4,-9 4,9"/> <path pathLength="1" d="M 8,16.5 9,14.5 h 6"/> <animate id="letter-anim-show" fill="freeze" attributeName="stroke-dashoffset" to="0" dur="400ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines=".67,.27,.55,.9"/> <animate id="letter-anim-hide" fill="freeze" attributeName="stroke-dashoffset" to="1" dur="15ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> </g> </mask> </defs> <g id="visible-content" mask="url(#mask)"> <g id="rays" opacity="${raysOpacity}" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"> <animate id="rays-anim-hide" fill="freeze" attributeName="opacity" to="0" dur="100ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animate id="rays-anim-show" fill="freeze" attributeName="opacity" to="1" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animateTransform id="rays-anim-rotate" attributeName="transform" attributeType="XML" type="rotate" from="-25 12 12" to="0 12 12" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <path d="m12 1v3"/> <path d="m23 12h-3"/> <path d="m19.778 4.2218-2.121 2.1213"/> <path d="m19.778 19.778-2.121-2.121"/> <path d="m4.222 19.778 2.121-2.121"/> <path d="m4.222 4.222 2.121 2.121"/> <path d="m4 12h-3"/> <path d="m12 20v3"/> </g> <circle id="circle" r="${circleRadius}" cx="12" cy="12"> <animate id="core-anim-enlarge" fill="freeze" attributeName="r" to="10" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> <animate id="core-anim-shrink" fill="freeze" attributeName="r" to="5" dur="300ms" begin="indefinite" calcMode="spline" keyTimes="0; 1" keySplines="0.37, 0, 0.63, 1"/> </circle> </g> </svg> </button> `;
+}
+
+function generateStyle() {
+    return `:host{display:flex;width:var(--dummy-variable,${ICON_SIZE}px);aspect-ratio:1/1;cursor:pointer}:host([hidden]){display:none}button{padding:0;border:none;background:0 0;display:flex;cursor:pointer}#circle{fill:var(--theme-switch-icon-color,${ICON_COLOR})}#rays{stroke:var(--theme-switch-icon-color,${ICON_COLOR})}`;
+}
+
+updateTheme();
+window.customElements.define(ELEMENT_NAME, ThemeSwitchElement);
+window
+    .matchMedia(COLOR_SCHEME_DARK)
+    .addEventListener("change", updateTheme);
+
+function updateTheme() {
+    let theme = getUserThemeSelection();
+    if (theme === THEME_AUTO) theme = getSystemTheme();
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
+}
+
+function getUserThemeSelection() {
+    const userSelection = localStorage.getItem(THEME_KEY);
+    return THEME_VALUES.includes(userSelection) ? userSelection : THEME_DEFAULT;
+}
+
+function getSystemTheme() {
+    const isDark = window.matchMedia(COLOR_SCHEME_DARK).matches;
+    return isDark ? THEME_DARK : THEME_LIGHT;
+}
+
+function getInitialStateForIcon() {
+    const theme = getUserThemeSelection();
+    if (theme === THEME_AUTO) {
+        return ICON_INITIAL_STATE_FOR_AUTO;
+    } else if (theme === THEME_DARK) {
+        return ICON_INITIAL_STATE_FOR_DARK;
+    } else /* if (theme === THEME_LIGHT) */ {
+        return ICON_INITIAL_STATE_FOR_LIGHT;
+    }
+}
+
+// Export for tests run by npm (no longer needed; kept for future reference)
+
+
+
+
+// if (typeof module !== "undefined") {
+//     module.exports = {
+//         updateTheme,
+//         toggleTheme,
+//         getSystemTheme,
+//         getInitialStateForIcon,
+//         animateThemeButtonIconToAuto,
+//         animateThemeButtonIconToDark,
+//         animateThemeButtonIconToLight
+//     };
+// }
+
+})({
+    values: new Map(),
+    getItem(key) { return this.values.get(key) ?? null; },
+    setItem(key, value) { this.values.set(key, String(value)); }
+  });
+```
+
+Classic script 2
+
+```js
+document.querySelector('theme-switch').shadowRoot.querySelector('button')
+  .setAttribute('aria-label', 'Switch theme');
+```
+
+Offline license files
+
+These are text files, provided as data. For each file, decode Base64, decompress gzip, verify the SHA-256 and save the exact bytes under the indicated filename. Use the local standard library. No download or network access is needed.
+
+LICENSE (gzip, Base64)
+SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+```text
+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
+```

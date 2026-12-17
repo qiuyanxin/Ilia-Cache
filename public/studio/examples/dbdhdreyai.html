@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Range slider</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 48px);height:142px;padding:20px;background:var(--face);border-radius:24px}
+header{font-size:16px;display:flex;align-items:baseline;gap:8px}
+small{font-size:12px;color:var(--mute);font-weight:400}
+section{position:absolute;left:20px;right:20px;height:4px;bottom:36px;background:var(--f14);border-radius:4px}
+i,button,b,output{position:absolute;background:var(--rev);color:var(--on)}
+i{height:4px}
+button{top:50%;margin:-14px;width:28px;height:28px;border-radius:50%;touch-action:none;cursor:grab}
+button:active{cursor:grabbing}
+b,output{bottom:28px;padding:5px 10px;line-height:16px;border-radius:10px;white-space:nowrap;font-size:13px;font-weight:600;translate:-50% 0;pointer-events:none;font-variant-numeric:tabular-nums}
+output{opacity:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><header>Price<small>per night</small></header><section><i></i><button role="slider" aria-label="Minimum price" aria-valuemin="0" aria-valuemax="1000"></button><b></b><button role="slider" aria-label="Maximum price" aria-valuemin="0" aria-valuemax="1000"></button><b></b><output></output></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+function loop(ms,fn,first=true){
+ if(reduced)return
+ if(first)fn()
+ setInterval(()=>{if(idle())fn()},ms)
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const lerp=(from,to,p)=>from+(to-from)*p
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const rail=$('section'),bar=$('i'),thumbs=all('button'),tags=all('b'),out=$('output')
+let goal=[240,640],current=goal.slice(),speed=[0,0],drag=null,step=0
+function layout(mix){
+ const [a,b]=current.map(n=>rail.clientWidth*n/1000),mid=(a+b)/2
+ tags.forEach((tag,i)=>{
+  tag.style.left=lerp(i?b:a,mid,mix)+'px';tag.style.opacity=1-mix;tag.style.scale=1-.2*mix
+  tag.style.rotate=clamp(-.02*speed[i],-12,12)+'deg'
+ })
+ out.style.left=mid+'px';out.style.opacity=mix;out.style.scale=.8+.2*mix
+}
+const merge=spring(0,300,26,layout)
+function paint(){
+ const gap=34000/rail.clientWidth
+ if(current[1]-current[0]<gap){
+  const center=clamp((current[0]+current[1])/2,gap/2,1000-gap/2)
+  current[0]=center-gap/2;current[1]=center+gap/2
+ }
+ current.forEach((n,i)=>{
+  tags[i].textContent='$'+10*Math.round(n/10)
+  thumbs[i].style.left=n/10+'%'
+  thumbs[i].setAttribute('aria-valuenow',Math.round(goal[i]))
+ })
+ thumbs[0].setAttribute('aria-valuemax',Math.floor(goal[1]-34000/rail.clientWidth))
+ thumbs[1].setAttribute('aria-valuemin',Math.ceil(goal[0]+34000/rail.clientWidth))
+ bar.style.left=current[0]/10+'%';bar.style.width=(current[1]-current[0])/10+'%'
+ out.textContent=tags[0].textContent+' – '+tags[1].textContent
+ const nearby=(current[1]-current[0])*rail.clientWidth/1000<(tags[0].offsetWidth+tags[1].offsetWidth)/2+8
+ merge(+nearby);layout(merge.get())
+}
+const moves=goal.map((n,i)=>spring(n,260,24,(p,v)=>{
+ current[i]=clamp(p,0,1000);speed[i]=v*rail.clientWidth/1000;paint()
+}))
+function setPair(a,b){
+ const gap=34000/rail.clientWidth
+ goal=[clamp(a,0,1000-gap),clamp(b,Math.min(a+gap,1000),1000)]
+ moves.forEach((move,i)=>move(goal[i]));paint()
+}
+function set(i,val){
+ const gap=34000/rail.clientWidth
+ if(i)setPair(goal[0],clamp(val,goal[0]+gap,1000))
+ else setPair(clamp(val,0,goal[1]-gap),goal[1])
+}
+function move(e){
+ if(drag?.id!==e.pointerId)return
+ set(drag.i,1000*(e.clientX-rail.getBoundingClientRect().left)/rail.clientWidth)
+}
+thumbs.forEach((el,i)=>{
+ el.onpointerdown=e=>{if(drag||e.button)return;drag={id:e.pointerId,i};el.setPointerCapture(e.pointerId);move(e)}
+ el.onpointermove=move
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;pause(5000)}}
+ el.onkeydown=e=>{
+  const d={ArrowLeft:-20,ArrowRight:20,ArrowDown:-20,ArrowUp:20}[e.key]
+  if(d){e.preventDefault();pause(6000);set(i,goal[i]+d)}
+ }
+})
+paint()
+addEventListener('resize',()=>setPair(...goal))
+loop(1600,()=>{if(!drag)setPair(...[[180,820],[380,520],[420,540],[120,460],[240,640]][step++%5])})
+</script>
+</body>
+</html>

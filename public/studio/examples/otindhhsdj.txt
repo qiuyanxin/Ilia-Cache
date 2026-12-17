@@ -1,0 +1,117 @@
+Create Assistant State Orb inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A dotted sphere changes shape and color as the assistant works.
+
+On a clean white stage center a vertical group with a softly shaded orb, a short caption and a six-part capsule selector. The orb's diameter is 36.5% of the stage height, capped at 235px. Use an almost invisible warm grey outline over a pale gradient, ivory at upper left, ice blue at upper right, soft peach toward the bottom. Gap between rows is 4.6% of the stage height, around 17px desktop. Center the grey sentence-case status in a neutral sans, then show a very light grey bordered pill about 70% of the stage width. Use six real adjacent buttons: Standby, Thinking, Building, Generating, Waiting, Error. White rounded inset for the sole active choice, bold charcoal text, others grey. Use responsive 12–13px desktop and 9–10px mobile labels without overflow. Start at Thinking. No additional headline or footer.
+
+Create depth procedurally, no bitmaps. Sample about 29 lines of latitude 6 degrees apart and round 60*cos(latitude) points per line. Stagger each row a fraction of a step. For time in seconds, shift latitude by .104*sin(3*longitude+2*speed*t+2*latitude); add speed*t+.59*sin(2.32*latitude+t*speed) to longitude. Map to a unit sphere, cull the back, rotate its projected coordinates by .52*sin(.47*t)+.19. Fit the sphere inside the disk at about .44 times diameter for the radius. Vary radial displacement 3%. Draw fine circular dots roughly .4–1.2% of the diameter in radius. Reduce size and opacity at the limb. Let flowing color clusters move through the points using 3x+4y+2z-2*speed*t and 5x-3y+3z+speed*t. Use muted charcoal, soft gold and orange vermilion, leaving translucent gaps. The orb must look like a breathing spherical point mesh.
+
+Order and behavior of the states:
+1. Standby shows Ready. Collapse the dots into one glossy orange-red orb of diameter 38%, with a small white specular dot near its upper left. It gently follows pointer movement within the larger disk.
+2. Thinking shows Thinking… with a red cloud of dots wandering across the middle and darker upper half. Rotate .66 rad/sec.
+3. Building shows Building…; organize into curved diagonal bands with alternating dense and dim regions. Vary opacity with sin(9*x+sin(3*y)+3.4*t).
+4. Generating shows Writing…; emphasize a narrow red-orange flowing vertical strand by exp(-43*(x+.18*sin(3*y+2*t))^2). Keep the rest muted.
+5. Waiting shows Your turn. Slow to .23 rad/sec with a fine peach ring pulsing outside the sphere, 1.7s period.
+6. Error shows Something went wrong; replace the blue lighting with soft rose and concentrate dark red dots at the top. Never flash.
+
+Use radio-group semantics, arrow navigation and a polite live status. Changing choice updates the status and orb immediately; remain on it until another choice. Pause rendering when hidden, resize for high density screens and draw a stable pose under reduced motion. No real AI call or progress backend.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Choose a state, then move the pointer across the resting sphere. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistant State Orb</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#fefefe}
+.demo{display:grid;justify-items:center;align-content:center;gap:clamp(8px,4.6vh,22px);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.orb{isolation:isolate;position:relative;border-radius:50%;width:min(36.5vh,45vw,235px);aspect-ratio:1;background:radial-gradient(ellipse at 68% 22%,#daf4ff,transparent 65%),linear-gradient(149deg,#fefefe 11%,#fff2dc 57%,#ffe3e2 100%);box-shadow:inset 0 0 0 1px #70645523,inset 0 -6px 24px #f993680a}
+.orb:after{content:'';position:absolute;inset:-4%;border-radius:50%;border:1px solid #f69a78;opacity:0;transition:opacity .2s}
+.orb[data-mode="4"]:after{animation:pulse 1.7s ease-out infinite;opacity:.7}
+.orb[data-mode="5"]{background:linear-gradient(145deg,#fff7f3,#ffddd8)}
+@keyframes pulse{from{transform:scale(.94);opacity:.8}to{transform:scale(1.06);opacity:.1}}
+canvas,b{position:absolute;inset:0;width:100%;height:100%;transition:opacity .36s,scale .36s}
+b{width:38%;height:38%;inset:31%;border-radius:50%;background:radial-gradient(circle at 31% 28%,#fff 0 8%,transparent 10%),linear-gradient(130deg,#e9371b,#c83a18 65%,#ff7137);opacity:0;scale:.42;translate:var(--position,0 0)}
+.orb[data-mode="0"] canvas{opacity:0;scale:.46}
+.orb[data-mode="0"] b{opacity:1;scale:1}
+output{color:#666;font:400 clamp(11px,3.21vh,17px)/1.24 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+[role=radiogroup]{display:flex;max-width:calc(100vw - 10px);padding:3px;gap:2px;border-radius:50px;background:#f3f3f3;border:1px solid #e6e6e6}
+button{font:600 clamp(9px, min(2.28vw,3.2vh),17px)/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#5e5e5e;padding:clamp(4px,1vh,7px) clamp(4px,1.53vw,13px);border-radius:40px;transition:background .15s,color .15s}
+[aria-checked=true]{color:#222;background:white;box-shadow:0 1px 2px #00000008}
+@media(max-width:370px){button{padding-inline:4px}}
+@media(max-width:306px){[role=radiogroup]{display:grid;grid-template-columns:repeat(3,1fr);border-radius:12px}}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<div class="demo">
+ <div class="orb"><canvas aria-hidden="true"></canvas><b></b></div>
+ <output aria-live="polite">Thinking…</output>
+ <div role="radiogroup" aria-label="Assistant state"></div>
+</div>
+<script>
+
+const stage=document.querySelector('.orb'),c=document.querySelector('canvas'),g=c.getContext('2d'),group=document.querySelector('[role=radiogroup]'),statusText=document.querySelector('output');
+const modes=['Standby','Thinking','Building','Generating','Waiting','Error'],captions=['Ready','Thinking…','Building…','Writing…','Your turn','Something went wrong'];
+const quiet=matchMedia('(prefers-reduced-motion:reduce)'),{sin,cos,PI,abs,max}=Math;
+let mode=1,clock=0,visible=false,raf=0,last=0;
+const points=[];
+for(let j=-14;j<=14;j++){
+ const lat=j*PI/30,n=Math.round(60*cos(lat));
+ for(let i=0;i<n;i++)points.push({u:(i+.25*(j%2))*2*PI/n,v:lat});
+}
+function draw(t){
+ const s=c.width;g.clearRect(0,0,s,s);
+ if(!mode)return;
+ const speed=[0,.66,.86,1.22,.23,.39][mode];
+ for(const p of points){
+  let v=p.v+.104*sin(3*p.u+t*speed*2+2*p.v),u=p.u+t*speed+.59*sin(2.32*v+t*speed);
+  if(mode===2){v=p.v+.05*sin(t*3+p.u*2);u=p.u+t*.45}
+  const z=cos(u)*cos(v);
+  if(z<.02)continue;
+  let x=sin(u)*cos(v),y=sin(v);
+  const spin=.52*sin(t*.47)+.19,xx=x*cos(spin)-y*sin(spin),yy=x*sin(spin)+y*cos(spin);
+  const curl=cos(3*xx+4*yy+2*z-t*speed*2),shine=.5+.5*sin(5*xx-3*yy+z*3+t*speed);
+  let power=.45+.41*curl+.14*shine;
+  if(mode===2)power=.15+.8*(.5+.5*sin(9*xx+sin(yy*3)+t*3.4));
+  if(mode===3)power=.13+.87*Math.exp(-43*(xx+.18*sin(yy*3+t*2))**2);
+  if(mode===4)power=.46+.22*curl+.22*sin(2*t);
+  if(mode===5)power=.6+.29*cos(yy*4+xx*2.6-t);
+  const r=.445*(.967+.032*curl),highlight=power*z;
+  g.globalAlpha=max(.09,Math.min(1,(.24+.8*power)*(.32+.85*z)));
+  g.fillStyle=mode===5?'#c72f28':mode===3&&power>.42?'#dd4f21':shine>.57?'#cb472c':yy<-.02?'#46505a':'#db8f39';
+  g.beginPath();g.arc(s*(.5+r*xx),s*(.5+r*yy),s*(.004+.008*max(0,highlight)),0,PI*2);g.fill();
+ }
+}
+function sync(){
+ cancelAnimationFrame(raf);last=0;draw(quiet.matches?.86:clock);
+ if(!visible||document.hidden||!mode||quiet.matches)return;
+ function tick(now){
+  if(last)clock+=Math.min(.05,(now-last)/1000);last=now;draw(clock);raf=requestAnimationFrame(tick)
+ }
+ raf=requestAnimationFrame(tick)
+}
+const options=modes.map((name,j)=>{
+ const b=document.createElement('button');b.textContent=name;group.append(b);b.setAttribute('role','radio');b.onclick=()=>set(j);
+ b.onkeydown=e=>{const offset={ArrowRight:1,ArrowDown:1,ArrowLeft:5,ArrowUp:5}[e.key];if(offset){e.preventDefault();set((j+offset)%6,true)}};
+ return b;
+});
+function set(j,focus=false){
+ mode=j;stage.dataset.mode=j;statusText.textContent=captions[j];
+ options.forEach((b,k)=>{b.tabIndex=j===k?0:-1;b.setAttribute('aria-checked',String(j===k))});
+ if(focus)options[j].focus();sync()
+}
+document.addEventListener('pointermove',e=>{
+ if(mode||quiet.matches)return;
+ const pos=(a,b)=>(a/b-.5)*55+'%';
+ stage.style.setProperty('--position',pos(e.clientX,innerWidth)+' '+pos(e.clientY,innerHeight))
+});
+new ResizeObserver(()=>{c.width=c.height=Math.round(stage.clientWidth*Math.min(2.5,devicePixelRatio*1.6));sync()}).observe(stage);
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(stage);
+document.addEventListener('visibilitychange',sync);quiet.addEventListener('change',sync);set(1);
+
+</script></html>
+```

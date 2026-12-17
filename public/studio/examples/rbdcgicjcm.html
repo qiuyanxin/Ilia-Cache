@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morph Slider · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+canvas{width:100%;height:100%;position:fixed;inset:0;border-radius:16px;touch-action:pan-y}
+button,strong{position:absolute;display:grid;place-items:center;backdrop-filter:blur(7px);background:#0a0a0c6b;border-radius:10px}
+strong{bottom:22px;left:22px;font-size:15px;letter-spacing:.15px;font-weight:600;padding:8px 14px}
+button{border:1px solid #fff3;width:40px;height:40px;top:calc(50% - 20px);border-radius:30px}
+button:hover{background:#0a0a0c99}
+.prev{left:16px}.next{right:16px}
+.dots{position:absolute;display:flex;bottom:18px;gap:8px}
+.dots button{position:relative;border:0;top:0;width:8px;height:8px;background:#ffffff70;transition:width .25s,background .25s}
+.dots button:before{content:'';position:absolute;inset:-9px -4px}
+.dots [aria-pressed=true]{width:22px;background:white}
+@media(max-width:420px){nav~button,button{width:34px;height:34px;top:calc(50% - 17px)}strong{font-size:13px;padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<canvas role="img"></canvas><strong></strong><button class="prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button class="next" aria-label="Next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><nav class="dots"><button aria-label="Show slide 1"></button><button aria-label="Show slide 2"></button><button aria-label="Show slide 3"></button><button aria-label="Show slide 4"></button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+function scene(id,n=350){
+ const card=document.createElement('canvas');card.width=card.height=n;
+ const ctx=card.getContext('2d'),p=ctx.createImageData(n,n),d=p.data;
+ let seed=73249+id*233;
+ const r=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+ const a=Float32Array.from({length:65536},()=>r()-.5),mix=(x,y,t)=>x+(y-x)*t;
+ function v(x,y){
+  const i=Math.floor(x),j=Math.floor(y),k=(i+251*j)&65535;
+  x-=i;y-=j;x*=x*(3-2*x);y*=y*(3-2*y);
+  return mix(mix(a[k],a[k+1&65535],x),mix(a[k+251&65535],a[k+252&65535],x),y);
+ }
+ function f(x,y){
+  let s=0,t=1;
+  for(let j=0;j<6;j++){s+=v(x,y)*t;const z=x; x=1.85*x+y*.88;y=1.85*y-.88*z;t*=.59}
+  return s;
+ }
+ const blue=id===5||id===8,warm=id===3||id===6||id===10;
+ const high=blue?[5,16,42]:warm?[100,102,146]:[47,124,188],low=blue?[47,85,148]:warm?[255,206,162]:[235,243,248];
+ for(let j=0;j<n*n;j++){
+  const x=j%n/n,y=(j/n|0)/n;
+  let l=high,h=low,t=clamp(y*1.85),grain=(r()-.5)*11;
+  const k=f(4*x+v(8*x,y),6*y+2*x);
+  if(id===7||id===10){
+   if(y>.49){
+    const q=y-.452;
+    l=id===7?[7,77,128]:[19,28,74];h=id===7?[100,214,221]:[224,140,177];
+    t=clamp(.21+q*.7+.36*v(6*x/q,12/q)+.41*v(20*x/q,22/q));grain+=Math.max(0,t-.61)*224
+   }else grain+=97*clamp((k-.07)*2.5)
+  }else if(id===8||id===9){
+   if(y>.58){l=blue?[18,21,18]:[69,105,19];h=blue?[103,88,30]:[255,221,8];t=.42+.66*v(x*8,y*71)+.61*r()-.6*(y-.56);grain*=1.5}
+   else grain+=(blue?32:98)*clamp((k+.02)*3)
+  }else{
+   l=id===14?[53,30,12]:[14,34,25];h=id===14?[255,197,87]:[167,190,110];
+   t=.42+.65*k+.24*v(x*40,y*29)-.26*y;grain+=Math.max(0,t-.45)*160
+  }
+  for(let c=0;c<3;c++)d[j*4+c]=mix(l[c],h[c],clamp(t))+grain;
+  d[j*4+3]=255;
+ }
+ ctx.putImageData(p,0,0);ctx.scale(n/400,n/400);
+ function line(x,y,u,w,color,width=1){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,w);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ if(id===8||id===9){
+  const c=id===8?'#0e1020':'#53412c';
+  line(205,138,205,282,c,3);line(191,145,218,145,c,2);line(192,157,218,157,c,2);
+  for(let h of [142,155])for(let x=-5;x<410;x++)line(x,h-9+Math.sin(x*.016)*9,x+1,h-9+Math.sin((x+1)*.016)*9,c,.49);
+  if(id===8){ctx.fillStyle='#ebf2ed';ctx.beginPath();ctx.arc(331,64,8,0,7);ctx.fill()}
+ }else if(id>=11&&id<=14){
+  for(let j=0;j<520;j++){
+   const x=r()*412,y=r()*350+42,len=r()*23+5,h=Math.atan2(y-339,x-216);
+   ctx.beginPath();ctx.ellipse(x,y,len,len*.27,h+(r()-.5)*1.4,0,7);
+   ctx.fillStyle=['#26705a50','#12291c91','#7793617a','#99b3523f'][j%4];ctx.fill()
+  }
+  for(let j=0;j<44;j++){
+   const x=r()*405,y=r()*360,radius=5+26*r();
+   line(x,y,184+(r()-.5)*150,445,'#264e34a0',1.9);
+   for(let k=0;k<91;k++){
+    const t=r()*7,b=r()*radius,s=r()*radius*.19;
+    ctx.beginPath();ctx.arc(x+Math.cos(t)*b,y+Math.sin(t)*b*(id===13?2:.53),s*.77,0,7);
+    ctx.fillStyle=['#fffee980','#ff523cdf','#678bf9b0','#ffb03466'][id-11];ctx.fill()
+   }
+  }
+  const soft=ctx.getImageData(0,0,n,n),z=soft.data;
+  for(let j=0;j<n*n;j++){
+   const x=j%n,y=j/n|0,k=clamp(((x/n-.5)**2+(y/n-.56)**2)*4),rot=k*.124,m=rot/12;
+   for(let a=0;a<3;a++){
+    let sum=0;
+    for(let h=-6;h<6;h++)sum+=z[4*(clamp(Math.round(y+(x-n*.52)*m*h),0,n-1)*n+clamp(Math.round(x-(y-n*.56)*m*h),0,n-1))+a];
+    d[j*4+a]=sum/12+20*(.59-y/n)+k*22+(r()-.5)*18
+   }
+  }
+  ctx.putImageData(p,0,0)
+ }
+ return card;
+}
+
+const canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),buttons=$$('.dots button');
+const labels=['One','Two','Three','Four'],garden=[11,13,12,14].map(n=>scene(n,620));
+let width,height,images,field,active=0,next=0,frame=0,drag=null,from,image;
+function resize(){
+ if(!innerWidth||!innerHeight)return;
+ if(frame){cancelAnimationFrame(frame);frame=0;active=next;mark(active)}
+ const scale=Math.min(1,850/Math.max(innerWidth,innerHeight));
+ width=canvas.width=Math.round(innerWidth*scale);height=canvas.height=Math.round(innerHeight*scale);
+ const side=Math.max(width,height);
+ images=garden.map(tex=>{
+  ctx.drawImage(tex,(width-side)/2,(height-side)/2,side,side);
+  return ctx.getImageData(0,0,width,height)
+ });
+field=new Float32Array(width*height*3);
+for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+ const p=(y*width+x)*3,u=x/width*2.4,v=y/height*2.4;
+ field[p]=Math.sin(u*3+Math.sin(v*4))+.4*Math.cos(v*7-u*2.2);
+ field[p+1]=Math.cos(v*2.8+Math.sin(u*3.4))+.3*Math.sin(7*u+3*v);
+ field[p+2]=Math.sin(4.1*u+2.2*v)+Math.sin(4*v+field[p]);
+}
+from=images[active];
+image=ctx.createImageData(width,height);
+ctx.putImageData(from,0,0);
+}
+function draw(t){
+ const a=from.data,b=images[next].data,out=image.data;
+ const power=Math.sin(t*Math.PI)*.55;
+ for(let i=0;i<width*height;i++){
+  const x=i%width,y=Math.floor(i/width);
+  const dx=(field[i*3]+.4*t)*power*62,dy=field[i*3+1]*power*38;
+  const mix=clamp(t+power*field[i*3+2]*.34);
+  for(let k=0;k<3;k++){
+   const color=(k-1)*.35*power*7;
+   const pa=(clamp(Math.round(y+dy),0,height-1)*width+clamp(Math.round(x+dx+color),0,width-1))*4+k;
+   const pb=(clamp(Math.round(y-dy),0,height-1)*width+clamp(Math.round(x-dx-color),0,width-1))*4+k;
+   out[i*4+k]=a[pa]*(1-mix)+b[pb]*mix;
+  }
+  out[i*4+3]=255;
+ }
+ ctx.putImageData(image,0,0);
+}
+function mark(n){
+ const title=$('strong');if(title.textContent!==labels[n]&&!quiet.matches)title.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:250});title.textContent=labels[n];canvas.setAttribute('aria-label',labels[n]);
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+}
+function go(n){
+ if(next===(n+4)%4)return;
+ if(frame){cancelAnimationFrame(frame);from=ctx.getImageData(0,0,width,height);active=labels.indexOf($('strong').textContent)}
+ else from=images[active];
+ next=(n+4)%4;
+ const start=performance.now();
+ function tick(now){
+  const p=quiet.matches?1:clamp((now-start)/1100);
+  const t=p<.5?4*p*p*p:1-4*(1-p)**3;
+  mark(t>=.5?next:active);
+  if(p<1){draw(t);frame=requestAnimationFrame(tick)}
+  else{active=next;frame=0;ctx.putImageData(images[active],0,0)}
+ }
+ frame=requestAnimationFrame(tick);
+}
+buttons.forEach((b,i)=>b.onclick=()=>go(i));
+$('.prev').onclick=()=>go(next-1);$('.next').onclick=()=>go(next+1);
+document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')go(next+(e.key==='ArrowLeft'?-1:1))};
+canvas.onpointerdown=e=>{if(e.isPrimary){drag=e.clientX;canvas.setPointerCapture(e.pointerId)}};
+canvas.onpointerup=e=>{if(drag!==null&&Math.abs(drag-e.clientX)>30)go(next+Math.sign(drag-e.clientX));drag=null};
+canvas.onpointercancel=()=>drag=null;
+mark(0);resize();new ResizeObserver(resize).observe(document.body);
+</script>
+</body></html>

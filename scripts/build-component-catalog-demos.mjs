@@ -1,5 +1,6 @@
 // Rebuild reviewed upstream examples. Any optional cache contains only pinned upstream checkouts and archives.
 import { build } from 'esbuild';
+import { buildIliaLeiBoxPreviews } from './build-leibox-previews.mjs';
 import { buildWobblyButtonPreview } from './build-codepen-previews.mjs';
 import { prepareCatalogPreviewDependencies } from './catalog-preview-dependencies.mjs';
 import { execFileSync } from 'node:child_process';
@@ -168,28 +169,7 @@ const demo=<ThemeProvider theme={theme} storageManager={null}><Demo/></ThemeProv
 try {
   prepareCatalogPreviewDependencies();
   await mkdir(dest, { recursive: true });
-  const gsap = await pinnedFile('gsap.tgz','https://registry.npmjs.org/gsap/-/gsap-3.12.7.tgz','860b4cddd18cfd0516d73ee4d414fe1cb5435aeba951bf2c5f97baad51d11fc7');
-  const gsapDir = join(scratch, 'node_modules/gsap');
-  await mkdir(gsapDir,{recursive:true});
-  execFileSync('tar',['-xz','--strip-components=1','-C',gsapDir],{input:gsap});
-  for (const [slug,digest] of [
-    ['otp-verification','f9c383494ea548398ce83df3fa2c4ecab437ff9111f42a2309512f80a5904206'],
-    ['share-invite','98578f99f3645cfa778aaf6452b9c44c195674f8aefcacbd63dd51e8d64846db'],
-    ['metaball-menu','3b71f67d259351b858d0be9808441c8598b6947776771d573c9bc3b2ac37f4c6'],
-  ]) {
-    const url = 'https://leibox.pantoria.cn/ai/packages/'+slug+'/vanilla.json';
-    const entry = JSON.parse(await pinnedFile(slug+'-package.json',url,digest));
-    const directory = join(scratch, slug);
-    await mkdir(directory);
-    for (const file of entry.files) {
-      if (!/^[\w.-]+$/.test(file.path)) throw new Error(file.path);
-      await writeFile(join(directory,file.path), file.content);
-    }
-    const attributions=[url, ...Object.values(entry.source).filter(Boolean)];
-    if (entry.dependencies.some(dep=>dep.startsWith('gsap@'))) attributions.push(await read(join(gsapDir,'package.json')).then(json=>JSON.parse(json).license));
-    else for (const dep of ['react','react-dom','scheduler','lucide-react']) attributions.push(await read(join(dependencies,dep,'LICENSE')));
-    await emit(slug,{directory,script:entry.usage,html:'<main id="demo"></main>',style:'main{width:100vw;height:100svh}',notices:attributions.join('\n')});
-  }
+  await buildIliaLeiBoxPreviews();
   const glass = await checkout('glass','dpawlikowski/liquid-glass','0e98505ee4964e63faf2c269ba49c3a18c635355');
   const backdrop='body{background:repeating-linear-gradient(35deg,#ddd7f7 0 22px,#c8deef 22px 48px,#dbabd3 48px 73px)}';
   await emit('layered-glass',{...glass,style:backdrop+await read(join(glass.directory,'src/core/liquid-glass.css')),

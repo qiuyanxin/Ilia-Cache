@@ -34,6 +34,12 @@ When the service advertises `get_resource_handoff`, pass `kind`, `id`, and `rele
 
 The installed workbench provides its own integration guidance and Markdown.
 
+### Generate a component with the Ilia Prompt
+
+For an implementation based on the preview, request `kind: "component"` and `action: "generate"` with the search result’s `id` and `releaseId`. On versions that support this action, only registered Ilia examples carry recipes. Check for `status: "ready"` and `acquisition.method: "recipe"`. Find the artifact named by `acquisition.artifactId` and use its entire `text`, including any code and license notices. The prompt stays in English when you change the language of the instructions.
+
+In the local workbench, open Markdown under Source & license or use `/component-usage/<id>.md?action=generate&lang=en`. The workbench checks the saved source against the reviewed catalog first. For original author files, check `sourcePolicy`, `integrate` and `reuse`. Generating an example does not grant access to restricted originals.
+
 ## Source policy
 
 | `sourcePolicy` | How the client obtains source |

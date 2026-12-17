@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidal Color Button</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+button{position:relative;isolation:isolate;display:grid;place-items:center;user-select:none;-webkit-tap-highlight-color:transparent}
+button *{pointer-events:none}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
+
+body{background:#080716}
+button{width:192px;height:72px;background:linear-gradient(143deg,#42d5c6,#10a7c1 27%,#2b67de 65%,#2b4883);border-radius:18px;box-shadow:0 16px 38px -12px #2b67de99,inset 0 2px 2px #fff8,inset 0 -3px 5px #0004;color:white;transition:scale .2s}
+strong{font:600 18px system-ui;isolation:isolate;text-shadow:0 1px 4px #0006}
+span{position:absolute;inset:2px;border-radius:16px;overflow:hidden}
+i{position:absolute;width:230px;height:230px;top:-203px;left:-27px;border-radius:44%;background:#d6ffff4d;animation:foam 6s linear infinite;transition:top .6s}
+b{position:absolute;width:13px;height:13px;border-radius:50%;left:18px;bottom:15px;box-shadow:0 0 0 1px #fffa,12px -15px 0 -3px #fff8,135px 1px 0 -2px #fff9,149px -9px 0 -4px #fff8;animation:float 2s ease-in-out infinite alternate}
+button:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,#d35b7d,#a2267b,#97175b 70%,#631e67);opacity:0;transition:opacity .48s;box-shadow:0 16px 39px -10px #97175bc0,inset 0 2px 2px #fff8}
+.enabled button:before{opacity:1}
+.enabled i{top:-174px}
+.pressed{scale:.94}
+@keyframes foam{to{rotate:1turn}}
+@keyframes float{to{transform:translate(3px,-10px)}}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button role="switch" aria-label="Wine mode" aria-checked="false"><span><i></i><b></b></span><strong>Water</strong></button>
+<script>
+const toggle=document.querySelector('button');
+function set(next){
+ toggle.setAttribute('aria-checked',String(next));
+ document.body.classList.toggle('enabled',next);
+ toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
+}
+toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
+toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
+toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+toggle.addEventListener('modechange',e=>toggle.querySelector('strong').textContent=e.detail.active?'Wine':'Water')
+</script></html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expand card</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+.art{position:relative;overflow:hidden;isolation:isolate}
+.art:before,.art:after{content:"";position:absolute;inset:0}
+.art:before{background:radial-gradient(ellipse at 71% 35%,#fff8,transparent 35%),radial-gradient(ellipse 90% 90% at 24% 115%,var(--a) 10%,transparent 79%),linear-gradient(155deg,var(--b) 5%,var(--c) 85%)}
+.art:after{filter:url(#paper);opacity:.36;mix-blend-mode:soft-light}
+
+body{grid-template-rows:minmax(0,1fr)}
+main{width:min(320px,100vw - 48px);height:280px}
+button{position:absolute;width:100%;height:72px;left:0;border-radius:20px;background:var(--face);overflow:hidden;display:block;text-align:left;font-size:15px;white-space:normal;--a:#0b47b5;--b:#73c9ff;--c:#233e88}
+button:nth-of-type(2){--a:#ae70ff;--b:#6c51bb;--c:#ee9fc6}
+button:nth-of-type(3){--a:#ff4535;--b:#ff8f60;--c:#e44d71}
+.art,header,strong,section{position:absolute}
+.art{top:12px;left:12px;width:48px;height:48px;border-radius:12px}
+header{font-weight:600;left:72px;top:16px}
+small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:4px}
+strong{right:16px;top:26px;font-weight:600}
+section{top:177px;left:16px;right:16px;opacity:0;font-size:13px;color:var(--soft);font-weight:400;line-height:19px}
+footer{display:flex;align-items:center;gap:6px;margin-top:12px}
+b,em{background:var(--f9);padding:5px 10px;border-radius:16px;font-size:12px;font-weight:500;font-style:normal}
+em{background:var(--rev);color:var(--on);margin-left:auto;padding:6px 14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.art:before{background:radial-gradient(ellipse 60% 45% at 28% 110%,#fff9,transparent 74%),radial-gradient(ellipse 55% 60% at 94% 55%,#fff6,transparent 70%),radial-gradient(ellipse 52% 84% at 0% 28%,var(--a),transparent 95%),linear-gradient(150deg,var(--b),var(--c))}
+button{--a:#6954ff;--b:#268dff;--c:#4cbaff}
+button:nth-of-type(2){--a:#4b2afe;--b:#5831fc;--c:#8c65fb}
+button:nth-of-type(3){--a:#ff6c99;--b:#ffdaa7;--c:#ff8674}
+</style>
+</head>
+<body>
+<main><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter></svg><button aria-expanded="false"><div class="art"></div><header>Bay Window<small>Cove Point · 3 nights</small></header><strong>&#36;420</strong><section>A quiet room overlooking the boats and a path down to the water.<footer><b>Sea view</b><b>Wi-Fi</b><em>View stay</em></footer></section></button><button aria-expanded="false"><div class="art"></div><header>Lilac House<small>Hill Park · 2 nights</small></header><strong>&#36;310</strong><section>A garden retreat with an open kitchen and a little library upstairs.<footer><b>Garden</b><b>Wi-Fi</b><em>View stay</em></footer></section></button><button aria-expanded="false"><div class="art"></div><header>Sunset Loft<small>Amber Bay · 4 nights</small></header><strong>&#36;560</strong><section>An airy space for slow mornings, just a short walk from the pier.<footer><b>Terrace</b><b>Wi-Fi</b><em>View stay</em></footer></section></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function fit(mx=12,my=6){
+ function resize(){
+  const ratio=Math.min(1,(innerWidth-2*mx)/main.offsetWidth,(innerHeight-2*my)/main.offsetHeight)
+  main.style.transform='scale('+Math.max(.05,ratio)+')'
+ }
+ resize();addEventListener('resize',resize);new ResizeObserver(resize).observe(main)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const lerp=(from,to,p)=>from+(to-from)*p
+const cards=all('button')
+let active=-1,timer,next=0
+const effects=cards.map((el,i)=>{
+ const image=el.querySelector('.art'),title=el.querySelector('header'),price=el.querySelector('strong'),extra=el.querySelector('section')
+ let task
+ const details=spring(0,260,28,p=>{extra.style.opacity=p;extra.style.translate='0 '+10*(1-p)+'px'})
+ const move=spring(0,240,21,p=>{
+  const h=192+extra.offsetHeight
+  el.style.height=lerp(72,h,p)+'px';el.style.top=lerp(24+i*80,(280-h)/2,p)+'px'
+  image.style.width=lerp(48,main.clientWidth-24,p)+'px';image.style.height=lerp(48,104,p)+'px'
+  image.style.borderRadius=12+4*p+'px';title.style.left=72-56*p+'px'
+  title.style.top=16+112*p+'px';price.style.top=26+106*p+'px'
+ })
+ const fade=spring(0,300,30,p=>el.style.opacity=1-p)
+ const drift=spring(0,300,26,p=>{el.style.translate='0 '+24*p+'px';el.style.scale=1-.06*Math.abs(p)})
+ move.reset(0)
+ return ()=>{
+  const on=i===active,hidden=active>=0&&!on
+  el.inert=hidden;el.setAttribute('aria-expanded',on);extra.setAttribute('aria-hidden',!on)
+  el.style.zIndex=on?2:1;move(+on);fade(+hidden);drift(hidden?Math.sign(i-active):0)
+  clearTimeout(task);task=delay(()=>details(+on),on&&!reduced?160:0)
+ }
+})
+function choose(i){
+ clearTimeout(timer);active=i;if(i>=0)next=(i+1)%cards.length
+ effects.forEach(run=>run())
+ if(!reduced)timer=delay(()=>choose(active<0?next:-1),Math.max(active<0?1300:2800,resumeAt-performance.now()))
+}
+cards.forEach((el,i)=>el.onclick=()=>{pause();choose(i===active?-1:i)})
+addEventListener('resize',()=>effects.forEach(run=>run()))
+fit(6,4);choose(reduced?-1:0)
+</script>
+</body>
+</html>

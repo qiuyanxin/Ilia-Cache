@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { leiboxPorts } from '../public/leibox-source-packages.mjs';
+import { iliaLeiBoxPreviews } from '../public/component-source-previews.mjs';
+import { componentExamples } from '../public/studio/items.mjs';
 
 const publicRoot = new URL('../public/', import.meta.url);
 const fitHeight = `
@@ -67,21 +69,27 @@ export async function buildLeiboxPreviews() {
   return leiboxPorts.size;
 }
 
-export async function buildHostedLeiboxPreviews() {
-  const directory = new URL('./preview-fixtures/leibox/', import.meta.url);
-  const entries = JSON.parse(await readFile(new URL('hosted-renderers.json', directory), 'utf8'));
-  const adapter = (await readFile(new URL('english-labels.mjs', directory), 'utf8')).replace('export function', 'function');
-  for (const [slug, { mountId, title, assets, labels }] of Object.entries(entries)) {
-    // The author's art and runtime stay hosted by the publisher. Subresource
-    // integrity binds the English adapter to the exact reviewed implementation.
-    const attributes = ({ url, integrity }) => `"${url}" integrity="${integrity}" crossorigin="anonymous"`;
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://leibox.pantoria.cn; style-src 'unsafe-inline' https://leibox.pantoria.cn; img-src data: blob: https://leibox.pantoria.cn; font-src data: https://leibox.pantoria.cn">
-<title>${title}</title><link rel="stylesheet" href=${attributes(assets.css)}></head>
-<body><div id="${mountId}"></div><script src=${attributes(assets.js)}></script>
-<script>${adapter}\nlocalizePreview(${JSON.stringify(labels)});</script></body></html>\n`;
-    await writeFile(new URL('component-public-previews/leibox/' + slug + '.html', publicRoot), html);
+export async function buildIliaLeiBoxPreviews() {
+  const files = new Map();
+  for (const [id, {source, url}] of iliaLeiBoxPreviews) {
+    const matches = componentExamples.filter(example => example.id === id);
+    const example = matches[0];
+    if (matches.length !== 1 || example.url !== source || !/^[a-z]+$/.test(example.key) ||
+        !/^\/component-public-previews\/(?:catalog\/|leibox\/)?[a-z-]+\.html$/.test(url) ||
+        files.has(url) || leiboxPorts.has(id)) {
+      throw new Error('Ilia preview identity mismatch: ' + id);
+    }
+    const html = await readFile(new URL('studio/examples/' + example.key + '.html', publicRoot), 'utf8');
+    if (!/^<!doctype html>/i.test(html) ||
+        /https?:\/\/|<script\b[^>]*\bsrc\s*=|<iframe\b|\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(/i.test(html)) {
+      throw new Error('Expected a standalone Ilia preview: ' + id);
+    }
+    files.set(url, html);
   }
-  return Object.keys(entries).length;
+  for (const [url, html] of files) {
+    const output = new URL(url.slice(1), publicRoot);
+    await mkdir(new URL('.', output), { recursive: true });
+    await writeFile(output, html);
+  }
+  return files.size;
 }

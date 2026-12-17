@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step progress</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 48px)}
+section{display:flex;justify-content:space-between;position:relative;height:60px;padding:0 14px}
+i{position:absolute;left:14px;right:14px;top:14px;height:4px;background:var(--f9)}
+i:before{content:"";position:absolute;inset:0;background:var(--ok);transform:scaleX(var(--p,0));transform-origin:left}
+div{display:flex;align-items:center;flex-direction:column;width:0;gap:10px;color:var(--mute);font-size:12px}
+div[aria-current=step]{color:var(--ink)}
+b{position:relative;display:grid;place-items:center;border-radius:50%;width:32px;height:32px;flex:none;color:var(--soft);background:var(--face);font-size:13px;font-weight:600}
+em,svg{position:absolute;font-style:normal}
+svg{color:var(--deep);stroke-dasharray:1;stroke-dashoffset:1}
+footer{margin-top:28px;display:flex;gap:10px}
+button{height:44px;flex:1;border-radius:14px;background:var(--face)}
+button:disabled{opacity:.4}button+button{background:var(--rev);color:var(--on)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><section><i></i><div><b><em>1</em><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" ><path pathLength=1 d="M4 12.5 9.5 18 20 6"/></svg></b>Cart</div><div><b><em>2</em><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" ><path pathLength=1 d="M4 12.5 9.5 18 20 6"/></svg></b>Address</div><div><b><em>3</em><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" ><path pathLength=1 d="M4 12.5 9.5 18 20 6"/></svg></b>Payment</div><div><b><em>4</em><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" ><path pathLength=1 d="M4 12.5 9.5 18 20 6"/></svg></b>Done</div></section><footer><button>Back</button><button>Next</button></footer></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const [back,next]=all('button')
+let index=0,timer
+const rail=spring(0,160,22,p=>$('i').style.setProperty('--p',p))
+const steps=all('section div').map((el,i)=>{
+ const node=el.firstChild,number=node.firstChild,icon=node.lastChild
+ let task,on=0,green=0
+ function paint(){
+  node.style.background='color-mix(in srgb,var(--ok) '+100*clamp(green)+'%,color-mix(in srgb,var(--rev) '+100*clamp(on)+'%,var(--face)))'
+  number.style.color='color-mix(in srgb,var(--on) '+100*clamp(on)+'%,var(--soft))';number.style.opacity=1-green
+ }
+ const complete=spring(0,260,24,p=>{green=p;paint()})
+ const current=spring(0,300,26,p=>{on=p;paint()})
+ const pop=spring(1,500,14,p=>node.style.scale=p)
+ const draw=spring(0,140,20,p=>icon.style.strokeDashoffset=1-p)
+ return ()=>{
+  const active=i===index,done=i<index||index===3
+  el.setAttribute('aria-current',active?'step':'false');complete(+done);current(+(active&&!done))
+  if(active){pop.reset(.7);pop(1,6)}
+  clearTimeout(task);task=delay(()=>draw(+done),done&&!reduced?120:0)
+ }
+})
+function set(i,manual=false){
+ clearTimeout(timer);index=clamp(i,0,3)
+ rail(index/3);steps.forEach(update=>update())
+ back.disabled=index===0;next.textContent=index===3?'Start over':'Next'
+ if(!reduced)timer=delay(()=>set((index+1)%4),manual?8000:index===3?2400:1400)
+}
+back.onclick=()=>set(index-1,true)
+next.onclick=()=>set((index+1)%4,true)
+set(reduced?0:1)
+</script>
+</body>
+</html>

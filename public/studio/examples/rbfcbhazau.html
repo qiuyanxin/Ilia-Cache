@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuse Button</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{background:#202022;width:119px;height:44px;border-radius:13px;position:relative}
+button:hover{background:#29292c}.dial{position:relative;display:grid;place-items:center}.dial b{position:absolute;font-size:11px;font-weight:500}button>span{position:absolute;display:flex;align-items:center;gap:8px;transition:opacity .2s}
+.undo,.pending .idle{opacity:0}.pending .undo{opacity:1}
+button:active{scale:.97}
+.dial{font-variant-numeric:tabular-nums}.dial b{font-size:10px}.undo{transition:opacity .2s}.pending .undo{color:#f5f5f5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<button aria-label="Archive" aria-keyshortcuts="Escape"><span class="sr" role="status"></span><span class="idle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V9H3ZM5 9V20H19V9M10 13H14"/></svg>Archive</span><span class="undo"><span class="dial"><svg viewBox="0 0 20 20" width="24" height="24" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="8" stroke="#666970"/><circle id="time" cx="10" cy="10" r="8" stroke="currentColor" pathLength="1" stroke-dasharray="1" transform="rotate(-90 10 10)"/></svg><b>4</b></span>Undo</span></button>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const button=$('button'),ring=$('#time');
+let left=0,over=false,frame,last;
+function reset(){
+ cancelAnimationFrame(frame);
+ left=0;
+ button.classList.remove('pending');
+ button.setAttribute('aria-label','Archive');
+ $('[role=status]').textContent='';
+}
+function update(now){
+ if(!over)left=Math.max(0,left-Math.max(0,now-last));
+ last=now;
+ ring.setAttribute('stroke-dashoffset',1-left/4000);
+ $('b').textContent=String(Math.ceil(left/1000));
+ if(!left){reset();return}
+ if(!over)frame=requestAnimationFrame(update);
+}
+button.onpointerenter=e=>{if(e.pointerType==='mouse')over=true};
+button.onpointerleave=e=>{
+ if(!over)return;
+ over=false;
+ if(left){cancelAnimationFrame(frame);last=performance.now();update(last)}
+};
+button.onclick=()=>{
+ if(left){reset();return}
+ button.classList.add('pending');
+ button.setAttribute('aria-label','Undo');
+ $('[role=status]').textContent='Press Escape or activate again to undo within four seconds.';
+ left=4000;last=performance.now();update(last);
+};
+document.addEventListener('keydown',event=>{
+ if(left&&event.key==='Escape'){event.preventDefault();reset();button.focus()}
+});
+</script>
+</body>
+</html>

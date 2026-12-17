@@ -1,0 +1,245 @@
+Add a working Holo Pack interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Build a self-contained five-card pack reveal. Use a quiet radial stage (#f5f2ed to #dfdbd5 in light mode, #363343 to #15131e in dark). Do not add page titles, explanatory captions or links. Set H=min(57.4% of slot height,62% of slot width). Center the sealed pack, width 0.708H and height H. At 600×375 this is 152 by 215. Place its soft blurred shadow at 86% height. Add narrow crimped metallic bands at the top and bottom, taper the sides slightly, and paint an edge highlight and a dark fold. Set a lowercase white prism wordmark at upper left, a small TEAR HERE arrow near the seal, a color name at right and Card pack and 5 cards near the lower seam. Use the sixth original illustration below as a glossy rainbow teardrop in the middle. Idle tilt runs ±2 degrees with ±2% lift over 4.3s alternating. Start with cobalt foil #2943ee at desktop and petal #eb4791 on small screens. Cycle through violet #7540ed, mint #22a279, midnight #252944, petal and cobalt on new packs.
+
+State machine and timing
+• Use sealed, opening and open. Accept a single click, tap, Space or Enter on the native pack button. Capture one primary pointer. A horizontal drag beginning within the upper 30% opens at abs(dx)>0.37×packWidth. While dragging, rotate by clamp(13×dx/packWidth,−7,7) degrees. Cancel on pointercancel, vertical drift above half a pack width or incomplete drags longer than 10px. Ignore duplicate activation until reset.
+• During the first 320ms tear along a jagged top edge, squint the pearl's eyes, detach the upper seal and release narrow wavy rainbow bands to both upper corners. Stagger the right fan by 145ms. Fade the streams between 773ms and 978ms. Drop the packet 28% by 504ms and 160% by 950ms, fading the shadow. Use two transparent 2× Canvas layers, one behind the packet and cards and one above them, for the streams and 144 colored paper dots, stars and ribbons. For confetti j use a=(elapsedMs−347−38×(j mod 8))/1000. Ignore negative a or j>45+0.28(elapsedMs−640). Let q=2.399963j, r=0.62+0.29sin(3.15j). Position in slot fractions at x=0.5+(0.215+0.31a)r cos(q)+0.062sin(2.7a+j), y=0.36−a(0.55+0.52sin(q))+0.535a². Rotate at 3.2 radians per second and clear by 3160ms. Clip only at the stage border.
+• Deal five different original illustrated cards. Shuffle their order on each deal. Animate from beneath the packet starting at 350ms, rise into a tight stack around 760ms, then fan out with a small overshoot and settle by 1660ms. Keep card width C=min(17.35% slot width,29% slot height), aspect ratio 0.715. For a short slot below 270px high, use C=min(16.1% width,26% height) and center the row 2.3% higher. For d=index−2 use x=slotWidth/2+1.075Cd, rotate 2.1d degrees, center the outer pair 1.4% below midline, the inner pair 1.7% above, and the middle card 6.5% above at scale 1.075. Hide the empty packet. At 1990ms enable card interaction, announce the result and show a 169×44 white rounded Open another pack button centered min(24px,11% slot height) above the bottom edge. That button resets, picks the next foil, clears old frames and returns focus to the packet.
+• Card fronts have a glossy square scene covering the upper 60%, a bold name, short kind tag, thin divider, tiny number and rarity. Use faces[i] below for colors and art. Give each card a colorful radial or conic burst, a faint dotted texture, a diagonal iridescent overlay and a soft shadow. Pointer position normalized to ±1 sets rotateY and inverse rotateX up to 12 degrees and shifts the diagonal reflection from 13 to 91%. Move out to restore. Tapping or keyboard activation alternates foil tilt. Blink eyes over 4.3 seconds at staggered phases.
+
+A 44×44 white circular speaker button sits 16px from the top and right throughout. Draw a speaker with waves, replacing them with an X while muted. Reflect aria-pressed and update its accessible action name. Begin enabled but silent. Only on a deliberate open gesture start local Web Audio. Never request microphone access. Use a master Gain of 0.15 and six oscillators at [223,409,523.25,659.25,783.99,1046.5] Hz, starting at [0,64,302,402,502,605] ms. Triangle for the first two, sine for the rest. Rise exponentially from 0.0001 to 0.43 over 11ms, fall back over 115ms or 260ms respectively, and stop each within 280ms of its start. Muting immediately zeros the master and prevents creating any new nodes while muted. Preserve mute on reset. Remain usable if audio is unavailable. Reduced motion opens the full fan immediately, with no tilt, blinking, confetti or packet travel.
+
+Use the following local SVG illustration recipe. Call portrait(i) once per matching index to avoid duplicate gradient IDs. The illustration data is self-contained.
+
+const faces=[
+ ['Ember','GLOW','ffa785','ffe0d3','f04d36','M50 89C41 82 10 64 10 37C10 14 38 9 50 30C62 9 90 14 90 37C90 64 60 82 50 89Z'],
+ ['Mallow','LUNAR','fd976b','fff5bc','ffbe1a','M70 12C43 22 45 68 87 69C67 102 9 89 10 50C10 24 39 0 70 12Z'],
+ ['Indi','MINERAL','253184','25205b','8458ed','M47 7Q50 4 54 7L85 28Q90 33 87 42L77 77Q75 81 69 83L43 94Q38 95 32 88L11 58Q8 54 10 46L24 21Z'],
+ ['Grove','SPRING','b3d97e','f6ffd5','b4ed29','M30 28C28 19 24 16 18 10Q37 7 46 24C47 10 59 7 70 8Q69 18 57 24C80 22 92 46 83 67C75 94 37 99 19 77C2 55 10 32 30 28Z'],
+ ['Tidal','ORBIT','0d448a','21134b','4474fa','M83 50A33 33 0 1 1 17 50A33 33 0 1 1 83 50Z'],
+ ['Pearl','OPAL','fff','fff','ff97c8','M55 5C69 6 73 22 79 31C99 59 82 90 55 93C22 96 4 68 19 42Q30 26 45 9Q49 5 55 5Z']
+];
+function portrait(i){
+ const f=faces[i],s='paint'+i;
+ const gradient=i===5?'<linearGradient id="'+s+'" x1=".1" x2=".9" y1="0" y2=".9"><stop stop-color="#a489fd"/><stop offset=".22" stop-color="#9cfefa"/><stop offset=".4" stop-color="#fff3a6"/><stop offset=".6" stop-color="#ff8cbe"/><stop offset=".82" stop-color="#a4e9ff"/><stop offset="1" stop-color="#705cd4"/></linearGradient>':'<radialGradient id="'+s+'" fx=".25" fy=".13" cx=".36" cy=".27" r=".77"><stop stop-color="#fff7ca"/><stop offset=".46" stop-color="#'+f[4]+'"/><stop offset=".82" stop-color="#'+f[4]+'"/><stop offset="1" stop-color="#662554"/></radialGradient>';
+ const x=[50,37,50,50,50,51][i],y=[49,55,51,58,49,58][i];
+ let extra=i===4?'<path d="M15 47C-14 77 103 54 85 37" fill="none" stroke="#e3ffe2" stroke-width="5" stroke-linecap="round" transform="rotate(-10 50 50)"/>':i===2?'<path d="M47 7L30 49L11 58L43 94L54 72L77 77L65 37L85 28L47 7" fill="#25044638" stroke="#ffecff73" stroke-width="1"/>':'';
+ return '<svg class="toy" aria-hidden="true" viewBox="0 0 100 100"><defs>'+gradient+'</defs><path d="'+f[5]+'" fill="url(#'+s+')" stroke="#fff8" stroke-width="1.3"/>'+extra+
+ '<path d="M27 35Q29 28 36 25" stroke="#ffffffc9" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate('+x+' '+y+')"><g fill="#392837" class="eyes"><ellipse cx="-10" cy="0" rx="4" ry="5.7"/><ellipse cx="10" cy="0" rx="4" ry="5.7"/><g fill="white"><circle cx="-11" cy="-2" r="1.5"/><circle cx="9" cy="-2" r="1.5"/></g></g><path d="M-3 5Q0 9 3 5" fill="none" stroke="#392837" stroke-width="1.8" stroke-linecap="round"/><g fill="#ff6790aa"><ellipse cx="-15" cy="5" rx="4" ry="2"/><ellipse cx="15" cy="5" rx="4" ry="2"/></g></g></svg>'
+}
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 3px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Mute, tap, wait for five cards, tilt one and reset. Verify audio stays silent after the reset and the next reveal has a different order. Unmute and use a drag from the seam. Check that the button never obstructs the central artwork at 340×213. Repeat with keyboard and reduced motion.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Holo Pack</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{height:100dvh;width:100vw;isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center;perspective:850px;background:radial-gradient(ellipse at 50% 30%,#f5f2ed,#ebe8e3 62%,#dfdbd5);--h:min(57.4dvh,62vw);--card:min(17.35vw,29dvh)}
+@media(prefers-color-scheme:dark){main{background:radial-gradient(ellipse at 50% 34%,#363343,#201e29 60%,#15131e)}}
+main button{user-select:none;touch-action:manipulation}
+canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:4}
+canvas.ribbons{z-index:1}.under{position:absolute;top:86%;width:calc(var(--h)*.69);height:calc(var(--h)*.13);translate:0 -50%;background:radial-gradient(ellipse,#2f211748,transparent 66%);filter:blur(5px);transition:opacity .52s}
+#packet{position:relative;z-index:3;width:calc(.708 * var(--h));height:var(--h);font-size:var(--h);color:#fff;touch-action:none;perspective:25em;outline-offset:3px}
+.wrap{position:absolute;inset:0;display:block;background:linear-gradient(90deg,#08072055,#fff5 4%,transparent 10%,transparent 87%,#17103e44 97%,#ffffff62),linear-gradient(var(--foil),var(--foil));box-shadow:inset 0 -13px 21px #12133147;animation:bob 4.3s ease-in-out infinite alternate;clip-path:polygon(0 0,100% 0,100% 6%,98% 10%,100% 49%,98% 92%,100% 94%,100% 100%,0 100%,0 94%,2% 91%,0 48%,2% 9%,0 6%);transform-style:preserve-3d}
+@keyframes bob{0%{transform:translateY(-2%) rotate(-1.8deg) rotateY(-6deg)}100%{transform:translateY(2%) rotate(2.4deg) rotateY(8deg)}}
+#packet:active .wrap{animation-play-state:paused}
+.seal{position:absolute;left:0;top:0;width:100%;height:8%;background:repeating-linear-gradient(90deg,#fff2,#0002 .013em,#fff1 .025em),linear-gradient(#0908304a,transparent);clip-path:polygon(0 16%,100% 0,100% 95%,0 100%)}
+.base{top:auto;bottom:0;transform:rotate(180deg)}
+.wrap b{position:absolute;top:14%;left:9%;font-size:.11em;letter-spacing:-.065em;line-height:1}
+.seam,.edition,.packname,.count{position:absolute;letter-spacing:.09em;font-size:.026em;opacity:.86;left:9%}
+.seam{top:7%}.edition{top:16%;right:9%;left:auto}.packname,.count{bottom:10%;font-size:.032em;letter-spacing:.045em}.count{left:auto;right:9%}
+.mascot{position:absolute;top:26%;left:9%;width:82%;transform:rotate(8deg)}
+.toy{width:100%;filter:drop-shadow(0 .026em .025em #09071755)}
+.eyes{transform-origin:0 0;animation:blink 4.3s var(--blink,0s) linear infinite}
+@keyframes blink{0%,91%,98%,100%{transform:scaleY(1)}93%,95%{transform:scaleY(.06)}}
+#packet.tearing .wrap{clip-path:polygon(0 9%,7% 10%,16% 9%,23% 11%,34% 9%,42% 10%,48% 8%,56% 10%,64% 9%,70% 11%,75% 9%,83% 10%,93% 8%,100% 10%,100% 100%,0 100%);transform:rotate(-4deg);animation:none}
+.tearing .seam{display:none}.tearing .eyes{animation:none;transform:scaleY(.12)}
+#packet.tearing{animation:drop .95s ease-in forwards;pointer-events:none}
+@keyframes drop{0%{transform:translateY(0)}25%{transform:translateY(4%)}53%{transform:translateY(28%)}100%{transform:translateY(160%)}}
+main.open .under{opacity:0}
+#audio{position:absolute;right:16px;top:16px;display:grid;place-items:center;background:#ffffffcf;color:#141215;border-radius:50%;width:44px;height:44px;z-index:7;transition:transform .16s var(--ease)}
+#audio:hover,#again:hover{background:white;transform:scale(1.025)}
+#audio[aria-pressed="true"] svg:first-child,#audio[aria-pressed="false"] svg+svg{display:none}
+#again{position:absolute;bottom:min(24px,11dvh);padding:0 17px;height:44px;width:169px;color:#161419;letter-spacing:-.15px;border-radius:12px;border:1px solid #dbd9da;background:#fffe;box-shadow:0 8px 16px #17131a13,0 1px 2px #17131a13;font-size:15px;z-index:5;transition:transform .15s var(--ease)}
+#again:active,#audio:active{transform:scale(.93)}
+#cards{position:absolute;inset:0;z-index:2;display:grid;place-items:center;perspective:740px;pointer-events:none}
+.slot{position:absolute;width:var(--card);aspect-ratio:.715;display:grid;place-items:center;transform:translate(var(--spread),var(--rise)) rotate(var(--rot)) scale(var(--zoom));animation:deal 1.66s both var(--ease);transform-style:preserve-3d}
+@keyframes deal{0%,21%{opacity:0;transform:translateY(30dvh) scale(.68)}24%{opacity:1}46%{transform:translate(0,var(--stack)) scale(1.12)}60%{transform:translate(calc(var(--spread)*.28),-8dvh) rotate(var(--rot))}86%{transform:translate(calc(var(--spread)*1.02),calc(var(--rise) + 2dvh)) rotate(var(--rot)) scale(1)}100%{transform:translate(var(--spread),var(--rise)) rotate(var(--rot)) scale(var(--zoom))}}
+.card{display:block;position:relative;overflow:hidden;isolation:isolate;width:100%;height:100%;font-size:var(--card);color:var(--fg);border-radius:.045em;background:linear-gradient(150deg,var(--top),var(--bottom));box-shadow:inset 0 0 0 .006em #17203140,inset 0 .008em .007em #fff9,0 .12em .18em #17102240;transition:transform .2s var(--ease);pointer-events:auto}
+.card:focus-visible{outline-offset:1px}
+.card .scene{position:absolute;inset:5% 6% auto;height:60%;border-radius:.035em;background:var(--art);box-shadow:inset 0 0 0 .007em #15112828;overflow:hidden;display:grid;place-items:center}
+.scene .toy{width:90%;transform:rotate(var(--spin));z-index:1}
+.scene::before,.card:after{content:"";position:absolute;inset:0;pointer-events:none}
+.scene::before{background:repeating-conic-gradient(#ffffff16 0 10deg,transparent 10deg 21deg),radial-gradient(circle,#fff 0 .004em,transparent .008em) 0 0/.105em .105em}
+.card:after{background:linear-gradient(117deg,transparent 8%,#fff4 12%,transparent 27%,#ff90d236 38%,#81ffff68 42%,#f8ffadd1 47%,transparent 51%,transparent 75%,#ffffff4b);mix-blend-mode:overlay;background-position:var(--px,52%) 50%;background-size:220% 100%;transition:background-position .2s}
+.card b,.kind,.rarity,.num{position:absolute;line-height:1}
+.card b{top:70%;left:7%;font-size:.098em;font-weight:700;letter-spacing:-.03em}
+.kind{top:71%;right:7%;padding:.22em .6em;border-radius:1em;background:#19161c26;font-size:.035em;font-weight:bold;letter-spacing:.06em}
+.card i{position:absolute;left:6%;width:88%;top:82%;height:1px;background:currentColor;opacity:.16}
+.num,.rarity{bottom:6%;font-size:.041em}.num{left:7%}.rarity{right:7%}
+@media(max-height:270px){main{--card:min(16.1vw,26dvh)}#again{bottom:11dvh}#cards{translate:0 -2.3dvh}}
+@media(prefers-reduced-motion:reduce){.card{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><main><div class="under"></div><canvas class="ribbons" aria-hidden="true"></canvas><canvas class="paper" aria-hidden="true"></canvas>
+<button id="packet" aria-label="Tear open a pack of five cards. Press or drag across the seal.">
+<span class="wrap"><span class="seal"></span><span class="seam">TEAR HERE ⟶</span>
+<b>prism</b><span class="edition"></span><span class="mascot"></span>
+<span class="packname">Card pack</span><span class="count">5 cards</span><span class="seal base"></span></span></button>
+<div id="cards" aria-label="Your five cards" role="group" hidden></div>
+<button id="again" hidden>Open another pack</button>
+<button id="audio" aria-label="Mute sound" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6l-5 4H4M15 9q3 3 0 6m3-9q6 6 0 12"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6l-5 4H4M16 10l4 4m-4 0l4-4"/></svg></button>
+<span class="sr" role="status">A sealed pack of five cards</span></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const faces=[
+ ['Ember','GLOW','ffa785','ffe0d3','f04d36','M50 89C41 82 10 64 10 37C10 14 38 9 50 30C62 9 90 14 90 37C90 64 60 82 50 89Z'],
+ ['Mallow','LUNAR','fd976b','fff5bc','ffbe1a','M70 12C43 22 45 68 87 69C67 102 9 89 10 50C10 24 39 0 70 12Z'],
+ ['Indi','MINERAL','253184','25205b','8458ed','M47 7Q50 4 54 7L85 28Q90 33 87 42L77 77Q75 81 69 83L43 94Q38 95 32 88L11 58Q8 54 10 46L24 21Z'],
+ ['Grove','SPRING','b3d97e','f6ffd5','b4ed29','M30 28C28 19 24 16 18 10Q37 7 46 24C47 10 59 7 70 8Q69 18 57 24C80 22 92 46 83 67C75 94 37 99 19 77C2 55 10 32 30 28Z'],
+ ['Tidal','ORBIT','0d448a','21134b','4474fa','M83 50A33 33 0 1 1 17 50A33 33 0 1 1 83 50Z'],
+ ['Pearl','OPAL','fff','fff','ff97c8','M55 5C69 6 73 22 79 31C99 59 82 90 55 93C22 96 4 68 19 42Q30 26 45 9Q49 5 55 5Z']
+];
+function portrait(i){
+ const f=faces[i],s='paint'+i;
+ const gradient=i===5?'<linearGradient id="'+s+'" x1=".1" x2=".9" y1="0" y2=".9"><stop stop-color="#a489fd"/><stop offset=".22" stop-color="#9cfefa"/><stop offset=".4" stop-color="#fff3a6"/><stop offset=".6" stop-color="#ff8cbe"/><stop offset=".82" stop-color="#a4e9ff"/><stop offset="1" stop-color="#705cd4"/></linearGradient>':'<radialGradient id="'+s+'" fx=".25" fy=".13" cx=".36" cy=".27" r=".77"><stop stop-color="#fff7ca"/><stop offset=".46" stop-color="#'+f[4]+'"/><stop offset=".82" stop-color="#'+f[4]+'"/><stop offset="1" stop-color="#662554"/></radialGradient>';
+ const x=[50,37,50,50,50,51][i],y=[49,55,51,58,49,58][i];
+ let extra=i===4?'<path d="M15 47C-14 77 103 54 85 37" fill="none" stroke="#e3ffe2" stroke-width="5" stroke-linecap="round" transform="rotate(-10 50 50)"/>':i===2?'<path d="M47 7L30 49L11 58L43 94L54 72L77 77L65 37L85 28L47 7" fill="#25044638" stroke="#ffecff73" stroke-width="1"/>':'';
+ return '<svg class="toy" aria-hidden="true" viewBox="0 0 100 100"><defs>'+gradient+'</defs><path d="'+f[5]+'" fill="url(#'+s+')" stroke="#fff8" stroke-width="1.3"/>'+extra+
+ '<path d="M27 35Q29 28 36 25" stroke="#ffffffc9" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate('+x+' '+y+')"><g fill="#392837" class="eyes"><ellipse cx="-10" cy="0" rx="4" ry="5.7"/><ellipse cx="10" cy="0" rx="4" ry="5.7"/><g fill="white"><circle cx="-11" cy="-2" r="1.5"/><circle cx="9" cy="-2" r="1.5"/></g></g><path d="M-3 5Q0 9 3 5" fill="none" stroke="#392837" stroke-width="1.8" stroke-linecap="round"/><g fill="#ff6790aa"><ellipse cx="-15" cy="5" rx="4" ry="2"/><ellipse cx="15" cy="5" rx="4" ry="2"/></g></g></svg>'
+}
+const main=$('main'),packet=$('#packet'),audio=$('#audio'),again=$('#again'),cards=$('#cards');
+let phase='sealed',round=0,muted=false,ac=null,master=null,drag=null;
+const boxes=[['#2943ee','COBALT'],['#7540ed','VIOLET'],['#22a279','MINT'],['#252944','MIDNIGHT'],['#eb4791','PETAL']];
+const box=()=>boxes[(round+(innerWidth<=400?4:0))%boxes.length],foil=()=>box()[0];
+const art=['radial-gradient(#fff9ce,#ec6947)','repeating-conic-gradient(#ffd74c 0 12deg,#ff6797 13deg 26deg)','radial-gradient(circle at 30% 10%,#593dee,#180c45)','linear-gradient(135deg,#109790,#14462d)','radial-gradient(ellipse at 80% 77%,#6336af,#040940)'];
+function chime(){
+ if(muted||!window.AudioContext)return;
+ try{
+  if(!ac){ac=new AudioContext();master=ac.createGain();master.gain.value=.15;master.connect(ac.destination)}
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  master.gain.setValueAtTime(.15,ac.currentTime);
+  [223,409,523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+   const start=ac.currentTime+[0,.064,.302,.402,.502,.605][i],o=ac.createOscillator(),g=ac.createGain();
+   o.type=i<2?'triangle':'sine';o.frequency.setValueAtTime(f,start);o.frequency.exponentialRampToValueAtTime(f*(i<2?1.6:1.012),start+.082);
+   g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.43,start+.011);g.gain.exponentialRampToValueAtTime(.0001,start+(i<2?.115:.26));
+   o.connect(g);g.connect(master);o.start(start);o.stop(start+.28);o.onended=()=>{o.disconnect();g.disconnect()}
+  })
+ }catch{}
+}
+audio.onclick=()=>{
+ muted=!muted;audio.setAttribute('aria-pressed',String(muted));audio.setAttribute('aria-label',muted?'Unmute sound':'Mute sound');
+ if(muted&&master)master.gain.setValueAtTime(0,ac.currentTime)
+};
+function deck(){
+ const ids=[4,1,3,0,2];let seed=round*877+937;
+ for(let i=4;i>0;i--){seed=Math.imul(seed,1664525)+1013904223>>>0;const j=seed%(i+1);[ids[j],ids[i]]=[ids[i],ids[j]]}
+ const pieces=ids.map((i,index)=>{
+  let d=index-2,slot=document.createElement('div'),b=document.createElement('button'),f=faces[i];
+  slot.className='slot';slot.style.cssText='--spread:calc(var(--card)*'+(d*1.075)+');--rise:'+(d===0?-6.5:Math.abs(d)===1?-1.7:1.4)+'dvh;--rot:'+(d*2.1)+'deg;--zoom:'+(d===0?1.075:1)+';--stack:'+(-15+4*index)+'dvh;--blink:'+(-i*.634)+'s;--spin:'+(i*5-11)+'deg';
+  b.className='card';b.style.cssText='--top:#'+f[2]+';--bottom:#'+f[3]+';--art:'+art[i]+';--fg:'+(i===2||i===4?'#fff':'#271c2a');
+  b.innerHTML='<span class="scene">'+portrait(i)+'</span><b>'+f[0]+'</b><span class="kind">'+f[1]+'</span><i></i><span class="num">No. 00'+(i+1)+'/005</span><span class="rarity">'+['● Common','✦ Ultra','◆ Rare','● Common','◆ Prism'][i]+'</span>';
+  b.setAttribute('aria-label',f[0]+', '+f[1]+'. Tilt the foil.');b.disabled=true;
+  const tilt=(u,v)=>{b.style.setProperty('--px',(52+u*39)+'%');b.style.transform='perspective(420px) rotateY('+(u*12)+'deg) rotateX('+(-v*12)+'deg)'};
+  b.onpointermove=e=>{if(phase!=='open')return;const r=b.getBoundingClientRect();tilt(clamp((e.clientX-r.left)/r.width*2-1,-1,1),clamp((e.clientY-r.top)/r.height*2-1,-1,1))};
+  b.onpointerleave=b.onblur=()=>tilt(0,0);b.onclick=()=>{b.flip=!b.flip;tilt(b.flip?.78:-.78,.32)};
+  slot.append(b);return slot
+ });
+ cards.replaceChildren(...pieces)
+}
+
+const field=$('.paper'),ctx=field.getContext('2d'),back=$('.ribbons'),rctx=back.getContext('2d');
+const colors=['#ff58bc','#ff784a','#ffcf38','#34d19a','#52adff','#906bff','#ff2768','#fff'];
+let handle=0,epoch=0;
+function size(){field.width=innerWidth*2;field.height=innerHeight*2;ctx.scale(2,2);back.width=field.width;back.height=field.height;rctx.scale(2,2)}
+size();window.addEventListener('resize',size);
+function stream(t){
+ const w=innerWidth,h=innerHeight,r=Math.min(h/375,w/510),xf=w/2;
+ ctx.clearRect(0,0,w,h);
+ rctx.clearRect(0,0,w,h);
+ if(t<995){
+  for(let side of [-1,1]){
+   const progress=clamp((t-(side<0?0:145))/280,0,1);
+   let width=progress*9.5*r;
+   rctx.save();rctx.globalAlpha=clamp((978-t)/205,0,1);
+   for(let n=0;n<12;n++){
+    rctx.lineWidth=width+.9;rctx.strokeStyle=colors[n%7];rctx.beginPath();
+    for(let j=0;j<=96;j++){
+     let p=j/96,q=p*progress;
+     let x=xf+side*(h*.058+q*w*.45)+(n-5.5)*width*(.3+q*.6)+Math.sin(q*84-t*.008+n*.003)*r*3.1;
+     let y=h*(.327-.73*q)+(n-5.5)*width*.31+Math.cos(q*62+n*.004)*r*3;
+     if(j===0)rctx.moveTo(x,y);else rctx.lineTo(x,y)
+    }
+    rctx.stroke()
+   }
+   if(t<454&&progress>0){
+    rctx.translate(xf+side*w*progress*.185,h*(.273-.14*progress));rctx.rotate(progress*1.72*side);rctx.fillStyle=foil();rctx.fillRect(-w*.031,-h*.018,w*.067,h*.036)
+   }
+   rctx.restore()
+  }
+ }
+ for(let j=0;j<144;j++){
+  let a=(t-347-j%8*38)/1000;if(a<0||j>45+(t-640)*.28)continue;
+  const q=j*2.399963,rr=.62+Math.sin(j*3.15)*.29;
+  let x=xf+w*(Math.cos(q)*(.215+.31*a)*rr+.062*Math.sin(a*2.7+j)),y=h*(.36-a*(.55+.52*Math.sin(q))+.535*a*a);
+  if(y< -18||y>h+14)continue;
+  ctx.save();ctx.translate(x,y);ctx.rotate(q+a*3.2);ctx.scale((.45+Math.abs(Math.sin(q+a*4))*.6)*r,r);ctx.fillStyle=colors[j%8];
+  ctx.beginPath();
+  if(j%3===0)ctx.arc(0,0,5+j%5,0,7);
+  else if(j%3===1)ctx.roundRect(-7,-4,15,9,2);
+  else for(let k=0;k<8;k++)ctx.lineTo(Math.cos(k*.7854)*(k%2?2.5:9),Math.sin(k*.7854)*(k%2?2.5:9));
+  ctx.fill();ctx.restore()
+ }
+}
+
+function reset(focus){
+ cancelAnimationFrame(handle);ctx.clearRect(0,0,innerWidth,innerHeight);rctx.clearRect(0,0,innerWidth,innerHeight);phase='sealed';drag=null;
+ main.classList.remove('open');packet.style.setProperty('--foil',foil());$('.edition').textContent=box()[1];$('.mascot').innerHTML=portrait(5);
+ packet.hidden=false;packet.className='';packet.disabled=false;packet.style.transform='';
+ cards.hidden=true;cards.replaceChildren();again.hidden=true;$('.sr').textContent='A sealed pack of five cards';if(focus)packet.focus({preventScroll:true})
+}
+function settle(){
+ phase='open';packet.hidden=true;again.hidden=false;$$('.card').forEach(b=>b.disabled=false);
+ $('.sr').textContent='Five cards revealed.';if(document.activeElement===document.body)again.focus({preventScroll:true})
+}
+function animate(t){
+ const ms=t-epoch;
+ if(motion.matches){ctx.clearRect(0,0,innerWidth,innerHeight);rctx.clearRect(0,0,innerWidth,innerHeight);if(phase==='opening')settle();return}
+ stream(ms);
+ if(ms>960)packet.hidden=true;
+ if(ms>1990&&phase==='opening')settle();
+ if(ms<3160)handle=requestAnimationFrame(animate);else ctx.clearRect(0,0,innerWidth,innerHeight)
+}
+function openPack(){
+ if(phase!=='sealed')return;
+ phase='opening';packet.disabled=true;packet.style.transform='';chime();drag=null;
+ main.classList.add('open');packet.classList.add('tearing');deck();cards.hidden=false;
+ epoch=performance.now();if(motion.matches)settle();else handle=requestAnimationFrame(animate)
+}
+let aborted=false;
+packet.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||phase!=='sealed')return;
+ const r=packet.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,w:r.width,top:e.clientY-r.top<=r.height*.3};aborted=false;packet.setPointerCapture(e.pointerId)
+};
+packet.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.abs(dy)>drag.w*.5||!drag.top&&Math.abs(dx)>drag.w*.3)aborted=true;
+ if(!aborted&&drag.top){
+  packet.style.transform=motion.matches?'':'rotate('+clamp(dx/drag.w*13,-7,7)+'deg)';
+  if(Math.abs(dx)>drag.w*.37)openPack()
+ }
+};
+packet.onpointerup=e=>{if(!drag||!e.isPrimary)return;packet.style.transform='';if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)aborted=true;drag=null};
+packet.onpointercancel=()=>{drag=null;aborted=true;packet.style.transform=''};
+packet.onclick=e=>{if(!aborted||!e.detail)openPack()};
+again.onclick=()=>{round++;reset(true)};
+reset(false);
+})();</script></body></html>
+```

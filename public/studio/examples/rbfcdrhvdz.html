@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Chrome · Ilia</title>
+<style>
+  html, body {height:100%; margin:0; background:#0b0b0c; overflow:hidden}
+  canvas {display:block;width:100%;height:100%;touch-action:none}
+  canvas:focus-visible {outline:2px solid #fff;outline-offset:-4px}
+</style>
+<canvas tabindex="0" role="group" aria-label="Liquid Chrome. Move slowly through the surface and tap to create interference waves."></canvas>
+<script>
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+const waves=[];
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function burst(x,y){
+ if(waves.length>6)waves.shift();
+ waves.push({x,y,t:t-(quiet.matches?.33:0)});
+ 
+}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ while(waves.length&&t-waves[0].t>4)waves.shift();
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(1);
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ if(typeof setup==='function')setup();
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;p.sx=p.tx;p.sy=p.ty;
+ burst(p.tx,p.ty);
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+const target=document.createElement('canvas'),ctx=target.getContext('2d');
+let U,V,pixels,data;
+function resolution(cap=500,density=1){
+ const scale=min(density,cap/max(W,H));
+ U=target.width=max(1,Math.round(W*scale));V=target.height=max(1,Math.round(H*scale));
+ pixels=ctx.createImageData(U,V);data=pixels.data;
+ for(let i=3;i<data.length;i+=4)data[i]=255;
+}
+function show(){ctx.putImageData(pixels,0,0);g.drawImage(target,0,0,W,H)}
+function setup(){resolution(363)}
+function draw(){
+ const time=t*.2;
+ const enter=quiet.matches?1:smooth((t-.14)/1.02);
+ const scale=min(U,V);
+ for(let y=0,i=0;y<V;y++)for(let x=0;x<U;x++,i+=4){
+  let u=3*(x-U*.5)/scale,v=3*(y-V*.5)/scale;
+  const dx=(x-p.x*U)/scale,dy=(y-p.y*V)/scale;
+  const r=hypot(dx,dy)+.001;
+  const bend=p.w*exp(-5.1*r*r)*(.14+.5*smooth((p.x-.29)*2.15)+.19*sin(31*r-time*14));
+  u+=bend*(1+dx/r*.47);v+=bend*(dy/r*.56-.51);
+  for(const w of waves){
+   const age=t-w.t,X=(x-w.x*U)/scale,Y=(y-w.y*V)/scale,D=hypot(X,Y)+1e-5;
+   const ripple=.633*sin((D-age*.7)*34)*exp(-14*(D-age*.7)**2-age*1.49);
+   u+=X/D*ripple;v+=Y/D*ripple;
+  }
+  for(let k=1;k<=4;k++){
+   const amp=.3*pow(.645,k-1)*(.58+enter*.42);
+   u+=amp*sin(k*2.2*v+time*k+sin(u+time));
+   v+=amp*cos(k*2.28*u-time*k*.91+cos(v-time));
+  }
+  const a=sin(u*1.84-v*.54+sin(2.83*v+time)+time);
+  const b=cos(v*2.54-u*.72+sin(3.48*u-time)-time*.87);
+  const edge=1.25*abs(.82*u-.36*v)+.35*abs(v)+.4*a-.34*b-1.44;
+  const metal=clamp(.5+.5*Math.tanh((5+enter*11)*edge));
+  const line=exp(-((edge-.41)**2)*(.39+.61*enter)*46);
+  const box=exp(-((edge-.171)**2)*17);
+  const base=17+6*(a-b)+18*exp(-edge*edge*7);
+  let l=lerp(base,201+15*b+28*a,metal)-183*line+29*box;
+  if(waves.length){
+   const age=t-waves.at(-1).t;
+   const mix=clamp(1-age*1.84)*smooth((.244-r)*17);
+   const rings=117+98*Math.tanh(cos(77*r+age*17+2.43*sin(12*dx+age))*1.8);
+   l=lerp(l,rings,mix);
+  }
+  data[i]=l;data[i+1]=l;data[i+2]=l+min(4,.035*l);
+ }
+ show();
+ if(enter<.99){g.filter='blur('+(1-enter)*7+'px)';g.drawImage(c,0,0,W,H)}
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+mountBackground(document.querySelector('canvas'));
+</script>
+</html>

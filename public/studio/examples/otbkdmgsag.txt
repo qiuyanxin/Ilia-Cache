@@ -1,0 +1,109 @@
+Add a working Deep Agent Composer interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Build a draft composer with no network, AI calls, user file access or service permissions. Use a plain white or charcoal surround, a white or slate panel up to 768px wide with 16px outer gutters, 132px high, 23px corners and a faint 28px shadow. Set top=min(234px, available height−142px). Place a borderless 14px textarea above a bottom toolbar of gray 32px pills. On phones use 10px gutters, a 115px panel near the bottom, compact 10px labels with no decorative pill icons. Keep the full menus in bounds at 213px height.
+
+Left to right include + for a simulated Notes.txt chip, an Ask for approval menu, flexible space, a thin usage ring, a Studio Chat and Medium selector, and a circular up arrow. The approval popover contains three descriptive local options, Ask for approval, Approve for me and Full access. It changes a display preference only. The model popover is 264px wide with Studio Chat and Studio Reason, check the selected row, then a divider and the effort selector. Anchor both popovers just above the panel bottom. Use rounded 18px surfaces, muted 11px hints and a 240ms scale-in from .9. Allow one open popover at a time, dismiss it on outside press or Escape, and return focus on Escape. Keep the effort across model changes and display it in the trigger. Choosing a model updates the checked row in place. Keep the model popover open to edit effort until dismissal. Choosing an approval closes that menu. Type to enable the up arrow, allow newlines and disable saving for empty input with no chip. The up arrow saves the draft locally in memory and clears the input and sample chip, disables the arrow and displays a brief status. On hover or tap show Estimated next request, ceil(trimmed character count / 4) plus 28 for the chip as a simulated token count, and ceil(used/1024*100) percent.
+
+The 240px effort selector has a 12px heading, 11px gap, a 30px light-gray pill track with a 26px white circular thumb, and a row of Low, Medium, High buttons in 11px type. Start on Medium. At centers x=16,120,224 put 4px dots under the fill. For pointer position x relative to the track, compute v=clamp(2*(x−16)/(width−32),0,2). Capture the active pointer. Continuously set fill width=32+104*v and thumb center=widthOfFill−16. Light the nearest label and round v to its nearest stop on release. Interpolate from the drag value using 1−(1−p)^4 over 320ms. Pointer cancellation restores the prior stop. Give the track role slider with value 0..2 and aria-valuetext, accept arrows, Home and End. Clicking a label chooses that stop. Color the active label and the edge blue, periwinkle, then purple. Interpolate the glow hue from 201 to 225 to 273. Fill with a gradient from #232831 through 62%-saturated blue-violet to a pale highlight at 88%. Clip a 240×30 canvas at 2× resolution inside the fill. Draw nine subtle sinusoidally moving translucent quadratic ribbons and 89 white flecks below .36 alpha, drifting 5–7px/s. Stop the loop when hidden and show a static texture for reduced motion.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Choose High, switch to Studio Reason and verify the High label persists. Select Approve for me, type a draft and inspect the estimate. Use the sample chip, remove it, save locally, and confirm there was no request.
+
+Show the focus ring for keyboard interaction only. Preserve pointer capture through drag and clear the pointer modality on keyboard use or blur.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deep Agent Composer</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.effort{width:240px;max-width:100%;font-size:12px;line-height:16px;color:light-dark(#1b2739,#ebf0fa);font-weight:500;--size:136px}.effort-title{margin:0 0 11px}.track{height:30px;position:relative;isolation:isolate;background:light-dark(#e9eaec,#343942);border-radius:30px;touch-action:none;cursor:pointer}.track:after{content:"";position:absolute;inset:-4px 0}.track span,.track span:before,.track span:after{position:absolute;top:13px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:light-dark(#abb0b9,#707887)}.track span:before,.track span:after{content:"";top:0;left:-102px}.track span:after{left:102px}.aurora{position:absolute;inset:0 auto 0 0;width:var(--size);background:linear-gradient(94deg,#232831 0%,var(--mid) 64%,var(--glow) 88%,var(--end));border-radius:30px;overflow:hidden}.aurora canvas{width:240px;height:30px}.track i{position:absolute;top:2px;left:calc(var(--size) - 29px);height:26px;width:26px;border-radius:30px;background:#fbfbfc;box-shadow:inset 0 0 0 1px #0001,0 1px 3px #0003;transition:transform .18s var(--ease)}.track.dragging i{transform:scale(1.055,.93)}.stops{display:flex;justify-content:space-between;width:100%;margin-top:5px}.stops button{height:24px;width:32px;font-size:11px;white-space:nowrap;color:light-dark(#627086,#b8c4d7)}.stops button:nth-child(2){width:68px}.stops button[aria-pressed=true]{font-weight:650;color:var(--a)}body{color:light-dark(#202c3d,#eff3fe);font-size:12px;--chip:light-dark(#f3f3f5,#363942);--hint:light-dark(#697586,#bfc4ce)}main{position:absolute;width:min(768px,100vw - 32px);height:132px;top:min(234px,100dvh - 142px);border-radius:23px;background:var(--card);box-shadow:0 8px 28px #14171914;padding:14px 14px 10px;display:flex;flex-direction:column;gap:5px}
+textarea{font-size:14px;font-weight:450;line-height:1.5;padding:0;resize:none;flex:1;border:0;background:none;outline:0;min-height:0}textarea::placeholder{color:#9da7b7}textarea:focus-visible{box-shadow:inset 0 -1px #708cff}
+.bar,.pill,.circle{display:flex;align-items:center;gap:6px}.push{flex:1}.circle,.pill,#attachment{height:32px;background:var(--chip);border-radius:30px;color:var(--hint);padding:0 12px;white-space:nowrap}.circle{width:32px;justify-content:center;padding:0}.bar button:hover{filter:brightness(.94)}.pill{font-size:11px;font-weight:500}.pill b{font-weight:400}#model{font-size:12px;color:var(--ink)}#power{font-size:12px}
+[data-panel=usage]{width:30px;height:32px;display:grid;place-items:center}[data-panel=usage]:after{content:"";background:radial-gradient(circle closest-side,var(--card) 70%,transparent 73%),conic-gradient(#9363ef var(--fill,0%),#cdd2da 0);width:16px;height:16px;border-radius:50%}
+#save{background:light-dark(#1e2a3c,#f1f5fc);color:var(--card)}#save:disabled{opacity:.21}#attachment{align-self:flex-start;height:22px;font-size:11px}
+aside,output{position:absolute;z-index:3;bottom:10px;padding:11px;background:var(--card);border:1px solid var(--line);box-shadow:0 7px 27px #1c223320;border-radius:18px;animation:appear .24s var(--ease);transform-origin:bottom right}aside>button{position:relative;padding:8px 10px;border-radius:10px;display:block;width:100%;text-align:left;min-height:34px}aside>button:hover,aside>button[aria-pressed=true]{background:var(--chip)}aside>button[aria-pressed=true]:after{content:"✓";position:absolute;right:11px;top:9px;color:var(--hint);font-size:10px}
+aside small{display:block;font-size:11px;color:var(--hint);margin-top:4px}#models{width:264px;right:52px}.caption{font-weight:600;margin:0 0 7px}hr{height:1px;border:0;background:var(--line);margin:15px 0 12px}
+#access{left:52px;width:278px;transform-origin:bottom left}#access>button{padding:15px}#usage{bottom:52px;pointer-events:none;right:236px;width:215px;border-radius:12px}#usage b{float:right;font-size:17px}
+output{right:12px;bottom:45px;padding:5px 10px;border-radius:10px;font-size:11px}output:empty{display:none}
+@keyframes appear{from{opacity:.25;transform:scale(.9) translateY(6px)}}
+@media(max-width:510px),(max-height:300px){main{width:calc(100vw - 20px);height:115px;top:calc(100dvh - 125px);padding:11px}.bar,.pill{gap:3px}.pill{padding:0 8px;font-size:10px}.pill svg{display:none}#model,#power{font-size:10px}.circle{width:29px;height:29px}[data-panel=usage]{width:20px}#models{right:29px;padding:9px 11px}#access{left:6px}#access>button{padding:10px}#usage{right:40px}.caption{margin-bottom:3px}.effort-title{margin-bottom:5px}.stops{margin-top:3px}aside{bottom:5px}aside>button{min-height:28px;padding:5px 10px}hr{margin:5px 0}}
+@media(max-width:325px){#model{max-width:49px;text-overflow:ellipsis;overflow:hidden}#models{right:0}.pill b{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.track.pointer:focus-visible{outline:none}#access button{position:relative;padding-left:30px}#access button:before{position:absolute;left:9px;top:14px;content:"◉";font-size:12px;color:var(--hint)}#access button:nth-child(2):before{content:"◇"}#access button:nth-child(3):before{content:"ⓘ"}#access button strong{font-weight:500}#usage{width:238px}#usage strong{font-weight:560}@media(min-width:511px){#usage{bottom:10px;right:236px}}@media(max-width:510px){#policy{max-width:56px;overflow:hidden;text-overflow:ellipsis}#access button{padding-block:7px}#access button:before{top:9px}}
+</style></head><body><main><textarea aria-label="Draft" placeholder="Ask anything..." maxlength="4000"></textarea><button id="attachment" hidden>Notes.txt ×</button><div class="bar">
+<button class="circle trigger" id="add" aria-label="Attach sample file"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button><button class="pill trigger" data-panel="access"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6q0 6-8 9-8-3-8-9V6ZM12 3v18"/></svg><span id="policy">Ask for approval</span><b>⌄</b></button>
+<div class="push"></div><button class="trigger" data-panel="usage" aria-label="Estimate context use"></button>
+<button class="pill trigger" data-panel="models"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16C8 12 6 12 6 8a6 6 0 0 1 12 0c0 4-2 4-3 8ZM10 19h4m-3 3h2"/></svg><span id="model">Studio Chat</span><span id="power">Medium</span><b>⌄</b></button>
+<button class="circle" id="save" disabled aria-label="Save draft locally"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></div>
+<aside hidden id="access"><button><strong>Ask for approval</strong><small>Confirm changes before each action.</small></button><button><strong>Approve for me</strong><small>Review potentially risky actions in this draft.</small></button><button><strong>Full access</strong><small>Show the entire plan without extra prompts.</small></button></aside>
+<aside hidden id="models"><div class="caption">Model</div><button>Studio Chat</button><button>Studio Reason</button><hr><section class="effort"><div class="effort-title">Reasoning effort</div><div class="track" role="slider" aria-label="Reasoning effort" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" tabindex="0"><span></span><div class="aurora"><canvas width="480" height="60"></canvas></div><i></i></div><div class="stops"><button>Low</button><button>Medium</button><button>High</button></div></section></aside>
+<aside hidden id="usage"><strong>Estimated next request</strong><b>0%</b><small>0 tokens</small></aside>
+<output role="status"></output></main><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+function effort(changed){
+ const e=$('.effort'),t=$('.track'),opts=$$('.stops button'),ctx=$('.aurora canvas').getContext('2d'),names=['Low','Medium','High'];ctx.scale(2,2);
+ let v=1,slot=1,raf=0,ptr=null,from=1,time=0,previous=1,live=true;
+ function mark(n){
+  const tone=[211,228,271][n];e.style.setProperty('--a','hsl('+tone+' 95% '+(dark.matches?76:47)+'%)');
+  t.setAttribute('aria-valuenow',n);t.setAttribute('aria-valuetext',names[n]);opts.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  if(n!==slot){slot=n;changed(names[n])}
+ }
+ function update(x){
+  v=x;e.style.setProperty('--size',(32+104*x)+'px');
+  const h=x<1?201+x*24:225+(x-1)*48;
+  e.style.setProperty('--mid','hsl('+h+' 62% 68%)');e.style.setProperty('--glow','hsl('+h+' 99% 81%)');e.style.setProperty('--end','hsl('+(h+12)+' 95% 70%)')
+ }
+ function glow(now){
+  const s=motion.matches?0:now*.001;ctx.clearRect(0,0,240,30);
+  for(let i=0;i<9;i++){
+   const y=13+13*Math.sin(.51*s+2*i);ctx.beginPath();ctx.moveTo(-12,y+8);ctx.quadraticCurveTo(63+i*12,14*Math.cos(.52*s+i),252,21-y);ctx.quadraticCurveTo(73+5*i,29-y,0,y+6);ctx.fillStyle='rgba(255,255,255,.047)';ctx.fill()
+  }
+  for(let i=0;i<89;i++){
+   const x=8+((i*83.744+s*(5+(i%3)))%234),y=15+12.5*Math.sin(i*83.14+s*.31);
+   ctx.fillStyle='rgba(255,255,255,'+(.19+.17*Math.cos(i*.93+s*2.8))+')';ctx.fillRect(x,y,1.24,.84)
+  }
+ }
+ function frame(now){
+  if(!live)return;
+  const p=motion.matches?1:clamp((now-time)/320,0,1);
+  if(ptr===null)update(from+(slot-from)*(1-(1-p)**4));glow(now);
+  if(!motion.matches)raf=requestAnimationFrame(frame)
+ }
+ function refresh(){cancelAnimationFrame(raf);mark(slot);if(live)frame(performance.now())}
+ function go(n){from=v;time=performance.now();mark(clamp(n,0,2));if(motion.matches)update(slot)}
+ function track(ev){const r=t.getBoundingClientRect(),x=clamp(2*(ev.clientX-r.x-16)/(r.width-32),0,2);mark(Math.round(x));update(x)}
+ t.onpointerdown=ev=>{if(ptr!==null||ev.button!==0)return;previous=slot;ptr=ev.pointerId;t.classList.add("pointer");t.focus({preventScroll:true});t.setPointerCapture(ptr);t.classList.add('dragging');track(ev)};
+ t.onpointermove=ev=>{if(ev.pointerId===ptr)track(ev)};
+ t.onpointerup=t.onpointercancel=t.onlostpointercapture=ev=>{if(ev.pointerId!==ptr)return;ptr=null;t.classList.remove('dragging');go(ev.type==='pointercancel'?previous:slot)};
+ t.onblur=()=>t.classList.remove("pointer");t.onkeydown=ev=>{t.classList.remove("pointer");const x={ArrowRight:slot+1,ArrowUp:slot+1,ArrowLeft:slot-1,ArrowDown:slot-1,Home:0,End:2}[ev.key];if(Number.isFinite(x)){ev.preventDefault();go(x)}};
+ opts.forEach((b,i)=>b.onclick=()=>go(i));dark.addEventListener('change',refresh);motion.addEventListener('change',refresh);update(1);refresh();
+ return enabled=>{live=enabled;refresh()}
+}
+const input=$('textarea'),file=$('#attachment'),save=$('#save'),msg=$('output'),live=effort(val=>$('#power').textContent=val),buttons=$$('[data-panel]');
+let panel=null,trigger=null,timer,stored=null;
+function note(text){clearTimeout(timer);msg.textContent=text;timer=setTimeout(()=>msg.textContent='',1550)}
+function hide(restore=false){if(panel){panel.hidden=true;trigger.setAttribute('aria-expanded',false);if(restore)trigger.focus({preventScroll:true})}panel=trigger=null;live(false)}
+function open(b,key=false){
+ if(trigger===b)return;hide();msg.textContent='';trigger=b;panel=$('#'+b.dataset.panel);panel.hidden=false;trigger.setAttribute('aria-expanded',true);
+ if(panel.id==='models')live(true);if(key)panel.querySelector('button[aria-pressed=true]')?.focus({preventScroll:true})
+}
+buttons.forEach(b=>{b.setAttribute('aria-expanded',false);b.setAttribute('aria-controls',b.dataset.panel);b.onclick=ev=>{if(trigger===b)hide();else open(b,ev.detail===0)}});
+const meter=$('[data-panel=usage]');meter.onpointerenter=ev=>{if(ev.pointerType==='mouse'&&!panel)open(meter)};meter.onpointerleave=ev=>{if(ev.pointerType==='mouse'&&trigger===meter)hide()};
+function bind(key,display){
+ const opts=$$('#'+key+'>button');opts.forEach((b,i)=>{b.setAttribute('aria-pressed',i===0);b.onclick=()=>{opts.forEach(s=>s.setAttribute('aria-pressed',s===b));$(display).textContent=b.querySelector('strong')?.textContent||b.textContent;if(key!=="models")hide(true)}})
+}
+bind('models','#model');bind('access','#policy');
+function refresh(){
+ const used=Math.ceil(input.value.trim().length/4)+(file.hidden?0:28),ratio=Math.ceil(used/1024*100);
+ $('#usage b').textContent=ratio+'%';$('#usage small').textContent=used+' tokens';meter.style.setProperty('--fill',Math.min(ratio,100)+'%');save.disabled=!used
+}
+$('#add').onclick=()=>{file.hidden=!file.hidden;refresh()};file.onclick=()=>{file.hidden=true;refresh();$('#add').focus()};input.oninput=refresh;
+save.onclick=()=>{stored={draft:input.value,attachment:!file.hidden,model:$('#model').textContent,level:$('#power').textContent};input.value='';file.hidden=true;refresh();note('Draft saved locally')};
+addEventListener('pointerdown',e=>{if(panel&&!panel.contains(e.target)&&!trigger.contains(e.target))hide()});addEventListener('keydown',e=>{if(e.key==='Escape')hide(true)});live(false);refresh();
+})();</script></body></html>
+```

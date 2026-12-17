@@ -1,0 +1,199 @@
+Add a responsive grid motion background to the current page. Four slanted rows of color prints glide past in alternating directions. Move over the prints to shift the wall and brighten the area beneath the pointer.
+
+Use four slanted strips of full-color art. Round the corners to 14 px, leave 16 px gaps and rotate the entire plane by −12°. Move alternating rows at 24 px per second. Use a broad vignette. Shift the plane under the pointer and brighten nearby images. Use only the supplied generated botanical, landscape and abstract prints.
+
+Use the self-contained Ilia canvas renderer below. Keep its drawing logic, palette, timing, input mapping and layer order. It needs no dependencies. For a standalone demo, return one complete offline HTML file with a viewport meta tag and zero body margin. Fill the viewport with a single canvas on #0b0b0c. In an existing page, keep the rest of the page intact and fill a clipped, relatively positioned section, 598 CSS pixels tall on desktop and 538 CSS pixels tall on phones unless the host has its own height. Give the canvas display:block, width and height 100%, touch-action:none, tabindex=0, a short accessible name and an inset focus ring. Call mountBackground(canvas) once after attaching it. Run the returned cleanup function on unmount. Add no controls, text overlays, network requests, storage, imports or external media.
+
+Check the full effect at 772 × 598, 356 × 538, 600 × 375 and 340 × 213. Verify the first two seconds, pointer movement, touch, keyboard arrows and reduced motion. The reduced-motion view skips the entrance and rests until input or a resize.
+
+```js
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=34603;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ 
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(1);
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ 
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;
+ 
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+const lattice=new Float32Array(65536);
+for(let i=0;i<lattice.length;i++)lattice[i]=random()*2-1;
+function noise(x,y){
+ const i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
+ const a=(i&255)+(j&255)*256,b=((i+1)&255)+(j&255)*256;
+ return lerp(lerp(lattice[a],lattice[b],u),lerp(lattice[(a+256)&65535],lattice[(b+256)&65535],u),v);
+}
+function printImage(k){
+ const paper=document.createElement('canvas'),pen=paper.getContext('2d');
+ paper.width=332;paper.height=250;
+ const choices=[
+ ['#0b1127','#344871','#98b4ec'],['#081925','#005442','#ac8'],
+ ['#141320','#322d35','#9e8076'],['#1b2530','#486226','#92966d'],
+ ['#11391c','#8a7d17','#f8ef99'],['#090f19','#732c19','#f6bb14'],
+ ['#0eb5b0','#073cbe','#fc3027','#ffd209','#fd0062'],['#71a7c3','#88b8d4','#86aac0'],
+ ['#163839','#108555','#d6426f'],['#0a111c','#3b4739','#e4c88e'],
+ ['#021a17','#196a88','#94b82a'],['#0d2d2c','#15754e','#9a7566'],['#133522','#3c743b','#9cb895']
+ ];
+ const colors=choices[k].map(s=>{const hex=parseInt(s.slice(1),16);return [hex>>16,hex>>8&255,hex&255]});
+ const tex=pen.createImageData(332,250);
+ for(let y=0,i=0;y<250;y++)for(let x=0;x<332;x++,i+=4){
+  const u=x/332,v=y/250;
+  const a=(u-.5),b=(v-.5),swirl=atan2(b,a)+hypot(a,b)*9;
+  const n=noise(6*u+3*v+k,5*v)+noise(21*u,26*v)*.24;
+  const band=k===5?sin(swirl*9+n*.93):k===6?sin(u*46+sin(5*v)*3+n*4):k===7?.63:v*2-1;
+  const f=k===2?.85-v*.45:k===0?clamp(v*1.12+n*.24):.5+.28*band;
+  const shade=clamp(f+(k===6?.21:.3)*n+.17*noise(39*u+3*n,9*v)+(random()-.5)*.084,0,.999)*(colors.length-1);
+  for(let j=0;j<3;j++)tex.data[i+j]=lerp(colors[floor(shade)][j],colors[1+floor(shade)][j],frac(shade));
+  tex.data[i+3]=255;
+ }
+ pen.putImageData(tex,0,0);
+ function spot(x,y,r,h,angle,color){
+  pen.fillStyle=color;pen.beginPath();pen.ellipse(x,y,r,h,angle,0,TAU);pen.fill();
+ }
+ if(k===2){
+  spot(194,91,16,16,0,'#df5013');spot(195,173,13,13,0,'#9f350d');
+  for(let i=0;i<27;i++){
+   const x=random()*352-20;
+   pen.lineWidth=.8+random()**3*18;
+   pen.strokeStyle='#0a0c19a2';pen.beginPath();pen.moveTo(x,268);
+   pen.bezierCurveTo(x-random()*50,92,x+random()*98,105,x+random()*155-83,-15);pen.stroke();
+  }
+ }
+ if([4,7,8,10,11].includes(k)){
+  for(let i=0;i<(k===7?38:440);i++){
+   const x=random()*430,y=250-220*random(),lean=36*random();
+   pen.strokeStyle=k===7?'#d3baa7aa':'#bad97541';pen.lineWidth=1.6;
+   pen.beginPath();pen.moveTo(x,250);pen.lineTo(x-lean,y);pen.stroke();
+   for(let j=0;j<24;j++){
+    const d=random(),clr=k===7?'#debea99c':k===10?'#1fb6e65e':'#eac83439';
+    spot(x-lean+d*8+random()*9,y+34*d,1+random()*1.91,3.84,random()-.5,clr);
+   }
+  }
+ }
+ if([3,4,8,10,11,12].includes(k)){
+  for(let m=0;m<(k===4?5:k===3?7:14);m++){
+   const x=m?random()*350:169,y=m?random()*258:124;
+   const r=(k===3?82:k===4?22:k===12?46:34)*(.67+random()*.59);
+   for(let i=0;i<6;i++){
+    const a=i*PI/3+random()*.2;
+    const grad=pen.createLinearGradient(x,y,x+r*cos(a),y+r*sin(a));
+    grad.addColorStop(0,'#dfba48');
+    grad.addColorStop(1,k===12?'#ffa612':k===8?'#fe7299':k===10?'#428bfc':'#fdfbfc');
+    spot(x+.57*r*cos(a),y+.57*r*sin(a),.67*r,.33*r,a,grad);
+    if(k===3)spot(x+.32*r*cos(a),y+.32*r*sin(a),3,9,a,'#881506');
+   }
+   spot(x,y,r*.21,r*.21,0,k===12?'#d73915':k===3?'#76702a':'#ec9b12');
+  }
+ }
+ for(let i=0;i<6700;i++)spot(random()*332,random()*250,1.65,3.4,.19,i%2?'#19030b1e':'#ffffff14');
+ return paper;
+}
+const prints=Array.from({length:13},(_,i)=>printImage(i));
+function draw(){
+ clear();
+ const h=(H*1.37-48)/4,w=h*1.33,pitch=w+16;
+ const angle=-12*PI/180;
+ const pattern=W<.81*H?[[0,1,5,10,2],[9,12,10,8,3],[8,4,2,10,7],[9,5,2,0,3]]:W<1.45*H?[[0,1,5,10,2],[10,2,3,4,8],[1,11,5,6,7],[9,9,8,0,3]]:[[0,1,5,10,2],[2,3,4,9,8],[5,6,7,9,8],[0,8,9,2,3]];
+ g.save();g.translate(W*.5,H*.5);g.rotate(angle);
+ for(let j=0;j<4;j++){
+  const direction=j%2?1:-1;
+  const shift=direction*(t-2)*24+p.w*(p.x-.5)*W*.21;
+  const y=(j-1.5)*(h+16)-h*.5+.17*H*p.w*(p.y-.5);
+  const head=floor((-W-H*.32-shift)/pitch);
+  for(let i=head;i<head+Math.ceil((2*W+H*.64)/pitch)+2;i++){
+   const x=i*pitch+shift-w*.5;
+   const source=prints[pattern[j][((i+1)%5+5)%5]];
+   const sx=W*.5+(x+w*.5)*cos(angle)-(y+h*.5)*sin(angle);
+   const sy=H*.5+(x+w*.5)*sin(angle)+(y+h*.5)*cos(angle);
+   const focus=exp(-4*((p.x-sx/W)**2+(p.y-sy/H)**2));
+   g.save();g.beginPath();g.roundRect(x,y,w,h,14);g.clip();
+   g.globalAlpha=clamp((.72+p.w*(.6*focus-.13))*(quiet.matches?1:.34+.66*smooth(t/.94)));
+   g.drawImage(source,x,y,w,h);g.restore();
+  }
+ }
+ g.restore();
+ for(const [x,y] of [[W,0],[0,H]]){
+  const shade=g.createLinearGradient(0,0,x,y);
+  shade.addColorStop(0,'#0b0b0c');shade.addColorStop(.19,'#0b0b0c00');shade.addColorStop(.81,'#0b0b0c00');shade.addColorStop(1,'#0b0b0c');
+  g.fillStyle=shade;g.fillRect(0,0,W,H);
+ }
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+```

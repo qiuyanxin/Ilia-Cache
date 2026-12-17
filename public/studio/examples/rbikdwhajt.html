@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Viewer · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-6px;cursor:grab}
+canvas:active{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<canvas tabindex="0" role="img" aria-label="Rotatable three-dimensional running shoe"></canvas>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const {cos,sin,PI,pow,abs,max,min,sqrt,exp}=Math;
+const verts=[],faces=[];
+const colors=[[12,63,97],[244,246,251],[0,111,171],[7,157,223],[0,74,111],[219,227,234],[51,62,74],[17,30,42],[4,135,204],[35,151,210]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const times=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const normal=a=>times(a,1/(Math.hypot(...a)||1));
+function mesh(rows,cols,vertex,material){
+ const base=verts.length;
+ for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
+  const t=i/rows,u=j/cols,d=.0001;
+  const p=vertex(t,u);
+  const along=sub(vertex(t+d,u),vertex(t-d,u)),around=sub(vertex(t,u+d),vertex(t,u-d));
+  const n=normal(cross(around,along));
+  verts.push({p,n,x:0,y:0,z:0,light:0,shine:0});
+  if(i&&j){
+   const a=base+(i-1)*(cols+1)+j-1,b=a+cols+1;
+   const paint=material((i-.5)/rows,(j-.5)/cols,i,j);
+   faces.push([a,b,b+1,paint],[a,b+1,a+1,paint]);
+  }
+ }
+}
+function curve(samples,t){
+ const i=samples.findIndex(([x])=>x>=t);
+ if(i<0)return samples.at(-1)[1];
+ if(!i)return samples[0][1];
+ const [a,x]=samples[i-1],[b,y]=samples[i];
+ const m1=(samples[i][1]-samples[max(0,i-2)][1])/(b-samples[max(0,i-2)][0]);
+ const next=samples[min(i+1,samples.length-1)];
+ const m2=(next[1]-x)/(next[0]-a);
+ const q=(t-a)/(b-a);
+ return x+(y-x)*q*q*(3-2*q)+(b-a)*q*(1-q)*(m1*(1-q)-m2*q);
+}
+const widths=[[0,.001],[.018,.34],[.06,.54],[.15,.605],[.24,.584],[.45,.525],[.67,.704],[.77,.735],[.9,.64],[.978,.36],[1,.001]];
+const topHeights=[[0,.58],[.025,1.24],[.078,1.72],[.17,1.56],[.265,1.54],[.30,1.58],[.336,1.97],[.398,1.79],[.52,1.46],[.69,1.06],[.83,.925],[.91,.96],[.97,.907],[1,.79]];
+const X=t=>4.8*(t-.5);
+const width=t=>curve(widths,t);
+const rocker=t=>.06+.205*pow(max(0,(t-.75)*4),2)+.095*pow(max(0,(.09-t)/.09),2);
+const baseY=t=>rocker(t)+.42+.19*(1-t)+.04*cos(10*t);
+const throat=(t,a)=>Math.hypot((t-.185)/.139,sin(a)/.62);
+function upper(t,a,lift=0){
+ const hole=throat(t,a),c=max(0,cos(a));
+ const lip=.055*exp(-pow((hole-1.08)*9,2));
+ const drop=.57*clamp((1.02-hole)*8);
+ const height=curve(topHeights,t);
+ const y=baseY(t)-.055+(height-baseY(t)+.06)*pow(c,.79)+lip-drop;
+ const z=width(t)*.915*sin(a)*(1-.08*c);
+ return [X(t)+.026*cos(PI*t),y+lift*c,z+lift*sin(a)];
+}
+mesh(82,36,(t,u)=>upper(t,(u-.5)*PI),(t,u,i,j)=>{
+ const a=(u-.5)*PI,hole=throat(t,a);
+ if(hole<.99)return 7;
+ if(hole<1.22)return 4;
+ if(t<.125&&abs(a)>.56)return 4;
+ if(t<.21&&abs(a)>1.08)return 0;
+ if(abs(a)>1.38)return 2;
+ if((t>.27&&t<.65&&abs(a)<.55))return 2;
+ if(abs(a)>.64&&((t>.28&&t<.354)||(t>.42&&t<.483)))return 0;
+ if(t>.71&&t<.9&&abs(a)<.69&&(i+j*2)%5===0)return 2;
+ return 8;
+});
+function sole(t,u){
+ const a=2*PI*u;
+ const c=Math.sign(cos(a))*pow(abs(cos(a)),.56),s=Math.sign(sin(a))*pow(abs(sin(a)),.61);
+ const low=rocker(t),depth=baseY(t)-low;
+ return [X(t),low+depth*(.49+.51*c),width(t)*s*(1+.027*cos(3*a))];
+}
+mesh(78,44,sole,(t,u,i,j)=>{
+ const c=cos(2*PI*u);
+ if(c<-.8)return 5;
+ if(c<-.45&&t<.22)return 5;
+ if(c<-.25)return 5;
+ if(c>.65)return 1;
+ return 1;
+});
+function tube(path,radius,color,sections=12,sides=7){
+ const pts=Array.from({length:sections+1},(_,i)=>path(i/sections));
+ const n0=normal(sub(pts[1],pts[0]));
+ let right=normal(cross(n0,abs(n0[1])>.9?[0,0,1]:[0,1,0]));
+ const frames=pts.map((pt,i)=>{
+  const tangent=normal(sub(pts[min(sections,i+1)],pts[max(0,i-1)]));
+  const up=normal(cross(tangent,right));right=normal(cross(up,tangent));return [right,up];
+ });
+ mesh(sections,sides,(t,u)=>{
+  const k=clamp(t,0,1)*sections,i=min(sections-1,Math.floor(k)),f=k-i;
+  const along=add(times(pts[i],1-f),times(pts[i+1],f));
+  const [dx,dy]=frames[Math.round(k)];
+  return add(along,add(times(dx,radius*cos(u*2*PI)),times(dy,radius*sin(u*2*PI))));
+ },()=>color);
+}
+
+for(const sign of [-1,1]){
+ tube(t=>upper(.27+.32*t,sign*(.47+.05*sin(t*PI)),.016),.033,4,22);
+ for(let i=0;i<4;i++){
+  const t=.33+i*.066;
+  tube(q=>upper(t+.049*q,sign*(.53-.98*q),.059+.023*(sign+1)),.035,6,15);
+  tube(q=>upper(t+.018*q,sign*(.37+q*.39),.027),.023,6,9);
+ }
+ for(const t of [.32,.45])for(let i=0;i<12;i++)tube(q=>upper(t+.007*i-.07*q,sign*(.8+.77*q),.015),.02,0,9,6);
+ for(let k=0;k<7;k++)tube(q=>[X(.03)-.16*sin(q*PI),1.5+.49*sin(q*PI),sign*k*.012+.05*cos(q*PI)],.021,2,11);
+ tube(q=>[X(.33)-.08*sin(q*PI*2),1.84+.81*sin(q*PI),sign*.024+.028*cos(q*PI)],.043,3,16);
+}
+for(let k=0;k<24;k++){
+ const t=(k+.62)/24.5;
+ mesh(3,7,(f,u)=>[X(t)+.057*sin((f-.5)*PI),rocker(t)-.028*sin(f*PI)+.064*pow(2*u-1,4),(u-.5)*1.7*width(t)],()=>5);
+}
+let w,h,img,depth,scale,yaw=-35*PI/180,pitch=12*PI/180,zoom=1,drag=null,nextRotation=0,started=performance.now(),last=started,hover=0,dirty=true;
+function resize(){
+ const ratio=Math.min(1.55,Math.max(1,900/(innerWidth||600)));
+ w=canvas.width=Math.round(innerWidth*ratio);h=canvas.height=Math.round(innerHeight*ratio);
+ if(!w||!h)return;
+ img=ctx.createImageData(w,h);depth=new Float32Array(w*h);dirty=true;
+}
+function raster(a,b,c,color){
+ const dx=b.x-a.x,dy=b.y-a.y,ex=c.x-a.x,ey=c.y-a.y;
+ const inv=1/(dx*ey-dy*ex);
+ if(!Number.isFinite(inv))return;
+ const x1=max(0,Math.floor(min(a.x,b.x,c.x))),x2=min(w-1,Math.ceil(max(a.x,b.x,c.x)));
+ const y1=max(0,Math.floor(min(a.y,b.y,c.y))),y2=min(h-1,Math.ceil(max(a.y,b.y,c.y)));
+ const data=img.data;
+ for(let y=y1;y<=y2;y++){
+  const yy=y-a.y;
+  for(let x=x1;x<=x2;x++){
+   const xx=x-a.x;
+   const u=(xx*ey-yy*ex)*inv;
+   if(u<0||u>1)continue;
+   const v=(yy*dx-xx*dy)*inv;
+   if(v<0||u+v>1)continue;
+   const t=1-u-v,z=a.z*t+b.z*u+c.z*v,at=y*w+x;
+   if(z<=depth[at])continue;
+   depth[at]=z;
+   const light=(a.light*t+b.light*u+c.light*v)*(color===colors[1]||color===colors[5]?1.53:1.09);
+   const shine=(a.shine*t+b.shine*u+c.shine*v)*(color===colors[7]?.33:1);
+   const grain=color===colors[8]||color===colors[2]?(((x*57)^(y*43))%17-8)+5*cos(x*2.3+y*.48):0;
+   const p=at*4;
+   data[p]=color[0]*light+shine+grain;
+   data[p+1]=color[1]*light+shine+grain;
+   data[p+2]=color[2]*light+shine+grain;
+   data[p+3]=255;
+  }
+ }
+}
+function draw(now){
+ if(!w||!h||!img)return;
+ const t=(now-started)/1000;
+ const a=cos(yaw),b=sin(yaw),c=cos(pitch+hover),d=sin(pitch+hover);
+ scale=min(w,h)/7.39*zoom;
+ const float=quiet.matches?0:.3*.12*sin(2.5*t)-.82*pow(1-clamp(t/.86),3);
+ img.data.fill(0);depth.fill(-Infinity);
+ for(const vertex of verts){
+  const [x,y,z]=vertex.p,py=y-1.23,zp=z*c+py*d,px=a*x+b*zp,pz=z;
+  const cameraZ=-b*x+a*zp;
+  const lens=scale*12/(12-cameraZ);
+  vertex.x=w*.5+px*lens+scale*.1;vertex.y=h*.5-(py*c-pz*d+float)*lens;vertex.z=cameraZ;
+  let [i,j,k]=vertex.n;
+  let nx=a*i+b*(k*c+j*d),nz=-b*i+a*(k*c+j*d),ny=j*c-k*d;
+  if(nz<0){nx=-nx;ny=-ny;nz=-nz}
+  const key=max(0,.54*nx+.75*ny+.32*nz);
+  const fill=max(0,.66*nx+.24*ny+.44*nz);
+  vertex.light=.39+.58*key+.36*fill+.1*ny;
+  const rx=2*nz*nx,ry=2*nz*ny;
+  const strip=exp(-pow((ry-.69+rx*.13)*8,2));
+  vertex.shine=20*strip+32*pow(1-nz,4)+8*max(0,ny);
+ }
+ for(const [ia,ib,ic,k] of faces)raster(verts[ia],verts[ib],verts[ic],colors[k]);
+ ctx.putImageData(img,0,0);
+
+ ctx.save();ctx.globalCompositeOperation='destination-over';ctx.translate(w*.5,h*.5+scale*1.27);
+ ctx.scale(scale*2.6,scale*.23);const shadow=ctx.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,'#000b');shadow.addColorStop(1,'#0000');ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+}
+const points=new Map();
+let target=1,reset=false,speed=0,spin=0,lean=0,pinch=0,base=1,tap=-1000;
+function render(now){
+ const dt=clamp((now-last)*.001,0,.06);last=now;
+ const k=quiet.matches?1:1-exp(-dt*8);
+ if(reset){
+  const delta=Math.atan2(sin(yaw+35*PI/180),cos(yaw+35*PI/180));
+  yaw-=delta*k;pitch+=(12*PI/180-pitch)*k;
+  if(abs(delta)+abs(pitch-12*PI/180)<.001)reset=false
+ }else if(!quiet.matches&&!points.size){
+  speed+=((now>nextRotation?.4:0)-speed)*(1-exp(-dt*1.6));
+  yaw+=(speed+spin)*dt;pitch=clamp(pitch+lean*dt,-1.13,1.13);spin*=exp(-dt*7);lean*=exp(-dt*7)
+ }
+ zoom+=(target-zoom)*k;
+ if(!quiet.matches||dirty){
+  draw(now);dirty=false;
+  canvas.dataset.zoom=zoom.toFixed(3);canvas.dataset.yaw=yaw.toFixed(3)
+ }
+ requestAnimationFrame(render)
+}
+function pause(){nextRotation=performance.now()+2000;dirty=true;reset=false}
+function home(){pause();reset=true;target=1;hover=spin=lean=speed=0}
+function span(){const [a,b]=points.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+canvas.onpointerdown=e=>{
+ if(e.button!==0)return;
+ pause();hover=spin=lean=0;canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
+ if(points.size===2){pinch=span();base=target;drag=null;tap=-1000}
+ else drag=e
+};
+canvas.onpointermove=e=>{
+ const prev=points.get(e.pointerId);
+ if(!prev){if(!quiet.matches)hover=(e.clientY/innerHeight-.5)*.15;return}
+ pause();points.set(e.pointerId,e);
+ if(pinch&&points.size===2){target=clamp(base*span()/pinch,.7,2);return}
+ if(!drag)return;
+ const a=(e.clientX-prev.clientX)*.0065,b=(e.clientY-prev.clientY)*.0065;
+ yaw+=a;pitch=clamp(pitch+b,-1.13,1.13);spin=clamp(a*28,-2.5,2.5);lean=clamp(b*28,-2.5,2.5)
+};
+canvas.onpointerleave=()=>hover=0;
+canvas.onpointerup=canvas.onpointercancel=e=>{
+ if(drag&&e.pointerType==='touch'&&Math.hypot(e.clientX-drag.clientX,e.clientY-drag.clientY)<6){
+  if(performance.now()-tap<315)home();
+  tap=performance.now()
+ }
+ if(!drag||performance.now()-points.get(e.pointerId)?.timeStamp>60)spin=lean=0;
+ points.delete(e.pointerId);if(!points.size){drag=null;pinch=0}
+ nextRotation=performance.now()+2000
+};
+canvas.onwheel=e=>{
+ if(!e.ctrlKey&&!e.metaKey)return;
+ e.preventDefault();pause();target=clamp(target*exp(-e.deltaY*.01),.7,2)
+};
+canvas.ondblclick=home;
+canvas.onkeydown=e=>{
+ const step={ArrowLeft:[-.23,0],ArrowRight:[.23,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];
+ if(step){e.preventDefault();yaw+=step[0];pitch=clamp(pitch+step[1],-1.4,1.4)}
+ if(e.key==='+'||e.key==='=')target=min(2,target+.1);
+ if(e.key==='-')target=max(.7,target-.1);
+ if(e.key==='Home'||e.key==='0')home();
+ dirty=true;nextRotation=performance.now()+2000;
+};
+new ResizeObserver(resize).observe(document.body);resize();nextRotation=started+2000;requestAnimationFrame(render);
+</script>
+</body></html>

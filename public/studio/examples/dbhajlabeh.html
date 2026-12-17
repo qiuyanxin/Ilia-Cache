@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word roll</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+button{font-size:min(8.4vw,44px);line-height:1.25;font-weight:600;letter-spacing:-.035em;gap:.26em}
+span{color:var(--mute)}
+div{height:1.25em;position:relative;clip-path:inset(0 -10em)}
+strong{position:absolute;left:0;top:0;width:max-content;font:inherit}
+b{display:inline-block;font-weight:inherit}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><button><span>Made for</span><div></div></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const btn=$('button'),slot=$('div'),words=['designers','creators','makers','teams']
+let timer,index=-1,previous=null
+const width=spring(0,320,30,p=>slot.style.width=p+'px')
+function shift(el,entering){
+ const move=spring(0,420,26,p=>{el.style.translate='0 '+105*p+'%';el.style.opacity=1-.9*clamp(Math.abs(p))})
+ if(entering)move.reset(1)
+ return ()=>move(entering?0:-1)
+}
+function show(){
+ clearTimeout(timer)
+ index=(index+1)%words.length
+ const word=words[index],next=document.createElement('strong')
+ btn.setAttribute('aria-label','Made for '+word)
+ for(const ch of word){
+  const letter=document.createElement('b');letter.textContent=ch;next.append(letter)
+ }
+ slot.append(next)
+ if(!previous)width.reset(next.getBoundingClientRect().width)
+ else{
+  const old=previous
+  old.setAttribute('aria-hidden','true')
+  width(next.offsetWidth)
+  if(reduced)old.remove()
+  else{
+   ;[...old.children].forEach((el,i)=>{clearTimeout(el.pending);el.pending=delay(shift(el,false),22*i)})
+   ;[...next.children].forEach((el,i)=>el.pending=delay(shift(el,true),60+28*i))
+   delay(()=>old.remove(),1000)
+  }
+ }
+ previous=next
+ if(!reduced)timer=delay(show,2400)
+}
+btn.onclick=show
+addEventListener('resize',()=>width.reset(previous.offsetWidth));show()
+</script>
+</body>
+</html>

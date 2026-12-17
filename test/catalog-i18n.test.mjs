@@ -7,6 +7,25 @@ import { canonicalCatalogLabel, catalogLabel, localizedRecord, localizedSearchFi
 const seed = JSON.parse(await readFile(new URL('../public/seed.json', import.meta.url), 'utf8'));
 const { components } = buildPublicCatalog(seed);
 
+test('首访英文可按目录译名检索，保留原始名称和来源', () => {
+  for (const [id, title] of [
+    ['interaction-anandita-toggle', 'Sun and moon glow switch'],
+    ['interaction-teymr-soft-slider', 'Recessed soft slider'],
+  ]) {
+    const source = components.find(item => item.id === id);
+    const display = localizedRecord(source, 'en');
+    assert.equal(display.title, title);
+    assert.ok(localizedSearchFields(source).includes(title));
+    assert.equal(display.originalName, source.originalName);
+    assert.equal(display.sourcePageUrl, source.sourcePageUrl);
+    assert.equal(localizedRecord(source, 'zh-CN').title, source.title);
+    assert.equal(localizedRecord({ ...source, id: 'private' }, 'en').title, source.title);
+    assert.equal(localizedRecord({ ...source, title: '我的开关' }, 'en').title, '我的开关');
+  }
+  const icons = seed.find(item => item.id === 'website-open-logo-simple-icons');
+  assert.match(localizedRecord(icons, 'en').use, /license/);
+});
+
 test('公开网站说明可用英文和意大利文阅读', async () => {
   const summaries = JSON.parse(await readFile(new URL('../public/site-summaries.json', import.meta.url), 'utf8'));
   const domains = ['museumdepartment.com', 'ai-project-cases.app.workbuddy.host', 'lilian.world', 'x.com', 'lemomo-ai.github.io', 'collectui.com'];

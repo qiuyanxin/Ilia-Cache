@@ -1,0 +1,119 @@
+Implement “Streaming reply” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Build an autonomous local chat example. Use a centered column limited to 360 or available minus 48. Typography 15 on 22. Space bubbles 10 apart with 20 radius and 9 × 14 padding. Right-align the inverse question capped at 85%. Left-align a translucent response capped at 90%, beginning as a compact 94 × 40 pill. Prepare two original pairs with a roughly 30-character question and 24–27 word reply.
+
+At 150ms bring in the question from 14 below and .92 scale at 300/22. At 750ms use the same rise for a Thinking pill. Shimmer that label in 1.4s cycles before fading at 300/30. At 2100ms stream successive whole words 70ms apart. Give each 340/26 progress p, opacity p, vertical offset 6(1−p) and blur 4(1−p). Measure a natural-width paragraph with max width .9×columnWidth−28 after each append. Spring the bubble to measured width+28 and height+18 at 260/26 to follow line wraps. Recompute on resize and fit the entire thread on short screens.
+
+Wait 2.8s after streaming, fade thread at 260/30, start next pair 600ms later. Reduced motion displays a complete exchange. Inspect question alone, compact Thinking, a partly wrapped answer, completed response and next question.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streaming reply</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+body{grid-template-rows:minmax(0,1fr)}
+main{width:min(360px,100vw - 48px);display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:15px;line-height:22px;font-weight:400}
+div,section{border-radius:20px;min-height:40px}
+div{align-self:flex-end;background:var(--rev);color:var(--on);max-width:85%;padding:9px 14px;opacity:0}
+section{background:var(--f9);overflow:hidden;position:relative;width:94px;height:40px;opacity:0}
+p{position:absolute;margin:0;top:9px;left:14px;width:max-content;max-width:var(--line);white-space:normal}
+b{display:inline-block;font-weight:inherit}
+i{position:absolute;left:14px;top:9px;font-style:normal;background:linear-gradient(100deg,var(--mute) 30%,var(--ink),var(--mute) 70%) 200% 0/200% 100%;background-clip:text;color:transparent;animation:shine 1.4s linear infinite}
+@keyframes shine{to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){i{color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main role="group" aria-label="Sample conversation"><div></div><section><i>Thinking</i><p></p></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function fit(mx=12,my=6){
+ function resize(){
+  const ratio=Math.min(1,(innerWidth-2*mx)/main.offsetWidth,(innerHeight-2*my)/main.offsetHeight)
+  main.style.transform='scale('+Math.max(.05,ratio)+')'
+ }
+ resize();addEventListener('resize',resize);new ResizeObserver(resize).observe(main)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const question=$('div'),reply=$('section'),thinking=$('i'),answer=$('p')
+const pairs=[
+ ['How can I plan a courtyard garden?','Start with a sunny spot near the door. Try a pot of mint, a few herbs and one flower you like to see each morning.'],
+ ['What makes a good reading nook?','Choose a place with soft light. Add a chair that supports your back and a small shelf for the book you are reading now.']
+]
+let index=0
+const enter=el=>spring(0,300,22,p=>{el.style.translate='0 '+14*(1-p)+'px';el.style.opacity=p;if(el===question)el.style.scale=.92+.08*p})
+const ask=enter(question),show=enter(reply)
+const width=spring(94,260,26,p=>reply.style.width=p+'px')
+const height=spring(40,260,26,p=>reply.style.height=p+'px')
+const shimmer=spring(1,300,30,p=>thinking.style.opacity=p)
+const fade=spring(1,260,30,p=>main.style.opacity=p)
+function measure(){
+ main.style.setProperty('--line',main.clientWidth*.9-28+'px')
+ if(answer.childElementCount){width(Math.max(94,answer.offsetWidth+28));height(answer.offsetHeight+18)}
+}
+function stream(){
+ const [q,text]=pairs[index++%2],words=text.split(' ')
+ question.textContent=q;answer.replaceChildren();measure()
+ ask.reset(0);show.reset(0);width.reset(94);height.reset(40);shimmer.reset(1);fade.reset(1)
+ function word(s){
+  const el=document.createElement('b');el.textContent=s
+  if(answer.childElementCount)answer.append(' ')
+  answer.append(el);measure()
+  const rise=spring(0,340,26,p=>{el.style.translate='0 '+6*(1-p)+'px';el.style.filter='blur('+Math.max(0,4*(1-p))+'px)';el.style.opacity=p})
+  rise.reset(0);rise(1)
+ }
+ if(reduced){ask(1);show(1);shimmer(0);words.forEach(word);return}
+ delay(()=>ask(1),150);delay(()=>show(1),750);delay(()=>shimmer(0),2020)
+ words.forEach((w,i)=>delay(()=>word(w),2100+70*i))
+ const end=2100+70*words.length
+ delay(()=>fade(0),end+2800);delay(stream,end+3400)
+}
+addEventListener('resize',measure);fit(6,4);stream()
+</script>
+</body>
+</html>
+```

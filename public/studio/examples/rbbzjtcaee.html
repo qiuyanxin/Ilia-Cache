@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flying Posters · Ilia</title>
+<style>
+  html, body { height:100%; margin:0; background:#0b0b0b; }
+  .gallery { position:relative; height:100%; overflow:hidden; }
+  .gallery canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  .gallery canvas:active { cursor:grabbing; }
+  .gallery canvas:focus-visible { outline:2px solid white; outline-offset:-4px; }
+</style>
+<div class="gallery">
+  <canvas tabindex="0" role="group" aria-label="Flying Posters. Scroll, drag vertically or use the arrow keys to explore five landscapes."></canvas>
+</div>
+<script>
+(() => {
+'use strict';
+function makePrint(index, size = 384) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d"), frame = ctx.createImageData(size, size);
+  const night = index === 1, dusk = index === 4, field = index % 2;
+  let seed = 5909;
+  const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 | 0) >>> 0) / 4294967296;
+  const table = new Float32Array(65536);
+  for (let i = 0; i < table.length; i++) table[i] = rand() - .5;
+  const mix = (a,b,t) => a+(b-a)*t, clamp = t => Math.max(0,Math.min(1,t));
+  function noise(x,y) {
+    const i = Math.floor(x), j = Math.floor(y), a = (i+257*j)&65535;
+    x -= i; y -= j;
+    x *= x*(3-2*x); y *= y*(3-2*y);
+    return mix(mix(table[a],table[(a+1)&65535],x),
+               mix(table[(a+257)&65535],table[(a+258)&65535],x),y);
+  }
+  function cloud(x,y) {
+    let s=0, f=1;
+    for(let i=0;i<7;i++){
+      s+=noise(x,y)*f;
+      const u=1.88*x+.82*y;
+      y=1.88*y-.82*x; x=u; f*=.58;
+    }
+    return s;
+  }
+  const top = night?[3,8,29]:dusk?[57,52,115]:[19,107,207];
+  const base = night?[36,72,123]:dusk?[255,164,172]:[193,229,251];
+  const white = night?[71,93,132]:dusk?[255,195,192]:[255,255,254];
+  const sky = [84,120,171], shadow = [79,60,79], pink = [246,150,148], peach = [255,225,201];
+  const deep = dusk?[10,31,76]:[0,80,119], foam = dusk?[200,151,192]:[72,211,228];
+  const soil = night?[17,22,16]:[75,104,32], gold = night?[133,97,35]:[255,210,11];
+  const h=field ? .58 : .49;
+  for(let p=0;p<size*size;p++){
+    const x=p%size/size, y=Math.floor(p/size)/size;
+    let a,b,t,c,m=0,grain=(rand()-.5)*9;
+    if(index===2){
+      const v=y+.23*x, u=x-.14*y;
+      const f=cloud(3.7*u+10,5.4*v+.48*noise(4*x,5*y));
+      const g=cloud(7*u,10*v+9+f*.64);
+      const gap=1-((x-.40)**2*5+(y-.23)**2*37);
+      const slit=clamp(1-Math.abs(y+.32*x-.903+g*.035)*21)*clamp(1-x*2.6);
+      const light=clamp(1-Math.abs(v-.695)*2.6);
+      const l=.20+slit*.34-.20*clamp(1-y*4)-.14*x*y+.58*light+.37*f+.26*g+.11*noise(10*u,21*v+g)
+        +.32*clamp(1-Math.abs(y-.84+g*.09)*8)*clamp(1.2-2*x)
+        +.18*clamp(1-Math.abs(y-.33+g*.12)*2.8)*clamp(1.8-1.7*x)
+        +.17*clamp(1-Math.abs(y-.59-g*.08)*6)*x;
+      const a0=clamp((y-.47)*4);
+      shadow[0]=58+a0*26; shadow[1]=56-a0*8; shadow[2]=85-a0*33;
+      a=l<.68?shadow:pink; b=l<.68?pink:peach;
+      t=clamp(l<.68?l/.68:(l-.68)*2);
+      grain+=g*9+f*5+clamp(.26-l)*(20*f+26*g+12); c=sky; m=clamp((gap+f*.93+g*.62-.50)*1.38);
+    } else if(y<h){
+      const d=y/h;
+      const f=cloud(4*x+5,3/(1.34-d)+2);
+      a=top; b=base; t=d;
+      c=white; m=clamp((f+.26*d-.26)*3.8)*(night ? .25 : dusk ? .52 : .97);
+      grain-=m*Math.max(0,.46-f)*73;
+    } else if(field){
+      a=soil; b=gold;
+      t=clamp(.61+.5*noise(x*12,y*45)+rand()*.63-y*.37);
+      grain*=3;
+    } else {
+      const d=y-h+.048, u=(x-.5)/d, v=8/d;
+      const f=noise(8*u,v*4)+.64*noise(u*17,11*v)+.44*noise(36*u,v*19);
+      a=deep; b=foam;
+      t=clamp(.22+(dusk ? .45-d*.8 : d*.7)+f*.59);
+      grain+=Math.max(0,f-.46)*270;
+    }
+    for(let k=0;k<3;k++) frame.data[p*4+k]=mix(mix(a[k],b[k],t),m?c[k]:0,m)+grain;
+    frame.data[p*4+3]=255;
+  }
+  ctx.putImageData(frame,0,0);
+  ctx.scale(size/384,size/384);
+  const ink=night?"#070b14":"#242731";
+  function line(x,y,u,v,w,color=ink){
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(u,v);
+    ctx.strokeStyle=color; ctx.lineWidth=w; ctx.stroke();
+  }
+  function dot(x,y,r,color){
+    ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+  if(night){
+    for(let i=0;i<520;i++) dot(rand()*384,rand()*204,.14+rand()**5*.63,"#f4faffaf");
+    ctx.shadowColor="#cceaff"; ctx.shadowBlur=size*.045;
+    dot(267,69,5.4,"#fffbe6"); ctx.shadowBlur=0;
+  }
+  seed=51;
+  if(field){
+    line(185,239,187,128,2.15);
+    for(let y of [138,149]){
+      line(172,y,202,y,1.55);
+      for(let x of [175,199]){
+        line(x,y,x,y-4,1.6);
+        ctx.beginPath(); ctx.moveTo(-3,y-10+.25*(x-175));
+        ctx.quadraticCurveTo(84,y+2,x,y-4);
+        ctx.quadraticCurveTo(309,y+5,390,y-12+.28*(x-175));
+        ctx.lineWidth=.43;ctx.stroke();
+      }
+    }
+    const petals=night?["#916826","#bf9041","#78501a","#554320"]:["#ffcb05","#ffea44","#ffc20c","#ffe76a"];
+    for(let i=0;i<5700;i++){
+      const x=384*rand(), d=i/5700, y=222+178*d-rand()*(4+d*26)+3*noise(x*.03,d*5), r=.36+d*1.84;
+      line(x,y,x+rand()*r*4-2*r,y+18*r,.43*r,night?"#242516":"#779220");
+      for(let j=0;j<6;j++) dot(x+rand()*r*3,y+rand()*r*6,r*rand(),petals[rand()*4|0]);
+    }
+  } else if(index!==2){
+    const wood=dusk?"#30283c":"#806151";
+    const plank=dusk?"#735265":"#dec3a3";
+    function quad(a,b,c,d,color) {
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
+      ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath();
+      ctx.fillStyle=color; ctx.fill();
+    }
+    const left=z=>[97+280*z,187+185*z], right=z=>[97+600*z,187+118*z];
+    quad(left(.055),left(1.2),[433,447],[112,199],ink);
+    quad(left(.055),right(.055),right(1.2),left(1.2),wood);
+    for(let z=.055;z<1.2;){
+      const next=z+z*z*.123;
+      quad(left(z),right(z),right(next),left(next),plank);
+      quad(left(z),right(z),right(next),left(next),'rgba(42,17,10,'+rand()*.26+')');
+      line(...left(z),...right(z),z*2.2,wood);
+      for(let i=0;i<12;i++){
+        const d=mix(z,next,rand()), [x,y]=left(d), t=rand()*.66;
+        line(x+t*320*d,y-t*67*d,x+(t+.32)*320*d,y-(t+.32)*67*d,.62*d,'#2b170e4f');
+      }
+      z=next;
+    }
+    line(...left(.055),...left(1.2),1.2,wood);
+    for(let z of [.06,.073,.09,.116,.16,.22,.31,.46,.74,1.13]){
+      const x=97+z*280,y=187+z*185;
+      line(x,y-z*56,x,y+z*89,17*z,ink);
+      line(x-z*5,y-z*56,x-z*5,y+z*86,5*z,wood);
+      dot(x,y-z*56,8*z,plank);
+      if([.073,.16,.31,.74].includes(z)){
+        const top=y-z*344;
+        line(x,y,x,top,5*z); line(x,top,x+36*z,top-13*z,4*z);
+        line(x+29*z,top-11*z,x+55*z,top-12*z,7*z);
+        if(dusk){
+          ctx.shadowColor="#66baff";ctx.shadowBlur=size*z*.038;
+          line(x+30*z,top-8*z,x+53*z,top-9*z,4*z,"#c3ffff");
+          ctx.shadowBlur=0;
+          for(let j=0;j<150;j++){
+            const u=x+z*((rand()+rand()-1)*65-20),v=y+z*(61+rand()*183);
+            line(u,v,u+rand()*27*z,v,z*2,j%3?"#2585ff8c":"#77dfffaf");
+          }
+        }
+      }
+    }
+  }
+  return canvas;
+}
+// Each sheet spans two curved rails. Sweep straight fibers from left to
+// right to paint the near face over the far face as the paper turns.
+function drawPaper(surface, image, height, dy, scale) {
+  const half = 160;
+  const fibers = 128;
+  const pixels = new Uint32Array(surface.data.buffer);
+  const stride = surface.width;
+  const size = image.width;
+  const ink = new Uint32Array(image.data.buffer);
+  // Signed offset in screen heights and the measured corner lead.
+  const phase = dy / height * 0.515464;
+  const bias = 0.061856;
+  function edge(x, side) {
+    const turn = phase + bias * (x + side);
+    const rest = Math.max(0, 1 - Math.abs(turn));
+    const tilt = Math.sign(turn) * (1 - rest ** 5) * Math.PI / 2;
+    const zoom = scale / (1 - x * Math.cos(tilt) / 40);
+    return {
+      x: stride / 2 + half * x * Math.sin(tilt) * zoom,
+      y: surface.height / 2 + (dy - side * half) * zoom
+    };
+  }
+  let top = edge(-1, 1), bottom = edge(-1, -1);
+  for (let i = 1; i <= fibers; i++) {
+    const x = i * 2 / fibers - 1;
+    const upper = edge(x, 1), lower = edge(x, -1);
+    const first = Math.max(0, Math.floor(Math.min(top.y, upper.y)));
+    const last = Math.min(surface.height, Math.ceil(Math.max(bottom.y, lower.y)));
+    const invA = 1 / (bottom.y - top.y), invB = 1 / (lower.y - upper.y);
+    for (let row = first; row < last; row++) {
+      const vA = (row + 0.5 - top.y) * invA;
+      const vB = (row + 0.5 - upper.y) * invB;
+      const a = top.x + (bottom.x - top.x) * vA;
+      const b = upper.x + (lower.x - upper.x) * vB;
+      const start = Math.max(0, Math.ceil(Math.min(a, b) - 0.5));
+      const end = Math.min(stride, Math.ceil(Math.max(a, b) - 0.5));
+      for (let col = start; col < end; col++) {
+        const f = (col + 0.5 - a) / (b - a);
+        const v = vA + (vB - vA) * f;
+        if (v < 0 || v >= 1) continue;
+        const u = (i - 1 + f) / fibers;
+        pixels[row * stride + col] = ink[Math.floor(v * size) * size + Math.floor(u * size)];
+      }
+    }
+    top = upper;
+    bottom = lower;
+  }
+}
+const canvas = document.querySelector('.gallery canvas');
+const ctx = canvas.getContext('2d');
+const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+// Queue the adjacent scenes outside the first paint. The initial cloud is print 2.
+const prints = [];
+function texture(id) {
+  if (!prints[id]) {
+    const art = makePrint(id);
+    prints[id] = art.getContext('2d').getImageData(0, 0, art.width, art.height);
+  }
+  return prints[id];
+}
+let frame, height, pitch, scale, surface;
+let position = 0, target = 0, last = 0, grip;
+function paint() {
+  if (!surface) return;
+  surface.data.fill(0);
+  const center = Math.round(position / pitch);
+  const neighbors = Math.ceil((height + 340) / (2 * pitch));
+  for (let i = center - neighbors; i <= center + neighbors; i++) {
+    const dy = position - pitch * i;
+    if (Math.abs(dy) > height * 0.515 + 161) continue;
+    drawPaper(surface, texture(((i + 2) % 5 + 5) % 5), height, dy, scale);
+  }
+  ctx.putImageData(surface, Math.round((canvas.width - surface.width) / 2), 0);
+}
+function resize() {
+  const width = canvas.clientWidth;
+  if (!canvas.clientHeight || !width) return;
+  height = canvas.clientHeight;
+  scale = Math.min(2, 4096 / Math.max(width, height));
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  surface = ctx.createImageData(Math.min(canvas.width, Math.ceil(336 * scale)), canvas.height);
+  pitch = 320 + height * 0.301777;
+  paint();
+}
+function advance(now) {
+  // A 1% approach per 60 Hz frame has a 1.658 second time constant.
+  const seconds = last ? Math.min(Math.max(0, now - last) / 1000, 0.05) : 1 / 60;
+  position = quiet.matches ? target : target + (position - target) * Math.exp(-0.60302015 * seconds);
+  const moving = Math.abs(position - target) > 0.05;
+  last = moving ? now : 0;
+  if (!moving) position = target;
+  paint();
+  frame = moving ? requestAnimationFrame(advance) : 0;
+}
+function glide(to) {
+  target = to;
+  if (!frame) frame = requestAnimationFrame(advance);
+}
+canvas.addEventListener('wheel', event => {
+  if (event.ctrlKey || !event.deltaY) return;
+  event.preventDefault();
+  const pixels = event.deltaY * [1, 16, height][event.deltaMode];
+  glide(target + pixels * height * 0.0006035534);
+}, { passive: false });
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  canvas.setPointerCapture(event.pointerId);
+  grip = { id: event.pointerId, y: event.clientY, from: position };
+});
+canvas.addEventListener('pointermove', event => {
+  if (!grip || event.pointerId !== grip.id) return;
+  glide(grip.from + (grip.y - event.clientY) * height * 0.006035534);
+});
+function release(event) {
+  if (grip && event.pointerId === grip.id) grip = null;
+}
+for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(kind, release);
+canvas.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  glide(target + (event.key === 'ArrowDown' ? pitch : -pitch));
+});
+new ResizeObserver(resize).observe(canvas);
+resize();
+if (!quiet.matches) canvas.animate([{ opacity:0 }, { opacity:1 }], { duration:600 });
+if ('requestIdleCallback' in window) {
+  const pending = [3, 1, 4, 0];
+  requestIdleCallback(function prepare() {
+    texture(pending.shift());
+    if (pending.length) requestIdleCallback(prepare);
+  });
+}
+
+})();
+</script>
+</html>

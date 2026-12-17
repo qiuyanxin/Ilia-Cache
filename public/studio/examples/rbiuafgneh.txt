@@ -1,0 +1,77 @@
+Build Status Mark in my project. Show a 28px status ring followed by a single task label. Cycle pending, spinning, 35%, 72%, 100% and a green check with a strike. Then show a cancelled task with a dashed cross and a failed one with a red warning. Keep percentages available to screen readers without shifting the label.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Follow all three outcomes and the 12.6 second loop. Respect reduced motion. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status Mark</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:500 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+div{display:flex;align-items:center;gap:12px;font-size:16px;letter-spacing:-.02em}svg{color:#99999e}
+circle{stroke-dasharray:7 5.5;transform:rotate(-90deg);transform-origin:center}
+small{color:#b7bcc4;font-size:13px;font-variant-numeric:tabular-nums}
+small:empty{display:none}
+span{position:relative}span:after{content:"";position:absolute;left:0;right:0;top:53%;height:1.5px;background:#b8c0bc;transform:scaleX(0);transform-origin:left}
+.running circle{stroke-dasharray:68 32;stroke-linecap:round;animation:spin 1.1s linear infinite}
+.running svg,.progress svg{color:#f8f8f9}
+.progress circle{stroke-linecap:round;transition:stroke-dasharray .2s}
+.done svg{color:#22c55e}.cancel svg{color:#eee}.error svg{color:#ef4444}
+:is(.done,.error) circle{stroke-dasharray:100 0;fill:currentColor;fill-opacity:.06}.cancel circle{color:#999}.cancel span,.pending span{opacity:.6}
+path{stroke-dasharray:1}
+.done path{animation:draw .24s var(--ease)}
+.done span:after{transform:scaleX(1);transition:transform .28s var(--ease) .06s}
+.done span{color:#aeb5b2}
+@keyframes spin{to{transform:rotate(270deg)}}@keyframes draw{from{stroke-dashoffset:1}}
+.progress svg,.running svg{background:radial-gradient(closest-side,transparent 70%,#ffffff2b 71% 85%,transparent 87%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div role="status"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke-width="2" stroke="currentColor"><circle cx="14" cy="14" r="11" pathLength="100"/><path stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg><span>Prepare design notes</span><small class="sr"></small></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const timeline=[
+ [0,'pending',''],[900,'running',''],[2500,'progress','35%'],[3200,'progress','72%'],[3900,'progress','100%'],[4300,'done',''],
+ [6100,'pending',''],[6800,'running',''],[8000,'cancel','Cancelled'],
+ [9400,'pending',''],[10100,'progress','40%'],[11000,'error','Failed']
+];
+const start=performance.now(),box=$('div'),ring=$('circle');
+const marks={done:'M8.5 14.5L12 18L19.5 10',cancel:'M10 10L18 18M18 10L10 18',error:'M14 8V15M14 19v.4'};
+function tick(){
+ const t=(performance.now()-start)%12600;
+ const j=timeline.findLastIndex(row=>row[0]<=t);
+ const [,state,label]=timeline[j];
+ box.className=state;
+ box.setAttribute('aria-label','Prepare design notes, '+(label||state));
+ $('small').textContent=label;
+ $('path').setAttribute('d',marks[state]||'');
+ ring.style.strokeDasharray=state==='progress'?parseInt(label)+' 100':'';
+ setTimeout(tick,Math.max(5,(timeline[j+1]?.[0]??12600)-t));
+}
+tick();
+</script>
+</body>
+</html>
+```

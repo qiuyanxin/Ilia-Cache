@@ -1,0 +1,35 @@
+Implement Eclipse Switch inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: A dark concave knob rolls into a luminous sun.
+
+Center a dark 304×134 pill on #212121. A deep-gray 100px ball has a wide, smoky gray crescent inset. Roll it across 170px over 1.5s. Light mode is an icy page with a soft yellow glowing disk. Keep both modes reversible.
+
+Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
+
+Verify this by testing both sizes: Tap the knob to switch between night and daylight. Confirm it still works inside an already styled page. Keep any examples of state local, with no external navigation or real system settings changed.
+
+The self-contained Ilia starter is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eclipse Switch</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:#212121;font:16px system-ui}
+button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #4786f4;outline-offset:4px}
+body{transition:background-color .5s}
+button{border-radius:80px;width:min(304px,94vw);height:134px;background:#212121;box-shadow:inset 0 0 0 2px #ffffff26,10px 10px 30px #1116,inset 8px 9px 26px #18181855;transition:background-color .5s,box-shadow .5s}
+i{display:block;margin-left:17px;width:100px;height:100px;border-radius:50%;background:#212121;box-shadow:9px 10px 15px #0005,inset 40px -5px 12px #fff5,inset -1px 5px 10px #7b7b7b66;transition:transform 1.5s ease,box-shadow .65s,background-color .65s}
+body:has([aria-checked=true]){background:#e9fdfd}
+[aria-checked=true]{background:#ebebeb;box-shadow:inset 0 0 0 2px #999,0 2px 10px #ccc}
+[aria-checked=true] i{transform:translateX(min(170px,94vw - 134px)) rotate(360deg);background:orange;box-shadow:0 0 48px #ff0,inset 0 0 90px 8px #ff0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<body>
+<button type="button" role="switch" aria-checked="false" aria-label="Daylight"><i></i></button>
+<script>
+const toggle=document.querySelector('button');toggle.onclick=()=>toggle.setAttribute('aria-checked',toggle.getAttribute('aria-checked')!=='true');
+</script>
+</body></html>
+```

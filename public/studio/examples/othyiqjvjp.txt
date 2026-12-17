@@ -1,0 +1,7 @@
+Implement Whirl Arc inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: A single crescent spins in the current theme.
+
+Center an open 50px black arc on white, inverted in dark mode. It starts as a 50×50 transparent circle with only its top edge painted by a 6px solid currentColor border. Use border-radius 50%, no other border colors, shadows or text. Rotate exactly one turn about center in 500ms linear, looping.
+
+Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
+
+Verify this by testing both sizes: Watch one full turn of the arc. Confirm it still works inside an already styled page. Keep any examples of state local, with no external navigation or real system settings changed.

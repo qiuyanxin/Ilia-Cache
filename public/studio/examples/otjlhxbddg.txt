@@ -1,0 +1,52 @@
+Create Prismatic Glass inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A dark glass button catches a band of refracted color along its upper edge.
+
+Center a 225×62 black glass pill on #f1f1f1 with white Get Started text in a medium 16px system sans. Give the pill a 3px variable chrome perimeter using a conic gradient of icy blue, dark graphite, white, lavender, silver and warm pink. Cast a soft indigo shadow below. Clip a single midnight navy inset panel to the rounded shape, black toward bottom. A reflected spectral ribbon runs diagonally through its upper half. Layer a wide thin radial gradient with a white-hot center at 62%,51%, fading into golden peach, fuchsia and violet above a restrained cyan rim. Add a pair of translucent polygonal reflections and a narrow lower glint. The text must stay sharp and still. On hover slide the highlight 7px left. Press lowers the pill 3px. On activation flip the ribbon tilt from +7 to −14 degrees and move it 48px left and 12px down. Use 16 steps through a 620ms cycle of refraction hues, then settle. A second activation restores the initial light.
+
+Expose one native button with role switch and accessible name Activate glass. Use aria-checked=false initially as the single source of truth. Toggle on click, tap, Space or Enter, with one change per activation. Keep a clear focus-visible outline. Use pointer capture for pressed feedback and release it on lift, cancel or blur. Dispatch a bubbling modechange event with detail.active for the host; apply presentation only inside the example. Eliminate movement but retain instant state changes under reduced motion.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Activate the switch twice, then use Space and Enter. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prismatic Glass</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+button{position:relative;isolation:isolate;display:grid;place-items:center;user-select:none;-webkit-tap-highlight-color:transparent}
+button *{pointer-events:none}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
+
+body{background:#f1f1f1}
+button{width:min(225px,78vw);height:62px;border-radius:60px;box-shadow:0 17px 18px -7px #28225f66,0 2px 5px #13094f33;background:conic-gradient(from 18deg,#dffaff,#fff,#22163e 22%,#f8dcf5 29%,#fff 35%,#2e376b 48%,#8bd2f2 57%,#2c1128 69%,#8093af 75%,white 87%,#acc5f9);color:#fff;transition:translate .21s,box-shadow .21s}
+span{position:absolute;inset:3px;border-radius:inherit;overflow:hidden;box-shadow:inset 0 1px 3px #d7feff99,inset 0 -5px 8px #000b;isolation:isolate;background:linear-gradient(170deg,#393160,#080712 46%,#060611 68%,#242a47 85%,#060616)}
+i{position:absolute;inset:-34% -17% 19% -12%;rotate:7deg;z-index:-1;background:radial-gradient(ellipse 59% 52% at 62% 51%,#fff 1%,#ffefbd 16%,#ffad7966 40%,#f955aa70 57%,#6b36ff44 68%,transparent 84%),linear-gradient(165deg,#61defc 16%,#8098ff80 32%,transparent 62%);filter:blur(2px);transition:translate .4s,rotate .52s}
+span:after{content:'';position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 23%,67% 89%,39% 44%,13% 92%,0 60%);background:#fff1}
+strong{font:500 16px/1 system-ui;position:relative;text-shadow:0 1px 3px black}
+button:focus-visible{outline-color:#6459bd}
+button:hover i{translate:-7px -2px}
+button.pressed{translate:0 3px;box-shadow:0 7px 12px #28225f44}
+.enabled i{rotate:-14deg;translate:-48px 12px;animation:spectral .62s steps(16)}
+@keyframes spectral{from{rotate:8deg;filter:hue-rotate(0deg) blur(3px)}to{rotate:-14deg;filter:hue-rotate(360deg) blur(2px)}}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button role="switch" aria-label="Activate glass" aria-checked="false"><span><i></i></span><strong>Get Started</strong></button>
+<script>
+const toggle=document.querySelector('button');
+function set(next){
+ toggle.setAttribute('aria-checked',String(next));
+ document.body.classList.toggle('enabled',next);
+ toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
+}
+toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
+toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
+toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+
+</script></html>
+```

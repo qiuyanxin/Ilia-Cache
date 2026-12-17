@@ -1,0 +1,213 @@
+Add a responsive topography background to the current page. Fine blue contours follow the peaks and saddles of a traveling terrain. Move to raise a hill and click to send a ridge outward.
+
+Introduce the blue contour lines as a relatively flat map, then lift several uneven peaks. Resolve visible ridges in perspective, with dim distant lines, clearer near contours and a tall mountain left of center. Keep major lines bright, the foreground uncluttered and the terrain moving slowly. A moving pointer raises a bright hill and a press sends a pulse through it.
+
+Use the self-contained Ilia canvas renderer below. Keep its drawing logic, palette, timing, input mapping and layer order. It needs no dependencies. For a standalone demo, return one complete offline HTML file with a viewport meta tag and zero body margin. Fill the viewport with a single canvas on #0b0b0c. In an existing page, keep the rest of the page intact and fill a clipped, relatively positioned section, 598 CSS pixels tall on desktop and 538 CSS pixels tall on phones unless the host has its own height. Give the canvas display:block, width and height 100%, touch-action:none, tabindex=0, a short accessible name and an inset focus ring. Call mountBackground(canvas) once after attaching it. Run the returned cleanup function on unmount. Add no controls, text overlays, network requests, storage, imports or external media.
+
+Check the full effect at 772 × 598, 356 × 538, 600 × 375 and 340 × 213. Verify the first two seconds, pointer movement, touch, keyboard arrows and reduced motion. The reduced-motion view skips the entrance and rests until input or a resize.
+
+```js
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=66895;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+const waves=[];
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function burst(x,y){
+ if(waves.length>6)waves.shift();
+ waves.push({x,y,t:t-(quiet.matches?.33:0)});
+ 
+}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ while(waves.length&&t-waves[0].t>4)waves.shift();
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(smooth((t-.114)/1.25));
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ if(typeof setup==='function')setup();
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;p.sx=p.tx;p.sy=p.ty;
+ burst(p.tx,p.ty);
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+const lattice=new Float32Array(65536);
+for(let i=0;i<lattice.length;i++)lattice[i]=random()*2-1;
+function noise(x,y){
+ const i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
+ const a=(i&255)+(j&255)*256,b=((i+1)&255)+(j&255)*256;
+ return lerp(lerp(lattice[a],lattice[b],u),lerp(lattice[(a+256)&65535],lattice[(b+256)&65535],u),v);
+}
+let persist=0,grid,cols,rows,depthMap,brush=[];
+const step=3.15;
+function setup(){
+ cols=Math.ceil(W/step)+2;rows=Math.ceil(H/step)+2;
+ grid=new Float32Array(cols*rows);depthMap=new Float32Array(W*H);brush=[];
+}
+function draw(){
+ clear();
+ const time=.25*t,start=quiet.matches?1:smooth((t-.39)/1.08);
+ persist=max(p.w,persist*exp(-dt*.73));
+ const ax=p.w*(p.x-.5)*.028,ay=p.w*(p.y-.5)*.037;
+ const hills=[[.307,.687,.081,.089,.954],[.482,.722,.165,.045,.37],[.698,.681,.055,.073,.52],[.088,.726,.038,.061,.48],[.941,.756,.065,.081,.88],[.821,.317,.087,.072,.761],[.291,.294,.05,.038,.62],[.753,.188,.025,.053,.52],[.467,.257,.058,.067,.44],[.107,.282,.054,.057,.53],[.557,.158,.043,.065,.573]];
+ if(persist>.1)brush.push({x:p.x,y:p.y,t});
+ brush=brush.filter(s=>t-s.t<.3).slice(-11);
+ for(let j=0,k=0;j<rows;j++)for(let i=0;i<cols;i++,k++){
+  const x=i*step,y=j*step,v=y/H;
+  const distance=1/(.47+.76*v);
+  const a=(x-W*.5)/S*distance*1.11+.09*p.w*(p.x-.5);
+  const b=(v-.5)*distance*1.72/cos(32*PI/180)-time+.09*p.w*(p.y-.5);
+  const curve=.2*noise(a*2.4+time,b*2.4);
+  const scale=clamp(W/H*.64,.708,1);
+  const u=(x/W-.5)*scale+.5+ax+.011*sin(time*2);
+  const z=(v-.535)/scale+.535+ay+.063*sin(time*1.26-.66);
+  let height=.096*noise(a*4.28+curve,b*4.11)+.039*noise(a*13.6,b*14.28+time*.6)-.81;
+  for(const [cx,cy,rx,ry,s] of hills){
+   const q=((u-cx+curve*.051)/rx)**2+((z-cy+curve*.039)/ry)**2;
+   if(q<18)height+=1.981*s*exp(-.65*q);
+  }
+  let field=0;
+  for(const spot of brush){
+   field=max(field,(1-(t-spot.t)/.3)*exp(-26*((x-W*spot.x)**2+(y-H*spot.y)**2)/(S*S)));
+  }
+  height+=.84*field*persist;
+  for(const w of waves){
+   const age=t-w.t,r=hypot(x-w.x*W,y-w.y*H)/S;
+   height+=.48*exp(-age*1.8-152*(r-.42*age)**2);
+  }
+  grid[k]=11+height*10;
+ }
+ const paths=Array.from({length:22},()=>new Path2D());
+ const project=(y,level)=>{
+  const v=y*step/H;
+  const perspective=.57+.61*v;
+  const altitude=level-10.5;
+  return H*(.458+(v-.5)*1.115)-H*.0159*(altitude+3.1)*perspective*start;
+ };
+ depthMap.fill(-1);
+ for(let x=0;x<W;x++){
+  const k=floor(x/step),f=x/step-k;
+  let previous=-1;
+  for(let j=0;j<rows;j++){
+   const q=j*cols+k,level=lerp(grid[q],grid[q+1],f);
+   const y=project(j,level);
+   if(previous>=0){
+    const lo=max(0,Math.round(min(previous,y))),hi=min(H-1,Math.round(max(previous,y)));
+    for(let m=lo;m<=hi;m++)depthMap[m*W+x]=j-1+clamp((m-previous)/((y-previous)||.01));
+   }
+   previous=y;
+  }
+ }
+ const ground=g.createLinearGradient(0,0,0,H);
+ ground.addColorStop(0,'#0b0b0c');ground.addColorStop(.48,'#0e101a');ground.addColorStop(1,'#0b0b0c');
+ g.fillStyle=ground;g.fillRect(0,0,W,H);
+ for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
+  const k=i+j*cols;
+  const a=grid[k],b=grid[k+1],c=grid[k+cols+1],d=grid[k+cols];
+  const lo=max(0,Math.ceil(min(a,b,c,d))),hi=min(21,floor(max(a,b,c,d)));
+  for(let level=lo;level<=hi;level++){
+   const hits=[];
+   if((a<level)!==(b<level))hits.push([i+(level-a)/(b-a),j]);
+   if((b<level)!==(c<level))hits.push([i+1,j+(level-b)/(c-b)]);
+   if((d<level)!==(c<level))hits.push([i+(level-d)/(c-d),j+1]);
+   if((a<level)!==(d<level))hits.push([i,j+(level-a)/(d-a)]);
+   if(hits.length===4&&((a+b+c+d)/4<level)!==(a<level))hits.unshift(hits.pop());
+   const path=paths[level];
+   for(let q=0;q+1<hits.length;q+=2){
+    const sx=Math.round(.5*(hits[q][0]+hits[q+1][0])*step),depth=.5*(hits[q][1]+hits[q+1][1]);
+    const sy=Math.round(project(depth,level));
+    if(sx>=0&&sx<W&&sy>=0&&sy<H&&depthMap[sy*W+sx]>depth+1.16)continue;
+    path.moveTo(hits[q][0]*step,project(hits[q][1],level));
+    path.lineTo(hits[q+1][0]*step,project(hits[q+1][1],level));
+   }
+  }
+ }
+ const ink=g.createLinearGradient(0,0,0,H);
+ ink.addColorStop(0,'#4f7cff04');ink.addColorStop(.16,'#4f7cff72');ink.addColorStop(.46,'#6892ffce');ink.addColorStop(1,'#4f7cff60');
+ g.lineCap='round';g.strokeStyle=ink;
+ for(let i=0;i<paths.length;i++){
+  g.lineWidth=i%5===0?1.78:1.2;g.globalAlpha=i%5===0?1:.84;
+  g.shadowColor='#4f7cff77';g.shadowBlur=i%5===0?8:3;g.strokeStyle=i>=13&&i%4===0?'#96b5ff':ink;g.lineWidth*=1.139;
+  g.stroke(paths[i]);
+ }
+
+ g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation='lighter';
+ const spots=[{x:p.x,y:p.y,bright:persist*.75},...waves.map(w=>({...w,bright:exp(-2*(t-w.t))}))];
+ for(const s of spots){
+  if(s.bright<.015)continue;
+  const x=s.x*W,y=s.y*H,r=S*.31;
+  const spot=g.createRadialGradient(x,y,0,x,y,r);
+  spot.addColorStop(0,'#9fc7ff79');spot.addColorStop(1,'#638bff00');
+  g.globalAlpha=clamp(s.bright*.835);g.fillStyle=spot;g.fillRect(x-r,y-r,r*2,r*2);
+ }
+ g.globalCompositeOperation='screen';g.filter='blur(2.4px)';g.globalAlpha=.157;g.drawImage(c,0,0,W,H);
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+```

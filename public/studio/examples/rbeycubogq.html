@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Card · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+body{display:block;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+main{margin:auto;min-height:100dvh;display:grid;align-content:center;width:min(760px,calc(100% - 32px))}
+article{position:relative;background:linear-gradient(#19181f,#111115);border-radius:24px;box-shadow:inset 0 0 0 1px #ffffff18,inset 0 1px 1px #ffffff15,0 14px 22px #0005;overflow:hidden;font:400 13px/1.5 system-ui;outline-offset:-3px}
+h2{margin:0;font-size:15px;line-height:20px;font-weight:600}
+p{color:#a4a3a7;margin:4px 0 0}
+
+main{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{padding:22px;height:372px;display:flex;flex-direction:column}
+article>*:not(canvas){position:relative}
+canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+header{display:flex;gap:10px;align-items:center}
+header svg{width:32px;height:32px;padding:8px;border-radius:10px;background:linear-gradient(#37373a,#222225);box-shadow:0 3px 9px #0004,inset 0 1px 1px #fff2}
+small{margin-left:auto;font-size:12px}
+article div{margin-top:25px;color:#a4a3a7}
+strong{font-size:34px;line-height:34px;font-weight:600;letter-spacing:-1px;color:#f4f4f5}
+ul{display:grid;gap:10px;padding:0;margin:22px 0 0;list-style:none}
+li:before{content:'✓';display:inline-block;color:#888;margin-right:10px}
+button{height:38px;border-radius:9px;box-shadow:inset 0 1px 1px #ffffff3b,0 5px 11px #0005;background:linear-gradient(#363639,#242427);margin-top:auto;font-weight:500}
+article:nth-child(2) button{background:#f4f4f5;color:#111}
+button:hover{filter:brightness(1.12)}button[aria-pressed=true]{outline:2px solid #cbd5e1;outline-offset:3px}
+@media(max-width:690px){main{max-width:378px;grid-template-columns:1fr;padding:16px 0}article{height:330px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:691px){main{width:min(760px,calc(100% - 64px))}}
+</style>
+<body>
+<main><article tabindex="0"><canvas aria-hidden="true"></canvas><header><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10ZM18 3H22M20 1V5"/></svg><h2>Starter</h2></header><div><strong>$0</strong> /month</div><p>A small personal workspace</p><ul><li>Three portfolios</li><li>Shared help forum</li><li>Activity summary</li></ul><button aria-pressed="false">Get started</button></article><article tabindex="0"><canvas aria-hidden="true"></canvas><header><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13Q12 3 21 3Q21 14 11 18ZM7 14Q2 16 3 21Q8 21 10 17M16 9A2 2 0 1 1 12 9A2 2 0 1 1 16 9"/></svg><h2>Pro</h2><small>Popular</small></header><div><strong>$24</strong> /month</div><p>For a growing studio</p><ul><li>Unlimited portfolios</li><li>Priority replies</li><li>Detailed reports</li></ul><button aria-pressed="false">Upgrade to Pro</button></article><article tabindex="0"><canvas aria-hidden="true"></canvas><header><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 9A4 4 0 1 1 8 9A4 4 0 1 1 16 9M5 21Q5 15 12 15Q19 15 19 21M19 6Q24 11 19 13M5 6Q0 11 5 13"/></svg><h2>Team</h2></header><div><strong>$59</strong> /month</div><p>For larger companies</p><ul><li>Shared studio spaces</li><li>Company sign-in</li><li>Dedicated support</li></ul><button aria-pressed="false">Contact sales</button></article></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+$$('article').forEach((card,index)=>{
+const canvas=card.querySelector('canvas'),ctx=canvas.getContext('2d');
+const born=performance.now();let w=0,h=0,maxR=0,dpi=0,frame=0,on=false,level=0,last=0,pulse=-2000,timeout=0;
+function paint(time){
+ if(!maxR){frame=0;return}
+ const dt=clamp(time-last,0,45),opening=time-born<1310+index*145;last=time;
+ level=quiet.matches?+on:clamp(level+(on||opening?dt/600:-dt/750));
+ const p=(time-pulse)/760;
+ ctx.clearRect(0,0,w,h);
+ const glow=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,maxR);
+ glow.addColorStop(0,'#cbd5e1');glow.addColorStop(1,'#28395100');
+ ctx.fillStyle=glow;ctx.globalAlpha=level*.5*.06;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#cbd5e1';
+ for(let x=2;x<w;x+=5)for(let y=2;y<h;y+=5){
+  const r=Math.hypot(x-w/2,y-h/2)/maxR;
+  const phase=Math.sin(1371*Math.sin(x*93.713+y*45.177)),edge=.3+.7*r,spot=clamp(1-Math.hypot(x-cx,y-cy)/125);
+  const reveal=clamp((level*1.2-r-.06*phase)*6);
+  const wave=quiet.matches?0:clamp(1-Math.abs(p*1.55-Math.hypot(x-px,y-py)/maxR+phase*.06)*5)*(.68+.32*phase);
+  const twinkle=quiet.matches?1:.74+.26*Math.sin(time*.0035+phase*11);
+  const size=(2+spot)*reveal*(.8+.2*phase)+wave;
+  ctx.globalAlpha=clamp(.35*level*reveal*twinkle*(edge+spot*.75)+.5*wave);ctx.fillRect(x-size/2,y-size/2,size,size);
+ }
+ frame=!quiet.matches&&(on||opening||level>0||p<1)?requestAnimationFrame(paint):0;
+}
+function draw(){if(maxR&&!frame){last=performance.now();frame=requestAnimationFrame(paint)}}
+function hover(value){on=value;card.dataset.hover=String(value);draw()}
+let px=0,py=0,touch=false,cx=-200,cy=-200;
+function fit(){
+ const nextW=card.clientWidth,nextH=card.clientHeight,ratio=clamp(devicePixelRatio||1,1,2);
+ if(!(nextW>0&&nextH>0)){
+  if(frame)cancelAnimationFrame(frame);
+  frame=w=h=maxR=0;return
+ }
+ if(nextW===w&&nextH===h&&ratio===dpi)return;
+ w=nextW;h=nextH;dpi=ratio;maxR=Math.hypot(w,h)/2;
+ canvas.width=Math.round(w*dpi);canvas.height=Math.round(h*dpi);ctx.scale(dpi,dpi);draw()
+}
+fit();new ResizeObserver(fit).observe(card);
+let inside=false;
+function track(e){
+ const b=card.getBoundingClientRect();
+ cx=e.clientX-b.left;cy=e.clientY-b.top
+}
+function trigger(e){
+ clearTimeout(timeout);
+ if(e){track(e);px=cx;py=cy}else{px=w/2;py=h/2}
+ pulse=performance.now();card.dataset.pulse=pulse;hover(true)
+}
+card.onpointermove=track;
+card.onpointerenter=e=>{
+ touch=e.pointerType==='touch';inside=!touch;
+ if(inside){clearTimeout(timeout);track(e);hover(true)}
+};
+card.onpointerdown=e=>{if(e.isPrimary&&!e.button)trigger(e)};
+card.onpointercancel=card.onpointerleave=()=>{
+ inside=false;clearTimeout(timeout);
+ if(touch)timeout=setTimeout(()=>hover(false),1200);
+ else hover(false)
+};
+card.addEventListener('focusin',()=>hover(true));
+card.addEventListener('focusout',e=>{if(!inside&&!card.contains(e.relatedTarget))hover(false)});
+card.onclick=e=>{
+ if(!e.detail)trigger();
+ const choice=e.target.closest('button');
+ if(choice)$$('article button').forEach(el=>el.setAttribute('aria-pressed',String(el===choice)))
+};
+});
+</script>
+</body></html>

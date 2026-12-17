@@ -5,9 +5,20 @@ import zh from '../public/messages-zh.mjs';
 import en from '../public/messages-en.mjs';
 import { renderGroupedComponentFilters } from '../public/component-directory-controls.mjs';
 import { componentDetailTabQuery, readComponentDetailTab } from '../public/component-directory-url.mjs';
-import { resolveWorkspaceLocale, translate } from '../public/i18n.mjs';
+import { initialWorkspaceLocale, locales, resolveWorkspaceLocale, translate } from '../public/i18n.mjs';
 
-test('语言按链接、保存偏好、中文默认的顺序选择并支持消息参数', () => {
+test('本机工作台首次使用英语，链接和明确保存的中文偏好优先', () => {
+  assert.deepEqual(locales, { en: 'English', 'zh-CN': '简体中文' });
+  assert.equal(initialWorkspaceLocale(null, null), 'en');
+  assert.equal(initialWorkspaceLocale('it', 'constructor'), 'en');
+  assert.equal(initialWorkspaceLocale(null, 'zh-CN'), 'zh-CN');
+  assert.equal(initialWorkspaceLocale('en', 'zh-CN'), 'en');
+  assert.equal(initialWorkspaceLocale('zh', 'en'), 'zh-CN');
+  assert.equal(initialWorkspaceLocale('zh-CN', 'en'), 'zh-CN');
+});
+
+test('已有交接链接保留无语言参数时的中文约定并支持消息参数', () => {
+  assert.equal(resolveWorkspaceLocale(null), 'zh-CN');
   assert.equal(resolveWorkspaceLocale('en', 'it'), 'en');
   assert.equal(resolveWorkspaceLocale('unsupported', 'it'), 'zh-CN');
   assert.equal(resolveWorkspaceLocale('constructor', null), 'zh-CN');

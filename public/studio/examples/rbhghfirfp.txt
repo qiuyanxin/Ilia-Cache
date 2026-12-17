@@ -1,0 +1,84 @@
+Build an interactive animated list in the current project. Show fifteen file rows in a framed dark list, initially with no selection. Pop visible rows in sequence and repeat the entrance when they return.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 538px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Scroll down and back, hover a row, then navigate with arrow keys. Do not wrap past the first or last row.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated List · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+main{width:min(420px,100vw - 32px);border-radius:26px;padding:6px;background:#1d1b22;box-shadow:inset 0 1px 1px #ffffff24,0 15px 28px #0005;position:relative}
+[role=listbox]{position:relative;max-height:min(440px,100dvh - 30px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#45424c transparent;overscroll-behavior:contain;border-radius:20px;padding:6px;outline-offset:1px}
+[role=option]{display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 14px 10px 10px;background:linear-gradient(#383440,#2a2732);box-shadow:inset 0 1px 1px #ffffff16,0 2px 4px #0002;cursor:pointer;transition:filter .2s}
+[role=option]+[role=option]{margin-top:8px}
+[aria-selected=true]{filter:brightness(1.32);box-shadow:inset 0 0 0 1px #ffffff40}
+i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#ffffff14}
+span{display:grid;gap:2px;font:600 14.5px/18.85px system-ui;letter-spacing:-.14px}
+small,time{color:#b9b6c0;font:400 12.5px/17.55px system-ui;letter-spacing:0}
+time{margin-left:auto}
+main:before,main:after{position:absolute;content:"";pointer-events:none;z-index:2;inset:6px 10px auto;height:min(56px,20dvh);background:linear-gradient(#1d1b22,transparent);opacity:var(--north,0);transition:opacity .2s}
+main:after{top:auto;bottom:6px;rotate:180deg;opacity:var(--south,1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<main class="viewport"><div role="listbox" tabindex="0" aria-label="Studio files"></div></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const paths=['M2 7H9L11 10H22V20H2ZM2 7V4H10L12 7H21V10','M3 5H21V19H3ZM3 17L9 11L14 16L17 13L21 17M17 8H17.2','M4 5H15V19H4ZM15 10L21 7V17L15 14','M5 3H15L20 8V21H5ZM14 3V9H20M8 13H16M8 17H13','M8 7L3 12L8 17M16 7L21 12L16 17'];
+const names='Archive|Cliff walk.png|Intro.mp4|Type studies|outline.css|Moodboard|Pine trail.jpg|Session.mov|Layout brief|index.html|Exports|Harbor.webp|Credits.mp4|Draft notes|icons.svg'.split('|');
+$('[role=listbox]').innerHTML=names.map((name,i)=>`<div id="opt${i}" role="option" aria-selected="false"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="${paths[i%5]}"/></svg></i><span>${name}<small>${['24 files','3.2 MB','125 MB','640 words','18 KB'][i%5]}</small></span><time>${['2m','16m','1h','2h','4h','7h','9h','1d','2d','3d','4d','5d','6d','1w','2w'][i]}</time></div>`).join('');
+const list=$('[role=listbox]'),rows=$$('[role=option]');
+let index=-1,keyboard=false;
+function pick(i,scroll=false){
+ index=clamp(i,0,rows.length-1);
+ rows.forEach((el,k)=>el.setAttribute('aria-selected',String(k===index)));
+ const item=rows[index];
+ list.setAttribute('aria-activedescendant',item.id);
+ if(scroll){
+  keyboard=true;
+  const pad=Math.min(56,list.clientHeight*.21);
+  const top=item.offsetTop-list.scrollTop,bottom=top+item.offsetHeight;
+  if(top<pad)list.scrollTop+=top-pad;
+  else if(bottom>list.clientHeight-pad)list.scrollTop+=bottom-list.clientHeight+pad;
+ }
+}
+function shade(){
+ const tail=list.scrollHeight-list.clientHeight-list.scrollTop;
+ $('.viewport').style.setProperty('--north',clamp(list.scrollTop/56));
+ $('.viewport').style.setProperty('--south',clamp(tail/56));
+}
+const observe=new IntersectionObserver(entries=>{
+ let stagger=0;
+ entries.forEach(({target,isIntersecting})=>{
+  if(isIntersecting&&!quiet.matches){
+   target.animate([{transform:'translateY(17px) scale(.95)',opacity:0},{transform:'translateY(-2px) scale(1.01)',opacity:1,offset:.74},{transform:'none',opacity:1}],{duration:440,delay:50*stagger++,fill:'backwards',easing:'ease-out'});
+  }
+ });
+},{root:list,threshold:.12});
+rows.forEach((row,i)=>{
+ observe.observe(row);
+ row.onpointerenter=e=>{if(e.pointerType==='mouse'&&!keyboard)pick(i)};
+ row.onpointermove=e=>{if(e.pointerType==='mouse'&&keyboard){keyboard=false;pick(i)}};
+ row.onclick=()=>pick(i);
+});
+list.onkeydown=e=>{
+ const i={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:rows.length-1}[e.key];
+ if(i!==undefined){e.preventDefault();pick(i,true)}
+};
+list.onscroll=shade;window.onresize=shade;shade();
+</script>
+</body></html>
+```

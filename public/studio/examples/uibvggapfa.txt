@@ -1,0 +1,77 @@
+Build a working Frosted Tile Button for my project. Adapt the included MIT component to the current stack and keep the supplied geometry, color stops, layer order and timing. Do not add headings, surrounding panels or extra controls.
+Use a real non-submit button. Keep its label and layered decorative elements. Match resting, hovered and pressed appearances, preserve keyboard activation and add a visible keyboard focus ring. Use the host action if specified. Do not invent a destination, purchase, file transfer or network operation.
+If a host project exists, scope every style and keyframe to this component and preserve unrelated content. Give each instance unique IDs and keep all label and SVG references in sync. If starting from an empty project, return a complete offline HTML document with inline CSS. Use a zero-margin, single grid body with centered items, min-height 100dvh, border-box, 16px padding, 16px system-ui, #191a20 text and a #f3f4f6 background. Apply border-box to the body alone. Render the fragment as a direct child of body, with no layout wrapper. For the controls, descendants and pseudo-elements use their native box model unless overridden by the supplied styles. Do not add a universal reset, clip shadows, or rewrite the fragment into a grid. Preserve whitespace between inline elements and keep positioning relative to the original containing block. Disable animation and transitions for reduced motion while preserving the final states. Check at 600 × 375 and 340 × 213 with no clipping. Use no remote assets. Retain the attribution and MIT notice in the file.
+
+Component fragment
+<div>
+<button class="button">
+  Hover Me!
+</button>
+<span class="backdrop"></span>
+</div>
+<style>
+/* From Uiverse.io by akshat-patel28 - Tags: glassmorphism, button, square, css, hover effect, css effect, hover button */
+.button {
+  width: 90px;
+  height: 90px;
+  border-radius: 15px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 0px;
+  cursor: pointer;
+  outline: 0px;
+  padding: 0 2px;
+  font-weight: 600;
+  font-size: 18px;
+  color: white;
+  box-shadow: rgba(0, 0, 0, 0.3) 0px 19px 38px, rgba(0, 0, 0, 0.22) 0px 15px 12px;
+}
+
+.backdrop {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background-color: rgb(36, 33, 228);
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  border-radius: 15px;
+  transform: translateX(-50%) translateY(-50%);
+  transition: all ease-in-out 0.5s;
+}
+
+.button:hover + .backdrop {
+  top: 48%;
+  box-shadow: rgba(0, 0, 0, 0.3) 0px 19px 38px, rgba(0, 0, 0, 0.22) 0px 15px 12px;
+  transform: rotate(15deg) translateX(-50%) translateY(-50%);
+}
+
+.button:active,.button:active +.backdrop {
+  box-shadow: none;
+}
+</style>
+
+Attribution and license
+akshat-patel28 · Uiverse Galaxy
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

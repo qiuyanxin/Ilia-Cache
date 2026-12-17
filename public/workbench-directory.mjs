@@ -1,3 +1,5 @@
+import { searchableRecords } from './studio/workbench.mjs';
+import { workbenchExampleFor, personalWorkbenchVariant, preferPersonalPreview } from './workbench-examples.mjs';
 import { originalDemoUrl, reviewedDisplayRecord } from './official-component-previews.mjs';
 import { currentLocale, t } from './i18n.mjs';
 import { catalogLabel, localizedRecord } from './catalog-i18n.mjs';
@@ -12,16 +14,28 @@ import { compareFavoriteNames, esc } from './favorite-button.mjs';
 const ALL_SOURCES = '全部来源';
 const BATCH_SIZE = 36;
 
+// Alias projection is display-only. Keep personal versions searchable by
+// their own text without borrowing keywords from a different implementation.
+export function searchableWorkbenchRecords(records, query) {
+  const projected = searchableRecords(records, query);
+  if (projected === records) return records;
+  return projected.map((row, index) => row !== records[index] && personalWorkbenchVariant(records[index])
+    ? records[index] : row);
+}
+
 function directoryCard(record, { hasInCart, thumbnail }) {
   record = reviewedDisplayRecord(record);
   const display = localizedRecord(record, currentLocale());
+  const example = workbenchExampleFor(record);
   return renderComponentCard({
-    id: record.id, title: display.name, description: display.note ||
+    id: record.id, title: example?.title || display.name, description: example?.description || display.note ||
       (/leibox.*image-compare/.test(record.url) ? t('拖动分隔线比较两张图片，松开时边界自然回弹。') : display.description),
     category: catalogLabel(componentBrowseCategory(record), currentLocale()), source: sourceName(record), sourceHref: sourcePage(record),
-    sourceAuthor: record.primarySourceAuthor, media: thumbnail(record), workbench: true,
-    previewHref: originalDemoUrl(record, { workbench:true }),
-    interactivePreview: hasOriginalMotionBundle(record), canPlayAudio: Boolean(record.soundRecipe),
+    sourceAuthor: record.primarySourceAuthor, media: example
+      ? `<img src="/studio/thumbs/${example.key}.jpg" alt="" width="800" height="500" loading="lazy" class="ilia-poster">`
+      : thumbnail(record), workbench: true,
+    previewHref: !example && !preferPersonalPreview(record) && originalDemoUrl(record, { workbench:true }),
+    interactivePreview: !example && hasOriginalMotionBundle(record), canPlayAudio: !example && Boolean(record.soundRecipe),
     collection: {
       inCart: hasInCart(record.id), usage: record.usage?.length || 0, favorite: record.favorite,
       favoriteType: isSoundEffect(record) ? 'sound' : styleReferenceGroup(record) ? 'style' : 'component',
@@ -94,7 +108,7 @@ export function installWorkbenchDirectory(sheet, options) {
     browseObserver?.disconnect();
     const favoritesFirst = !query.trim();
     browseObserver = fill(sheet.querySelector('.component-grid'),
-      browseComponentRecords(libraryItems(), getFilters(), { readSource: sourceName, favoritesFirst }), favoritesFirst);
+      browseComponentRecords(searchableWorkbenchRecords(libraryItems(), query), getFilters(), { readSource: sourceName, favoritesFirst }), favoritesFirst);
   }
 
   function render(notifyNormalization = true) {

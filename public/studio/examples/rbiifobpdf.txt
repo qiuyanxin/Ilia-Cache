@@ -1,0 +1,68 @@
+Build an interactive line sidebar in the current project. Place eight numbered rows with thin major and intermediate tick marks on the left. Light and extend the closest marks with a smooth 100px falloff.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 498px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Sweep over the first, middle and last items. Verify approximately 42px at rest and 72px when centered. Leave to restore the scale.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line Sidebar · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+nav{display:grid;touch-action:none;justify-self:start;margin-left:48px;gap:min(20px,calc((100dvh - 215px)/7));padding:16px 0}
+button{touch-action:none;width:235px;height:24px;text-align:left;padding-left:60px;position:relative;color:#c4c4c4;font:400 17.6px/1.2 system-ui}
+i{position:absolute;left:0;top:50%;width:calc(42px + var(--step,0px));height:1px;background:color-mix(in srgb,#6c6c6c,var(--tone,#a855f7) var(--p,0%));opacity:.68;translate:0 -.5px}
+button:not(:last-child):after{content:'';position:absolute;left:0;top:calc(50% + min(22px,5.6dvh));width:calc(21px + var(--small,0px));height:1px;background:#6c6c6c45}
+span{display:flex;align-items:center;gap:10px;translate:var(--step,0px) 0;color:color-mix(in srgb,currentColor,#a855f7 var(--p,0%))}
+small{opacity:.55;font:15px ui-monospace,monospace}
+button[aria-current=true] span{color:#bd79fa}
+@media(max-width:768px){nav{margin-left:24px}}@media(max-height:240px){nav{padding:4px 0;gap:1px}button{height:22px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<nav aria-label="Studio directory"><button><i></i><span><small>01</small>Overview</span></button><button><i></i><span><small>02</small>Collections</span></button><button><i></i><span><small>03</small>Techniques</span></button><button><i></i><span><small>04</small>References</span></button><button><i></i><span><small>05</small>Projects</span></button><button><i></i><span><small>06</small>Experiments</span></button><button><i></i><span><small>07</small>Resources</span></button><button><i></i><span><small>08</small>Revision log</span></button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const entries=$$('button'),values=entries.map(()=>0);
+let next=null,frame=0;
+function paint(){
+ let needsMore=false;
+ entries.forEach((item,i)=>{
+  const box=item.getBoundingClientRect();
+  const f=next===null?0:clamp(1-Math.abs(next-box.top-box.height/2)/100);
+  const strength=f*f*(3-2*f),diff=strength-values[i];
+  values[i]+=quiet.matches||Math.abs(diff)<.002?diff:diff*.18;
+  if(Math.abs(values[i]-strength)>.002)needsMore=true;
+  item.style.setProperty('--step',values[i]*30+'px');
+  item.style.setProperty('--small',values[i]*15+'px');
+  item.style.setProperty('--p',values[i]*100+'%');
+ });
+ frame=needsMore?requestAnimationFrame(paint):0;
+}
+function aim(y){next=y;if(!frame)paint()}
+$('nav').onpointermove=$('nav').onpointerdown=e=>aim(e.clientY);
+$('nav').onpointerleave=$('nav').onpointercancel=()=>aim(null);
+entries.forEach((el,i)=>{
+ el.onfocus=()=>aim(el.getBoundingClientRect().top+12);
+ el.onblur=()=>aim(null);
+ el.onclick=()=>entries.forEach(button=>button.setAttribute('aria-current',String(button===el)));
+ el.onkeydown=e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();entries[clamp(i+(e.key==='ArrowDown'?1:-1),0,7)].focus();
+  }
+ };
+});
+</script>
+</body></html>
+```

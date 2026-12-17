@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnetic button</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:100%;height:100%;display:grid;place-items:center;touch-action:none}
+button{background:var(--rev);color:var(--on);font-size:16px;font-weight:600;width:168px;height:56px;border-radius:999px}
+span{display:flex;gap:8px;align-items:center}
+i{position:absolute;top:50%;left:50%;margin:-7px;width:14px;height:14px;border-radius:100%;background:var(--ink);opacity:0;pointer-events:none;mix-blend-mode:difference}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><button><span>Get started<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M4 12H20 M13 5 20 12 13 19"/></svg></span></button><i aria-hidden="true"></i></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const btn=$('button'),label=$('span'),cursor=$('i')
+function axis(el,k,c){
+ const state=[0,0]
+ return state.map((_,i)=>spring(0,k,c,p=>{state[i]=p;el.style.translate=state[0]+'px '+state[1]+'px'}))
+}
+const [sx,sy]=axis(btn,170,13),[lx,ly]=axis(label,220,15)
+const size=spring(1,400,18,p=>btn.style.scale=p)
+const alpha=spring(0,200,26,p=>cursor.style.opacity=p)
+let pressed=false,near=false
+function pull(x,y){
+ const distance=Math.hypot(x,y)
+ near=distance<=130
+ const f=near&&!reduced?1-.35*distance/130:0
+ sx(.32*x*f);sy(.38*y*f);lx(.14*x*f);ly(.18*y*f)
+ size(pressed?.94:near?1.06:1)
+}
+function point(e){
+ pause(2500);alpha(0);pull(e.clientX-innerWidth/2,e.clientY-innerHeight/2)
+}
+main.onpointermove=point
+main.onpointerdown=e=>{if(btn.contains(e.target)){pressed=true;btn.setPointerCapture(e.pointerId)}point(e)}
+function release(){if(!pressed)return;pressed=false;size(near?1.06:1,3)}
+main.onpointerup=main.onpointercancel=release
+main.onpointerleave=()=>{release();if(!reduced)resumeAt=0;pull(999,999)}
+btn.onkeydown=e=>{if(['Enter',' '].includes(e.key)){pause(2500);alpha(0);pressed=true;size(.94)}}
+btn.onkeyup=btn.onblur=release
+const start=performance.now()
+function demo(t){
+ if(idle()&&!pressed){
+  const s=(t-start)/1000%7,a=(s-1.4)*2*Math.PI/3.6
+  let x,y
+  if(s<1.4){x=-150+110*s/1.4;y=50-40*s/1.4}
+  else if(s<5){x=-46*Math.cos(a);y=4-18*Math.sin(a)}
+  else{x=-46+115*(s-5);y=4+30*(s-5)}
+  cursor.style.translate=x+'px '+y+'px';alpha(.55);pull(x,y)
+ }
+ requestAnimationFrame(demo)
+}
+if(!reduced)requestAnimationFrame(demo)
+</script>
+</body>
+</html>

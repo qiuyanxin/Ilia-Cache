@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pebble — synthesized notification sound</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#bfead7;color:#114333;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100svh}
+main{width:83vw;display:flex;gap:6vw;align-items:center}
+button{border:0;cursor:pointer;background:linear-gradient(#245b49,#093d30 92%);color:#dbffed;width:19vw;aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;
+box-shadow:inset 0 .22vw .1vw #ffffff55,0 .7vw 0 #052e24,0 .85vw .05vw #bddccc,0 1.35vw 1vw #21544338,0 2vw 3vw #0b463a38;touch-action:manipulation}
+button:focus-visible{outline:3px solid #124a3a;outline-offset:1.8vw}
+button:active{translate:0 .5vw;box-shadow:inset 0 .22vw .1vw #ffffff55,0 .24vw 0 #052e24,0 .6vw 1vw #21544332}
+button svg{width:41%;fill:currentColor}
+body:not(.playing) .stop,.playing .play{display:none}
+section{position:relative;width:58vw}
+#wave{width:100%;display:block}
+rect{fill:#225a48}
+rect.heard{fill:#679a84}
+p{position:absolute;top:100%;width:100%;display:flex;justify-content:space-between;margin:.7vw 0 0;font:500 2.25vw/1.3 ui-monospace,monospace;letter-spacing:-.04em}
+@media(max-aspect-ratio:1/1){
+  main{flex-direction:column;gap:12vw}section{width:83vw}button{width:33vw}p{font-size:4vw}
+}
+@media(prefers-reduced-motion:no-preference){
+  button{transition:translate .12s ease-out,box-shadow .12s ease-out}
+  rect{transition:fill .12s}
+}
+</style>
+<main>
+<button aria-label="Play sound">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path class="play" d="M13 8Q13 4 17 6L42 21Q47 24 42 27L17 42Q13 44 13 40Z"/><rect class="stop" x="8" y="8" width="32" height="32" rx="4" style="fill:currentColor"/></svg>
+</button>
+<section>
+<svg id="wave" viewBox="0 0 464 166" aria-hidden="true"></svg>
+<p><span role="status">Pebble</span><span>0.68 s</span></p>
+</section>
+</main>
+<script>
+const wave = document.querySelector('#wave');
+const bars = Array.from({length:58}, (_,i) => {
+  const x=i/57;
+  const hump=(c,w)=>Math.exp(-(((x-c)/w)**2));
+  const h=7+(143*hump(.21,.107)+96*hump(.48,.14)+34*hump(.72,.14))*(.79+.21*Math.sin(i*2.36));
+  const bar=document.createElementNS(wave.namespaceURI,'rect');
+  for(const [key,value] of Object.entries({x:1+i*8,y:83-h/2,width:5.5,height:h,rx:2.75})) bar.setAttribute(key,value);
+  wave.append(bar);
+  return bar;
+});
+const button=document.querySelector('button');
+const statusLabel=document.querySelector('[role=status]');
+const duration=.68;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let ctx, voice, frame;
+function soundBuffer(){
+  const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*duration),ctx.sampleRate);
+  const samples=buffer.getChannelData(0);
+  function note(t,hz){
+    if(t<0)return 0;
+    const phase=2*Math.PI*hz*(t-.004*(1-Math.exp(-90*t)));
+    return (1-Math.exp(-720*t))*Math.exp(-12*t)*(Math.sin(phase)+.19*Math.sin(2.06*phase));
+  }
+  for(let i=0;i<samples.length;i++){
+    const t=i/buffer.sampleRate;
+    samples[i]=.37*(note(t,660)+.66*note(t-.134,990))*Math.min(1,(duration-t)*50);
+  }
+  return buffer;
+}
+function reset(){
+  cancelAnimationFrame(frame);
+  bars.forEach(bar=>bar.classList.remove('heard'));
+  voice=null;
+  button.setAttribute('aria-label','Play sound');
+  statusLabel.textContent='Pebble';
+  document.body.classList.remove('playing');
+}
+function stop(){
+  if(voice){voice.onended=null;voice.stop();voice.disconnect()}
+  reset();
+}
+button.onclick=async()=>{
+  if(voice){stop();return}
+  try{
+    ctx??=new AudioContext();
+    await ctx.resume();
+    if(voice || document.hidden)return;
+    voice=ctx.createBufferSource();
+    voice.buffer=soundBuffer();
+    voice.connect(ctx.destination);
+    voice.onended=reset;
+    const start=ctx.currentTime;
+    voice.start(start);
+    document.body.classList.add('playing');
+    statusLabel.textContent='Playing';
+    button.setAttribute('aria-label','Stop sound');
+    function animate(){
+      if(!voice||reduce.matches)return;
+      const progress=(ctx.currentTime-start)/duration;
+      bars.forEach((bar,i)=>bar.classList.toggle('heard',i/bars.length<progress));
+      frame=requestAnimationFrame(animate);
+    }
+    animate();
+  }catch{reset();statusLabel.textContent='Enable sound and retry'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+</script>
+</html>

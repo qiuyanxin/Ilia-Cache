@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Design library · Ilia Cache</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a id="brand" href="#" aria-label="Ilia Cache home"
+          ><img width="49" height="49" alt="" src="../cache-deer-3d.png" />Ilia
+          Cache</a
+        >
+        <label class="search"
+          ><span data-icon="find"></span
+          ><input
+            id="query"
+            type="search"
+            aria-label="Search the design library"
+            placeholder="Search designs"
+            autocomplete="off"
+          /><kbd>/</kbd></label
+        >
+        <button id="saved" aria-pressed="false">
+          <span data-icon="bookmark"></span>Saved<span id="savedCount"></span>
+        </button>
+        <button
+          class="square"
+          id="theme"
+          aria-label="Switch to dark mode"
+        ></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1>Design library</h1>
+      <p class="intro">
+        Try a design, then copy its prompt into your AI coding tool.
+      </p>
+      <nav id="filters" aria-label="Design type"></nav>
+      <div id="results" class="sr" role="status"></div>
+      <div id="cards"></div>
+      <div id="empty" hidden>
+        <h2></h2>
+        <p></p>
+        <button class="secondary" id="reset">Show all designs</button>
+      </div>
+    </main>
+    <dialog id="detail" aria-labelledby="title">
+      <div class="tools">
+        <span id="kind"></span>
+        <button class="square" id="save"></button>
+        <button
+          class="square"
+          id="prev"
+          aria-label="Previous design"
+          data-icon="back"
+        ></button>
+        <button
+          class="square"
+          id="next"
+          aria-label="Next design"
+          data-icon="next"
+        ></button>
+        <button
+          class="square"
+          id="close"
+          aria-label="Close preview"
+          data-icon="cross"
+          autofocus
+        ></button>
+      </div>
+      <div class="layout">
+        <div class="visual">
+          <div id="stage"></div>
+          <div id="tip"></div>
+        </div>
+        <section>
+          <div class="byline">Ilia implementation</div>
+          <h2 id="title"></h2>
+          <p id="description"></p>
+          <div id="delivery" hidden>
+            <button id="copy" class="primary">
+              <span data-icon="copy"></span>Copy Ilia Prompt
+            </button>
+            <div id="feedback" role="status"></div>
+            <details id="promptPanel">
+              <summary>View prompt</summary>
+              <div class="text" id="prompt" tabindex="0"></div>
+            </details>
+            <details id="codePanel">
+              <summary>Code</summary>
+              <a class="secondary" id="download" download
+                ><span data-icon="download"></span>Download HTML</a
+              >
+              <pre class="text" id="code" tabindex="0"></pre>
+            </details>
+          </div>
+          <details id="source">
+            <summary>Source &amp; license</summary>
+            <p id="credit"></p>
+            <a id="author" rel="noreferrer" target="_blank"></a>
+            <details id="licensePanel" hidden>
+              <summary>License text</summary>
+              <pre id="license" class="text" tabindex="0"></pre>
+            </details>
+          </details>
+        </section>
+      </div>
+    </dialog>
+    <script type="module" src="studio.mjs"></script>
+  </body>
+</html>

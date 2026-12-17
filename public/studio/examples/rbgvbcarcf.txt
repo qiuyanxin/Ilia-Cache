@@ -1,0 +1,82 @@
+Build Jelly Radio in my project. Keep five persistent intensity labels, including Medium even while inactive. Grow the selected chip uniformly to 120% with a damped recoil, nudging and compressing its neighbors according to distance.
+
+First show the result in the current project. If no project exists, return one self-contained offline HTML file. The working example below is the visual and interaction reference. Keep its geometry, state transitions and timing. For a standalone preview use the demo backdrop and a 398px-high stage at desktop width and 398px on a phone, adapting if space is tighter. Do not fetch assets, open links, request permissions or require external libraries.
+
+In an existing app, scope styles to the component, keep navigation and existing controls intact, use the local theme for surrounding UI, and expose the sample data, text and actions as inputs. Keep side effects simulated until requested. Release event handlers, timers, observers and animation frames on unmount. Keep keyboard access, touch support and a reduced-motion mode.
+
+Check the result at 772px and 356px wide. Off and Max must keep all choices visible. Arrow keys wrap around. Repeat the interaction to verify that state resets cleanly.
+
+Ilia's independent starter
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jelly Radio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:400 14px/1.35 system-ui,sans-serif;color:#f5f5f5;background:#0b0b0c;--ink:#1c1c1f;--soft:#aaaeb7;--paper:#f5f5f5;--ease:cubic-bezier(.21,.87,.28,1)}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #8cbfff;outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+div{display:flex;align-items:center;gap:8px;height:48px}
+button{border-radius:18px;background:#1c1c1e;color:#f5f5f5;font:500 13px/1 system-ui;letter-spacing:-.015em;padding-inline:clamp(5px,6vw - 14px,15px);height:36px;touch-action:manipulation;transition:background-color .2s,color .2s}
+[aria-checked=true]{background:var(--paper);color:#18181b}
+@media(max-width:263px){div{transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div role="radiogroup" aria-label="Intensity"></div>
+<script>
+'use strict';
+const $=(selector,scope=document)=>scope.querySelector(selector);
+const $$=(selector,scope=document)=>Array.from(scope.querySelectorAll(selector));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const group=$('div'),names=['Off','Low','Medium','High','Max'];
+const choices=names.map((name,i)=>{
+ const node=document.createElement('button');node.textContent=name;node.role='radio';
+ node.onclick=()=>pick(i);
+ node.onkeydown=e=>{
+  const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+  if(!d)return;
+  e.preventDefault();pick((i+d+5)%5);
+ };
+ group.append(node);return node;
+});
+function pick(n,animate=true){
+ choices.forEach((node,i)=>{
+  node.setAttribute('aria-checked',String(i===n));node.tabIndex=i===n?0:-1;
+  const before=getComputedStyle(node).transform;
+  node.getAnimations().filter(a=>a instanceof Animation && !('transitionProperty' in a)).forEach(a=>a.cancel());
+  const distance=i-n,steps=Math.abs(distance),pressure=steps?1/steps:0;
+  const offset=Math.sign(distance)*(choices[n].offsetWidth*.1+6)*pressure;
+  const target=distance?1-.05*pressure:1.2;
+  const transform='translateX('+offset+'px) scale('+target+')';
+  node.style.transform=transform;
+  if(quiet.matches||!animate)return;
+  const origin=new DOMMatrix(before==='none'?'':before);
+  const frames=Array.from({length:40},(_,j)=>{
+   const t=j/60;
+   const residual=Math.exp(-12*t)*(Math.cos(t*21)+.57*Math.sin(t*21));
+   const x=offset+(origin.e-offset)*residual;
+   const size=target+(origin.a-target)*residual;
+   const squash=(1-residual)*Math.exp(-t*13)*.15;
+   return {transform:'translateX('+x+'px) scale('+size*(1+squash)+','+size/(1+squash)+')'};
+  });
+  node.animate(frames,{duration:650,delay:22*steps,fill:'backwards'});
+ });
+ if(animate)choices[n].focus({preventScroll:true});
+}
+pick(2,false);
+</script>
+</body>
+</html>
+```

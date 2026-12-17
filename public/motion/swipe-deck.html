@@ -1,493 +1,705 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="ilia-implementation" content="deck-v1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Swipe Deck</title>
-
-
-
-
-
-
-<style>/* Motion Studies design tokens.
-   Single source of truth for color, type, radius and motion.
-   Edit here (or in Claude Design) and every component follows. */
-:root{
-  /* ---------- color ---------- */
-  --stage:#000;                         /* page background */
-  --card:#171717;                       /* component stage card (= white 9% on black) */
-  --surface:#262626;                    /* component body */
-  --fill-1:rgba(255,255,255,.05);       /* tiles, fields */
-  --fill-2:rgba(255,255,255,.09);       /* chips, badges */
-  --fill-3:rgba(255,255,255,.14);       /* tracks, avatars, bars */
-  --line:rgba(255,255,255,.12);
-  --text:#fff;
-  --text-2:rgba(255,255,255,.78);
-  --muted:#9a9a9a;
-  --muted-2:#828282;
-  --chip-text:#b4b4b4;
-  --white:#fff;
-  --black:#000;
-  --green:#34d17a;
-  --green-text:#3ce085;
-  --orange:#ff9f0a;
-  --orange-text:#ff9f0a;                /* orange used as text: darker in light */
-  --red:#ff5a5f;
-  --yellow:#ffd23f;
-  --blue:#3ec9ff;
-  --purple:#c69bff;
-  --pink:#ff6ad5;
-  --heart:#ff4d6d;                      /* like, favourite */
-  --green-soft:rgba(52,209,122,.14);    /* tinted chip behind green text */
-  --on-green:#04140a;                   /* text and checks on --green, same in both themes */
-  --object:#2c2c2c;                     /* a free-standing grey object with no card under it: island, goo bubbles */
-  --inverse:#fff;                       /* primary pills, thumbs, drops */
-  --on-inverse:#000;                    /* content on top of --inverse */
-  --rim:transparent;          /* no strokes anywhere (Noah, 9 Nov 2026) */ /* 1px inner edge on surfaces */
-  --focus-rim:transparent;
-  --glow:rgba(255,255,255,.16);         /* cursor light on tiles */
-  --sh:0;                               /* drop shadow strength multiplier; 0 = no shadows anywhere (Noah, 9 Nov 2026) */
-  color-scheme:dark;
-
-  /* ---------- type ---------- */
-  --font:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
-  --fs-2xs:11px;
-  --fs-xs:12px;
-  --fs-sm:13px;
-  --fs-md:14px;
-  --fs-base:15px;
-  --fs-lg:16px;
-  --fs-xl:17px;
-  --fw-regular:400;
-  --fw-medium:500;
-  --fw-bold:600;
-
-  /* ---------- radius ---------- */
-  --r-card:28px;
-  --r-tile:14px;
-  --r-bar:5px;
-  --r-pill:999px;
-  /* inner radius = outer radius - the padding between them. Usual steps: */
-  --r-xs:6px;                           /* keys, tiny chips */
-  --r-row:12px;                         /* rows, icon buttons, highlights inside a panel */
-  --r-panel:18px;                       /* bars, menus, small panels */
-  --r-sheet:24px;                       /* large panels */
-
-  /* ---------- motion: springs are "stiffness damping" ---------- */
-  /* Shared presets. A new component starts from these and only adds its own token when it truly needs a different feel. */
-  --spring-follow:900 50;      /* something held by the pointer: no overshoot, no lag */
-  --spring-settle:280 22;      /* letting go, landing on a value: one small overshoot */
-  --spring-soft:260 24;        /* large moves: panels, sheets, the whole component shifting */
-  --spring-lead:620 36;        /* stretchy highlight: the edge facing the move */
-  --spring-trail:190 19;       /* stretchy highlight: the edge that lags, this makes the stretch */
-  --spring-pop:520 16;         /* icon or number pop on select */
-  --spring-fade:420 32;        /* opacity and small slides */
-  --stagger:45;                /* ms between items entering one after another */
-  /* Rubber Dock */
-  --dock-lead:640 38;          /* edge of the pill that leads the move */
-  --dock-trail:150 16;         /* edge that lags behind: lower = more stretch */
-  --dock-drag-lead:1100 56;
-  --dock-drag-trail:320 26;
-  --dock-open-w:340 21;        /* dock -> card, width */
-  --dock-open-h:230 21;        /* dock -> card, height */
-  --dock-close:420 30;
-  --dock-pop:520 16;           /* icon pop on select */
-  --dock-expanded-w:340;       /* px */
-
-  /* Goo Menu */
-  --goo-out:230 15;            /* bubbles flying out */
-  --goo-in:520 34;             /* bubbles returning */
-  --goo-release:300 12;        /* snap back after a drag */
-  --goo-toast:260 17;          /* + morphing into the toast pill */
-  --goo-radius:112;            /* px, distance of bubbles from + */
-  --goo-stagger:45;            /* ms between bubbles */
-  --goo-toast-ms:2600;         /* how long the toast stays */
-  --goo-blur:10;               /* goo strength: higher = bubbles fuse from further away */
-
-  /* Morph Island */
-  --island-w:380 24;           /* width morph */
-  --island-h:300 22;           /* height morph, a bit softer so it lands after the width */
-  --island-radius:32;          /* px, max corner radius when tall */
-  --island-cycle-ms:2800;      /* autoplay step until the viewer interacts */
-
-  /* Hold Button */
-  --hold-ms:1200;              /* how long to hold */
-  --hold-release:260 14;       /* fill springing back when let go early */
-  --hold-morph:320 20;         /* pill <-> circle */
-  --hold-done-ms:1700;         /* how long the done state stays */
-
-  /* Jelly Slider */
-  --slider-follow:900 50;      /* thumb following the pointer */
-  --slider-bubble:420 22;      /* value bubble rising out of the thumb */
-  --slider-release:300 14;     /* snap back after over-drag */
-  --slider-blur:8;             /* goo strength between thumb and bubble */
-
-  /* Swipe Deck */
-  --deck-drag:900 50;          /* top card following the pointer */
-  --deck-return:280 16;        /* snapping back when not thrown far enough */
-  --deck-threshold:110;        /* px of drag that counts as a decision */
-
-  /* Springy Input */
-  --input-caret:700 32;        /* caret travel; it stretches with speed */
-  --input-morph:300 20;        /* field <-> success pill */
-
-  /* Pull to Refresh */
-  --pull-threshold:88;         /* px of pull that triggers a refresh */
-  --pull-return:260 18;        /* list springing back */
-  --pull-hold-ms:1300;         /* how long the spinner runs */
-
-  /* Magnetic Tiles */
-  --tile-pull:12;              /* px a tile moves toward the cursor */
-  --tile-tilt:12;              /* deg of 3D tilt */
-  --tile-open:300 24;          /* tile -> card morph */
-
-  /* Glass Lens */
-  --lens-follow:180 17;        /* lens chasing the cursor, a little lazy like a drop of water */
-  --lens-zoom:1.7;             /* magnification at rest */
-  --lens-zoom-press:2.4;       /* magnification while pressed */
-  --lens-size:150;             /* px */
-
-  /* Morph Select */
-  --select-open:360 24;        /* trigger <-> menu */
-  --select-hl:620 34;          /* highlight pill edges (leading edge) */
-  --select-reorder:260 21;     /* rows sliding to their new place */
-
-  /* Parallax Ticket */
-  --ticket-tilt:14;            /* deg */
-  --ticket-depth:12;           /* px of parallax for the front layer */
-  --ticket-flip:170 15;        /* flip spring, a little overshoot */
-
-  /* Wheel Picker */
-  --wheel-snap:240 24;         /* settling on the nearest value */
-  --wheel-decay:5;             /* momentum decay per second: lower = spins longer */
-
-  /* Trends */
-  --trend-menu:330 25;         /* "..." button growing into the menu */
-  --trend-fly:260 20;          /* the three dots flying into the menu icons */
-  --trend-row:300 28;          /* row height: dismiss, undo, show more */
-  --trend-live-ms:2200;        /* how often a post count rolls */
-  --trend-tick-ms:1100;        /* how often the charts get a new point */
-  --trend-expand:280 24;       /* row opening into the big chart */
-  --trend-rank:260 22;         /* rows swapping places when the ranking changes */
-
-  /* Side Nav */
-  --nav-lead:560 34;           /* hover pill: edge moving toward the new item */
-  --nav-trail:220 21;          /* hover pill: edge catching up, this makes it stretch */
-
-  /* Rolling Counter */
-  --count-roll:320 24;         /* each digit column rolling to its value: lower damping = more bounce */
-  --count-width:380 22;        /* columns growing in and folding away, this stretches the pill */
-  --count-press:600 18;        /* button squash, number pop and lean */
-  --count-stagger:45;          /* ms each higher column waits, so a carry ripples left */
-  --count-blur:1;              /* motion blur strength, 0 = off */
-  --count-decay:3.5;           /* fling decay per second: lower = coasts longer */
-  --count-snap:260 24;         /* ruler settling on the nearest tick */
-  --count-gap:14;              /* ruler: px between ticks */
-  --count-fisheye:60;          /* ruler: how much ticks swell near the marker, 0..100 */
-  --count-flip:140;            /* split flap: ms per fold */
-}
-
-/* ---------- light mode ---------- */
-:root[data-theme="light"]{
-  --stage:#fff;
-  --card:#f7f7f6;
-  --surface:#fff;
-  --fill-1:rgba(23,24,26,.04);
-  --fill-2:rgba(23,24,26,.07);
-  --fill-3:rgba(23,24,26,.12);
-  --line:rgba(23,24,26,.16);
-  --text:#17181a;
-  --text-2:#3c3b37;
-  --muted:#6f6e68;
-  --muted-2:#85847e;
-  --chip-text:#5c5b56;
-  --green-text:#15803d;
-  --orange-text:#c2660a;
-  --object:#e6e5e2;
-  --inverse:#0e0f11;
-  --on-inverse:#f4f3f1;
-  --rim:transparent;
-  --focus-rim:transparent;
-  --glow:rgba(23,24,26,.06);
-  --sh:0;
-  color-scheme:light;
-}
-
-/* ---------- both themes at once ----------
-   For a component that shows the dark and the light look side by side (Pull cord:
-   the light floods out of the bulb). Same values as the two blocks above, colour only. */
-.theme-dark{
-  --card:#171717;--surface:#262626;--object:#2c2c2c;
-  --fill-1:rgba(255,255,255,.05);--fill-2:rgba(255,255,255,.09);--fill-3:rgba(255,255,255,.14);
-  --text:#fff;--text-2:rgba(255,255,255,.78);--muted:#9a9a9a;--muted-2:#828282;
-  --inverse:#fff;--on-inverse:#000;color-scheme:dark;
-}
-.theme-light{
-  --card:#f7f7f6;--surface:#fff;--object:#e6e5e2;
-  --fill-1:rgba(23,24,26,.04);--fill-2:rgba(23,24,26,.07);--fill-3:rgba(23,24,26,.12);
-  --text:#17181a;--text-2:#3c3b37;--muted:#6f6e68;--muted-2:#85847e;
-  --inverse:#0e0f11;--on-inverse:#f4f3f1;color-scheme:light;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  background:var(--card);color:var(--text);overflow:hidden;
-  font-family:var(--font);-webkit-font-smoothing:antialiased;
-  user-select:none;-webkit-user-select:none;
-}
-.badge{
-  position:absolute;left:14px;top:14px;z-index:3;
-  font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--text);
-  background:var(--fill-2);border-radius:var(--r-pill);padding:4px 10px;
-}
-
-/* Avatars and card art: grainy mesh, mixed (Noah, 12 Nov 2026).
-   Three soft spots of colour melt over a main colour, under a fine grain.
-   Each family is turned a different way (--p1..3), so the light spot and the deep spot
-   never sit in the same corner twice and a row of them does not read as one recipe. */
-[data-av]{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(70% 70% at var(--p1),var(--av-l) 0,transparent 70%),radial-gradient(60% 60% at var(--p2),var(--av-p) 0,transparent 70%),radial-gradient(75% 75% at var(--p3),var(--av-b) 0,transparent 72%),var(--av-a)!important;background-blend-mode:overlay,normal,normal,normal,normal!important}
-[data-av="1"]{--av-l:#ff8fd0;--av-a:#ff3fa6;--av-b:#6a35ff;--av-p:#ffd3ec;--p1:12.0% 10.0%;--p2:92.0% 8.0%;--p3:88.0% 96.0%}
-[data-av="2"]{--av-l:#7fe3ff;--av-a:#2b8cff;--av-b:#5a35ff;--av-p:#cdf3ff;--p1:102.9% 65.6%;--p2:34.6% 107.4%;--p3:-5.9% 29.2%}
-[data-av="3"]{--av-l:#d6ff5a;--av-a:#22d39a;--av-b:#0a8a8f;--av-p:#efffb0;--p1:65.6% -2.9%;--p2:107.4% 65.4%;--p3:29.2% 105.9%}
-[data-av="4"]{--av-l:#ffb866;--av-a:#ff4a5e;--av-b:#c31f86;--av-p:#ffe0b8;--p1:34.4% 102.9%;--p2:-7.4% 34.6%;--p3:70.8% -5.9%}
-[data-av="5"]{--av-l:#fff27a;--av-a:#ffa51f;--av-b:#ff4a2e;--av-p:#fff3bf;--p1:-3.6% 62.9%;--p2:34.6% -7.4%;--p3:108.8% 40.1%}
-[data-av="6"]{--av-l:#7dffea;--av-a:#1fa8ff;--av-b:#3a3cff;--av-p:#c9fff5;--p1:90.0% 12.0%;--p2:92.0% 92.0%;--p3:4.0% 88.0%}
-[data-av="7"]{--av-l:#ffd3f1;--av-a:#c07bff;--av-b:#ff4f9a;--av-p:#f0dcff;--p1:62.9% 103.6%;--p2:-7.4% 65.4%;--p3:40.1% -8.8%}
-[data-av="8"]{--av-l:#c2ffd6;--av-a:#2fe08a;--av-b:#0a9a6a;--av-p:#e2ffec;--p1:37.1% -3.6%;--p2:107.4% 34.6%;--p3:59.9% 108.8%}
-[data-av="9"]{--av-l:#ffe3b5;--av-a:#ff8a6a;--av-b:#ff3f86;--av-p:#ffe6d8;--p1:10.0% 88.0%;--p2:8.0% 8.0%;--p3:96.0% 12.0%}
-[data-av="10"]{--av-l:#bfa0ff;--av-a:#5a3cff;--av-b:#1a1ab0;--av-p:#e0d2ff;--p1:103.6% 37.1%;--p2:65.4% 107.4%;--p3:-8.8% 59.9%}
-[data-av="11"]{--av-l:#f6ff86;--av-a:#8ae83a;--av-b:#1fb86a;--av-p:#fbffc8;--p1:-2.9% 34.4%;--p2:65.4% -7.4%;--p3:105.9% 70.8%}
-[data-av="12"]{--av-l:#ffa3cd;--av-a:#e03cff;--av-b:#6a2cff;--av-p:#ffd2ea;--p1:88.0% 90.0%;--p2:8.0% 92.0%;--p3:12.0% 4.0%}
-/* Swipe Deck: throw cards left to skip, right to save */
-.deck-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,calc(-50% - 9px))}
-.deck{position:relative;width:256px;height:296px}
-.card{
-  position:absolute;inset:0;background:var(--surface);border-radius:var(--r-card);padding:12px;
-  touch-action:none;cursor:grab;will-change:transform;user-select:none;
-}
-.card.dragging{cursor:grabbing}
-.preview{height:172px;border-radius:18px;background:var(--fill-1);padding:12px;display:grid;gap:8px;overflow:hidden;position:relative}
-.preview i{display:block;border-radius:8px;background:var(--fill-2)}
-.preview .nav{height:10px;width:60%;border-radius:5px}
-.preview .hero{border-radius:10px}
-.preview .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.preview .row i{height:34px}
-.preview .accent{background:var(--inverse)}
-.preview .green{background:var(--green)}
-.preview .orange{background:var(--orange)}
-.c-body{padding:14px 6px 0}
-.c-title{display:flex;justify-content:space-between;align-items:baseline}
-.c-title b{font-size:var(--fs-lg);font-weight:var(--fw-bold);letter-spacing:-.01em}
-.c-title span{font-size:var(--fs-md);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums}
-.c-meta{font-size:var(--fs-xs);color:var(--muted);margin-top:3px}
-.c-tags{display:flex;gap:6px;margin-top:12px}
-.c-tags span{font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--chip-text);background:var(--fill-2);border-radius:var(--r-pill);padding:5px 9px}
-.stamp{
-  position:absolute;top:22px;font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;
-  padding:6px 12px;border-radius:var(--r-pill);opacity:0;pointer-events:none;
-}
-.stamp.save{left:22px;background:var(--green);color:var(--black);transform:rotate(-10deg)}
-.stamp.skip{right:22px;background:var(--inverse);color:var(--on-inverse);transform:rotate(10deg)}
-
-/* Cover images (Recraft, generated for Motion Studies) */
-.preview.cover{padding:0;background:var(--black) center/cover no-repeat}
-.cover-1{background-image:url(../shared/img/hills-1.webp)!important}
-.cover-2{background-image:url(../shared/img/hills-3.webp)!important}
-.cover-3{background-image:url(../shared/img/hills-5.webp)!important}
-.cover-4{background-image:url(../shared/img/hills-6.webp)!important}
-.cover-5{background-image:url(../shared/img/hills-7.webp)!important}
-
-body{font-family:system-ui}.badge{display:none}.preview img{width:100%;height:100%;object-fit:cover;object-position:top}.card{border-radius:20px}.c-meta{white-space:normal;line-height:1.6}.stamp.save{color:var(--text)}.stamp.skip{color:var(--muted)}.c-title a{color:inherit;text-decoration:none}.c-title a:hover{text-decoration:underline}.deck{width:min(300px,calc(100vw - 64px));height:340px}.card{height:340px;padding:14px}.preview{height:178px}.c-body{padding:14px 7px 12px}.c-meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.6;min-height:40px}.c-tags{margin-top:12px;padding-bottom:8px}</style></head>
+<title>Field editions · Swipe deck</title>
+<style>
+  :root {
+    --deck-drag:900 50;
+    --deck-return:280 16;
+    --deck-threshold:110;
+    --surface: #171717;
+    --paper: #262626;
+    --ink: #fff;
+    --secondary: #9a9a9a;
+    --label: #d5d5d5;
+    --wash: rgb(255 255 255 / 9%);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"], :root.light {
+    --surface: #f7f7f6;
+    --paper: #fff;
+    --ink: #171717;
+    --secondary: #656565;
+    --label: #3c3c3c;
+    --wash: rgb(0 0 0 / 6%);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow: hidden; background: var(--surface); }
+  .deck {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    font: 400 12px/14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    outline: none;
+  }
+  .edition {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 256px;
+    height: 296px;
+    padding: 12px;
+    margin: -148px 0 0 -128px;
+    border-radius: 28px;
+    color: var(--ink);
+    background: var(--paper);
+    pointer-events: none;
+    touch-action: none;
+    transform-origin: center;
+  }
+  .edition.current { pointer-events: auto; cursor: grab; }
+  .deck.holding, .deck.holding .current { cursor: grabbing; }
+  .deck:focus-visible:not(.pointer-mode) .current { outline: 2px solid var(--ink); outline-offset: 5px; }
+  .edition canvas { width: 232px; height: 172px; display: block; border-radius: 18px; }
+  .copy { margin: 14px 6px 0; }
+  .line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h2, .price { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .price { font-size: 14px; line-height: 18px; letter-spacing: -.01em; }
+  .meta { margin: 3px 0 12px; color: var(--secondary); }
+  .tags { display: flex; gap: 6px; }
+  .tags span { line-height: 16px; padding: 5px 9px; border-radius: 20px; background: var(--wash); color: var(--label); font-weight: 500; }
+  .stamp {
+    position: absolute;
+    top: 22px;
+    padding: 6px 12px;
+    border-radius: 24px;
+    color: #000;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: .06em;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .save { left: 22px; transform: rotate(-10deg); background: #34d17a; }
+  .skip { right: 22px; transform: rotate(10deg); background: #fff; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
 <body>
-<span class="badge">Swipe · Drag</span>
-<div class="deck-wrap">
-  <div class="deck" id="deck" aria-live="polite"></div>
-</div>
+<main class="deck" tabindex="0" aria-label="Field editions" aria-describedby="help" aria-keyshortcuts="ArrowLeft ArrowRight">
+  <p id="help" class="sr">Swipe or press the right arrow to save, or the left arrow to skip. Each action advances to the next edition. The deck loops.</p>
+  <p class="sr" role="status" aria-atomic="true"></p>
+</main>
+<template id="edition">
+  <article class="edition">
+    <canvas role="img"></canvas>
+    <div class="copy">
+      <div class="line"><h2></h2><span class="price"></span></div>
+      <p class="meta"></p>
+      <div class="tags"></div>
+    </div>
+    <span class="stamp save" aria-hidden="true">SAVE</span>
+    <span class="stamp skip" aria-hidden="true">SKIP</span>
+  </article>
+</template>
+<script>
+'use strict';
+const editions = [
+  { id: 'cloud-studies', title: 'Cloud Studies', price: 24, kind: 'Field guide', pages: 48, tags: ['Nature', 'Weather'], alt: 'Sunlit cumulus over rolling green hills' },
+  { id: 'tuscan-hills', title: 'Tuscan Hills', price: 18, kind: 'Travel journal', pages: 64, tags: ['Italy', 'Slow travel'], alt: 'A red-roofed farmhouse between cypresses and grassy folds' },
+  { id: 'last-light', title: 'Last Light', price: 32, kind: 'Photo essay', pages: 36, tags: ['Lakes', 'Photography'], alt: 'A peach sunset reflected in a pine-framed lake' },
+  { id: 'snowline', title: 'Snowline', price: 21, kind: 'Trail guide', pages: 28, tags: ['Alpine', 'Hiking'], alt: 'Sunshine on blue and white peaks above a snowy fir forest' },
+  { id: 'cabin-hours', title: 'Cabin Hours', price: 16, kind: 'Field notes', pages: 40, tags: ['Stargazing'], alt: 'Warm cabin lights under stars and a full golden moon' }
+];
 
-
-<script>// Tiny spring engine shared by every component.
-// Springs, sim-time timers (so slow-mo slows them too), one rAF loop, and token readers.
-window.Motion = (() => {
-  // theme: shared by every page through localStorage, live-updated by the gallery
-  const setTheme = t => { document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; };
-  setTheme('dark');
-  addEventListener('storage', e => { if (e.key === 'ms-theme') setTheme(e.newValue); });
-
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const S = (x, k = 400, c = 30) => ({ x, v: 0, t: x, k, c });
-  const tune = (s, k, c) => { s.k = k; s.c = reduce ? 2 * Math.sqrt(k) : c; };
-  const step = (s, dt) => { const a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt; s.x += s.v * dt; };
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  // tokens from shared/tokens.css
-  const token = (name, fallback = '') =>
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-  const num = (name, fallback) => parseFloat(token(name, String(fallback)));
-  const spring = (name, fallback) => token(name, fallback).split(/\s+/).map(Number);
-
-  let timeScale = 1;
-  const timers = [];
-  const after = (sec, fn) => { const t = { t: sec, fn }; timers.push(t); return t; };
-  const cancel = t => { const i = timers.indexOf(t); if (i > -1) timers.splice(i, 1); };
-
-  // slow motion, synced with a parent page when embedded
-  const slowListeners = [];
-  function setSlow(v, fromParent = false) {
-    timeScale = v ? .25 : 1;
-    slowListeners.forEach(f => f(v));
-    if (!fromParent && parent !== window) parent.postMessage({ type: 'motion:slow-changed', on: v }, '*');
+/* Five postcards. Coordinates below are in the 232 × 172 print area. */
+function drawPrint(canvas,index) {
+  const W=464,H=344,S=2;
+  canvas.width=W;
+  canvas.height=H;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.scale(S,S);
+  let seed=6198+index*97;
+  function random() {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
   }
-  addEventListener('message', e => {
-    if (e.data && e.data.type === 'motion:slow') setSlow(!!e.data.on, true);
-    if (e.data && e.data.type === 'motion:theme') setTheme(e.data.theme);
-  });
-
-  const comps = [];
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min((now - last) / 1000, 1 / 30) * timeScale; last = now;
-    for (let i = timers.length - 1; i >= 0; i--) {
-      if ((timers[i].t -= dt) <= 0) timers.splice(i, 1)[0].fn();
-    }
-    const sub = 4;
-    for (let k = 0; k < sub; k++) comps.forEach(c => c.frame(dt / sub));
-    comps.forEach(c => c.render());
-    requestAnimationFrame(loop);
+  const noiseGrid=Float32Array.from({length:65536},random);
+  const sat=x=>Math.max(0,Math.min(1,x));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  function noise(x,y) {
+    const i=Math.floor(x),j=Math.floor(y);
+    const x0=i&255,x1=(i+1)&255,y0=(j&255)*256,y1=((j+1)&255)*256;
+    const u=smooth(x-i),v=smooth(y-j);
+    return mix(mix(noiseGrid[x0+y0],noiseGrid[x1+y0],u),mix(noiseGrid[x0+y1],noiseGrid[x1+y1],u),v)-.5;
   }
-  requestAnimationFrame(loop);
-
-  return {
-    S, tune, step, clamp, token, num, spring, after, cancel,
-    register: c => comps.push(c),
-    get timeScale() { return timeScale; },
-    get slow() { return timeScale !== 1; },
-    setSlow, onSlow: f => slowListeners.push(f),
-    svg: (p, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
-  };
-})();
-</script><script>// Swipe Deck
-// The top card follows the pointer and tilts around the point you grabbed it by.
-// Cards behind it rise as you drag (their depth eases by your progress).
-// Throw it far or fast enough and it flies off, then recycles to the back.
-(() => {
-  const { S, tune, step, clamp, spring, num, after } = Motion;
-  const $ = id => document.getElementById(id);
-  const deck = $('deck');
-
-  const T = { drag: spring('--deck-drag', '900 50'), back: spring('--deck-return', '280 16'), th: num('--deck-threshold', 110) };
-
-  const ITEMS = window.ILIA_ITEMS || [{name:'收藏你喜欢的设计',price:'网站',meta:'向左继续浏览，向右加入精选',tags:['设计参考'],image:'/previews/home-designeer.jpg'}];
-
-  const cards = ITEMS.map((it, i) => {
-    const el = document.createElement('article');
-    el.className = 'card'; el.dataset.site=it.id; el.tabIndex=0;
-    el.setAttribute('aria-label', `${it.name}, ${it.meta}, ${it.price}`);
-    el.innerHTML = `
-      <div class="preview"><img loading="lazy" src="${it.image||''}" alt="${it.name}" draggable="false"></div>
-      <div class="c-body">
-        <div class="c-title"><b><a href="${it.url||'https://designbookmark.com/motion#db-swipe-deck'}" target="_blank" rel="noopener noreferrer">${it.name}</a></b><span>${it.price}</span></div>
-        <div class="c-meta">${it.meta}</div>
-        <div class="c-tags">${it.tags.map(t => `<span>${t}</span>`).join('')}</div>
-      </div>
-      <span class="stamp save">精选</span><span class="stamp skip">下一张</span>`;
-    deck.appendChild(el);
-    return { el, save: el.querySelector('.stamp.save'), skip: el.querySelector('.stamp.skip'),
-      x: S(0, ...T.drag), y: S(0, ...T.drag), d: S(i, 260, 22), grabSign: 1, flying: false };
-  });
-  let order = [...cards];
-
-  // ---------- drag ----------
-  let drag = null;
-  function onDown(e) {
-    if(e.target.closest('a'))return;
-    const c = order[0];
-    if (e.currentTarget !== c.el || c.flying) return;
-    const r = c.el.getBoundingClientRect();
-    drag = { c, id: e.pointerId, x0: e.clientX - c.x.x, y0: e.clientY - c.y.x, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0 };
-    c.grabSign = e.clientY < r.top + r.height / 2 ? 1 : -1;   // grabbed by the top: tilts one way, by the bottom: the other
-    tune(c.x, ...T.drag); tune(c.y, ...T.drag);
-    c.el.classList.add('dragging');
-    try { c.el.setPointerCapture(e.pointerId); } catch {}
+  function fbm(x,y) {
+    return noise(x,y)+.5*noise(2.1*x+3,2.1*y)+.25*noise(4.3*x,4.3*y+11)+.125*noise(8.8*x+19,8.8*y);
   }
-  function onMove(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    const now = performance.now(), dt = Math.max(1, now - drag.lt) / 1000;
-    drag.vx = drag.vx * .5 + ((e.clientX - drag.lx) / dt) * .5;
-    drag.vy = drag.vy * .5 + ((e.clientY - drag.ly) / dt) * .5;
-    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
-    drag.c.x.t = e.clientX - drag.x0;
-    drag.c.y.t = (e.clientY - drag.y0) * .6;
-  }
-  function onUp(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    const { c, vx, vy } = drag; drag = null;
-    c.el.classList.remove('dragging');
-    const x = c.x.t;
-    const dir = Math.abs(x) > T.th ? Math.sign(x) : Math.abs(vx) > 700 && Math.sign(vx) === Math.sign(x || vx) ? Math.sign(vx) : 0;
-    if (dir) fling(dir, vx, vy);
-    else { tune(c.x, ...T.back); tune(c.y, ...T.back); c.x.t = 0; c.y.t = 0; }
-  }
-  cards.forEach(c => {
-    c.el.addEventListener('pointerdown', onDown);
-    c.el.addEventListener('pointermove', onMove);
-    c.el.addEventListener('pointerup', onUp);
-    c.el.addEventListener('pointercancel', onUp);
-  });
-
-  function fling(dir, vx = 0, vy = 0) {
-    const c = order[0];
-    if (!c || c.flying) return;
-    // The cards behind had risen with the drag (render subtracts p from their
-    // depth). Bake that rise into their springs now, or the moment the top card
-    // leaves they drop back a level and rise again: the glitch Noah saw (9 Nov 2026).
-    const p = clamp(Math.abs(c.x.x) / (T.th * 1.6), 0, 1);
-    order.forEach(o => { if (o !== c) o.d.x = Math.max(0, o.d.x - p); });
-    parent.postMessage({type:'ilia:swipe',id:c.el.dataset.site,nextId:order[1]?.el.dataset.site,dir},'*');
-    c.flying = true;
-    // Damped enough that the thrown card keeps going instead of swinging back.
-    tune(c.x, 70, 17); tune(c.y, 70, 17);
-    c.x.v = dir * Math.max(Math.abs(vx), 1500);
-    c.x.t = dir * Math.max(innerWidth / 2 + 360, Math.abs(c.x.x) + 420);   // always ahead of it, never behind
-    c.y.t = c.y.x + clamp(vy * .2, -120, 120);
-    // next card becomes the top right away; the thrown one recycles to the back
-    order = [...order.slice(1), c];
-    after(.42, () => {
-      c.flying = false;
-      tune(c.x, ...T.drag); tune(c.y, ...T.drag);
-      c.x.x = c.x.t = c.x.v = 0; c.y.x = c.y.t = c.y.v = 0;
-      c.d.x = order.length + .5;          // appear from deeper than the last card
+  const rgb=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  function ramp(...colors) {
+    const stops=colors.map(rgb);
+    return Array.from({length:256},(_,i)=>{
+      const p=i/255*(stops.length-1),j=Math.min(Math.floor(p),stops.length-2);
+      return stops[j].map((c,k)=>mix(c,stops[j+1][k],p-j));
     });
   }
+  const plane=ctx.createImageData(W,H),data=plane.data;
+  function shade(i,palette,t,grain=0) {
+    const col=palette[Math.round(sat(t)*255)];
+    data[i]=col[0]+grain;
+    data[i+1]=col[1]+grain;
+    data[i+2]=col[2]+grain;
+    data[i+3]=255;
+  }
+  function overlay(i,col,t) {
+    for(let c=0;c<3;c++) data[i+c]=mix(data[i+c],col[c],sat(t));
+  }
+  function field(fn) {
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)fn(x/S,y/S,4*(x+y*W));
+  }
+  function sky(h,colors,streak=0) {
+    const pal=ramp(...colors);
+    field((x,y,i)=>{
+      const v=fbm(x*.012,y*.026);
+      shade(i,pal,y/h+x*.00055+v*.05);
+      if(streak)overlay(i,[255,250,237],streak*sat(fbm(x*.019+18,(y+x*.14)*.21)+v*.6-.19));
+    });
+  }
+  function sun(x,y,r,color,halo) {
+    field((u,v,i)=>{
+      const d=Math.hypot(u-x,v-y);
+      overlay(i,halo,.68*Math.exp(-d/(3*r)));
+      overlay(i,color,r+.55-d);
+    });
+  }
+  function cumulus() {
+    const heights=new Float32Array(W*H).fill(-120);
+    function puff(cx,cy,cz,r,ry,level) {
+      const ix=Math.max(0,Math.floor(S*(cx-r))),jx=Math.min(W,Math.ceil(S*(cx+r)));
+      const iy=Math.max(0,Math.floor(S*(cy-ry))),jy=Math.min(H,Math.ceil(S*(cy+ry)));
+      for(let y=iy;y<jy;y++)for(let x=ix;x<jx;x++) {
+        const m=1-((x/S-cx)/r)**2-((y/S-cy)/ry)**2;
+        if(m<=0)continue;
+        const i=x+y*W,p=heights[i],q=cz+Math.sqrt(m)*r*.88;
+        heights[i]=Math.max(p,q)+Math.max(0,3-Math.abs(p-q))**2/12;
+      }
+      if(level===0)return;
+      const n=level===2?9:5;
+      for(let j=0;j<n;j++) {
+        const theta=2*Math.PI*(j+random())/n;
+        const f=.72+random()*.28,a=r*(.2+random()*.27);
+        puff(cx+f*r*Math.cos(theta),cy+f*ry*Math.sin(theta),cz+r*(.19+random()*.28),a,a*(.68+random()*.52),level-1);
+      }
+    }
+    const lobes=[
+      [-4,115,0,27,12],[29,113,0,18,11],[232,115,0,24,11],[200,109,0,18,10],
+      [154,82,1,27,24],[135,67,2,23,24],[119,54,4,24,25],[103,76,4,18,19],
+      [76,84,3,21,17],[56,99,8,18,14],[113,103,6,56,21],[166,101,7,31,19],
+      [141,84,21,21,24],[118,88,24,23,22],[101,94,30,14,14],
+      [85,105,29,29,17],[146,107,32,35,17],[121,109,34,27,18],[179,111,31,21,13]
+    ];
+    for(const p of lobes)puff(...p,2);
+    const Z=new Float32Array(W*H).fill(-120);
+    for(let y=20;y<146*S;y++)for(let x=0;x<W;x++) {
+      const a=x/S,b=y/S;
+      const dx=fbm(a*.08,b*.08)*4.2+fbm(a*.45,b*.45)*.85;
+      const dy=fbm(a*.08+47,b*.08)*4.2+fbm(a*.45,b*.45+11)*.85;
+      const u=Math.max(0,Math.min(W-1,Math.round(x+S*dx)));
+      const depth=heights[u+W*Math.round(y+S*dy)];
+      if(depth>-100)Z[x+y*W]=depth+fbm(a*.13,b*.13)*1.9+fbm(a*.62+7,b*.62)*.5;
+    }
+    const pal=ramp('537acd','98b9ee','d3e3ff','fffdf7','fffef5');
+    const smoothed=Z.slice();
+    for(let pass=1;pass<=2;pass++){
+      for(let i=W*12;i<W*H-W*12;i++) {
+        if(Z[i]<-100)continue;
+        let sum=0,w=0;
+        for(let j=-3;j<=3;j++) {
+          const val=Z[i+j*(pass===1?1:W)];
+          if(val>-100){sum+=val;w++}
+        }
+        smoothed[i]=sum/w;
+      }
+      Z.set(smoothed);
+    }
+    for(let y=20;y<146*S;y++)for(let x=0;x<W;x++) {
+      const i=x+y*W,z=Z[i];
+      if(z<-100)continue;
+      const a=(Z[i+2]-Z[i-2])*.5,b=(Z[i+W*2]-Z[i-W*2])*.5;
+      const diffuse=sat((.49*a+.76*b+.44)/Math.sqrt(1+a*a+b*b));
+      let shadow=0;
+      for(let t=2;t<138;t+=1+Math.floor(.32*t)) {
+        const u=x-Math.round(.65*t),v=y-t;
+        if(u<0||v<0)break;
+        const block=Z[u+v*W]-z-t*.25;
+        shadow=Math.max(shadow,sat(block/(t*.26+1.25)));
+      }
+      const light=.36+.46*diffuse-.29*shadow+(91-y/S)*.0025+noise(x*.01,y*.01)*.09;
+      const density=sat((137-y/S)/21);
+      overlay(i*4,pal[Math.round(sat(light)*255)],density);
+    }
+  }
+  function ridge(profile,colors,rough,light,texture=.07) {
+    const pal=ramp(...colors);
+    for(let a=0;a<W;a++) {
+      const x=a/S;
+      const edge=profile(x)+rough*fbm(x*.14+3,index*3)+rough*.45*noise(x*.8,7);
+      for(let b=Math.max(0,Math.ceil(S*edge));b<H;b++) {
+        const y=b/S,d=y-edge;
+        const t=light(x,y,d)+texture*(fbm(x*.067,y*.21)+noise(x*.4,y*.84));
+        shade((a+b*W)*4,pal,t);
+      }
+    }
+  }
+  const sin=Math.sin,cos=Math.cos;
+  function cloudStudy() {
+    sky(138,['1250c2','1479ea','4ea5fa','afdeff'],.17);
+    cumulus();
+    ridge(x=>125+4*sin(.056*x)+3*cos(x*.1),['7199be','a6c6da'],2,(x,y,d)=>.8-d*.045);
+    ridge(x=>123+x*.093+3*sin(x*.088),['38778e','71979d'],1.8,(x,y,d)=>.4+.28*cos(x*.12)+d*.012);
+    ridge(x=>142-.073*x+4*sin(.049*x),['164663','176567','82ab6a'],1,(x,y,d)=>.6+.24*sin(.09*x-.2*d)-d*.02);
+    ridge(x=>126+.31*x+1.9*sin(x*.071),['0b343f','175944','84ad37','e6df55'],.8,
+      (x,y,d)=>.52+.39*cos(.044*x-.078*y)-d*.006+.14*sin(.164*x-.4*y));
+    ridge(x=>165-.16*x+4*sin(.044*x),['0a2835','185741','86b43e','f2dd60'],.6,
+      (x,y,d)=>.43+.41*sin(x*.046-.04*d)-d*.011+.09*cos(.22*x+.27*y));
+    ctx.putImageData(plane,0,0);
+  }
+  function polygon(fill,...points) {
+    ctx.fillStyle=fill;
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x,y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function conifer(x,y,h,col) {
+    ctx.fillStyle=col;
+    ctx.fillRect(x-h*.025,y-h,h*.05,h);
+    for(let j=0;j<12;j++) {
+      const f=(j+1)/13,r=h*(.03+.145*f);
+      polygon(col,[x,y-h+h*f-h*.19],[x-r*(.7+random()*.5),y-h+h*f],[x,y-h+h*(f-.045)],[x+r*(.65+random()*.5),y-h+h*f]);
+    }
+  }
+  function dwelling(x,y,s,night) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(s,s);
+    polygon(night?'#13223b':'#aa6c35',[0,0],[0,-6],[4,-10],[8,-6],[8,0]);
+    ctx.fillStyle=night?'#192948':'#ffebbe';
+    ctx.fillRect(8,-6,14,6);
+    ctx.fillStyle=night?'#10243c':'#885338';
+    ctx.fillRect(14,-11,1.3,4);
+    polygon(night?'#0d1733':'#9a3820',[-1,-5],[3.8,-10.6],[18,-10.6],[23,-5.8],[8,-5.8],[4,-9.4]);
+    ctx.fillStyle=night?'#ffc060':'#5b3d32';
+    ctx.fillRect(3,-4,1.8,4);
+    for(const v of [10,14,18])ctx.fillRect(v,-4.3,1.5,2.1);
+    ctx.restore();
+  }
+  function pasture() {
+    sky(60,['98c2bb','efe4aa','ffde8a'],.17);
+    ridge(x=>25+9*cos(x*.042)+2*sin(.12*x),['97aa84','d8d699'],1.5,
+      (x,y,d)=>.6-.35*sin(.096*x)-.026*d);
+    ridge(x=>47-.055*x+8*cos(.036*x-1),['447765','88a251','d6c954'],1.4,
+      (x,y,d)=>.54+.36*cos(.078*x-.15*d)-.014*d);
+    ridge(x=>59+10*cos(.04*x+1.1)+x*.023,['174d42','338052','bed144','fed753'],.8,
+      (x,y,d)=>.6+.28*sin(.058*x+.082*y)-d*.013+.11*cos(.12*x+.19*y));
+    ridge(x=>88+.04*x-15*cos(x*.026),['123c35','417636','a5bf27','f8db4b'],.49,
+      (x,y,d)=>.54+.33*cos(.061*x+.051*y-5)-.017*d+.09*sin(x*.11+d*.19));
+    function home(x){return 100-18*cos((x-145)*.023)-.043*(x-145)}
+    ridge(home,['173a29','3c7334','94b322','efdb39'],.42,
+      (x,y,d)=>.68+.29*cos(.044*x-.051*y-1.4)-.009*d+.09*sin(.17*x+.12*y));
+    ridge(x=>133-.18*(x-112)+7*cos(.034*x),['16342d','246334','81ab27','f2dd43'],.38,
+      (x,y,d)=>.48+.45*sin(.037*x+.061*y)-.011*d+.06*cos(.009*x+.34*y));
+    ridge(x=>153+.16*(x-120)-8*cos(.038*x),['082b30','15552d','81ac28','f3dd4a'],.4,
+      (x,y,d)=>.43+.4*sin(.048*x-.027*y)-.01*d+.18*cos(.011*x+.16*y));
+    ctx.putImageData(plane,0,0);
+    for(let j=0;j<44;j++){
+      const x=96+random()*93,y=home(x)+1;
+      const r=random()*2+1;
+      ctx.fillStyle=random()<.6?'#1f5726':'#5c8121';
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fill();
+    }
+    for(const x of [124,129,132.8,163,168,177,194]) {
+      const y=home(x)+1,h=6+random()*11;
+      polygon('#37572188',[x,y-1],[x-h*1.8,y+3],[x+3,y+1]);
+      ctx.fillStyle='#244321';
+      ctx.beginPath();
+      ctx.ellipse(x,y-h/2,h*.12,h/2,0,0,Math.PI*2);
+      ctx.fill();
+    }
+    polygon('#345d25',[133,82],[114,86.7],[139,86.5],[154,85]);
+    dwelling(136,84,1,false);
+  }
+  function evening() {
+    sky(100,['6f58ae','e77e9c','ffb56e','ffe3aa'],.48);
+    sun(145,60,15,[255,255,221],[255,194,80]);
+    ridge(x=>85+7*sin(x*.054)+2*sin(.132*x),['ba6a8d','fca582'],1.6,
+      (x,y,d)=>.78-.017*d+.1*cos(x*.07));
+    ridge(x=>95-.28*Math.abs(x-133)+7*cos(.078*x),['744276','de7f81'],1.5,
+      (x,y,d)=>.7+.16*cos(x*.094)-.015*d+.08*sin(.11*x+.27*y));
+    ridge(x=>110-.35*Math.abs(x-124)+7*cos(.068*x),['593266','9f577b'],1.2,
+      (x,y,d)=>.66+.24*sin(.064*x)-d*.016);
+    const sea=ramp('f69586','935f93','383c78');
+    field((x,y,i)=>{
+      if(y<98)return;
+      const wave=fbm(.059*x,2.22*y),d=y-98;
+      shade(i,sea,d*.015+wave*.19+.07);
+      const ray=Math.exp(-(((x-145+wave*(33+d*.41))/(8+d*.31))**2));
+      overlay(i,[255,180,87],.8*ray);
+      overlay(i,[255,245,171],ray*(1.2+noise(.025*x,1.9*y)*2.1));
+    });
+    ridge(x=>85+.85*x+6*cos(.089*x),['492851','8d475f','e57946'],1.8,
+      (x,y,d)=>.56+.24*cos(x*.13-y*.13)-d*.032);
+    ridge(x=>71+1.11*(232-x)+7*cos(.11*x),['211f4b','583057','aa5458'],1.6,
+      (x,y,d)=>.45+.21*cos(x*.13+y*.11)-d*.017);
+    ctx.putImageData(plane,0,0);
+    for(let i=0;i<17;i++){
+      const x=i*4;
+      conifer(x,90+.85*x+6*cos(.089*x),8+random()*18,'#47224a');
+    }
+    for(let i=0;i<22;i++){
+      const x=232-i*3.2;
+      conifer(x,77+1.11*(232-x)+7*cos(.11*x),8+random()*21,'#2e1f4b');
+    }
+    for(const [x,y,s] of [[73,43,1.1],[62,48,.7],[83,51,.75],[82,38,.55]]) {
+      polygon('#513362',[x-s*4,y-s*1.5],[x-s,y-s],[x,y],[x+s*1.9,y-s*1.2],[x+s*4,y-s],[x+s*1.5,y-s*.56],[x,y+s*.8],[x-s*1.3,y-s*.5]);
+    }
+  }
+  function winter() {
+    sky(114,['2580a6','6bbccc','fffad7'],.34);
+    sun(54,40,12,[255,253,213],[255,234,158]);
+    ridge(x=>60+15*sin(x*.051-.24)+6*cos(x*.134),['598abc','c6e2ed','fff6d9'],3.2,
+      (x,y,d)=>.78+.24*cos(x*.18-y*.06)+.15*fbm(x*.31-y*.17,y*.031)-d*.009);
+    const crag=x=>Math.min(83+.72*Math.abs(x-11),33+.98*Math.abs(x-150),58+.89*Math.abs(x-108),70+.48*Math.abs(x-188))+4*sin(x*.21)+2*cos(x*.33);
+    ridge(crag,['234575','5889bb','b6d9ef','fff9e6'],2.6,(x,y,d)=>{
+      const slope=crag(x+8-d*.16)-crag(x-8-d*.16);
+      const light=.56-.28*Math.tanh(slope/11)+.18*fbm(.27*x-.14*y,y*.033);
+      return light+.2*cos(x*.28+y*.12+.52*sin(x*.03+y*.09))-.0028*d;
+    });
+    const treeLine=x=>107+17*sin(x*.022)+7*sin(.04*x);
+    ridge(treeLine,['28477c','5276a6'],1.7,(x,y,d)=>.48+.35*cos(x*.23)-d*.02);
+    ctx.putImageData(plane,0,0);
+    for(let i=0;i<137;i++) {
+      const x=random()*232;
+      conifer(x,treeLine(x)+4,5+random()*12,'#335785');
+    }
+    data.set(ctx.getImageData(0,0,W,H).data);
+    ridge(x=>136+10*cos(x*.026)-x*.028,['8aafe0','dbeaff','fff9e8'],.42,
+      (x,y,d)=>.73+.26*sin(x*.064+y*.041)-d*.013,.025);
+    ridge(x=>135+.17*x+3*sin(x*.07),['5795cb','a8d5f4','fff9e4'],.4,
+      (x,y,d)=>.84-.13*sin(x*.064+y*.041)-d*.037,.025);
+    ctx.putImageData(plane,0,0);
+    for(const x of [6,15,28,34,40,57,65,70,177,186,203,215,220,226]) {
+      const y=Math.min(137+.17*x+3*sin(x*.07),142+10*cos(x*.026)-x*.028),h=random()*32+(x>160?15:10);
+      polygon('#618bc199',[x,y-1],[x+h*.98,y+5],[x+h*.94,y+7],[x,y+1]);
+      conifer(x,y,h,'#133d67');
+    }
+  }
+  function midnight(){
+    sky(131,['0c1340','32328d','b85094','ffa46e']);
+    field((x,y,i)=>{
+      const fog=fbm(x*.032,y*.048);
+      const r=.26*Math.exp(-(((x+y*.86-94)/(19+fog*14))**2));
+      overlay(i,[147,132,255],r*(fog+.45));
+    });
+    for(let i=0;i<380;i++){
+      const x=Math.floor(random()*W),y=Math.floor(random()*216);
+      overlay(4*(x+y*W),[255,250,217],.3+random()*.7);
+      if(random()<.12)for(const j of [-W,-1,1,W])overlay(4*(x+y*W+j),[192,216,255],.47);
+    }
+    sun(161,45,14,[255,245,197],[255,195,116]);
+    ridge(x=>99+9*sin(x*.062)+5*cos(.1*x),['49347d','8c5298'],1.6,
+      (x,y,d)=>.78-.017*d+.12*cos(x*.07));
+    ridge(x=>117-.29*Math.abs(x-146)+6*cos(.055*x),['282861','56327c'],1.5,
+      (x,y,d)=>.74+.16*cos(x*.094)-.015*d);
+    const front=x=>118+.236*x-15*cos(.042*x-2.3);
+    ridge(front,['080e2e','161e49','57365d'],.56,
+      (x,y,d)=>.42+.53*Math.exp(-(((x-66)/39)**2))-d*.045);
+    ctx.putImageData(plane,0,0);
+    for(let i=0;i<80;i++) {
+      const x=random()*232;
+      if(x<53||x>83)conifer(x,front(x)+5,7+random()*26,'#0d163d');
+    }
+    dwelling(56,front(63)+2,1.18,true);
+    const glow=ctx.createRadialGradient(71,front(63)-2,0,71,front(63)-2,20);
+    glow.addColorStop(0,'#ff80276b');
+    glow.addColorStop(.36,'#ff6f223f');
+    glow.addColorStop(1,'#f83a1100');
+    ctx.fillStyle=glow;
+    ctx.fillRect(42,82,49,64);
+    for(const x of [11,25,106,173,179,201,218,229])conifer(x,front(x)+11,27+random()*36,'#090e2a');
+  }
+  [cloudStudy,pasture,evening,winter,midnight][index]();
+  const final=ctx.getImageData(0,0,W,H);
+  for(let i=0;i<final.data.length;i+=4) {
+    const grit=(random()+random()+random()-1.5)*16;
+    for(let j=0;j<3;j++) final.data[i+j]+=grit;
+  }
+  ctx.putImageData(final,0,0);
+}
 
-  addEventListener('message',e=>{if(e.data?.type==='ilia:fling')fling(e.data.dir);});
-  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') fling(-1); if (e.key === 'ArrowRight') fling(1); });
+const deck = document.querySelector('.deck');
+const statusLine = deck.querySelector('[role=status]');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const axis = (p = 0) => ({ p, v: 0 });
+const rise = [260, 22], away = [70, 17];
+let drag, reset, threshold;
+function readSettings() {
+  const style = getComputedStyle(deck);
+  const pair = (name, defaults) => {
+    const terms = style.getPropertyValue(name).trim().split(/\s+/).map(Number);
+    return terms.length === 2 && terms.every(n => Number.isFinite(n) && n > 0) ? terms : defaults;
+  };
+  drag = pair('--deck-drag', [900, 50]);
+  reset = pair('--deck-return', [280, 16]);
+  const distance = parseFloat(style.getPropertyValue('--deck-threshold'));
+  threshold = Number.isFinite(distance) && distance > 0 ? distance : 110;
+}
+readSettings();
 
-  Motion.register({
-    frame(dt) {
-      order.forEach((c, i) => { c.d.t = i; });
-      cards.forEach(c => { step(c.x, dt); step(c.y, dt); step(c.d, dt); });
-    },
-    render() {
-      const top = order[0];
-      const p = top && !top.flying ? clamp(Math.abs(top.x.x) / (T.th * 1.6), 0, 1) : 0;
-      cards.forEach(c => {
-        const isTop = c === top;
-        c.el.classList.toggle('is-top', isTop);
-        const depth = Math.max(0, c.d.x - (isTop || c.flying ? 0 : p));
-        const s = 1 - Math.min(depth, 3) * .055;
-        const y = Math.min(depth, 3) * 16;
-        const rot = c.x.x * .065 * c.grabSign;
-        c.el.style.transform = `translate(${c.x.x}px,${c.y.x + y}px) rotate(${rot}deg) scale(${s})`;
-        c.el.style.opacity = clamp(3.6 - depth, 0, 1);
-        // No shadow, so each card behind is a step darker; that is what separates them.
-        c.el.style.filter = depth > .01 ? `brightness(${1 - Math.min(depth, 3) * .22})` : '';
-        c.el.style.zIndex = c.flying ? 50 : 40 - Math.round(c.d.t);
-        c.save.style.opacity = isTop || c.flying ? clamp(c.x.x / T.th, 0, 1) : 0;
-        c.skip.style.opacity = isTop || c.flying ? clamp(-c.x.x / T.th, 0, 1) : 0;
-      });
-    },
+const pile = editions.map((item, index) => {
+  const el = document.getElementById('edition').content.firstElementChild.cloneNode(true);
+  el.dataset.id = item.id;
+  el.querySelector('h2').textContent = item.title;
+  el.querySelector('.price').textContent = '$' + item.price;
+  el.querySelector('.meta').textContent = item.kind + ' · ' + item.pages + ' pages';
+  for (const tag of item.tags) {
+    const span = document.createElement('span');
+    span.textContent = tag;
+    el.querySelector('.tags').append(span);
+  }
+  const canvas = el.querySelector('canvas');
+  canvas.setAttribute('aria-label', item.alt);
+  deck.append(el);
+  return { item, index, el, canvas, save: el.querySelector('.save'), skip: el.querySelector('.skip'),
+    depth: axis(index), x: axis(), y: axis(), tilt: 1, flight: null, painted: false };
+});
+function paint(card) {
+  if (!card.painted) {
+    drawPrint(card.canvas, card.index);
+    card.painted = true;
+  }
+}
+function announce(prefix = '') {
+  const {item, index} = pile[0];
+  statusLine.textContent = prefix + item.title + ', $' + item.price + '. ' + (index + 1) + ' of ' + pile.length + '.';
+  for (const card of pile) {
+    const current = card === pile[0];
+    card.el.classList.toggle('current', current);
+    card.el.setAttribute('aria-hidden', String(!current));
+  }
+}
+
+let hand = null, frame = 0, last = 0, serial = 0;
+const lift = () => hand ? Math.min(1, Math.abs(pile[0].x.p) / (threshold * 1.6)) : 0;
+
+// Exact unit-mass damped spring. The three cases cover user-supplied damping too.
+function advance(a, goal, [k, c], dt) {
+  const x = a.p - goal, v = a.v;
+  if (reduce.matches || (Math.abs(x) < .001 && Math.abs(v) < .01)) {
+    a.p = goal;
+    a.v = 0;
+    return false;
+  }
+  const h = c / 2, s = k - h*h, w = Math.sqrt(Math.abs(s));
+  const decay = Math.exp(-h * dt);
+  let A, B;
+  if (w < 1e-5) {
+    A = decay;
+    B = dt * decay;
+  } else if (s > 0) {
+    A = decay * Math.cos(w * dt);
+    B = decay * Math.sin(w * dt) / w;
+  } else {
+    const slow = Math.exp((-h + w) * dt), fast = Math.exp((-h - w) * dt);
+    A = (slow + fast) / 2;
+    B = (slow - fast) / (2 * w);
+  }
+  a.p = goal + A*x + B*(v + h*x);
+  a.v = A*v - B*(h*v + k*x);
+  return true;
+}
+function display() {
+  const scale = Math.min(1, deck.clientWidth / 300, deck.clientHeight / 340);
+  const raised = lift();
+  pile.forEach((card, i) => {
+    const { el, x, y, depth, flight } = card;
+    const layer = Math.max(0, depth.p - (i && !flight ? raised : 0));
+    const d = Math.min(flight ? 4 : 3, layer);
+    const alpha = flight || layer <= 2 ? 1 : layer <= 3 ? 1 - .4*(layer - 2) : Math.max(0, .6*(4 - layer));
+    el.style.visibility = alpha > .001 ? 'visible' : 'hidden';
+    el.style.opacity = alpha;
+    el.style.zIndex = flight ? flight.z : 5 - i;
+    el.style.filter = !flight && d ? 'brightness(' + (1 - d*.22) + ')' : 'none';
+    const yOffset = y.p + scale*(16*d - 9);
+    const angle = reduce.matches ? 0 : x.p*.065*card.tilt;
+    el.style.transform = 'translate3d(' + x.p + 'px,' + yOffset + 'px,0) rotate(' + angle + 'deg) scale(' + scale*(1 - .055*d) + ')';
+    card.save.style.opacity = clamp(x.p/threshold, 0, 1);
+    card.skip.style.opacity = clamp(-x.p/threshold, 0, 1);
   });
-})();
-</script></body>
+}
+function recycle(card, i) {
+  card.flight = null;
+  card.x = axis();
+  card.y = axis();
+  card.depth = axis(i);
+  card.tilt = 1;
+}
+function animate(time) {
+  frame = 0;
+  const dt = clamp((time - last)/1000, 0, .12);
+  last = time;
+  let moving = false;
+  pile.forEach((card, i) => {
+    if (card.flight) {
+      // A rotating card fits inside a 196px radius at full size.
+      const edge = deck.clientWidth / 2;
+      const dir = Math.sign(card.flight.x);
+      card.flight.x = dir * Math.max(Math.abs(card.flight.x), edge + 360);
+      const clear = dir * card.x.p > edge + 196;
+      if (reduce.matches || (time >= card.flight.end && clear)) recycle(card, i);
+    }
+    const { x, y, flight, depth } = card;
+    const gesture = i === 0 && hand;
+    const target = flight || gesture;
+    const spring = flight ? away : gesture ? drag : reset;
+    moving = advance(x, target ? target.x : 0, spring, dt) || moving;
+    moving = advance(y, target ? target.y : 0, spring, dt) || moving;
+    moving = advance(depth, flight ? 4 : i, rise, dt) || moving;
+    if (flight) moving = true;
+  });
+  display();
+  if (moving) frame = requestAnimationFrame(animate);
+}
+function wake() {
+  if (frame) return;
+  last = performance.now();
+  frame = requestAnimationFrame(animate);
+}
+
+function fling(dir, vx = 0, vy = 0, distance = 0) {
+  if (hand || (dir !== 1 && dir !== -1)) return;
+  const card = pile.shift();
+  pile.push(card);
+  // A complete lap can occur before the oldest throw finishes.
+  if (pile[0].flight) recycle(pile[0], 0);
+  paint(pile[0]);
+  if (reduce.matches) {
+    pile.forEach(recycle);
+  } else {
+    const far = Math.max(deck.clientWidth/2 + 360, Math.abs(card.x.p) + 420, Math.abs(distance) + 420);
+    card.flight = {
+      x: dir*far, y: card.y.p + clamp(vy*.2, -120, 120),
+      end: performance.now() + 420, z: 10 + (++serial)
+    };
+    card.x.v = dir*Math.max(1500, dir*vx);
+    card.y.v = clamp(vy*.6, -600, 600);
+  }
+  announce((dir > 0 ? 'Saved ' : 'Skipped ') + card.item.title + '. ');
+  display();
+  wake();
+  if (parent !== window) {
+    parent.postMessage({type: 'ilia:swipe', id: card.item.id, nextId: pile[0].item.id, dir}, '*');
+  }
+}
+
+deck.addEventListener('pointerdown', event => {
+  const top = pile[0];
+  if (hand || event.button !== 0 || !event.isPrimary || !top.el.contains(event.target)) return;
+  event.preventDefault();
+  readSettings();
+  deck.classList.add('pointer-mode');
+  deck.focus({preventScroll:true});
+  const rect = top.el.getBoundingClientRect();
+  top.tilt = event.clientY < rect.top + rect.height/2 ? 1 : -1;
+  hand = {
+    id: event.pointerId, startX: event.clientX, startY: event.clientY,
+    prevX: event.clientX, prevY: event.clientY, time: performance.now(),
+    x: 0, y: 0, vx: 0, vy: 0
+  };
+  deck.classList.add('holding');
+  if (event.isTrusted) deck.setPointerCapture(event.pointerId);
+  wake();
+});
+function track(event) {
+  const h = hand;
+  if (!h || event.pointerId !== h.id) return;
+  const now = performance.now();
+  const dt = (now - h.time) / 1000;
+  if (dt > 0) {
+    h.vx = (h.vx + (event.clientX - h.prevX)/dt) * .5;
+    h.vy = (h.vy + (event.clientY - h.prevY)/dt) * .5;
+  }
+  h.time = now;
+  h.prevX = event.clientX;
+  h.prevY = event.clientY;
+  h.x = event.clientX - h.startX;
+  h.y = .6*(event.clientY - h.startY);
+  wake();
+}
+function finish(event, cancelled) {
+  if (!hand || (event && event.pointerId !== hand.id)) return;
+  const h = hand;
+  if (!cancelled && (event.clientX !== h.prevX || event.clientY !== h.prevY)) track(event);
+  if (!cancelled && performance.now() - h.time > 90) h.vx = h.vy = 0;
+  // Bake in the visible lift before switching from the pointer to spring motion.
+  const raised = lift();
+  for (const card of pile.slice(1)) {
+    if (!card.flight) card.depth.p = Math.max(0, card.depth.p - raised);
+  }
+  hand = null;
+  deck.classList.remove('holding');
+  if (deck.hasPointerCapture(h.id)) deck.releasePointerCapture(h.id);
+  const flick = Math.abs(h.vx) > 700 && h.x*h.vx > 0;
+  if (!cancelled && (Math.abs(h.x) > threshold || flick)) fling(Math.sign(h.x), h.vx, h.vy, h.x);
+  else wake();
+}
+window.addEventListener('pointermove', track);
+window.addEventListener('pointerup', event => finish(event, false));
+window.addEventListener('pointercancel', event => finish(event, true));
+deck.addEventListener('lostpointercapture', event => finish(event, true));
+window.addEventListener('blur', () => finish(null, true));
+deck.addEventListener('blur', () => deck.classList.remove('pointer-mode'));
+window.addEventListener('keydown', event => {
+  if (event.key === 'Tab') deck.classList.remove('pointer-mode');
+  if (event.key === 'Escape') finish(null, true);
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || hand) return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    fling(event.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+window.addEventListener('message', event => {
+  if (window === parent || event.source !== parent || !event.data) return;
+  const {type, dir, theme} = event.data;
+  if (type === 'ilia:fling') fling(dir);
+  if (type === 'motion:theme' && (theme === 'dark' || theme === 'light')) {
+    document.documentElement.dataset.theme = theme;
+  }
+});
+window.addEventListener('resize', display);
+reduce.addEventListener('change', wake);
+
+// Only paint each scene once. Keep the initial render independent of the other four.
+paint(pile[0]);
+announce();
+display();
+const remaining = pile.slice(1);
+function paintNext() {
+  const next = remaining.shift();
+  if (next) paint(next);
+  if (remaining.length) deferPaint();
+}
+function deferPaint() {
+  if ('requestIdleCallback' in window) requestIdleCallback(paintNext, {timeout: 450});
+  else setTimeout(paintNext, 60);
+}
+deferPaint();
+</script>
+</body>
 </html>
+<!-- Ilia Cache · An original set of five hand-coded landscapes. Interaction reference: DesignBookmark Swipe Deck. No upstream code, logos or images included. -->

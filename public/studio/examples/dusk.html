@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud and Star Switch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+button{position:relative;isolation:isolate;display:grid;place-items:center;user-select:none;-webkit-tap-highlight-color:transparent}
+button *{pointer-events:none}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
+
+body{background:#e0e0e0}
+button{background:linear-gradient(#419cec,#8bd7ff);width:3.5em;height:2em;font-size:17px;border-radius:2em;box-shadow:inset 0 2px 5px #2336515c,0 1px 1px white;overflow:hidden;color:#1c3463}
+button:after{content:'';position:absolute;inset:0;background:linear-gradient(140deg,#111b3b,#344d78);z-index:-1;opacity:0;transition:opacity .36s}
+span{position:absolute;left:4px;width:26px;height:26px;background:#ffdd58;border-radius:50%;box-shadow:inset -2px -2px 1px #df921430,0 0 8px #fff5a6;transition:transform .36s cubic-bezier(.25,.85,.29,1.17),background .26s;overflow:hidden}
+span:after{content:'';position:absolute;inset:-4px -4px 5px 5px;border-radius:50%;background:#2e456a;transform:translate(16px,-16px);transition:transform .35s}
+i,i:after{position:absolute;right:8px;top:15px;width:9px;height:9px;border-radius:50%;background:white;box-shadow:-5px 3px white,4px 2px white;transition:transform .38s,opacity .26s}
+i:after{content:'';top:-12px;left:-21px;width:2px;height:2px;box-shadow:-4px 10px #fff,5px 3px #fff,9px 12px #fff,2px 18px #fff;opacity:0}
+.enabled button:after{opacity:1}
+.enabled span{transform:translateX(25.5px);background:#fffbef;box-shadow:0 0 7px #fffbefaa}
+.enabled span:after{transform:none}
+.enabled i{transform:translate(-11px,19px)}
+.enabled i:after{transform:translate(-3px,-16px);opacity:1}
+.pressed span{scale:.91}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button role="switch" aria-label="Night mode" aria-checked="false"><span></span><i></i></button>
+<script>
+const toggle=document.querySelector('button');
+function set(next){
+ toggle.setAttribute('aria-checked',String(next));
+ document.body.classList.toggle('enabled',next);
+ toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
+}
+toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
+toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
+toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+
+</script></html>

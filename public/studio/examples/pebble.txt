@@ -1,0 +1,7 @@
+Build a self-contained English HTML demo for a soft notification sound called Pebble. Use only native Web Audio, CSS, inline SVG and JavaScript. No samples, network requests or autoplay.
+
+Center a row spanning 83% of a mint #bfead7 viewport. Make a tactile round forest-green play button 19vw wide, with a pale triangle, subtle inner highlight, dark lower lip and soft shadow. Next to it draw 58 thin vertical bars with rounded ends in a 464 × 166 SVG. Center the bars vertically. Shape them into three irregular peaks at 21%, 48% and 72%, each smaller than the last. Set “Pebble” and “0.68 s” in monospace under the waveform at opposite ends. Stack the controls on portrait screens.
+
+After a user gesture, resume an AudioContext. Build a mono buffer at its sample rate lasting 680 ms. Mix a 660 Hz sine note with a second 990 Hz note at 66% amplitude starting 134 ms later. For each note sweep upward from 64% pitch over about 40 ms, add a quiet 2.06× partial, attack in 2 ms, and decay exponentially with an 83 ms time constant. Scale the mix by 0.37 and fade the last 20 ms.
+
+During playback show Stop and a playhead tint. Reset when finished, stopped or hidden. Test keyboard, rapid replay, disabled audio and reduced motion without a moving playhead.

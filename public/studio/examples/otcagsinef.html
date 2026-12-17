@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sun to Moon Reader</title>
+<style>
+*{box-sizing:border-box}
+:root{font:400 14px/1.4 system-ui,sans-serif;color-scheme:light}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button svg{display:block}
+[hidden]{display:none!important}
+body{--paper:#c5ebfc;--ink:#0c1218;--sub:#606878;--link:#4343ff;min-height:100dvh;background-color:var(--paper);color:var(--ink);overflow-x:clip}
+body[data-night]{--paper:#182938;--ink:#e2e8ec;--sub:#a5b1bd;--link:#85a9ff;color-scheme:dark}
+body.ready{transition:background-color 420ms cubic-bezier(.65,0,.32,1),color 240ms ease}
+header{position:relative;display:flex;align-items:center;height:80px;padding:0 24px;gap:0}
+.brand{margin:0 auto 0 8px;font-weight:740;letter-spacing:-.05em;color:var(--link);font-size:23px;white-space:nowrap}
+.brand em{font-family:serif;font-size:28px;font-weight:400;padding:0 4px;color:var(--sub)}
+.brand,.brand em,.subtitle,.byline i{transition:color 260ms}
+button{display:grid;place-content:center;width:48px;height:42px;line-height:1;font-size:18px;border-radius:7px}
+button:not(#toggle):hover,button[aria-expanded=true]{background:#7a8aa223}
+button:active svg{transform:scale(.86)}
+#toggle{margin-left:0}
+#toggle svg{overflow:visible;transition:transform .1s}
+#rays{transform-origin:12px 12px;transition:transform .21s ease-out,opacity .17s}
+[data-night] #rays{transform:scale(.52) rotate(-26deg);opacity:0;transition:transform .15s,opacity .11s}
+#more{position:absolute;right:32px;top:69px;padding:12px 15px;border:1px solid #7a8aa25c;border-radius:10px;background:var(--paper);box-shadow:0 12px 27px #0e254522;font-size:14px;z-index:2}
+article{max-width:800px;margin:auto;padding:80px 32px 40px;font-size:20px}
+h1{text-wrap:balance;max-width:18ch;font-size:1.78em;font-weight:650;line-height:1.5;letter-spacing:-.028em;margin:0}
+.subtitle{font-size:1em;color:var(--sub);margin:6px 0 34px;line-height:1.4}
+.byline{font-size:.78em}.byline i{color:var(--sub)}
+@media(max-width:480px){header{padding:0 12px;gap:0}.brand{margin-left:4px;font-size:21px}button{width:40px}.wide{display:none}#toggle{margin:0}article{padding:76px 16px 22px}#more{right:14px}}
+@media(max-width:300px){.brand{font-size:17px}.brand em{display:none}}
+body.large article{font-size:23px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">Mara<em>✳</em>Vale</div>
+<button id="size" type="button" aria-pressed="false" aria-label="Larger type"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 5l6 13m-9-5h6m6-5v6m-3-3h6"/></svg></button>
+<button id="toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path id="orb"/><path id="rays" d="M12 1.9v.9M12 21.2v.9M1.9 12h.9M21.2 12h.9M4.86 4.86l.62.62M18.52 18.52l.62.62M4.86 19.14l.62-.62M18.52 5.48l.62-.62"/></svg></button>
+<button id="save" class="wide" type="button" aria-pressed="false" aria-label="Mark this article for this session"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button>
+<button id="index" type="button" aria-label="Article information" aria-expanded="false" aria-controls="more"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+<div id="more" hidden>Design journal · Volume 4<br>6 minute read</div></header>
+<article><h1>A Field Guide to Reading at Night</h1><p class="subtitle">How color changes the rhythm of a page</p><p class="byline"><i>Filed under</i> <b>Design</b> <i>on</i> October 3, 2025</p><p>The first thing I do after sunset is dim my desk lamp. What happens if the page changes with it?</p></article>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const $$=selector=>Array.from(document.querySelectorAll(selector));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const preference=matchMedia('(prefers-color-scheme: dark)');
+let selected=null,phase=Number(preference.matches),raf=0;
+function renderShape(t){
+ const r=5.25+3.65*t, bend=r*(.5523-1.48*t);
+ $('#orb').setAttribute('d','M12 '+(12-r)+' A'+r+' '+r+' 0 1 0 '+(12+r)+' 12 C'+(12+r)+' '+(12-bend)+' '+(12+bend)+' '+(12-r)+' 12 '+(12-r)+'Z');
+}
+function update(animate){
+ const dark=selected??preference.matches;
+ document.body.toggleAttribute('data-night',dark);
+ $('#toggle').setAttribute('aria-pressed',String(dark));
+ cancelAnimationFrame(raf);
+ const target=Number(dark), from=phase, start=performance.now();
+ function tick(now){
+  const u=quiet.matches||!animate?1:Math.min(1,Math.max(0,(now-start)/345));
+  phase=from+(target-from)*u*u*(3-2*u);
+  renderShape(phase);
+  if(u<1)raf=requestAnimationFrame(tick);
+ }
+ tick(start);
+}
+$('#toggle').onclick=()=>{selected=!(selected??preference.matches);update(true)};
+preference.onchange=()=>{if(selected===null)update(true)};
+$('#size').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(document.body.classList.toggle('large')));
+$('#index').onclick=e=>{const more=$('#more');more.hidden=!more.hidden;e.currentTarget.setAttribute('aria-expanded',String(!more.hidden))};
+$('#save').onclick=e=>{const b=e.currentTarget,flag=b.getAttribute('aria-pressed')==='false';b.setAttribute('aria-pressed',String(flag));b.firstChild.setAttribute('fill',flag?'currentColor':'none')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#more').hidden)$('#index').click()});
+update(false);requestAnimationFrame(()=>document.body.classList.add('ready'));
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+Build an interactive feature carousel in the current project. Use a framed 300 by 276 feature carousel with a 280 by 224 card and five dots. Start on the first card. Keep idle slides still.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 558px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Use dot two, swipe both ways, then try dragging beyond the last dot. Tilt while sliding. Do not loop at either end.
+
+With focus on the viewport, Home and End jump to the first and last card. A horizontal trackpad swipe should move continuously, settling on the nearest dot 120ms after input stops. Allow vertical scrolling to pass through.
+
+Ilia authored starter
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feature Carousel · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.stage{width:min(300px,100vw - 24px,calc((100dvh - 64px)*1.25 + 20px));padding:10px;border-radius:22px;background:#1c1b22;box-shadow:inset 0 1px 1px #ffffff21,0 14px 24px #0005}
+.screen{width:100%;aspect-ratio:1.25;overflow:hidden;touch-action:pan-y;cursor:grab;perspective:850px;outline-offset:1px}
+.belt{width:100%;height:100%;display:flex;gap:16px;transform-style:preserve-3d;transition:transform .52s cubic-bezier(.2,1,.3,1)}
+article{flex:0 0 100%;border-radius:12px;background:linear-gradient(#3b3845,#262430);box-shadow:inset 0 1px 1px #ffffff26;display:flex;flex-direction:column;align-items:flex-start;padding:18.667px;transition:transform .52s}
+article svg{width:32px;height:32px;padding:8px;background:#fff1;border-radius:50%}
+.drag{cursor:grabbing}.drag article,.drag .belt{transition:none}
+h2{margin:auto 0 4px;font:600 16.8px/21px system-ui;letter-spacing:-.17px}
+p{font-size:13.07px;color:#f4f4f599;line-height:1.45;margin:0}
+.dots{display:flex;justify-content:center;margin-top:12px}button{height:20px;width:20px;border-radius:50%;display:grid;place-items:center}
+button:before{content:"";width:8px;height:8px;background:#515058;border-radius:50%;transition:.2s}
+button[aria-pressed=true]:before{background:#f4f4f5;transform:scale(1.2)}
+@media(max-height:270px){article{padding:12px}h2{font-size:15px;line-height:18px}p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="stage"><div class="screen" tabindex="0" role="region" aria-label="Features"><div class="belt"><article><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7H9L11 10H21V20H3ZM3 7V4H10L12 7H20V10"/></svg><h2>Collect your ideas</h2><p>Keep all your references together.</p></article><article><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3V18H21M3 6H18V21"/></svg><h2>Crop the image</h2><p>Set the edges of your image.</p></article><article><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z"/></svg><h2>Organize the collection</h2><p>Group your work by color or place.</p></article><article><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5H9V19H3ZM15 5H21V19H15ZM12 3V21"/></svg><h2>Compare two studies</h2><p>See two versions side by side.</p></article><article><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V17H3ZM12 17V21M8 21H16M10 9L15 11L10 13Z"/></svg><h2>Present the series</h2><p>Show your work in a private gallery.</p></article></div></div><div class="dots"><button aria-label="Feature 1"></button><button aria-label="Feature 2"></button><button aria-label="Feature 3"></button><button aria-label="Feature 4"></button><button aria-label="Feature 5"></button></div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const viewport=$('.screen'),belt=$('.belt'),dots=$$('button'),slides=$$('article');
+let index=0,pull=null,slide=null,settle;
+function stopWheel(){clearTimeout(settle);slide=null}
+viewport.addEventListener('wheel',e=>{
+ if(pull||Math.abs(e.deltaY)>=Math.abs(e.deltaX))return;
+ e.preventDefault();
+ const width=viewport.clientWidth+16;
+ slide=clamp((slide??index)+e.deltaX/width,-.15,4.15);
+ viewport.classList.add('drag');move((index-slide)*width);
+ clearTimeout(settle);settle=setTimeout(()=>choose(Math.round(slide)),120)
+},{passive:false});
+function move(x=0){
+ const travel=index*(viewport.clientWidth+16);
+ belt.style.transform='translateX('+(x-travel)+'px)';
+ slides.forEach((slide,i)=>slide.style.transform='rotateY('+(quiet.matches?0:clamp((i-index+x/(viewport.clientWidth+16))*24,-24,24))+'deg)');
+}
+function choose(n){
+ stopWheel();index=clamp(n,0,4);
+ viewport.classList.remove('drag');
+ dots.forEach((dot,i)=>{
+  dot.setAttribute('aria-pressed',String(index===i));
+  slides[i].setAttribute('aria-hidden',String(index!==i));
+ });
+ move();
+}
+dots.forEach((dot,i)=>dot.onclick=()=>choose(i));
+viewport.onpointerdown=e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ stopWheel();pull={start:e.clientX,x:e.clientX,time:performance.now(),velocity:0,id:e.pointerId};
+ viewport.setPointerCapture(e.pointerId);viewport.classList.add('drag');
+};
+viewport.onpointermove=e=>{
+ if(pull?.id!==e.pointerId)return;
+ const now=performance.now();
+ pull.velocity=(e.clientX-pull.x)/Math.max(8,now-pull.time);
+ pull.x=e.clientX;pull.time=now;
+ const x=e.clientX-pull.start;
+ move((!index&&x>0||index===4&&x<0)?x*.18:x);
+};
+viewport.onpointerup=e=>{
+ if(pull?.id!==e.pointerId)return;
+ const velocity=performance.now()-pull.time<90?pull.velocity:0;
+ const projected=e.clientX-pull.start+velocity*95;
+ choose(index-(Math.abs(projected)>viewport.clientWidth*.23?Math.sign(projected):0));
+ pull=null;
+};
+viewport.onlostpointercapture=viewport.onpointercancel=()=>{pull=null;choose(index)};
+viewport.onkeydown=e=>{
+ const n={Home:0,End:4,ArrowLeft:index-1,ArrowRight:index+1}[e.key];
+ if(Number.isFinite(n)){e.preventDefault();choose(n)}
+};
+new ResizeObserver(()=>move()).observe(viewport);choose(0);
+</script>
+</body></html>
+```

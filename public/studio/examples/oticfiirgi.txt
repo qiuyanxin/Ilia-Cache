@@ -1,0 +1,138 @@
+Add a working Gradient Ring Cards interaction to the target page. Implement it as an isolated, reusable HTML, CSS and JavaScript component. Place it in the existing layout and keep page-wide resets, scrolling and routing untouched. Use only local shapes, inline vector paths, CSS, Canvas and the system font stack as needed. No remote dependencies, external images or links.
+
+Build a looping five-card carousel on pale cool gray with a dark charcoal alternate. Draw five original 330×422 offscreen cards, each with blended radial color fields and small white labels in the top-left and along the bottom. Use an indigo ranking slider, orange point sphere, teal globe grid, blue radar and green nested ellipses. Do not use logos or third-party pictures.
+
+Use a canvas scaled for the device. Let U = min(host width,1.82*host height). For card k, wrap k−position to [−2.5,2.5). Interpolate at absolute offsets 0,1,2,3. The horizontal distance from center in units of U is [0,.42,.224,0] with the original sign. Widths are [.312,.313,.126,.11] and heights [.40,.57,.163,.138]. Draw far cards first. Center cards sit at 62.5% height and stay crisp. Render 165 vertical strips per card. For u=strip/164−.5, multiply side heights by 1+sign(offset)*(.45*u+.21*sin(πu)); bend the central card much less. The side cards should extend beyond the frame.
+
+Map captured pointer drag to position=start+(downX−x)/(.415*U). On release round to the nearest card and ease by 1−(1−t)^4 over 635ms. With no input, step backward every 1.44s using a 1.35s smoothstep slide. The three bottom-right controls appear on pointer movement or keyboard use, and remain visible on touch. Let a wheel gesture step by one, ignoring further wheel changes for 660ms.
+
+Support pointer, keyboard and touch. Give controls descriptive accessible names and a visible 2px focus ring with a 4px gap. Follow prefers-color-scheme and prefers-reduced-motion. With reduced motion, skip continuous animation, inertial movement and decorative travel while retaining the visible states and the user's controls. Use one instance-local state model. Cancel pending listeners, timers and animation frames on disposal.
+
+Verify at 600×375 desktop, 340×213 touch and 800×500 poster sizes. Center the interaction in the available area and keep all primary controls reachable at the smallest size. Check both arrows, dragging left, a tap on either side and wrapping over five items. Pause must stop advancement. Space toggles playback on the focused carousel. A touch cancellation returns to the committed card. Disable automatic movement by default for reduced motion.
+
+Start with a central teal and burgundy globe field on a dark ground with warm lower corners. Draw meridians, latitude rings and a sphere of roughly 2100 fine white points. Place the indigo ranking card to its left, the orange point field to its right, then radar and nested ellipses. Give each bottom label a translucent rounded backing and an arrow. Curve the front face at its top and bottom edges.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gradient Ring Cards</title><style>*{box-sizing:border-box}html{color-scheme:light dark}
+:root{--bg:#fff;--ink:#171717;--dim:#737373;--card:#fff;--line:#10101619;--tint:#eeeeed;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#121317;--ink:#fafafa;--dim:#a7a7ac;--card:#222329;--line:#f8f9ff22;--tint:#303139}}
+body{margin:0;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}svg{display:block}button svg{flex-shrink:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid light-dark(#225bc7,#b9d4ff);outline-offset:4px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{background:light-dark(#f0f1f3,#101219)}
+section,canvas{width:100vw;height:100dvh;position:relative;overflow:hidden;touch-action:pan-y}
+section:focus-visible{outline-offset:-3px}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+.nav{position:absolute;bottom:10px;right:11px;display:flex;gap:6px}
+button{border-radius:50%;width:27px;height:27px;background:light-dark(#ffffffee,#262932);color:var(--dim);display:grid;place-items:center}
+button:hover{color:var(--ink)}button:last-child svg{transform:rotate(180deg)}
+#auto:not(.off) svg+svg,#auto.off svg:first-child{display:none}
+@media(pointer:coarse){.nav{bottom:5px;right:6px}button{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.nav{opacity:0;transition:opacity .24s}
+.nav:is(.shown,:hover,:focus-within){opacity:1}
+@media(pointer:coarse){.nav{opacity:1}}
+</style></head><body><section aria-label="Gradient card carousel" tabindex="0"><canvas></canvas><div class="nav"><button aria-label="Previous card"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-7 7 7 7"/></svg></button><button id="auto" aria-label="Pause autoplay"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6v12M15 6v12"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 7-11 7z"/></svg></button><button aria-label="Next card"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-7 7 7 7"/></svg></button></div><span class="sr" role="status"></span></section><script>(()=>{'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), motion=matchMedia('(prefers-reduced-motion:reduce)'), dark=matchMedia('(prefers-color-scheme:dark)'), clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const c=$('canvas'),g=c.getContext('2d'),nav=$$('button'),tau=2*Math.PI;
+const entries=[
+ ['Order','Relevance & ranking','#d9c7ff','#2a38ea','#9fa12b'],
+ ['Atlas','Semantic retrieval','#f0c0a9','#f5703a','#628e9f'],
+ ['Orbit','Context and parameters','#17ac9d','#370b26','#e98e3c'],
+ ['Vector','Knowledge selection','#79b8ff','#101b55','#3083f5'],
+ ['Current','Workspace organization','#e29553','#30661e','#e7338c']
+];
+function art(row,k){
+ const a=document.createElement('canvas');a.width=330;a.height=422;const q=a.getContext('2d');
+ q.fillStyle=row[2];q.fillRect(0,0,330,422);
+ function cloud(x,y,r,color){const z=q.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,color);z.addColorStop(.5,color+'cd');z.addColorStop(1,color+'00');q.fillStyle=z;q.fillRect(0,0,330,422)}
+ cloud(295,367,167,row[4]);cloud(115,-2,215,row[4]);cloud(160,216,200,row[3]);cloud(130,219,130,row[3]);
+ if(k===2){
+  cloud(119,-7,210,'#24ad9c');cloud(260,22,165,'#0ca090')
+  cloud(102,395,167,'#f18839');cloud(244,405,153,'#ffc048')
+  cloud(151,220,210,'#190e2d');cloud(172,290,165,'#510516')
+ }else if(k===1){cloud(93,40,172,'#ff7117');cloud(260,346,143,'#ef8ea8')}
+ q.fillStyle='#fff';q.font='600 17px Arial';q.fillText(row[0],22,39);q.font='13px Arial';q.fillText(row[1],22,58);
+ q.fillStyle='#ffffff29';q.beginPath();q.roundRect(19,367,169,37,19);q.fill();q.fillStyle='#fff';q.fillText(['Rank by similarity','Group by shape','Find a connection','Trace a signal','Build a workspace'][k]+'  →',31,390);
+ q.translate(165,208);q.strokeStyle='#fff9';q.lineWidth=1.4;
+ if(!k){
+  for(let j=0;j<5;j++)for(let i=0;i<17;i++)if(Math.cos(i*.67+j*.91)>.03){q.beginPath();q.arc((i-8)*8,(j-2)*9-12,1.85,0,tau);q.fill()}
+  q.fillRect(-135,37,270,2);q.beginPath();q.arc(60,38,9,0,tau);q.fill();
+ }else if(k===1||k===2){
+  if(k===2){
+   q.strokeStyle='#f5eaff38';q.setLineDash([2,4]);q.rotate(.13)
+   for(let i=1;i<=6;i++){
+    q.beginPath();q.ellipse(0,0,i*17,104,0,0,tau);q.stroke()
+    let y=(i-3.5)*29
+    q.beginPath();q.ellipse(0,y,Math.sqrt(104**2-y*y),16,.015,0,tau);q.stroke()
+   }
+   for(let i=0;i<2100;i++){
+    const a=i*2.39996,p=1-2*i/2100,cr=Math.sqrt(1-p*p)
+    q.globalAlpha=.12+.32*Math.max(0,Math.sin(a)*cr)
+    q.fillRect(103*Math.cos(a)*cr,103*p,1.6,1.6)
+   }
+  }else for(let j=0;j<28;j++)for(let i=0;i<28;i++){
+   const l=j*tau/28,a=i*Math.PI/28,x=85*Math.cos(l+a*(k===1?.92:.4))*Math.sin(a),y=85*Math.cos(a);
+   q.globalAlpha=.45+.37*Math.sin(l+a);q.fillRect(x,y,1.9,1.9)
+  }
+ }else if(k===3){
+  for(let j=0;j<3;j++){q.beginPath();q.arc(0,0,36+j*29,0,tau);q.globalAlpha=.42;q.stroke()}
+  q.fillStyle='#fff7';q.beginPath();q.moveTo(0,0);q.arc(0,0,93,-1.2,0);q.fill();
+  for(let i=0;i<24;i++){q.rotate(tau/24);q.fillRect(-1,-106,2,5)}
+ }else{
+  for(let j=0;j<6;j++){q.globalAlpha=.18;q.rotate(.3);q.beginPath();q.ellipse(0,0,56,94,.4,0,tau);q.stroke()}
+ }
+ return a
+}
+const sequence=[0,2,1,3,4];const pics=sequence.map(k=>art(entries[k],k));let w,h,d,ratio,unit,position=1,index=1,drag=null,run=0,auto=!motion.matches,timer;
+function size(){w=innerWidth;h=innerHeight;unit=Math.min(w,h*1.82);ratio=Math.min(devicePixelRatio||1,2);c.width=w*ratio;c.height=h*ratio;g.setTransform(ratio,0,0,ratio,0,0);draw()}
+const wrap=t=>((t%5)+5)%5;
+function shape(offset){
+ let a=Math.abs(offset),j=Math.floor(a),f=a-j;
+ const lerp=v=>v[j]+(v[j+1]-v[j])*f;
+ return [Math.sign(offset)*lerp([0,.42,.224,0])*unit,lerp([.312,.313,.126,.11])*unit,lerp([.40,.57,.163,.138])*unit,lerp([1,1.4,.4,.26])]
+}
+function draw(){
+ g.clearRect(0,0,w,h);let cards=pics.map((pic,k)=>{let off=wrap(k-position+2.5)-2.5;return {off,pic,m:shape(off)}}).sort((a,b)=>a.m[3]-b.m[3]);
+ for(const {off,pic,m} of cards){
+  const [delta,width,height]=m,side=clamp(1-Math.abs(1-Math.abs(off)),0,1),dir=Math.sign(off);
+  g.save();g.translate(w*.51+delta,h*.625);
+  for(let ix=0;ix<165;ix++){
+   const u=ix/164,v=u-.5,curve=(1-side)*(-.13*v*v)+side*(v*dir*.45+.21*Math.sin(v*Math.PI)*dir);
+   const y=height*(1+curve),x=width*(ix/165-.5),clip=clamp((Math.abs(v)-.445)*18,0,1)*.036;
+   g.globalAlpha=1;g.drawImage(pic,ix*2,0,2,422,x,-y*(.5-clip),width/165+.78,y*(1-clip*2));
+   if(side>.25){g.globalAlpha=side*.24;g.drawImage(pic,ix*2,0,2,422,x+5,-y*.5,width/165+.5,y)}
+  }g.restore()
+ }
+}
+let uiTimeout
+function advertise(){
+ clearTimeout(uiTimeout);$('.nav').classList.add('shown');uiTimeout=setTimeout(()=>$('.nav').classList.remove('shown'),2200)
+}
+function schedule(){clearTimeout(timer);if(auto&&!drag)timer=setTimeout(()=>go(index-1,true),1440)}
+let wheelLock=0
+$('section').addEventListener('wheel',e=>{
+ const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+ if(Math.abs(amount)<10||performance.now()<wheelLock)return
+ wheelLock=performance.now()+660;advertise();go(index+Math.sign(amount))
+},{passive:true})
+$('section').addEventListener('pointermove',advertise)
+$('section').addEventListener('keydown',advertise)
+function go(n,glide=false){
+ index=n;cancelAnimationFrame(run);const from=position,t0=performance.now();
+ function animate(t){let p=motion.matches?1:clamp((t-t0)/(glide?1350:635),0,1);position=from+(index-from)*(glide?p*p*(3-2*p):1-(1-p)**4);draw();if(p<1)run=requestAnimationFrame(animate)}
+ animate(t0);$('[role=status]').textContent=entries[sequence[wrap(index)]][0];schedule()
+}
+function toggle(){nav[1].classList.toggle('off',!auto);nav[1].setAttribute('aria-label',auto?'Pause autoplay':'Start autoplay');schedule()}
+nav[0].onclick=()=>go(index-1);nav[2].onclick=()=>go(index+1);nav[1].onclick=()=>{auto=!auto;toggle()};
+$('section').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1))}else if(e.key===' '&&e.target===$('section')){e.preventDefault();auto=!auto;toggle()}};
+c.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;cancelAnimationFrame(run);clearTimeout(timer);drag={x:e.clientX,base:position};c.setPointerCapture(e.pointerId);$('section').focus({preventScroll:true})};
+c.onpointermove=e=>{if(drag){position=drag.base+(drag.x-e.clientX)/(.415*unit);draw()}};
+c.onpointerup=e=>{if(!drag)return;let x=e.clientX-drag.x;drag=null;go(Math.abs(x)<6?index+(Math.abs(e.clientX-w/2)>unit*.17?Math.sign(e.clientX-w/2):0):Math.round(position))};
+c.onpointercancel=()=>{drag=null;go(index)};
+motion.onchange=()=>{if(motion.matches){auto=false;toggle();go(index)}};
+addEventListener('resize',size);size();go(1);toggle()
+})();</script></body></html>
+```

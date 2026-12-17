@@ -1,0 +1,115 @@
+Build an interactive curved input in the current project. Draw a 450px wide dark email field whose center rises 28px. Follow the same arch for the white-on-purple envelope, muted placeholder, editable characters, caret and full Get Started button.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 498px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Replace the placeholder with a real input value, drag to select, use arrow keys and type a longer address on mobile. Confirm with Enter or the button. Keep feedback in an accessible live region and send nothing.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curved Input · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.arch{width:min(450px,calc(100% - 32px));height:106px;position:relative;filter:drop-shadow(0 10px 15px #0006)}
+.plate{position:absolute;inset:0;width:100%;overflow:visible;fill:#151517;stroke:#353538;stroke-width:1.5;transition:stroke .2s}
+.arch:focus-within .plate{stroke:#4b3569}
+.mail,button{position:absolute;display:grid;place-items:center;translate:0 -50%;background:#a855f7;color:white}
+.mail{left:21px;top:58px;rotate:-11deg;width:27px;height:22px;border-radius:5px}
+button{width:134px;height:53px;right:6px;border-radius:11px;rotate:10deg;font-size:16px;font-weight:600;transition:filter .25s}
+button:hover{filter:brightness(1.1)}button:active{scale:.96}
+input,.letters{position:absolute;top:14px;height:67px;left:61px;right:146px;width:calc(100% - 207px);font:400 16px system-ui;letter-spacing:0}
+input{opacity:0;user-select:text;cursor:text}
+.letters{overflow:hidden;pointer-events:none}
+.empty{color:#a7a6ae}
+.letters span,.letters i{position:absolute;height:24px;line-height:24px;transform-origin:center;white-space:pre}
+.mark{background:#6d53b6}.letters i{width:1.5px;background:#f4f1ff;animation:blink 1s steps(1) infinite}
+output{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@keyframes blink{50%{opacity:0}}
+@media(max-width:410px){.mail{rotate:-14deg;top:56px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="arch"><svg class="plate" height="106" viewBox="0 0 450 106" preserveAspectRatio="none" aria-hidden="true"><path d="M-3 53Q-9 35 10 31Q225 -17 440 31Q459 35 453 53L446 82Q443 98 425 94Q225 49 25 94Q7 98 4 82Z"/></svg><div class="mail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5H22V20H2ZM2 6L12 13L22 6"/></svg></div><div class="letters" aria-hidden="true"></div><input type="text" inputmode="email" autocomplete="off" spellcheck="false" aria-label="Email"><button>Get Started</button><output role="status"></output></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const host=$('.arch'),input=$('input'),letters=$('.letters'),action=$('button');
+const pen=document.createElement('canvas').getContext('2d');
+pen.font='400 16px system-ui';
+let offset=0,pointer=null,metrics=[0],timer;
+function render(){
+ const value=input.value,chars=Array.from(value||'studio@example.org');
+ letters.classList.toggle('empty',!value);
+ const t=host.clientWidth,a=28*(1-148/t)**2;
+ action.style.top=(39+a)+'px';
+ action.style.rotate=Math.atan(112*(1-148/t)/t)+'rad';
+ const lo=input.selectionStart,hi=input.selectionEnd;
+ const caret=input.selectionDirection==='backward'?lo:hi;
+ const active=input===document.activeElement,available=letters.clientWidth;
+ const w=host.clientWidth;
+ if(!w)return;
+ let width=0,index=0;
+ const parts=chars.map(ch=>{
+  const length=pen.measureText(ch).width;
+  const part={ch,start:index,x:width,length};
+  width+=length;index+=ch.length;return part;
+ });
+ metrics=parts;
+ const cursor=parts.find(p=>p.start>=caret)?.x??width;
+ offset=!value?0:clamp(offset,Math.max(0,cursor-available+4),Math.max(0,cursor));
+ if(width<available)offset=0;
+ letters.replaceChildren();
+ function position(el,x,span){
+  const u=(x+61+span/2)/w-.5;
+  const y=25+112*u*u;
+  const tilt=Math.atan(224*u/w);
+  el.style.left=x+'px';el.style.top=y-12+'px';el.style.transform='rotate('+tilt+'rad)';
+  letters.append(el);
+ }
+ for(const item of parts){
+  const x=item.x-offset;
+  if(x+item.length<0||x>available)continue;
+  const span=document.createElement('span');span.textContent=item.ch;
+  if(active&&item.start>=lo&&item.start<hi)span.className='mark';
+  position(span,x,item.length);
+ }
+ if(active&&lo===hi&&!input.readOnly)position(document.createElement('i'),cursor-offset,0);
+}
+function nearest(e){
+ const x=e.clientX-letters.getBoundingClientRect().left+offset;
+ return metrics.find(m=>x<m.x+m.length/2)?.start??input.value.length;
+}
+input.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();input.focus();input.setPointerCapture(e.pointerId);
+ pointer=nearest(e);input.setSelectionRange(pointer,pointer);render();
+};
+input.onpointermove=e=>{
+ if(pointer===null||!e.isPrimary)return;
+ const next=nearest(e);
+ input.setSelectionRange(Math.min(pointer,next),Math.max(pointer,next),next<pointer?'backward':'forward');
+ render();
+};
+input.onlostpointercapture=()=>pointer=null;
+for(const event of ['input','focus','blur','selectionchange','keyup'])input.addEventListener(event,render);
+host.onclick=e=>{if(!e.target.closest('button,input'))input.focus()};
+
+action.onclick=()=>{
+ clearTimeout(timer);$('output').textContent=input.value?'Ready':'Enter an address';
+ if(!input.value)input.focus();
+ timer=setTimeout(()=>$('output').textContent='',1300)
+};
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)action.click()};
+new ResizeObserver(render).observe(host);render();
+</script>
+</body></html>
+```

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Like burst</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+button{width:121px;height:56px;border-radius:999px;background:var(--face);gap:10px;padding:0 20px 0 16px;justify-content:flex-start}
+span{height:22px;overflow:hidden;font:600 17px/22px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;flex:1}
+b{display:block;font-weight:inherit}
+i{position:relative}
+svg{fill:#ff4d6d;fill-opacity:0}
+u{position:absolute;top:10px;left:10px;width:6px;height:6px;border-radius:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><button aria-label="Like" aria-pressed="false"><i><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" ><path  d="M12 21C8 18 2 13 2 8.6C2 2.5 9.3 1.4 12 6.5C14.7 1.4 22 2.5 22 8.6C22 13 16 18 12 21Z"/></svg></i><span><b>1,284<br>1,285</b></span></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+function roll(el,idx,h=18){
+ const s=spring(0,260,20,p=>el.style.transform='translateY('+(-p*h)+'px)')
+ s.reset(idx);return s
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const btn=$('button'),heart=$('svg'),counter=roll($('b'),0,22)
+let liked=false,timer
+const pop=spring(1,520,13,p=>heart.style.scale=1+.33*(p-1)+' '+p)
+const color=spring(0,300,26,p=>{heart.style.fillOpacity=p;heart.style.stroke='color-mix(in srgb,#ff4d6d '+100*clamp(p)+'%,var(--ink))'})
+function burst(){
+ if(reduced)return
+ for(let i=0;i<8;i++){
+  const dot=document.createElement('u'),a=i*Math.PI/4+.2
+  dot.style.background=['#ff4d6d','#ffd77f','#9fc7ff','#ff87b5'][i%4]
+  $('i').append(dot)
+  progress(550,p=>{
+   const r=10+(i%2?28:22)*(1-(1-p)**3)
+   dot.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale('+(1-.7*p)+')'
+   dot.style.opacity=(1-p)**2
+  },()=>dot.remove())
+ }
+}
+function toggle(){
+ clearTimeout(timer);liked=!liked
+ btn.setAttribute('aria-pressed',liked)
+ btn.setAttribute('aria-label',liked?'Unlike, 1,285 likes':'Like, 1,284 likes')
+ counter(+liked);color(+liked);pop.reset(liked?.6:.85);pop(1,liked?9:3)
+ if(liked)burst()
+ if(!reduced)timer=delay(auto,liked?2200:1600)
+}
+function auto(){if(idle())toggle();else timer=delay(auto,Math.max(500,resumeAt-performance.now()))}
+btn.onclick=()=>{pause(6000);toggle()}
+if(!reduced)toggle()
+</script>
+</body>
+</html>

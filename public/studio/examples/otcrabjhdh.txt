@@ -1,0 +1,101 @@
+Create Action Progress Island inside the target page as an isolated, working component. Use complete local HTML, CSS and JavaScript and no remote resources. The goal: A compact status bar expands from a quiet dot into an alert, progress and completion.
+
+Build a centered, zoomed-in phone status animation. Center the inner stage horizontally, matching the frame height with a width of min(100vw,116svh). All percentages are relative to this inner stage. Use a flat warm grey background #ddd. Draw only the upper part of a softly rounded phone shell, about 73% of the frame width, extending below the bottom view. It has a 1px white rim, large corner radius and gentle light-grey shading. Put a black pill #0d0d0c over it, centered in the entire stage. Define one sizing unit as min(.95vw,1.1vh). Normal pill width 63% of the inner stage, height 15 units; transition dimensions and colors smoothly over .42 seconds with slight overshoot. Never show a full phone, other navigation or external captions.
+
+Make 13 timed poses, 14000/13ms each, looping exactly 14 seconds:
+0. A silent empty black capsule, height 21 units.
+1. Pinch it into two nearly joined black lobes, a circle occupying the first 24% and a long right pill. Use Gaussian blur 4 and an alpha threshold only on their shared background to give a liquid neck.
+2 and 3. Rejoin, 68% wide and 11 units tall. Orange-red badge on left. A warm red edge glow increases and a red circular exclamation marker comes into focus on the right.
+4. Expand to 72% wide, 17 units high, no words, just the left circular badge.
+5. Return to normal dimensions and show a tiny yellow activity chip overlapping the badge, Brief needs review on the lower center in small white sans, and On in red at the right.
+6. Show Sending a note, red round arrow on right.
+7 and 8. Contract to a 68% wide, 9 unit high capsule. Remove the words. Use a periwinkle incomplete turning progress arc and pen slash in a round dark-blue chip at the right. Add a blue halo in pose 8.
+9. Swap to a green outlined checkmark.
+10 and 11. Expand to normal dimensions with a green check on the right and small colored chips by the badge. Change 4 actions complete to All clear!
+12. Return to the pinched shape, then reset.
+
+Whenever visible use an original red-orange disk with a cluster of small white bubbles for the left badge. In thin poses flatten it to a small pill. Use no company marks. Arrange the text to fit even at 340px width. One main button controls the preview. Each tap or Enter advances and stops automatic play, Space pauses or resumes, left arrow goes back and Home resets. Do not use an extra visible control row. Stop timers while hidden. Under reduced motion start frozen and allow explicit steps without animated transitions. Use a readable accessible description for the current state. This is local simulated activity; do not invoke any OS notifications or external actions.
+
+Place the demo with the specified background, centered in 600×375 and 340×213 views. Set box sizing, native button appearance and typography locally so embedding it cannot change the host. Support real mouse, touch and keyboard interaction, accessible names, a clear focus ring and no decorative animation when reduced motion is enabled. Include all icons as inline paths, avoiding icon libraries. Keep filenames and visible labels English. Give the complete self-contained source. Verify this: Select the bar to advance. Press Space to pause or resume playback. Opening, closing or changing a choice should work repeatedly. No server calls, popups, captions or external navigation.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action Progress Island</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+body{background:#ddd;overflow:hidden}
+.scene{position:relative;display:grid;place-items:center;isolation:isolate;width:min(100vw,116svh);height:100svh;--u:min(.95vw,1.1vh);--hi:transparent}
+.housing{position:absolute;z-index:-1;top:calc(50% - 11*var(--u));width:73%;height:76%;border-radius:calc(10*var(--u));background:linear-gradient(110deg,#ededed,#dedede);border:1px solid white;transition:top .5s,width .5s}
+.scene[data-s="0"] .housing{width:86%;top:31%;border-radius:0}
+button{position:relative;aspect-ratio:auto;isolation:isolate;width:63%;height:calc(15*var(--u));border-radius:100px;background:#0d0d0c;color:white;box-shadow:0 0 calc(3*var(--u)) var(--hi),0 0 2px var(--hi);transition:width .5s cubic-bezier(.27,.87,.24,1.2),height .42s,box-shadow .35s,background .3s;font-size:calc(2.85*var(--u));text-align:left}
+[data-s="0"] button{height:calc(21*var(--u))}
+[data-s="1"] button{background:transparent;width:67%}
+[data-s="4"] button{width:72%;height:calc(17*var(--u))}
+[data-s="2"] button,[data-s="3"] button{width:68%;height:calc(11*var(--u))}
+[data-s="7"] button,[data-s="8"] button,[data-s="9"] button{width:68%;height:calc(9*var(--u))}
+.pool{position:absolute;inset:0;opacity:0;filter:url(#pool);transition:opacity .22s}
+.pool:before,.pool:after{content:'';position:absolute;inset:0 auto 0 0;width:24%;background:#0d0d0c;border-radius:100px}
+.pool:after{width:76%;right:0;left:auto}
+[data-s="1"] .pool{opacity:1}
+.badge,.mark{position:absolute;top:50%;translate:0 -50%;height:61%;aspect-ratio:1;display:grid;place-items:center;border-radius:80px;transition:scale .3s,opacity .2s,width .4s,background .4s}
+.badge{left:4%;background:#ff321c}
+.badge i{display:block;width:20%;aspect-ratio:1;background:white;border-radius:50%;box-shadow:calc(-2.3*var(--u)) calc(-.86*var(--u)) white,calc(2.1*var(--u)) calc(-.7*var(--u)) white,calc(-.65*var(--u)) calc(1.25*var(--u)) white}
+[data-s="0"] .badge,[data-s="1"] .badge,[data-s="4"] .mark{opacity:0;scale:.2}
+:is([data-s="2"],[data-s="3"],[data-s="7"],[data-s="8"],[data-s="9"]) .badge{height:80%;width:18%;left:2%}
+.mark{right:3%;background:var(--hi);font-size:calc(3.8*var(--u));height:78%;color:var(--ink,#fff);font-weight:700}
+:is([data-s="5"],[data-s="6"],[data-s="10"],[data-s="11"]) .mark{height:56%;font-size:calc(3*var(--u))}
+[data-s="5"] .mark{background:transparent;color:#ff4524}
+.info{position:absolute;top:54%;left:19%;white-space:nowrap;display:flex;align-items:center;gap:calc(1.2*var(--u));font-size:clamp(9px,2.7*var(--u),17px);font-weight:500}
+.info i{display:none;width:calc(3.8*var(--u));aspect-ratio:1;border-radius:50%;background:#ffed2c;box-shadow:calc(-3*var(--u)) 0 var(--hi)}
+.info i:after{content:'◒';display:block;font-style:normal;font-size:calc(2.9*var(--u));text-align:center;color:#151613}
+.info.full i{display:block}
+:is([data-s="7"],[data-s="8"]) .mark:before{content:'';position:absolute;right:123%;border-radius:50%;width:87%;height:87%;border:1px solid #8b9bff;border-left-color:transparent;animation:spin .87s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+output{position:absolute;clip-path:inset(100%);width:1px;height:1px}
+@media(max-width:480px){.info{font-size:8px;left:20%}}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<div class="scene">
+<div class="housing"></div>
+<button aria-label="Advance status" aria-describedby="readout">
+ <span class="pool"></span><span class="badge"><i></i></span>
+ <span class="info"><i></i><span></span></span><span class="mark"></span>
+</button><output id="readout"></output>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="pool"><feGaussianBlur stdDeviation="4" result="blur"/><feColorMatrix in="blur" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -11"/></filter></svg>
+<script>
+
+const states=[
+ ['Ready','','',''],['Preparing','','',''],['Incoming','','!','#e6352044'],['Alert','','!','#ff452790'],
+ ['Connected','','',''],['Review','Brief needs review','On','#ff361b33'],['Following up','Sending a note','↗','#ef3618'],
+ ['Working','','╱','#4055ac40'],['Writing','','╱','#5267cf88'],['Done','','✓','#00a35777'],
+ ['Complete','4 actions complete','✓','#00a257'],['Clear','All clear!','✓','#00a257']
+];
+const scene=document.querySelector('.scene'),button=document.querySelector('button'),msg=button.querySelector('.info'),mark=button.querySelector('.mark'),statusText=document.querySelector('output'),quiet=matchMedia('(prefers-reduced-motion:reduce)');
+const seq=[0,1,2,3,4,5,6,7,8,9,10,11,1];let step=0,playing=!quiet.matches,timer;
+function render(next){
+ step=next%seq.length;const n=seq[step],[title,text,icon,color]=states[n];
+ scene.dataset.s=n;scene.style.setProperty('--hi',color||'transparent');
+ msg.classList.toggle('full',!!text);msg.lastElementChild.textContent=text;mark.textContent=icon;
+ statusText.textContent=title+(text?' · '+text:'');
+ button.ariaLabel='Next step, '+title;button.ariaPressed=String(!playing);
+ clearTimeout(timer);
+ if(playing&&!document.hidden)timer=setTimeout(()=>render(step+1),14000/13)
+}
+button.onclick=()=>{playing=false;render(step+1)};
+button.onkeydown=e=>{
+ if(e.key===' '){e.preventDefault();playing=!playing;render(step)}
+ if(e.key==='Home'){playing=false;render(0)}
+ if(e.key==='ArrowLeft'){playing=false;render(step+12)}
+};
+quiet.onchange=()=>{playing=!quiet.matches;render(step)};document.onvisibilitychange=()=>render(step);render(0);
+
+</script></html>
+```

@@ -1,0 +1,68 @@
+Build an interactive gooey nav in the current project. Center four small text links in a 316 by 47px glass bar. Fill the current link with a pale rounded pill that breaks into 15 connected droplets and draws together under the next label.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 398px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Click adjacent and distant links. Inspect the burst around .15s and the rebound around .6s. Ensure the label stays legible as the droplets pass. Check Tab and arrow keys.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gooey Nav · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+nav{position:relative;display:flex;gap:4px;padding:6px;border-radius:99px;isolation:isolate;background:#26232eaa;box-shadow:inset 0 0 0 1px #ffffff1c,0 9px 24px #0005}
+button{position:relative;mix-blend-mode:difference;font-size:14px;font-weight:500;color:white;opacity:.62;height:35px;width:70px;transition:opacity .2s;border-radius:40px}
+button:nth-of-type(2){width:67px}button:nth-of-type(3){width:71px}button:last-child{width:84px}
+button:is(:hover,[aria-current],:focus-visible){opacity:1}
+.fluid{position:absolute;inset:0;pointer-events:none;filter:url(#join) drop-shadow(0 3px 5px #0006)}
+i,b{position:absolute;border-radius:80px;background:#f4f4f5}
+i{top:6px;height:35px;left:0}
+@media(max-width:325px){nav{scale:.86}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="join" x="-60%" y="-200%" width="220%" height="500%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -9"/></filter></defs></svg>
+<nav aria-label="Studio"><div class="fluid"><i></i></div><button>Home</button><button>Work</button><button>About</button><button>Contact</button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const tabs=$$('button'),fluid=$('.fluid'),pill=$('i');
+let selected=0;
+function choose(n){
+ const x=tabs[n].offsetLeft,w=tabs[n].offsetWidth;
+ const origin=tabs[selected],start=origin.offsetLeft+origin.offsetWidth*.5,mid=x+w*.5;
+ $$('b').forEach(drop=>drop.remove());
+ pill.getAnimations().forEach(a=>a.cancel());
+ pill.style.width=w+'px';pill.style.left=x+'px';
+ tabs.forEach((el,i)=>i===n?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
+ const send=n!==selected&&!quiet.matches;selected=n;
+ if(!send)return;
+ pill.animate([{translate:(start-mid)+'px 0'},{translate:(start-mid)*.34+'px 0',scale:'.2 .18',offset:.33},{scale:'.67 .92',offset:.68},{scale:'1.04 1.038',offset:.9},{scale:1}],625);
+ for(let j=0;j<15;j++){
+  const ball=document.createElement('b'),side=20+Math.random()*13;
+  const angle=j*2.4,r=20+Math.random()*36,to=(start-mid)*(j/15)+Math.cos(angle)*r;
+  ball.style.cssText='width:'+side+'px;height:'+side+'px;top:'+(23.5-side/2)+'px;left:'+(mid-side/2)+'px';
+  fluid.append(ball);
+  ball.animate([{translate:(start-mid)+'px 0',scale:'.4'},{translate:to+'px '+r*Math.sin(angle)+'px',scale:'1',offset:.43},{translate:'0 0',scale:'.15'}],{duration:600+300*(Math.random()-.5),easing:'cubic-bezier(.31,.44,.52,1)'}).onfinish=()=>ball.remove()
+ }
+}
+tabs.forEach((el,i)=>{
+ el.onclick=()=>choose(i);
+ el.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();const n=(i+(e.key==='ArrowLeft'?3:1))%4;tabs[n].focus();choose(n)
+  }
+ }
+});choose(0);
+</script>
+</body></html>
+```

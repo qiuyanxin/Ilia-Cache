@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read along</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(420px,100vw - 48px);font-size:min(6.4vw,30px);font-weight:600;line-height:1.45;letter-spacing:-.03em}
+button{position:relative;display:inline-block;font:inherit;letter-spacing:inherit;color:#828282;transition:color .18s}
+button.past{color:var(--ink)}
+button[aria-current=true]{color:var(--on)}
+i{position:absolute;display:block;height:1.3em;border-radius:.34em;background:var(--rev);opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><i></i><button>Draw</button> <button>the</button> <button>scene,</button> <button>then</button> <button>give</button> <button>it</button> <button>color,</button> <button>then</button> <button>give</button> <button>it</button> <button>life.</button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const words=all('button'),mark=$('i')
+let index=-1,l=0,r=0,lastY=-1,timer
+function draw(){mark.style.left=l+'px';mark.style.width=Math.max(0,r-l)+'px'}
+const left=spring(0,210,26,p=>{l=p;draw()}),right=spring(0,520,40,p=>{r=p;draw()})
+const topEdge=spring(0,600,48,p=>mark.style.top=p+'px'),fade=spring(0,300,30,p=>mark.style.opacity=p)
+function position(){
+ if(index<0)return
+ const item=words[index],box=item.getBoundingClientRect(),root=main.getBoundingClientRect()
+ const em=parseFloat(getComputedStyle(main).fontSize)
+ const a=box.left-root.left-.16*em,b=box.right-root.left+.16*em,y=box.top-root.top+(box.height-1.3*em)/2
+ if(Math.abs(lastY-y)>1||lastY<0){left.reset(a);right.reset(a);topEdge.reset(y)}
+ const forward=a+b>=l+r
+ lastY=y;topEdge(y);left(a,undefined,forward?210:520,forward?26:40);right(b,undefined,forward?520:210,forward?40:26);fade(1)
+}
+function read(i){
+ clearTimeout(timer);index=i
+ words.forEach((w,k)=>{w.classList.toggle('past',k<i);w.setAttribute('aria-current',k===i)})
+ if(i<0){fade(0);lastY=-1;timer=delay(()=>read(0),1100);return}
+ position()
+ if(reduced)return
+ timer=i===words.length-1?delay(()=>read(-1),1800):delay(()=>read(i+1),200+35*words[i].textContent.length)
+}
+words.forEach((w,i)=>w.onclick=()=>read(i))
+addEventListener('resize',position)
+if(!reduced)timer=delay(()=>read(0),1000)
+</script>
+</body>
+</html>

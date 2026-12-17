@@ -1,0 +1,390 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sailing Table of Contents</title><style>html,body{width:100%;height:100%;margin:0;background:#fff}#scene{width:min(100%,160.0dvh);height:100%;margin:auto;display:grid;align-content:center;overflow:clip;min-height:0;min-width:0}</style><body><main id="scene" aria-label="Sailing Table of Contents"></main><script type="application/json" id="source-notices">{"implementation": "LeiBox component package", "designAuthor": "Emir Ayaz", "designReference": "https://x.com/emirayaz/status/2113414926911881647/video/1", "license": "Retain source notices and design-reference attribution; no blanket license is assigned by the catalog.", "package": "https://leibox.pantoria.cn/ai/packages/sailing-toc/vanilla.json", "notice": "Complete source files from this project's existing framework package. Preserve included notices and reference attribution.", "includedNotices": ["/* Embedded Inter subset for a self-contained copyable component.\\nCopyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\\n\\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\\nThis license is copied below, and is also available with a FAQ at:\\nhttps://scripts.sil.org/OFL\\n\\n\\n-----------------------------------------------------------\\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\\n-----------------------------------------------------------\\n\\nPREAMBLE\\nThe goals of the Open Font License (OFL) are to stimulate worldwide\\ndevelopment of collaborative font projects, to support the font creation\\nefforts of academic and linguistic communities, and to provide a free and\\nopen framework in which fonts may be shared and improved in partnership\\nwith others.\\n\\nThe OFL allows the licensed fonts to be used, studied, modified and\\nredistributed freely as long as they are not sold by themselves. The\\nfonts, including any derivative works, can be bundled, embedded,\\nredistributed and/or sold with any software provided that any reserved\\nnames are not used by derivative works. The fonts and derivatives,\\nhowever, cannot be released under any other type of license. The\\nrequirement for fonts to remain under this license does not apply\\nto any document created using the fonts or their derivatives.\\n\\nDEFINITIONS\\n\\\"Font Software\\\" refers to the set of files released by the Copyright\\nHolder(s) under this license and clearly marked as such. This may\\ninclude source files, build scripts and documentation.\\n\\n\\\"Reserved Font Name\\\" refers to any names specified as such after the\\ncopyright statement(s).\\n\\n\\\"Original Version\\\" refers to the collection of Font Software components as\\ndistributed by the Copyright Holder(s).\\n\\n\\\"Modified Version\\\" refers to any derivative made by adding to, deleting,\\nor substituting -- in part or in whole -- any of the components of the\\nOriginal Version, by changing formats or by porting the Font Software to a\\nnew environment.\\n\\n\\\"Author\\\" refers to any designer, engineer, programmer, technical\\nwriter or other person who contributed to the Font Software.\\n\\nPERMISSION & CONDITIONS\\nPermission is hereby granted, free of charge, to any person obtaining\\na copy of the Font Software, to use, study, copy, merge, embed, modify,\\nredistribute, and sell modified and unmodified copies of the Font\\nSoftware, subject to the following conditions:\\n\\n1) Neither the Font Software nor any of its individual components,\\nin Original or Modified Versions, may be sold by itself.\\n\\n2) Original or Modified Versions of the Font Software may be bundled,\\nredistributed and/or sold with any software, provided that each copy\\ncontains the above copyright notice and this license. These can be\\nincluded either as stand-alone text files, human-readable headers or\\nin the appropriate machine-readable metadata fields within text or\\nbinary files as long as those fields can be easily viewed by the user.\\n\\n3) No Modified Version of the Font Software may use the Reserved Font\\nName(s) unless explicit written permission is granted by the corresponding\\nCopyright Holder. This restriction only applies to the primary font name as\\npresented to the users.\\n\\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\\nSoftware shall not be used to promote, endorse or advertise any\\nModified Version, except to acknowledge the contribution(s) of the\\nCopyright Holder(s) and the Author(s) or with their explicit written\\npermission.\\n\\n5) The Font Software, modified or unmodified, in part or in whole,\\nmust be distributed entirely under this license, and must not be\\ndistributed under any other license. The requirement for fonts to\\nremain under this license does not apply to any document created\\nusing the Font Software.\\n\\nTERMINATION\\nThis license becomes null and void if any of the above conditions are\\nnot met.\\n\\nDISCLAIMER\\nTHE FONT SOFTWARE IS PROVIDED \\\"AS IS\\\", WITHOUT WARRANTY OF ANY KIND,\\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\\nOTHER DEALINGS IN THE FONT SOFTWARE.\\n\\n*/"]}</script><script>/* LeiBox — SailingToc
+
+Complete source files from this project's existing framework package. Preserve included notices and reference attribution.
+Retain source notices and design-reference attribution; no blanket license is assigned by the catalog.
+
+LeiBox component package
+Design reference: x.com/emirayaz/status/2113414926911881647/video/1
+ */
+/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nscripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/
+
+(()=>{
+"use strict";
+const fonts = /* @__PURE__ */ new Map();
+function createSurface(target, config, initial = {}) {
+  let options = { ...initial };
+  let destroyed = false;
+  let scale = 1;
+  const owner = target.ownerDocument;
+  const browser = owner.defaultView;
+  const element = owner.createElement("div");
+  element.dataset.motionSurface = "";
+  element.style.cssText = "display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;";
+  target.appendChild(element);
+  const root = element.attachShadow({ mode: "open" });
+  const style = owner.createElement("style");
+  style.textContent = `:host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}` + config.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g, "$1.motion-body").replace(/:root\b/g, ".motion-body").replace(/100(?:s|d|l)?vh/g, "var(--motion-height)").replace(/position\s*:\s*fixed/g, "position:absolute");
+  const frame = owner.createElement("div");
+  frame.className = "motion-frame";
+  const body = owner.createElement("div");
+  body.className = "motion-body";
+  body.innerHTML = config.markup;
+  frame.appendChild(body);
+  root.append(style, frame);
+  const frames = /* @__PURE__ */ new Set();
+  const deferredFrames = /* @__PURE__ */ new Set();
+  let painted = false;
+  const timeouts = /* @__PURE__ */ new Set();
+  const intervals = /* @__PURE__ */ new Set();
+  const observers = /* @__PURE__ */ new Set();
+  const cleanups = [];
+  for (const rule of config.css.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+    const name = rule[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim();
+    const source = rule[1].match(/src:\s*(url\([^)]*\))/)?.[1];
+    if (!name || !source) continue;
+    const key = `${name}:${source}`;
+    let cached = fonts.get(key);
+    if (!cached) {
+      const face = new FontFace(name, source, { weight: "100 900" });
+      owner.fonts.add(face);
+      void face.load().catch(() => {
+      });
+      cached = { face, users: 0 };
+      fonts.set(key, cached);
+    }
+    cached.users++;
+    cleanups.push(() => {
+      const entry = fonts.get(key);
+      if (entry && --entry.users === 0) {
+        owner.fonts.delete(entry.face);
+        fonts.delete(key);
+      }
+    });
+  }
+  const ready = [];
+  const listeners = [];
+  const on = (target2, type, listener, settings) => {
+    target2.addEventListener(type, listener, settings);
+    listeners.push({ target: target2, type, listener, options: settings });
+  };
+  const requestFrame = (callback) => {
+    if (destroyed) return 0;
+    if (owner.hidden || painted && reduced()) {
+      deferredFrames.add(callback);
+      return 0;
+    }
+    const id = browser.requestAnimationFrame((time) => {
+      frames.delete(id);
+      painted = true;
+      if (!destroyed) callback(time);
+    });
+    frames.add(id);
+    return id;
+  };
+  const cancelFrame = (id) => {
+    browser.cancelAnimationFrame(id);
+    frames.delete(id);
+  };
+  const timeout = (callback, ms) => {
+    const id = browser.setTimeout(() => {
+      timeouts.delete(id);
+      if (!destroyed) callback();
+    }, ms);
+    timeouts.add(id);
+    return id;
+  };
+  const interval = (callback, ms) => {
+    const id = browser.setInterval(() => {
+      if (!destroyed) callback();
+    }, ms);
+    intervals.add(id);
+    return id;
+  };
+  const clearTimeout = (id) => {
+    browser.clearTimeout(id);
+    timeouts.delete(id);
+  };
+  const clearInterval = (id) => {
+    browser.clearInterval(id);
+    intervals.delete(id);
+  };
+  const query = (selector) => selector === "body" || selector === "html" ? body : root.querySelector(selector);
+  const document = new Proxy(owner, {
+    get(original, key) {
+      if (key === "body" || key === "documentElement") return body;
+      if (key === "activeElement") return root.activeElement;
+      if (key === "getElementById") return (id) => root.getElementById(id);
+      if (key === "querySelector") return query;
+      if (key === "querySelectorAll") return (selector) => root.querySelectorAll(selector);
+      if (key === "addEventListener") return (type, listener, settings) => {
+        if (type === "DOMContentLoaded") ready.push(listener);
+        else on(owner, type, listener, settings);
+      };
+      if (key === "removeEventListener") return owner.removeEventListener.bind(owner);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    }
+  });
+  const reduced = () => options.reducedMotion ?? browser.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const resume = () => {
+    if (!owner.hidden && !reduced()) {
+      const callbacks = [...deferredFrames];
+      deferredFrames.clear();
+      callbacks.forEach(requestFrame);
+    }
+  };
+  on(owner, "visibilitychange", resume);
+  const matchMedia = (query2) => {
+    const media = browser.matchMedia(query2);
+    return new Proxy(media, { get(original, key) {
+      if (key === "matches" && query2.includes("prefers-reduced-motion")) return reduced();
+      if (key === "addEventListener") return (type, listener) => on(media, type, listener);
+      const value = Reflect.get(original, key, original);
+      return typeof value === "function" ? value.bind(original) : value;
+    } });
+  };
+  const window = new Proxy(browser, { get(original, key) {
+    if (key === "document") return document;
+    if (key === "innerWidth") return frame.offsetWidth;
+    if (key === "innerHeight") return config.height;
+    if (key === "requestAnimationFrame") return requestFrame;
+    if (key === "cancelAnimationFrame") return cancelFrame;
+    if (key === "setTimeout") return timeout;
+    if (key === "clearTimeout") return clearTimeout;
+    if (key === "setInterval") return interval;
+    if (key === "clearInterval") return clearInterval;
+    if (key === "matchMedia") return matchMedia;
+    if (key === "addEventListener") return (type, listener, settings) => on(browser, type, listener, settings);
+    const value = Reflect.get(original, key, original);
+    return typeof value === "function" ? value.bind(original) : value;
+  } });
+  const resize = () => {
+    const available = element.clientWidth || config.width;
+    scale = config.responsive ? 1 : Math.min(1, available / config.width);
+    const height = options.height ?? config.height;
+    element.style.setProperty("--motion-height", `${height}px`);
+    frame.style.width = `${config.responsive ? available : Math.max(config.width, available)}px`;
+    frame.style.height = config.responsive ? "auto" : `${height}px`;
+    frame.style.minHeight = config.responsive ? `${height}px` : "0";
+    frame.style.transform = `scale(${scale})`;
+    body.style.minHeight = `${height}px`;
+    element.style.height = config.responsive ? "auto" : `${height * scale}px`;
+    element.dataset.reducedMotion = String(reduced());
+  };
+  const resizeObserver = new browser.ResizeObserver(resize);
+  resizeObserver.observe(element);
+  resize();
+  const TrackedResizeObserver = class extends browser.ResizeObserver {
+    constructor(callback) {
+      super(callback);
+      observers.add(this);
+    }
+  };
+  const TrackedIntersectionObserver = class extends browser.IntersectionObserver {
+    constructor(callback, init) {
+      super(callback, init);
+      observers.add(this);
+    }
+  };
+  const controller = {
+    element,
+    root,
+    update(next) {
+      if (destroyed) return;
+      options = { ...options, ...next };
+      resize();
+      resume();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      frames.forEach((id) => browser.cancelAnimationFrame(id));
+      timeouts.forEach((id) => browser.clearTimeout(id));
+      intervals.forEach((id) => browser.clearInterval(id));
+      resizeObserver.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+      listeners.forEach(({ target: target2, type, listener, options: options2 }) => target2.removeEventListener(type, listener, options2));
+      cleanups.reverse().forEach((cleanup) => cleanup());
+      root.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+      element.remove();
+      frames.clear();
+      deferredFrames.clear();
+      timeouts.clear();
+      intervals.clear();
+    }
+  };
+  return {
+    ...controller,
+    controller,
+    body,
+    frame,
+    document,
+    window,
+    on,
+    reduced,
+    requestAnimationFrame: requestFrame,
+    cancelAnimationFrame: cancelFrame,
+    setTimeout: timeout,
+    clearTimeout,
+    setInterval: interval,
+    clearInterval,
+    ResizeObserver: TrackedResizeObserver,
+    IntersectionObserver: TrackedIntersectionObserver,
+    matchMedia,
+    addCleanup(cleanup) {
+      cleanups.push(cleanup);
+    },
+    ready() {
+      ready.splice(0).forEach((listener) => {
+        const event = new Event("DOMContentLoaded");
+        if (typeof listener === "function") listener.call(document, event);
+        else listener.handleEvent(event);
+      });
+    },
+    point(event) {
+      const rect = frame.getBoundingClientRect();
+      return { x: (event.clientX - rect.x) / scale, y: (event.clientY - rect.y) / scale };
+    },
+    rect(node) {
+      const rect = node.getBoundingClientRect();
+      const origin = frame.getBoundingClientRect();
+      return { x: (rect.x - origin.x) / scale, y: (rect.y - origin.y) / scale, left: (rect.left - origin.left) / scale, top: (rect.top - origin.top) / scale, right: (rect.right - origin.left) / scale, bottom: (rect.bottom - origin.top) / scale, width: rect.width / scale, height: rect.height / scale };
+    }
+  };
+}
+
+// Native DOM port of the preserved reference HTML. No iframe or runtime eval.
+
+function mountSailingToc(target, options = {}) {
+const scope = createSurface(target, {"markup":"<main class=\"st-demo\" aria-label=\"Sailing table of contents\"><div class=\"st-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Scrollable document\"><div class=\"st-layout\"><aside class=\"st-sidebar\"><div class=\"st-nav-shell\"><h2 class=\"st-contents\">Contents</h2><svg class=\"st-rail\" viewBox=\"0 0 90 860\" aria-hidden=\"true\"><path class=\"st-route\" d=\"M22 58V813\"/><circle class=\"st-end\" cx=\"22\" cy=\"58\" r=\"3.5\"/><circle class=\"st-end-dot\" cx=\"22\" cy=\"58\" r=\"1\"/><circle class=\"st-end\" cx=\"22\" cy=\"813\" r=\"3.5\"/><circle class=\"st-end-dot\" cx=\"22\" cy=\"813\" r=\"1\"/></svg><div class=\"st-ship\" aria-hidden=\"true\"><svg class=\"st-wake\" viewBox=\"0 0 100 88\"><ellipse cx=\"51\" cy=\"79\" rx=\"24\" ry=\"6\"/><ellipse cx=\"51\" cy=\"79\" rx=\"45\" ry=\"12\"/></svg><svg viewBox=\"0 0 100 88\"><path d=\"M7 65C29 75 66 73 93 57L92 64C72 83 32 88 14 73Z\"/><path class=\"st-line\" d=\"M8 65C32 72 65 69 93 57M14 73C36 80 70 76 92 64\"/><path class=\"st-line\" d=\"M29 13V71M56 3V69M79 12V64\"/><path d=\"M29 17C19 14 14 19 18 28L29 32Z\"/><path d=\"M29 34C16 28 11 38 18 47L29 51Z\"/><path d=\"M29 53C19 47 15 56 23 66L29 70Z\"/><path d=\"M56 8C46 3 39 9 42 20L56 25Z\"/><path d=\"M56 29C40 22 35 32 43 44L56 49Z\"/><path d=\"M56 51C41 44 37 54 46 65L56 69Z\"/><path d=\"M80 16Q92 30 95 48L80 56Z\"/><path class=\"st-line\" d=\"M1 61L29 48M8 65L29 58M29 69L56 38M56 68L79 42M29 13L34 12V16H29M56 3H62V7H56\"/></svg></div><nav class=\"st-links\" aria-label=\"Document contents\"><button type=\"button\" class=\"st-link\" data-index=\"0\">Acceptance of These Terms of Service</button><button type=\"button\" class=\"st-link\" data-index=\"1\">Access and Use of the Service</button><button type=\"button\" class=\"st-link\" data-index=\"2\">Privacy Notice.</button><button type=\"button\" class=\"st-link is-active\" data-index=\"3\" aria-current=\"location\">Who May Use the Services?</button><button type=\"button\" class=\"st-link\" data-index=\"4\">Conditions of Access and Use</button><button type=\"button\" class=\"st-link\" data-index=\"5\">About the Services.</button><button type=\"button\" class=\"st-link\" data-index=\"6\">Intellectual Property Rights</button><button type=\"button\" class=\"st-link\" data-index=\"7\">Third-Party Services</button><button type=\"button\" class=\"st-link\" data-index=\"8\">Termination.</button><button type=\"button\" class=\"st-link\" data-index=\"9\">Indemnification</button><button type=\"button\" class=\"st-link\" data-index=\"10\">Warranty Disclaimers</button><button type=\"button\" class=\"st-link\" data-index=\"11\">Limitation of Liability</button><button type=\"button\" class=\"st-link\" data-index=\"12\">Governing Law and Forum Choice.</button><button type=\"button\" class=\"st-link\" data-index=\"13\">Dispute Resolution by Binding Arbitration</button><button type=\"button\" class=\"st-link\" data-index=\"14\">General</button><button type=\"button\" class=\"st-link\" data-index=\"15\">Contact.</button></nav></div></aside><article class=\"st-article\" aria-label=\"Demonstration document\"><section class=\"st-section\" data-section=\"0\" aria-labelledby=\"st-heading-0\"><h2 id=\"st-heading-0\">1 Acceptance of These Terms of Service</h2><p>Welcome to this reading example. The document demonstrates how a quiet table of contents can help people move through a long page. The same navigation can be used for a guide, a handbook, or a collection of product notes. Read any section in the order that works for you.</p><p>Each heading has a matching entry in the contents. Scroll naturally to keep reading, or choose a heading to move directly to a subject. The small sailing ship marks your current place without covering the words. The route bends gently around the ship as it moves.</p><p>THIS IS DEMONSTRATION CONTENT. The paragraphs describe an example interface and do not set the terms for an account, a purchase, or a real service. Replace this copy with the document appropriate to your own product.</p></section><section class=\"st-section\" data-section=\"1\" aria-labelledby=\"st-heading-1\"><h2 id=\"st-heading-1\">2 Access and Use of the Service</h2><p>The reading surface works with a mouse, a trackpad, touch, or a keyboard. A wheel moves the article while the contents remains in place. Touch the article and swipe vertically to explore it. Focusing the reading area also makes ordinary keyboard scrolling available.</p><p>Navigation stays inside this example. Choosing a heading changes the reading position and the highlighted entry. It does not open a new page, submit a form, or change any information outside the document.</p><ol><li>Keep the text readable at the size used by the host page.</li><li>Give each section a useful heading and a stable position in the contents.</li><li>Let a new scroll gesture interrupt an unfinished jump.</li><li>Preserve the reader’s place when the example is resized.</li></ol></section><section class=\"st-section\" data-section=\"2\" aria-labelledby=\"st-heading-2\"><h2 id=\"st-heading-2\">3 Privacy Notice.</h2><p>This demonstration keeps its reading position in memory for the current instance. It does not send the selected heading or the scroll position to a server. Two examples placed on the same page keep separate positions.</p><p>The words in this panel are sample reading material. They are separate from the privacy policy of the website that contains the example. Use the host website’s own privacy information when you need to understand its actual practices.</p></section><section class=\"st-section\" data-section=\"3\" aria-labelledby=\"st-heading-3\"><h2 id=\"st-heading-3\">4 Who May Use the Services?</h2><p>Use the example when you can manage the reading controls, understand the headings, and choose the parts of the document that are useful to you.</p></section><section class=\"st-section\" data-section=\"4\" aria-labelledby=\"st-heading-4\"><h2 id=\"st-heading-4\">5 Conditions of Access and Use</h2><p>A long document should remain easy to explore without turning its navigation into a second task. The contents gives a steady overview, while the article provides enough space for continuous reading. The moving marker adds a small amount of character to an otherwise simple page.</p><p>The following examples describe the behavior of this reading surface. They are interface notes for this local demonstration, and can be adapted to the needs of another document.</p><ol><li>Scroll the article to move between sections without changing pages or opening another view.</li><li>Choose a contents entry to travel to its matching heading. The current entry becomes darker and makes room for the ship.</li><li>Let the ship move along the dashed route. The route bends around the marker instead of passing through its sails.</li><li>Reverse the scroll direction at any time. The marker should slow, turn, and continue toward the new position.</li><li>Use the keyboard to focus a heading in the contents. Press Enter or Space to activate the focused entry.</li><li>Press the arrow keys while a contents entry is focused to move focus to another entry. Home and End reach the first and last items.</li><li>Keep the current section visible to assistive technology by using a current-location attribute on its navigation control.</li><li>Allow direct wheel, touch, or keyboard input to interrupt a smooth jump so that the document follows the reader’s latest action.</li><li>Keep the two endpoint circles and the complete route visible. Changing the marker position should not shift the surrounding layout.</li><li>When the reader requests reduced motion, move directly to the chosen heading and update the marker without spring travel.</li><li>Use distinct labels for repeated sections. A contents entry should make sense without requiring the reader to inspect nearby paragraphs.</li><li>Do not run an idle animation forever. When the marker settles, the example should wait for the next interaction.</li><li>Support more than one reading example on a page. Moving one instance must not change the others.</li><li>Remove scroll listeners, observers, and pending animation frames when the example is no longer shown.</li></ol></section><section class=\"st-section\" data-section=\"5\" aria-labelledby=\"st-heading-5\"><h2 id=\"st-heading-5\">6 About the Services.</h2><p>This example combines a document and its contents in one reading surface. The article contains paragraphs, numbered points, and headings of different lengths. Its navigation follows the current section and also lets the reader jump directly to a chosen subject.</p><ol><li>Document layout. The contents stays to the left of the article, with a narrow dashed route beside the labels.</li><li>Reading position. The active section is selected from the headings that have reached the upper part of the reading area.</li><li>Marker movement. A spring carries the ship between labels. The amount and direction of its lean follow its vertical movement.</li><li>Interruption. Choosing another heading replaces the current destination using the article’s actual position as the new starting point.</li><li>Access is discretionary in this sample document. Its sentences exist to demonstrate line wrapping, paragraph rhythm, and a useful range of section lengths. They do not describe a financial, account, or subscription service.</li><li>A reader can stop a jump with a direct scroll gesture. The example then returns to following the visible headings. The route and ship settle beside the new active label rather than continuing toward an outdated destination.</li></ol></section><section class=\"st-section\" data-section=\"6\" aria-labelledby=\"st-heading-6\"><h2 id=\"st-heading-6\">7 Intellectual Property Rights</h2><p>A component example should distinguish its own implementation from the design that inspired it. A source link can help readers identify the designer, while the interactive demonstration explains how the local implementation behaves.</p><ol><li>Reading content. These paragraphs are independent sample copy written for this example. They provide a realistic amount of text for scrolling without reproducing another website’s complete document.</li><li>Illustration. The ship is drawn with inline vector paths. Its hull, rigging, masts, and sails remain sharp when the reading surface is scaled.</li><li>Page labels. The headings make up the visible contents. Each one has a corresponding article section and can be reached through the same local navigation.</li><li>Customization. Replace the words and vector drawing when applying the component to a different product. Preserve the relationship between the active heading, the marker, and the article position.</li></ol></section><section class=\"st-section\" data-section=\"7\" aria-labelledby=\"st-heading-7\"><h2 id=\"st-heading-7\">8 Third-Party Services</h2><p>The reading demonstration does not need an external service to animate its marker. Its styles, vector drawing, and interaction code travel together with the component. The host application only needs to mount the example into an available element.</p><p>If an application adds external links, keep their purpose clear and preserve normal browser behavior. A link to another page should remain distinct from a control that only changes the reading position inside this article.</p></section><section class=\"st-section\" data-section=\"8\" aria-labelledby=\"st-heading-8\"><h2 id=\"st-heading-8\">9 Termination.</h2><p>Closing the example ends its current interaction. Any pending navigation and marker travel are cancelled, and the component releases the listeners and observers it created. A newly mounted instance begins with its own independent reading state.</p><p>Removing an example must not remove content or controls owned by the page around it. The reading surface stays inside the element chosen by the host application.</p></section><section class=\"st-section\" data-section=\"9\" aria-labelledby=\"st-heading-9\"><h2 id=\"st-heading-9\">10 Indemnification</h2><p>This heading is included to provide another position along a long document. The sample text is a layout fixture: its length gives the scroll interaction enough room to demonstrate changes in direction, interrupted jumps, and steady reading.</p><p>Keep the distinction between a visual example and a real document clear when adapting the component. Use your own reviewed text for any page that describes actual responsibilities or obligations.</p></section><section class=\"st-section\" data-section=\"10\" aria-labelledby=\"st-heading-10\"><h2 id=\"st-heading-10\">11 Warranty Disclaimers</h2><p>THIS IS AN INTERFACE DEMONSTRATION. THE TEXT IS SAMPLE COPY FOR A READING SURFACE, WITH PARAGRAPH LENGTHS CHOSEN TO SHOW SCROLLING AND NAVIGATION. IT DOES NOT CREATE A WARRANTY OR DESCRIBE AN ACTUAL PRODUCT AGREEMENT.</p><p>A reader should be able to move through the document without losing the current place. The contents keeps a consistent position while the article moves. The ship follows the active section with a short settling motion rather than stopping abruptly at every change.</p><p>When applying this interaction to a real page, test both quick navigation and slow continuous scrolling. Long headings should wrap naturally, selected labels should stay readable, and the marker should remain beside the route rather than crossing through the text.</p></section><section class=\"st-section\" data-section=\"11\" aria-labelledby=\"st-heading-11\"><h2 id=\"st-heading-11\">12 Limitation of Liability</h2><p>THE PURPOSE OF THIS SECTION IS TO SHOW A LONG UPPERCASE TEXT BLOCK IN THE ARTICLE. ITS WORDS DESCRIBE A COMPONENT EXAMPLE AND ARE NOT A LIMITATION THAT APPLIES TO A REAL ACCOUNT, PURCHASE, OR SERVICE. REPLACE THE SAMPLE WITH THE DOCUMENT REQUIRED BY YOUR OWN APPLICATION.</p><p>A long paragraph should still align with the surrounding text and keep a comfortable line height. Moving to another section must not change the size of the article or the width of the contents. Layout remains stable while the ship, active label, and reading position change.</p><p>IF THE HOST APPLICATION CHANGES THE AVAILABLE SPACE, THE EXAMPLE RECOMPUTES ITS MEASUREMENTS. THE READER CAN THEN CONTINUE FROM THE CURRENT SECTION USING THE SAME INPUTS.</p></section><section class=\"st-section\" data-section=\"12\" aria-labelledby=\"st-heading-12\"><h2 id=\"st-heading-12\">13 Governing Law and Forum Choice.</h2><p>These are local demonstration paragraphs for a scrolling document. They do not select a jurisdiction or a forum. The heading provides a longer wrapped label in the contents, showing how the marker aligns with entries that span more than one line.</p></section><section class=\"st-section\" data-section=\"13\" aria-labelledby=\"st-heading-13\"><h2 id=\"st-heading-13\">14 Dispute Resolution by Binding Arbitration</h2><p>This section supplies a second long heading and a numbered list. It helps demonstrate a jump between distant parts of the article while keeping the surrounding navigation stationary.</p><ol><li>Local navigation. Choosing this entry moves the article to the matching heading, updates the current-location state, and sends the ship toward the center of the wrapped label.</li><li>Interruptions. A second selection begins from the actual reading position. It does not finish the old jump before responding to the new one.</li><li>Keyboard access. Focus remains on the navigation control that was activated. Arrow keys move among entries, and Enter or Space starts a jump.</li><li>Reduced motion. The article and marker update directly when reduced motion is requested. All headings remain reachable and the selected entry is still clearly identified.</li></ol></section><section class=\"st-section\" data-section=\"14\" aria-labelledby=\"st-heading-14\"><h2 id=\"st-heading-14\">15 General</h2><p>The example keeps one active heading and one moving marker. Its small number of visual parts makes the relationship between reading position and navigation easy to follow. The same interaction can accompany many kinds of long-form content.</p><p>Change the section labels and paragraphs together so that the contents remains an accurate map of the article.</p></section><section class=\"st-section\" data-section=\"15\" aria-labelledby=\"st-heading-15\"><h2 id=\"st-heading-15\">16 Contact.</h2><p>You have reached the last section of the local reading example. Choose another heading to travel back through the article, or scroll upward at your own pace. The ship will turn and follow the next active position.</p><p>This sample does not send a message or collect contact information. Use the host website’s own contact controls when you want to reach its owner.</p></section></article></div></div></main>","css":"/* Embedded Inter subset for a self-contained copyable component.\nCopyright 2020 The Inter Project Authors (github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nscripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n\n*/\n\n*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#222;font-family:SailingInter,Inter,Arial,Helvetica,sans-serif}html{overflow:hidden}.st-demo{--st-surface:#fff;position:relative;width:1200px;height:var(--motion-height,918px);background:var(--st-surface);opacity:0}.st-demo[data-ready=true]{opacity:1}.st-scroll{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;outline-offset:-3px}.st-scroll::-webkit-scrollbar{display:none}.st-layout{display:grid;grid-template-columns:600px 480px;gap:84px;padding-right:36px;min-height:100%}.st-sidebar{position:sticky;top:0;align-self:start;height:var(--motion-height,918px)}.st-nav-shell{position:relative;width:600px;height:918px;transform-origin:top left}.st-contents{position:absolute;left:276px;top:48px;margin:0;font-size:16px;line-height:24px;font-weight:400}.st-links{position:absolute;left:276px;top:114px;width:254px}.st-link{position:relative;display:block;width:254px;margin:0 0 14.5px;padding:0;border:0;background:none;color:#949494;font:400 16px/23px SailingInter,Inter,Arial,Helvetica,sans-serif;text-align:left;cursor:pointer;transition:transform .32s cubic-bezier(.22,1,.36,1),color .2s}.st-link.is-active{color:#222;transform:translateX(28px)}.st-link:hover{color:#444}.st-link:focus-visible,.st-scroll:focus-visible{outline:1px solid #333;outline-offset:4px}.st-rail{position:absolute;left:206px;top:0;width:90px;height:860px;overflow:visible;pointer-events:none}.st-route{fill:none;stroke:#aaa;stroke-width:1.1;stroke-dasharray:3 3}.st-end{fill:var(--st-surface);stroke:#999;stroke-width:1.1}.st-end-dot{fill:#999;stroke:none}.st-ship{position:absolute;left:218px;top:0;width:64px;height:64px;pointer-events:none;transform-origin:center;will-change:transform}.st-ship svg{width:100%;height:100%;display:block;overflow:visible}.st-ship path{fill:var(--st-surface);stroke:#454545;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round}.st-ship path.st-line{fill:none}.st-article{position:relative;padding-top:110px;padding-bottom:720px;color:#424242;font-size:20px;line-height:31px}.st-section{margin:0 0 72px}.st-section h2{margin:0 0 16px;color:#161616;font-size:32px;line-height:40px;letter-spacing:-1px;font-weight:500}.st-section p{margin:0 0 24px}.st-section ol{padding-left:30px;margin:0}.st-section li{padding-left:1px;margin:0 0 10px}@media(prefers-reduced-motion:reduce){.st-link{transition:none}}.st-ship .st-wake{position:absolute;inset:0;overflow:visible;pointer-events:none}.st-wake ellipse{fill:none;stroke:#9b9b9b;stroke-width:.65;opacity:0}","width":1200,"height":918,"responsive":false}, options);
+const { document, window, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval, ResizeObserver, IntersectionObserver, matchMedia } = scope;
+(() => {
+  const root=document.querySelector('.st-demo'),scroll=root.querySelector('.st-scroll');
+  const shell=root.querySelector('.st-nav-shell'),links=root.querySelector('.st-links');
+  const buttons=[...root.querySelectorAll('.st-link')],sections=[...root.querySelectorAll('.st-section')];
+  const ship=root.querySelector('.st-ship'),route=root.querySelector('.st-route'),ripples=[...root.querySelectorAll('.st-wake ellipse')];
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  const nativeScope=typeof scope!=='undefined'&&typeof scope.addCleanup==='function'?scope:null;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const reduced=()=>media.matches;
+  let active=3,y=260,target=260,velocity=0,roll=0,yaw=0,phase=0,scrollSpeed=0,previousScroll=0,frame=0,last=0,navigation=null,alive=true,visible=true,ready=false;
+  // Layout readiness must run even when the animation scheduler respects reduced motion.
+  const layoutWindow=root.ownerDocument.defaultView,layoutFrames=new Set();
+  function layoutFrame(callback){const id=layoutWindow.requestAnimationFrame(()=>{layoutFrames.delete(id);if(alive)callback();});layoutFrames.add(id);}
+  function draw(){
+    const center=clamp(y+(reduced()?0:Math.sin(phase*2.2)*.85),112,759);
+    route.setAttribute('d',`M22 58L22 ${center-54}C22 ${center-30} 48 ${center-30} 48 ${center}C48 ${center+30} 22 ${center+30} 22 ${center+54}L22 813`);
+    ship.style.transform=`translateY(${center-32}px) perspective(300px) rotateY(${yaw}deg) rotateZ(${roll}deg)`;
+    ripples.forEach((ripple,index)=>{
+      const progress=(phase/2.4+index/2)%1;
+      ripple.setAttribute('rx',String(24+progress*42));ripple.setAttribute('ry',String(6+progress*13));
+      ripple.style.opacity=String(reduced()?0:Math.sin(progress*Math.PI)**2*.24);
+    });
+  }
+  function select(index,snap=false){
+    active=clamp(index,0,buttons.length-1);root.dataset.active=String(active);
+    buttons.forEach((button,i)=>{button.classList.toggle('is-active',i===active);if(i===active)button.setAttribute('aria-current','location');else button.removeAttribute('aria-current');});
+    target=clamp(links.offsetTop+buttons[active].offsetTop+buttons[active].offsetHeight/2,112,759);
+    if(snap||reduced()){y=target;velocity=roll=yaw=0;root.dataset.moving=String(Boolean(navigation));draw();}
+    else schedule();
+  }
+  function pick(){
+    if(!ready||navigation)return;
+    let next=0;
+    const anchor=scroll.scrollTop+180;
+    for(let i=0;i<sections.length;i++)if(sections[i].offsetTop<=anchor)next=i;
+    if(scroll.scrollTop>=scroll.scrollHeight-scroll.clientHeight-2)next=sections.length-1;
+    if(next!==active)select(next);
+  }
+  function schedule(){if(alive&&ready&&visible&&!document.hidden&&!frame)frame=requestAnimationFrame(tick);}
+  function tick(now){
+    frame=0;if(!alive||!visible||document.hidden){last=0;return;}
+    const dt=Math.min(.032,(now-(last||now))/1000);last=now;
+    if(navigation){
+      navigation.elapsed+=dt;
+      const p=clamp(navigation.elapsed/navigation.duration,0,1),ease=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      scroll.scrollTop=navigation.from+(navigation.to-navigation.from)*ease;
+      if(p===1){navigation=null;root.dataset.navigating='false';}
+    }
+    if(reduced()){y=target;velocity=roll=yaw=0;}
+    else{
+      phase+=dt;
+      // Read the actual scroll delta on every frame: a long section must still steer the boat.
+      const speed=dt>0?clamp((scroll.scrollTop-previousScroll)/dt,-16000,16000):0;
+      scrollSpeed+=(speed-scrollSpeed)*(1-Math.exp(-dt*10));
+      velocity+=(180*(target-y)-24*velocity)*dt;y+=velocity*dt;
+      const smooth=1-Math.exp(-dt*12);
+      roll+=(clamp(velocity*.035+scrollSpeed*.012,-20,20)+Math.sin(phase*1.8)*1.4-roll)*smooth;
+      yaw+=(clamp(velocity*.05+scrollSpeed*.06,-48,48)+Math.sin(phase*.9)*3-yaw)*smooth;
+      if(Math.abs(target-y)<.1&&Math.abs(velocity)<.2){y=target;velocity=0;}
+    }
+    previousScroll=scroll.scrollTop;
+    draw();
+    const moving=Boolean(navigation)||Math.abs(target-y)>.1||Math.abs(velocity)>.2;
+    root.dataset.moving=String(moving);
+    // Navigation can settle while the visible ship keeps its gentle water motion.
+    if(moving||!reduced())schedule();else{last=0;roll=yaw=0;draw();}
+  }
+  function navigate(index){
+    const from=scroll.scrollTop,to=clamp(sections[index].offsetTop-92,0,scroll.scrollHeight-scroll.clientHeight);
+    if(reduced()){navigation=null;scroll.scrollTop=to;select(index,true);root.dataset.navigating='false';return;}
+    navigation={from,to,elapsed:0,duration:clamp(.65+Math.abs(to-from)/4200,.65,1.45)};
+    root.dataset.navigating='true';root.dataset.moving='true';select(index);schedule();
+  }
+  function interrupt(){navigation=null;root.dataset.navigating='false';pick();}
+  buttons.forEach((button,index)=>{
+    button.addEventListener('click',()=>navigate(index));
+    button.addEventListener('keydown',event=>{
+      let next=index;
+      if(event.key==='ArrowDown')next=Math.min(buttons.length-1,index+1);
+      else if(event.key==='ArrowUp')next=Math.max(0,index-1);
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=buttons.length-1;
+      else return;
+      event.preventDefault();buttons[next].focus({preventScroll:true});
+    });
+  });
+  scroll.addEventListener('scroll',pick,{passive:true});
+  scroll.addEventListener('wheel',interrupt,{passive:true});
+  scroll.addEventListener('touchstart',interrupt,{passive:true});
+  scroll.addEventListener('keydown',event=>{if(event.target===scroll)interrupt();});
+  function resize(){shell.style.transform=`scale(${Math.min(1,scroll.clientHeight/918)})`;if(ready)select(active,true);}
+  const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(root);
+  const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=0;previousScroll=scroll.scrollTop;if(visible&&!reduced())schedule();else{cancelAnimationFrame(frame);frame=0;}});intersection.observe(root);
+  document.addEventListener('visibilitychange',()=>{last=0;previousScroll=scroll.scrollTop;if(!document.hidden&&!reduced())schedule();else{cancelAnimationFrame(frame);frame=0;}});
+  function motionPreference(){previousScroll=scroll.scrollTop;scrollSpeed=0;if(reduced()){if(navigation)scroll.scrollTop=navigation.to;navigation=null;cancelAnimationFrame(frame);frame=0;last=0;root.dataset.navigating='false';select(active,true);}else schedule();}
+  media.addEventListener('change',motionPreference);
+  let optionsObserver;
+  if(nativeScope){optionsObserver=new MutationObserver(motionPreference);optionsObserver.observe(root.getRootNode().host,{attributes:true,attributeFilter:['data-reduced-motion']});}
+  else{
+    const fit=()=>{const scale=Math.min(1,window.innerWidth/1200);root.style.transform=`scale(${scale})`;root.style.transformOrigin='top left';document.body.style.height=`${918*scale}px`;};
+    window.addEventListener('resize',fit);fit();
+  }
+  const cleanup=()=>{alive=false;cancelAnimationFrame(frame);layoutFrames.forEach(id=>layoutWindow.cancelAnimationFrame(id));layoutFrames.clear();resizeObserver.disconnect();intersection.disconnect();optionsObserver?.disconnect();media.removeEventListener('change',motionPreference);};
+  nativeScope?.addCleanup(cleanup);window.addEventListener('pagehide',cleanup);
+  Promise.resolve(document.fonts.load('16px SailingInter')).catch(()=>{}).then(()=>{if(alive)layoutFrame(()=>layoutFrame(()=>{
+    if(!alive)return;
+    resize();scroll.scrollTop=Math.max(0,sections[3].offsetTop-92);ready=true;select(3,true);
+    previousScroll=scroll.scrollTop;
+    root.dataset.ready='true';root.dataset.moving='false';document.body.dataset.motionReady='true';if(!reduced())schedule();
+  }));});
+})();
+
+
+scope.ready();
+return scope.controller;
+}
+
+const container=document.getElementById("scene");
+const instance=mountSailingToc(container);
+const resize = () => {
+ const frame = instance.root.querySelector('.motion-frame');
+ const factor = frame && frame.offsetWidth ? frame.getBoundingClientRect().width / frame.offsetWidth : 1;
+ instance.update({height: Math.round(container.clientHeight / (factor || 1))});
+};
+const observer = new ResizeObserver(resize);
+observer.observe(container);
+resize();
+const dispose=()=>{observer?.disconnect(); instance.destroy()};
+window.addEventListener("pagehide", event => { if (!event.persisted) dispose() }, {once:true});
+})();</script></body></html>

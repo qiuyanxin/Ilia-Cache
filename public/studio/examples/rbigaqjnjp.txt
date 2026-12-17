@@ -1,0 +1,131 @@
+Build an interactive fluid glass in the current project. Float a clear refracting glass torus in front of the white words Look closer. on a near-black stage. Implement real 3D surface normals, a second refraction at the exit face, subtle spectral fringes, edge reflections and drift using native WebGL2.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 498px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Hover to move a 260px ring. Click or tap repeatedly to morph over .85 seconds through a triangular prism, diamond, lens, blob, cube, capsule and back to a ring. Do not count drags as clicks. Use arrows for movement and Enter or Space for the next shape. If WebGL2 is unavailable, draw a layered 2D refraction with the same seven shapes, pointer tracking and controls.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluid Glass · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+button,canvas{width:100vw;height:100dvh;display:block;outline-offset:-6px;cursor:pointer;touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<button aria-label="Change the glass shape"><canvas aria-label="Look closer."></canvas></button>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+let canvas=$('canvas'),gl;const button=$('button'),uniforms={};
+const board=document.createElement('canvas'),p=board.getContext('2d');
+let w,h,x,y,tx,ty,last=0,manual=false,drag=null,t=0,current=0,prior=0,effect=1,first=performance.now();
+const names=['torus','prism','diamond','lens','blob','cube','pill'];
+function use2d(){
+ gl=null;
+ const fresh=canvas.cloneNode(false);fresh.width=w||1;fresh.height=h||1;canvas.replaceWith(fresh);canvas=fresh
+}
+try{
+gl=canvas.getContext('webgl2',{alpha:false,antialias:false});
+if(gl){
+canvas.onwebglcontextlost=use2d;
+const program=gl.createProgram();
+function shader(type,code){
+ const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)
+}
+shader(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}');
+shader(gl.FRAGMENT_SHADER,"#version 300 es\nprecision highp float;\nuniform sampler2D typography;\nuniform vec2 viewport,origin;\nuniform float radius,clock,phase;\nuniform int previous,next;\nout vec4 frag;\nmat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}\nfloat shape(vec3 q,int n){\n if(n==0){\n  q.xy=turn(.64*sin(clock*.76-.9))*q.xy;\n  q.yz=turn(-.48-.14*sin(clock*1.5))*q.yz;\n  return length(vec2(length(q.xy)-.729,q.z))-.318;\n }\n if(n==1){\n  q.xy=turn(.38+.03*sin(clock*.3))*q.xy;q.xz=turn(clock*.30+.21)*q.xz;q.yz=turn(.085)*q.yz;\n  return max(abs(q.y)-.86,max(q.z,max(.866*abs(q.x)-.5*q.z,-q.z-1.6))-.336);\n }\n if(n==2){\n  q.xy=turn(.13)*q.xy;q.xz=turn(clock*.27)*q.xz;\n  return (dot(abs(q),vec3(1.,1.,.9))-1.08)*.57;\n }\n if(n==3)return (length(q*vec3(1.,1.,1.8))-1.)*.55;\n if(n==4)return length(q)-.91+.041*sin(3.*q.x+clock)*cos(4.*q.y);\n if(n==5){\n  q.xy=turn(clock*.29)*q.xy;q.xz=turn(.55)*q.xz;q.yz=turn(.52)*q.yz;\n  vec3 p=abs(q)-.535;return length(max(p,0.))+min(max(p.x,max(p.y,p.z)),0.)-.053;\n }\n q.x-=clamp(q.x,-.63,.63);return length(q)-.43;\n}\nfloat field(vec3 q){\n if(phase>.999)return shape(q,next);\n return mix(shape(q,previous),shape(q,next),smoothstep(0.,1.,phase));\n}\nvec3 normal(vec3 p){\n vec2 a=vec2(.003,0.);\n return normalize(vec3(field(p+a.xyy)-field(p-a.xyy),field(p+a.yxy)-field(p-a.yxy),field(p+a.yyx)-field(p-a.yyx)));\n}\nvec3 readAt(vec2 p){return texture(typography,p/viewport).rgb;}\nfloat softbox(vec3 dir){\n vec2 uv=dir.xy/max(.14,abs(dir.z)+.32);\n uv=turn(-.46)*uv;\n float rim=abs(abs(uv.y)-.91);\n return (1.-smoothstep(.024,.18,rim))*(1.-smoothstep(.33,.75,abs(uv.x-.12)));\n}\nvoid main(){\n vec2 pixel=vec2(gl_FragCoord.x,viewport.y-gl_FragCoord.y);\n vec2 local=(pixel-origin)/radius;\n vec3 backdrop=readAt(pixel);frag=vec4(backdrop,1.);\n if(dot(local,local)>1.95)return;\n vec3 eye=vec3(0.,0.,-1.);\n vec3 p=vec3(local,1.4);\n bool hit=false;\n for(int i=0;i<32;i++){\n  float stepSize=field(p);\n  if(stepSize<.0015){hit=true;break;}\n  p.z-=stepSize;if(p.z< -1.75)break;\n }\n if(!hit){\n  float falloff=(1.-smoothstep(.45,1.27,length(local-.21)))*smoothstep(.45,1.,length(local));\n  frag.rgb*=1.-.34*falloff;return;\n }\n vec3 n=normal(p),dir=refract(eye,n,.70);\n vec3 t=p+.009*dir;\n for(int k=0;k<26;k++){\n  float d=-field(t);\n  if(d<.0014)break;t+=dir*d;\n }\n vec3 exitN=-normal(t),ray=refract(dir,exitN,1.428);\n float edge=pow(1.-max(0.,n.z),3.);\n if(dot(ray,ray)<.1)ray=reflect(dir,exitN);\n float exitDepth=next==3?.49:next==6?1.52:.83;\n vec2 uv=t.xy+ray.xy*(exitDepth+t.z)/max(abs(ray.z),.42);\n vec2 travel=(uv-local)*radius;\n vec3 color=vec3(readAt(pixel+travel*.981).r,readAt(pixel+travel).g,readAt(pixel+travel*1.019).b);\n vec3 refl=reflect(eye,n);\n if(next==1||next==2||next==5){\n  \n  vec3 echo=readAt(origin+radius*(p.xy-.65*refl.xy));\n  if(next==1){\n   vec2 view=turn(.5)*vec2(p.x,-p.y);\n   vec2 uv=origin+radius*(view-.39*ray.xy);\n   echo=vec3(readAt(uv-1.6).r,readAt(uv).g,readAt(uv+1.6).b);\n  }\n  color=max(color,echo*(next==1?.86:.4)*phase);\n  float crease=min(.8,(length(dFdx(n))+length(dFdy(n)))*.6);\n  color+=phase*crease*.81;\n }\n float specular=softbox(refl)*.79+.05*refl.y*refl.y;\n frag.rgb=mix(color,vec3(.39),edge*.9)+vec3(specular);\n}\n");
+gl.linkProgram(program);gl.useProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Glass material unavailable');
+for(const n of ['origin','viewport','radius','clock','phase','previous','next'])uniforms[n]=gl.getUniformLocation(program,n);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+}
+}catch{use2d()}
+function glass2D(radius){
+ const g=canvas.getContext('2d');
+ g.drawImage(board,0,0);
+ function pane(shape,opacity){
+  if(!opacity)return;
+  const angle=(-.3+.12*Math.sin(t))*(shape!==6);
+  g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha=opacity;
+  const path=new Path2D(),r=radius,a=Math.PI*2;
+  if(shape===0){path.ellipse(0,0,r,r*.9,0,0,a);path.moveTo(.42*r,0);path.ellipse(0,0,.42*r,.32*r,0,0,a)}
+  else if(shape===1)path.roundRect(-r*.52,-r,1.04*r,r*2,r*.04);
+  else if(shape===2){path.moveTo(0,-r);path.lineTo(r,0);path.lineTo(0,r);path.lineTo(-r,0);path.closePath()}
+  else if(shape===3)path.arc(0,0,r,0,a);
+  else if(shape===4)path.ellipse(0,0,.84*r,r,t*.41,0,a);
+  else if(shape===5)path.roundRect(-.74*r,-.74*r,1.48*r,1.48*r,r*.15);
+  else path.roundRect(-r,-r*.43,2*r,r*.86,r*.43);
+  const rim=g.createLinearGradient(-r,0,r,.5*r);
+  ['#79ccff','#fff','#485462','#c9dfff','#fff','#475162','#ffbb96'].forEach((c,i)=>rim.addColorStop(i/6,c));
+  g.strokeStyle=rim;g.lineWidth=1.4;g.stroke(path);g.clip(path,'evenodd');
+  g.fillStyle='#0d0f14';g.fillRect(-r,-r,r*2,r*2);
+  for(let j=0;j<6;j++){
+   g.save();const z=1+j*.027;g.scale(z,shape===1?-z:z);g.rotate(-angle);
+   g.drawImage(board,-x,-y);g.restore();
+   g.scale(.971,.971);g.clip(path,'evenodd')
+  }
+  g.globalAlpha=opacity*.48;
+  g.lineWidth=5;g.shadowBlur=12;g.shadowColor='white';g.stroke(path);g.restore()
+ }
+ pane(prior,1-effect);pane(current,effect)
+}
+function size(){
+ w=canvas.width=board.width=innerWidth;h=canvas.height=board.height=innerHeight;
+ if(!w||!h)return;
+ x=tx=w/2;y=ty=h/2;p.fillStyle='#0b0b0c';p.fillRect(0,0,w,h);p.fillStyle='#fafafa';
+ const n=Math.min(w*.146,h*.38);p.font='bold '+n+'px Arial,sans-serif';p.letterSpacing=-n*.046+'px';p.textAlign='center';
+ p.scale(w*.79/p.measureText('Look closer.').width,1);p.fillText('Look closer.',w/2/p.getTransform().a,h*.48+n*.336);
+ if(!gl)return;
+ gl.viewport(0,0,w,h);gl.uniform2f(uniforms.viewport,w,h);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,board)
+}
+function draw(time){
+ const dt=clamp((time-last)/1000,0,.09);last=time;
+ if(!quiet.matches)t+=dt;
+ if(!manual){tx=w/2+(quiet.matches?0:54*Math.sin(t*.58-.54));ty=h/2-(quiet.matches?0:20*Math.sin(t*.7+.55))}
+ const k=quiet.matches?1:1-Math.exp(-dt*15.75);
+ x+=(tx-x)*k;y+=(ty-y)*k;effect=quiet.matches?1:Math.min(1,effect+dt/.85);
+ const rise=quiet.matches?1:1-(1-clamp((time-first)/750))**3;
+ const radius=Math.min(130,w*.36,h*.42)*Math.max(.001,rise);
+ if(gl){
+ gl.uniform2f(uniforms.origin,x,y);
+ gl.uniform1f(uniforms.radius,radius);
+ gl.uniform1f(uniforms.clock,t);gl.uniform1f(uniforms.phase,effect);
+ gl.uniform1i(uniforms.previous,prior);gl.uniform1i(uniforms.next,current);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ }else glass2D(radius);
+ canvas.dataset.x=Math.round(x);canvas.dataset.shape=names[current];
+ requestAnimationFrame(draw)
+}
+function follow(e){manual=true;tx=e.clientX;ty=e.clientY}
+function change(){prior=current;current=(current+1)%names.length;effect=0}
+button.onpointerdown=e=>{drag=e;follow(e)};
+button.onpointermove=follow;
+button.onpointerup=e=>{
+ if(drag&&Math.hypot(drag.clientX-e.clientX,drag.clientY-e.clientY)<8)change();
+ drag=null;if(e.pointerType==='touch')manual=false
+};
+button.onpointercancel=button.onpointerleave=()=>{manual=false;drag=null};
+button.onclick=e=>{if(!e.detail)change()};
+button.onkeydown=e=>{
+ const shift={ArrowLeft:[-25,0],ArrowRight:[25,0],ArrowUp:[0,-25],ArrowDown:[0,25]}[e.key];
+ if(shift){e.preventDefault();manual=true;tx=clamp(tx+shift[0],0,w);ty=clamp(ty+shift[1],0,h)}
+};
+new ResizeObserver(size).observe(button);size();requestAnimationFrame(draw)
+</script>
+</body></html>
+```

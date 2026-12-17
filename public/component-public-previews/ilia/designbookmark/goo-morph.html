@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goo morph</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:calc(100vw - 32px)}
+button{display:grid;place-items:center;width:100%;font-size:min(12vw,64px);font-weight:600;line-height:1.2;letter-spacing:-.045em}
+span{grid-area:1/1}
+button.melting{filter:url(#melt)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="melt" x="-30%" y="-50%" width="160%" height="200%"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -22"/></filter></svg><button aria-label="Draft"><span>Draft</span><span></span></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+function progress(ms,draw,done){
+ const start=performance.now();let frame
+ function tick(t){
+  const p=clamp((t-start)/ms)
+  draw(p)
+  if(p<1)frame=requestAnimationFrame(tick);else if(done)done()
+ }
+ frame=requestAnimationFrame(tick)
+ return ()=>cancelAnimationFrame(frame)
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const btn=$('button'),[from,to]=all('span'),words=['Draft','Research','Concept','Revision']
+let index=0,busy=false,timer
+function hold(){if(!reduced)timer=delay(next,1600)}
+function render(el,p){el.style.opacity=p**.4;el.style.filter='blur('+Math.min(100,8/Math.max(.001,p)-8)+'px)'}
+function next(){
+ if(busy)return
+ clearTimeout(timer);busy=true;index=(index+1)%words.length
+ to.textContent=words[index];btn.setAttribute('aria-label',words[index])
+ function finish(){
+  from.textContent=words[index];to.textContent=''
+  from.removeAttribute('style');to.removeAttribute('style');btn.className='';busy=false;hold()
+ }
+ if(reduced){finish();return}
+ btn.className='melting';render(from,1);render(to,0)
+ progress(1050,t=>{const p=t*t*(3-2*t);render(from,1-p);render(to,p)},finish)
+}
+btn.onclick=next;hold()
+</script>
+</body>
+</html>

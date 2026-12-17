@@ -1,0 +1,393 @@
+Implement GUI Challenges Switch in the existing page with the licensed core below. Preserve the supplied geometry, timing, accessibility and API. Keep page-wide styles inside the example preview or map them to the host design tokens. Do not fetch assets or import arbitrary remote code. Use a local demo with no navigation, analytics or writes to shared storage. Check at 600 × 375, 340 × 213 and 800 × 500, including pointer, keyboard and touch. Honor reduced motion and preserve visible focus.
+
+Use the default control from the GUI Challenges switch example. Retain the label and native checkbox with role=switch. The 2rem thumb, 4rem track and 2px padding are measured from computed styles. Preserve the checked, disabled, indeterminate, vertical and RTL selectors in the stylesheet. Use native CSS nesting. Dragging disables easing, follows pointer position and resolves the nearest state on release before restoring the transition. Keep the 300ms guard against a duplicate click. Check the label, thumb drag in both directions and keyboard Space. Keep checkbox.checked as the state source.
+
+Source credit: Adam Argyle. Modified index.html to isolate the default example, inlined index.js and style-utils.js, expanded the reduced-motion custom media query in style.css and added pointer capture and cancellation handling.
+
+Keep the following license and attribution requirements with the implementation.
+
+SPDX-License-Identifier: Apache-2.0
+Adam Argyle, GUI Challenges, switch directory, commit 82317d0d04c4f38ddf781439e282aa67ecb5b7f6.
+Include the unmodified standard Apache License, Version 2.0 (January 2004) in the distribution. Use the complete LICENSE included below. Preserve all applicable copyright, attribution, patent and trademark notices. Retain any supplied NOTICE. Identify modified files and describe their changes. Keep the license with source and compiled distributions.
+The switch package separately lists ISC. Its directory has no separate ISC file. Preserve the package attribution to Adam Argyle and the accompanying ISC terms and template as supplied.
+
+Copyright <YEAR> <OWNER>
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Markup
+
+```html
+<main><section><label for="switch-1" class="gui-switch">
+          Default
+          <input type="checkbox" role="switch" id="switch-1">
+        </label></section></main>
+```
+
+Styles
+
+```css
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  --brand-hue: 200;
+  --brand-saturation: 100%;
+  --brand-lightness: 50%;
+
+  --brand-light: hsl(var(--brand-hue) var(--brand-saturation) var(--brand-lightness));
+  --text1-light: hsl(var(--brand-hue) var(--brand-saturation) 10%);
+  --surface1-light: hsl(var(--brand-hue) 25% 100%);
+
+  --brand-dark: hsl( var(--brand-hue) calc(var(--brand-saturation) / 2) calc(var(--brand-lightness) / 1.5) );
+  --text1-dark: hsl(var(--brand-hue) 15% 85%);
+  --surface1-dark: hsl(var(--brand-hue) 10% 10%);
+}
+
+:root {
+  --brand: var(--brand-light);
+  --text1: var(--text1-light);
+  --surface1: var(--surface1-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: var(--brand-dark);
+    --text1: var(--text1-dark);
+    --surface1: var(--surface1-dark);
+  }
+}
+
+html {
+  block-size: 100%;
+  background-color: var(--surface1);
+  color: var(--text1);
+}
+
+body {
+  min-block-size: 100%;
+  font-family: system-ui, sans-serif;
+  display: grid;
+  place-content: center;
+  padding: 5ch;
+
+  & > main {
+    display: grid;
+    grid-auto-columns: min(35ch, 100%);
+    gap: 5ch 20ch;
+    align-items: start;
+    align-content: center;
+    justify-content: center;
+
+    @media (min-width: 720px) { & {
+      grid-auto-flow: column;
+      grid-auto-columns: 30ch;
+    }}
+  }
+}
+
+section {
+  display: grid;
+  gap: 2ch;
+  align-items: flex-start;
+}
+
+.gui-switch {
+  --thumb-size: 2rem;
+  --thumb: hsl(0 0% 100%);
+  --thumb-highlight: hsl(0 0% 0% / 25%);
+  
+  --track-size: calc(var(--thumb-size) * 2);
+  --track-padding: 2px;
+  --track-inactive: hsl(80 0% 80%);
+  --track-active: hsl(80 60% 45%);
+
+  --thumb-color: var(--thumb);
+  --thumb-color-highlight: var(--thumb-highlight);
+  --track-color-inactive: var(--track-inactive);
+  --track-color-active: var(--track-active);
+
+  --isLTR: 1;
+
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  justify-content: space-between;
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (prefers-color-scheme: dark) { & {
+    --thumb: hsl(0 0% 5%);
+    --thumb-highlight: hsl(0 0% 100% / 25%);
+    --track-inactive: hsl(80 0% 35%);
+    --track-active: hsl(80 60% 60%);
+  }}
+
+  &:dir(rtl) {
+    --isLTR: -1;
+  }
+
+  &.-vertical {
+    min-block-size: calc(var(--track-size) + calc(var(--track-padding) * 2));
+
+    & > input {
+      transform: rotate(calc(90deg * var(--isLTR) * -1));
+      touch-action: pan-x;
+    }
+  }
+
+  & > input {
+    --thumb-position: 0%;
+    --thumb-transition-duration: .25s;
+    
+    padding: var(--track-padding);
+    background: var(--track-color-inactive);
+    inline-size: var(--track-size);
+    block-size: var(--thumb-size);
+    border-radius: var(--track-size);
+
+    appearance: none;
+    pointer-events: none;
+    touch-action: pan-y;
+    border: none;
+    outline-offset: 5px;
+    box-sizing: content-box;
+
+    flex-shrink: 0;
+    display: grid;
+    align-items: center;
+    grid: [track] 1fr / [track] 1fr;
+
+    transition: background-color .25s ease;
+
+    &::before {
+      --highlight-size: 0;
+
+      content: "";
+      cursor: pointer;
+      pointer-events: auto;
+      grid-area: track;
+      inline-size: var(--thumb-size);
+      block-size: var(--thumb-size);
+      background: var(--thumb-color);
+      box-shadow: 0 0 0 var(--highlight-size) var(--thumb-color-highlight);
+      border-radius: 50%;
+      transform: translateX(var(--thumb-position));
+
+      @media (prefers-reduced-motion: no-preference) { & {
+        transition: 
+          transform var(--thumb-transition-duration) ease,
+          box-shadow .25s ease;
+      }}
+    }
+
+    &:not(:disabled):hover::before {
+      --highlight-size: .5rem;
+    }
+
+    &:checked {
+      background: var(--track-color-active);
+      --thumb-position: calc((var(--track-size) - 100%) * var(--isLTR));
+    }
+
+    &:indeterminate {
+      --thumb-position: calc(
+        calc(calc(var(--track-size) / 2) - calc(var(--thumb-size) / 2))
+        * var(--isLTR)
+      );
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      --thumb-color: transparent;
+
+      &::before {
+        cursor: not-allowed;
+        box-shadow: inset 0 0 0 2px hsl(0 0% 100% / 50%);
+
+        @media (prefers-color-scheme: dark) { & {
+          box-shadow: inset 0 0 0 2px hsl(0 0% 0% / 50%);
+        }}
+      }
+    }
+  }
+}
+
+.github-corner {
+  fill: var(--text1);
+  color: var(--surface1); 
+  
+  &:hover .octo-arm {
+    animation: octocat-wave 560ms ease-in-out
+  }
+}
+
+@keyframes octocat-wave{
+  0%,100% {
+    transform: rotate(0)
+  }
+  20%,60% {
+    transform: rotate(-25deg)
+  }
+  40%,80% {
+    transform: rotate(10deg)
+  }
+}
+```
+
+Module 1
+
+```js
+const getStyle = (element, prop) =>
+  parseInt(
+    window.getComputedStyle(element)
+      .getPropertyValue(prop))
+
+const getPseudoStyle = (element, prop) =>
+  parseInt(
+    window.getComputedStyle(element, ':before')
+      .getPropertyValue(prop))
+
+export {
+  getStyle,
+  getPseudoStyle,
+}
+
+
+const elements = document.querySelectorAll('.gui-switch')
+const switches = new WeakMap()
+
+const state = {
+  activethumb: null,
+  recentlyDragged: false,
+}
+
+const dragInit = event => {
+  if (event.target.disabled) return
+
+  state.activethumb = event.target
+  state.activethumb.setPointerCapture(event.pointerId)
+  state.activethumb.addEventListener('pointermove', dragging)
+  state.activethumb.style.setProperty('--thumb-transition-duration', '0s')
+}
+
+const dragging = event => {
+  if (!state.activethumb) return
+
+  let {thumbsize, bounds, padding} = switches.get(state.activethumb.parentElement)
+  let directionality = getStyle(state.activethumb, '--isLTR')
+
+  let track = (directionality === -1)
+    ? (state.activethumb.clientWidth * -1) + thumbsize + padding
+    : 0
+
+  let pos = Math.round(event.offsetX - thumbsize / 2)
+
+  if (pos < bounds.lower) pos = 0
+  if (pos > bounds.upper) pos = bounds.upper
+
+  state.activethumb.style.setProperty('--thumb-position', `${track + pos}px`)
+}
+
+const dragEnd = event => {
+  if (!state.activethumb) return
+
+  state.activethumb.checked = determineChecked()
+
+  if (state.activethumb.indeterminate)
+    state.activethumb.indeterminate = false
+
+  state.activethumb.style.removeProperty('--thumb-transition-duration')
+  state.activethumb.style.removeProperty('--thumb-position')
+  state.activethumb.removeEventListener('pointermove', dragging)
+  state.activethumb = null
+
+  padRelease()
+}
+
+const padRelease = () => {
+  state.recentlyDragged = true
+
+  setTimeout(_ => {
+    state.recentlyDragged = false
+  }, 300)
+}
+
+const preventBubbles = event => {
+  if (state.recentlyDragged)
+    event.preventDefault() && event.stopPropagation()
+}
+
+const labelClick = event => {
+  if (
+    state.recentlyDragged || 
+    !event.target.classList.contains('gui-switch') || 
+    event.target.querySelector('input').disabled
+  ) return
+
+  let checkbox = event.target.querySelector('input')
+  checkbox.checked = !checkbox.checked
+  event.preventDefault()
+}
+
+const determineChecked = () => {
+  let {bounds} = switches.get(state.activethumb.parentElement)
+  let curpos = 
+    Math.abs(
+      parseInt(
+        state.activethumb.style.getPropertyValue('--thumb-position')))
+
+  if (!curpos) {
+    curpos = state.activethumb.checked
+      ? bounds.lower
+      : bounds.upper
+  }
+
+  return curpos >= bounds.middle
+}
+
+elements.forEach(guiswitch => {
+  let checkbox = guiswitch.querySelector('input')
+  let thumbsize = getPseudoStyle(checkbox, 'width')
+  let padding = getStyle(checkbox, 'padding-left') + getStyle(checkbox, 'padding-right')
+
+  checkbox.addEventListener('pointerdown', dragInit)
+  checkbox.addEventListener('pointerup', dragEnd)
+  checkbox.addEventListener('click', preventBubbles)
+  guiswitch.addEventListener('click', labelClick)
+
+  switches.set(guiswitch, {
+    thumbsize,
+    padding,
+    bounds: {
+      lower: 0,
+      middle: (checkbox.clientWidth - padding) / 4,
+      upper: checkbox.clientWidth - thumbsize - padding,
+    },
+  })
+})
+
+window.addEventListener('pointerup', event => {
+  if (!state.activethumb) return
+
+  dragEnd(event)
+})
+
+window.addEventListener('pointercancel', dragEnd)
+```
+
+Offline license files
+
+These are text files, provided as data. For each file, decode Base64, decompress gzip, verify the SHA-256 and save the exact bytes under the indicated filename. Use the local standard library. No download or network access is needed.
+
+LICENSE (gzip, Base64)
+SHA-256 e38ee18fa5e3b31c5fc5aa9496254999be93db1df03821730f2184f67759239a
+```text
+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
+```

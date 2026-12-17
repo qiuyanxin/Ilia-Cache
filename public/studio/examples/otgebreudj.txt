@@ -1,0 +1,298 @@
+Build an original live theme editor example. A theme editor applies colors, typography and spacing to live cards and a sample landing section. Choose a theme in Controls, edit a value, then open Preview and switch between day and night.
+
+Supply a single self-contained HTML document using native HTML, CSS, JavaScript and hand-drawn local graphics. It must work offline in a sandbox that allows scripts only. Use system fonts, local state and no network requests, storage, tracking or navigation. Fit 600 by 375 and 340 by 213 CSS pixels with no horizontal scrolling. Show the working example itself, without a surrounding demo toolbar.
+
+Make an editor in a viewport of its own. At 600 by 375 and 340 by 213 show Controls and Preview in a two-segment top switch on a light gray track, 40px or 35px high. There is no surrounding site header. Both modes use an independently scrollable details region. Above 850px show both panes side by side with a 340px control column. Keep all text at 12–14px in system sans, thin gray borders and 6–12px corners.
+
+Start in Controls on a neutral white theme. The first row is a 56px high button with four small palette dots, Default and a disclosure arrow. Press it to open a keyboard-navigable theme popover with a search field, match count, scrollable color previews and names. Supply 43 local choices, including Default and Cosmic Iris plus 41 original names and accent hues. Filter immediately on input. Clicking a result applies it and keeps the chooser open. Enter accepts the first match and closes. Support Escape, click outside, tab traversal and arrow keys. Include a Shuffle action. Use three controls tabs. Colors filters seven editable tokens for background, foreground, card, primary, secondary, border and muted text. Pair each color swatch with a validated six-digit hex input. Typography changes the face between system sans, Georgia and monospace, and letter spacing from -1 to 2px. Other controls corners from 0 to 28px and spacing from 8 to 25px. At 340px reduce the upper control row and tab heights to 40px and 36px. Expose extra controls through vertical scrolling.
+
+Maintain separate light and dark palettes per edited theme. In token order the default light set is white, #101010, white, #181818, #f4f4f4, #e5e5e5, #747474. Dark uses #0a0a0a, #fafafa, #181818, #e6e6e6, #262626, #2b2b2b, #a2a2a2. Give Cosmic Iris pale lavender #f5f5ff paper, #292946 ink, white cards and #6c56d2 accent, or #0f0f19 paper, #e4e4f5 ink, #1b1b2f cards and #a991ff accent at night. Derive the other themes by mixing each hue toward white for light paper or nearly black for dark surfaces. Apply variables to the interface and sample cards immediately. Preserve custom edits when toggling day and night, and store up to 50 undo snapshots. Disable unavailable undo and redo actions. A reset button returns to Default.
+
+Preview contains a compact toolbar with a palette shortcut, thin separators, a 44 by 24px pill switch and undo, redo and reset icons. The 20px sun knob slides 20px right to a moon as the pill changes color. Trigger a circular reveal centered on this switch across the entire editor, including the tabs. Use inert temporary copies of the before and after states, preserving scroll offsets and styling while avoiding duplicate IDs. Reveal the new copy within a circle growing from zero to the farthest corner in 565ms, opacity .65 to 1. Clean up on completion, reversal or resize. Offer Cards with two metric tiles for Monthly sales and New readers, a small drawn trend underneath, and Marketing with a reading sample and expandable excerpt. Verify searching for cosmic, changing a foreground token, seeing a purple preview in both modes, undoing and redoing, and resetting.
+
+Use this small implementation excerpt to guide the behavior. Define the surrounding state and helpers inside the component.
+
+const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ const at='px at '+x+'px '+y+'px)';
+ const motion=after.animate([{clipPath:'circle(0'+at,opacity:.65},{clipPath:'circle('+radius+at,opacity:1}],{duration:565,easing:'cubic-bezier(.35,.12,.42,.95)',fill:'both'});
+
+Use accessible names, visible keyboard focus, pointer and touch input and native button activation. Respect reduced motion, keeping every resulting state accessible. Verify both directions of the change, quick repeated activations and narrow-screen layout. In an existing app implement this in its framework, scope the styles to the instance, replace sample content with the host content, bind changes to the app's existing theme state, and remove listeners and animation resources on unmount. Keep persistence optional and separate from the demonstration.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Theme Editor</title>
+<style>
+*{box-sizing:border-box}
+:root{font:400 14px/1.4 system-ui,sans-serif;color-scheme:light}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button svg{display:block}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden}
+main{--bg:white;--card:white;--ink:#111;--soft:#f4f4f5;--border:#e4e4e7;--accent:#18181b;--accent-ink:white;--muted:#71717a;--radius:12px;--font:system-ui,sans-serif;--track:0;--space:16px;display:grid;grid-template-rows:40px minmax(0,1fr);height:100dvh;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+button{font-weight:500;transition:background-color .12s}
+button:hover:enabled{background:var(--soft)}
+button:disabled{opacity:.32}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mode{display:flex;background:var(--soft);padding:4px;gap:4px}
+.mode button{flex:1;display:flex;gap:7px;justify-content:center;align-items:center;color:var(--muted);border-radius:5px}
+.mode [aria-pressed=true]{color:var(--ink);background:var(--bg);box-shadow:0 1px 4px #0c18200c}
+.mode [aria-pressed=true]:hover{background:var(--bg)}
+.panel{display:grid;grid-template-rows:56px 52px minmax(0,1fr);min-height:0;min-width:0}
+:is(#themes,[data-copy="themes"]),.tool{border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;gap:12px}
+:is(#themes,[data-copy="themes"]) .arrow{margin-left:auto}
+.dots{display:inline-flex;gap:3px}
+.dots i{display:block;width:11px;height:11px;border-radius:50%;border:1px solid #0000000d}
+.tabs{display:flex;align-items:center;gap:3px;padding:4px 14px;color:var(--muted)}
+.tabs button{height:29px;padding:0 12px;border-radius:99px;font-size:14px}
+.tabs button[aria-pressed=true]{color:var(--ink);background:var(--soft)}
+:is(#shuffle,[data-copy="shuffle"]){display:flex;align-items:center;gap:5px;margin-left:auto;color:var(--ink)}
+.scroll{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;overscroll-behavior:contain;padding:4px 16px 22px}
+input,select{border:1px solid var(--border);border-radius:7px;background:var(--card);min-width:0;padding:7px 10px;accent-color:var(--accent)}
+input[type=search]{width:100%;height:36px}
+input[type=range]{padding:0}
+h3{font:650 10px/1.45 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 9px}
+.color{display:grid;align-items:center;gap:9px;grid-template-columns:28px 84px 1fr;margin:5px 0;font-size:13px}
+.color input[type=color]{padding:0;width:28px;height:28px;cursor:pointer;border-radius:7px;overflow:hidden}
+.color input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.color input[type=color]::-webkit-color-swatch{border:0}
+.color input[type=text]{font:12px/1.25 ui-monospace,monospace;color:var(--ink);width:100%;height:28px}
+.color input:invalid{outline:2px solid #e74062}
+.field{display:grid;grid-template-columns:108px 1fr 45px;gap:10px;align-items:center;min-height:42px}
+.field select{grid-column:2/-1}
+.tool{justify-content:center;gap:10px;color:var(--muted)}
+.tool button{width:32px;height:32px;display:grid;place-items:center;border-radius:7px}
+.tool i{height:28px;width:1px;background:var(--border);margin:0 7px}
+.tool :is(#switch,[data-copy="switch"]){width:44px;height:24px;display:block;position:relative;border-radius:20px;background:var(--border);border:1px solid var(--border);transition:background .2s}
+:is(#switch,[data-copy="switch"]) span{position:absolute;top:1px;left:1px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg);box-shadow:0 1px 5px #1113;color:var(--ink);transition:transform .24s cubic-bezier(.2,.68,.19,1)}
+:is(#switch,[data-copy="switch"])[aria-checked=true]{background:var(--accent)}
+:is(#switch,[data-copy="switch"])[aria-checked=true] span{transform:translateX(20px)}
+:is(#switch,[data-copy="switch"])[aria-checked=true] svg:first-child,:is(#switch,[data-copy="switch"])[aria-checked=false] svg:last-child{display:none}
+:is(#samples,[data-copy="samples"]){padding:8px 8px 19px;font-family:var(--font);letter-spacing:var(--track)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+article{border:1px solid var(--border);padding:calc(var(--space) + 7px);border-radius:var(--radius);background:var(--card)}
+article span{color:var(--muted)}
+article strong{display:block;margin:7px 0;font-size:clamp(20px,5vw,30px);font-weight:650;line-height:1.2}
+.wide{grid-column:1/-1}
+.wide svg{margin-top:12px;display:block;width:100%;color:var(--accent)}
+:is(#marketing,[data-copy="marketing"]) h1{font-size:clamp(25px,5.7vw,42px);line-height:1.14;letter-spacing:-.025em;margin:6px 0}
+:is(#marketing,[data-copy="marketing"]) p{color:var(--muted)}
+:is(#marketing,[data-copy="marketing"]) button{background:var(--accent);color:var(--accent-ink);padding:9px 15px;border-radius:var(--radius)}
+.chooser{position:absolute;top:97px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);width:min(400px,calc(100vw - 16px));border-radius:9px;box-shadow:0 5px 20px #0e1b3826;z-index:2;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 106px)}
+:is(#find,[data-copy="find"]){border:0;border-radius:0;height:43px;flex-shrink:0;padding:10px 15px}
+:is(#count,[data-copy="count"]){color:var(--muted);font-size:12px;padding:6px 12px;display:block;border-block:1px solid var(--border)}
+:is(#options,[data-copy="options"]){overflow-y:auto;padding:5px;overscroll-behavior:contain}
+:is(#options,[data-copy="options"]) button{width:100%;height:34px;display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:5px}
+:is(#options,[data-copy="options"]) [aria-pressed=true]{background:var(--soft)}
+.reveal{pointer-events:none;position:fixed;inset:0;z-index:20;overflow:hidden}
+.reveal main{position:absolute;inset:0}
+@media(max-height:285px){main{grid-template-rows:35px minmax(0,1fr)}.panel{grid-template-rows:40px 36px minmax(0,1fr)}.tabs{padding:2px 8px}.tabs button{padding:0 9px;font-size:12px;height:25px}.scroll{padding:2px 10px 12px}:is(#search,[data-copy="search"]){height:29px}h3{margin:6px 0}.color{gap:7px;margin:3px 0}:is(#samples,[data-copy="samples"]){padding-top:1px}article{padding:max(8px,calc(var(--space) - 5px));font-size:12px}article strong{margin:4px 0}.chooser{top:36px;max-height:calc(100dvh - 42px)}:is(#find,[data-copy="find"]){height:33px}.field{min-height:36px}}
+@media(max-width:400px){.tool{gap:6px;padding:0 4px}.tool i{margin:0 4px}.tabs{gap:1px}:is(#shuffle,[data-copy="shuffle"]){font-size:12px}.field{grid-template-columns:87px 1fr 42px;font-size:13px}.cards{gap:calc(var(--space)/2)}}
+@media(min-width:850px){main{grid-template-rows:1fr;grid-template-columns:340px 1fr}.mode{display:none}.panel[hidden]{display:grid!important}:is(#controls,[data-copy="controls"]){border-right:1px solid var(--border)}.chooser{left:8px;transform:none;top:57px;width:324px;max-height:calc(100dvh - 64px)}.tabs{gap:0}.tabs button{padding:0 8px}}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="mode"><button aria-pressed="true" id="editTab"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v8m0 5v3m7-16v3m0 5v8m7-16v11m0 4v1M2 14h6m1-5h6m1 8h6"/></svg>Controls</button><button aria-pressed="false" id="viewTab">Preview</button></div>
+<section class="panel" id="controls">
+<button id="themes" aria-haspopup="dialog" aria-expanded="false"><span class="dots"></span><span id="name">Default</span><span class="arrow"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+<div class="tabs" id="editTabs"><button aria-pressed="true">Colors</button><button aria-pressed="false">Typography</button><button aria-pressed="false">Other</button><button id="shuffle"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4C9 11 8 12 2 13c6 1 7 2 8 8 1-6 2-7 8-8-6-1-7-2-8-9ZM18 2v6m-3-3h6"/></svg>Shuffle</button></div>
+<div class="scroll">
+<div id="colors"><input aria-label="Search colors" type="search" id="search" placeholder="Search colors…"><h3 id="part">Light colors</h3><div id="fields"></div></div>
+<div id="typography" hidden><label class="field">Typeface<select id="font"><option value="system-ui,sans-serif">System sans</option><option value="Georgia,serif">Georgia</option><option value="ui-monospace,monospace">Monospace</option></select></label><label class="field">Tracking<input id="tracking" type="range" min="-1" max="2" step=".1"><output></output></label></div>
+<div id="other" hidden><label class="field">Corners<input id="radius" type="range" min="0" max="28"><output></output></label><label class="field">Spacing<input id="spacing" type="range" min="8" max="25"><output></output></label></div>
+</div>
+</section>
+<section class="panel" id="preview" hidden>
+<div class="tool"><button id="choose" aria-label="Choose a theme"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a1.5 1.5 0 1 0 0 .1m7-.1a1.5 1.5 0 1 0 0 .1m7-.1a1.5 1.5 0 1 0 0 .1"/></svg></button><i></i><button id="switch" role="switch" aria-label="Dark mode" aria-checked="false"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3A9 9 0 1 0 21 14a8 8 0 0 1-11-11Z"/></svg></span></button><i></i><button id="undo" aria-label="Undo"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v7h7M4 11C8 4 20 6 20 16"/></svg></button><button id="redo" aria-label="Redo"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v7h-7M20 11C16 4 4 6 4 16"/></svg></button><i></i><button id="reset" aria-label="Reset to default"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 7M20 5v6h-6"/></svg></button></div>
+<div class="tabs" id="viewTabs"><button aria-pressed="true">Cards</button><button aria-pressed="false">Marketing</button></div>
+<div class="scroll" id="samples">
+<div class="cards" id="cards">
+<article><span>Monthly sales</span><strong>$12,648</strong><span>+14.2% this month</span></article>
+<article><span>New readers</span><strong>+1,840</strong><span>+8.5% this month</span></article>
+<article class="wide">Weekly readers<svg viewBox="0 0 500 100" role="img" aria-label="Weekly readership rising over seven days"><path d="M0 90 70 60 140 69 210 37 282 53 355 28 436 34 500 6V100H0Z" fill="currentColor" opacity=".1"/><path d="M0 90 70 60 140 69 210 37 282 53 355 28 436 34 500 6" fill="none" stroke="currentColor" stroke-width="3"/></svg></article>
+</div>
+<article id="marketing" hidden><h1>Stories for a slower Sunday.</h1><p>Three essays about life by the water.</p><button id="read" aria-expanded="false">Read an excerpt</button><p id="excerpt" hidden>We set the kettle on the windowsill and watched the harbor turn silver.</p></article>
+</div>
+</section>
+<div class="chooser" role="dialog" aria-label="Choose a theme" hidden><input type="search" id="find" placeholder="Search themes…" aria-label="Search themes"><output id="count"></output><div id="options"></div></div>
+</main>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const $$=selector=>Array.from(document.querySelectorAll(selector));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const root=$('main'),picker=$('.chooser');
+const presets=[
+ ['Default','18181b'],['Cosmic Iris','6d55ce'],['Cedar','79674b'],['Sea glass','16807c'],['Volcanic','c34127'],['Graphite','4d5567'],['Petal','b7326a'],['Campfire','c36320'],['Alpine lake','15799b'],['Porcelain','385eaf'],['Eucalyptus','42855b'],['Lagoon','066b98'],['Nocturne','443e95'],['Postcard','b45a44'],['Lime peel','5b831e'],['Mulberry','913c73'],['Raspberry','cb2446'],['Cherry','ae1f35'],['Marigold','996900'],['Periwinkle','5363bd'],['Driftwood','876850'],['Wisteria','8350ba'],['Moon rock','59687c'],['Ocean ink','165c88'],['Aubergine','783982'],['Sage','587a56'],['Plum','934470'],['Juniper','38715c'],['Pine','246744'],['Cobalt','2257d4'],['Cornflower','4166cc'],['Ochre','9a681d'],['Ember','c73527'],['Olive','6f721f'],['Rust','a64931'],['Velvet','713cab'],['Lilac','8460ba'],['Dahlia','b2399e'],['Topaz','007d8c'],['Bay','167093'],['Mint leaf','158160'],['Foxglove','a33877'],['Clay','9d574c']
+];
+const roles=['bg','ink','card','accent','soft','border','muted'],names=['Background','Foreground','Card','Primary','Secondary','Border','Muted text'];
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+function mix(a,b,t){
+ const c=rgb(b);
+ return '#'+rgb(a).map((v,i)=>Math.round(v+(c[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+function theme(i){
+ const accent='#'+presets[i][1],white='#ffffff',black='#050508';
+ let light=[mix(white,accent,.055),mix(black,accent,.29),white,accent,mix(white,accent,.15),mix(white,accent,.23),mix('#595962',accent,.2)];
+ let dark=[mix(black,accent,.11),mix(white,accent,.11),mix(black,accent,.2),mix(accent,white,.54),mix(black,accent,.34),mix(black,accent,.44),mix('#b7b7c6',accent,.18)];
+ if(i===0){
+  light=[white,'#101010',white,'#181818','#f4f4f4','#e5e5e5','#747474'];
+  dark=['#0a0a0a','#fafafa','#181818','#e6e6e6','#262626','#2b2b2b','#a2a2a2'];
+ }
+ if(i===1){
+  light=['#f5f5ff','#292946',white,'#6c56d2','#e5e2ff','#dedff3','#69698c'];
+  dark=['#0f0f19','#e4e4f5','#1b1b2f','#a991ff','#2e2d53','#303051','#a3a3c1'];
+ }
+ return {i,light,dark,font:'system-ui,sans-serif',tracking:0,radius:12,spacing:16,edited:false};
+}
+let current=theme(0),night=false,undo=[],redo=[],reveal=null,opener=null;
+const colors=()=>current[night?'dark':'light'];
+function dots(t){return [t[3],t[4],t[2],t[5]].map(color=>'<i style="background:'+color+'"></i>').join('')}
+const controls=roles.map((name,i)=>{
+ const row=document.createElement('div'),swatch=document.createElement('input'),field=document.createElement('input'),caption=document.createElement('span');
+ row.className='color';swatch.type='color';caption.textContent=names[i];field.type='text';
+ swatch.setAttribute('aria-label',names[i]+' swatch');field.setAttribute('aria-label',names[i]+' hexadecimal');
+ field.pattern='#[A-Fa-f0-9]{6}';field.maxLength=7;field.required=true;
+ function set(value){
+  if(!/^#[a-f0-9]{6}$/i.test(value)||colors()[i]===value.toLowerCase())return;
+  const next=structuredClone(current);next[night?'dark':'light'][i]=value.toLowerCase();next.edited=true;commit(next);
+ }
+ field.onfocus=()=>field.select();
+ field.oninput=()=>set(field.value);
+ field.onblur=()=>{field.value=colors()[i]};
+ swatch.onchange=()=>set(swatch.value);
+ row.append(swatch,caption,field);$('#fields').append(row);
+ return {row,swatch,field};
+});
+function render(){
+ const palette=colors();
+ roles.forEach((key,i)=>{
+  root.style.setProperty('--'+key,palette[i]);
+  controls[i].swatch.value=controls[i].field.value=palette[i];
+ });
+ const [r,g,b]=rgb(palette[3]);
+ root.style.setProperty('--accent-ink',.299*r+.587*g+.114*b>153?'#111':'#fff');
+ root.style.setProperty('--font',current.font);root.style.setProperty('--track',current.tracking+'px');
+ root.style.setProperty('--radius',current.radius+'px');root.style.setProperty('--space',current.spacing+'px');
+ $('#switch').setAttribute('aria-checked',String(night));
+ $('#themes .dots').innerHTML=dots(palette);
+ $('#name').textContent=presets[current.i][0]+(current.edited?' · Edited':'');
+ $('#part').textContent=night?'Dark colors':'Light colors';
+ $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;
+ $('#font').value=current.font;
+ for(const key of ['tracking','radius','spacing']){
+  const input=$('#'+key);input.value=current[key];input.nextElementSibling.value=input.value+'px';
+ }
+}
+function commit(next){
+ undo.push(current);if(undo.length>50)undo.shift();redo=[];
+ current=next;render();
+}
+$('#undo').onclick=()=>{if(undo.length){redo.push(current);current=undo.pop();render()}};
+$('#redo').onclick=()=>{if(redo.length){undo.push(current);current=redo.pop();render()}};
+$('#reset').onclick=()=>commit(theme(0));
+$('#shuffle').onclick=()=>commit(theme((current.i+1+Math.floor(Math.random()*(presets.length-1)))%presets.length));
+$('#search').oninput=e=>controls.forEach(({row},i)=>row.hidden=!names[i].toLowerCase().includes(e.target.value.toLowerCase().trim()));
+for(const key of ['tracking','radius','spacing','font']){
+ const input=$('#'+key);
+ let gesture=false,committed=false;
+ input.onpointerdown=()=>{gesture=true;committed=false};
+ input.onpointerup=input.onpointercancel=input.onblur=()=>{gesture=false};
+ input.oninput=()=>{
+  const value=key==='font'?input.value:Number(input.value);
+  if(current[key]===value)return;
+  const next={...current,[key]:value,edited:true};
+  if(gesture&&committed){current=next;render()}else commit(next);
+  committed=gesture;
+ };
+}
+function tabs(buttons,ids){
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  closePicker(false);dismiss();
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));$('#'+ids[j]).hidden=i!==j});
+ });
+}
+tabs($$('.mode button'),['controls','preview']);
+tabs($$('#editTabs button:not(#shuffle)'),['colors','typography','other']);
+tabs($$('#viewTabs button'),['cards','marketing']);
+$('#read').onclick=e=>{
+ const p=$('#excerpt');p.hidden=!p.hidden;
+ e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));e.currentTarget.textContent=p.hidden?'Read an excerpt':'Close excerpt';
+};
+function closePicker(focus=true){
+ if(picker.hidden)return;
+ picker.hidden=true;$('#themes').setAttribute('aria-expanded','false');
+ if(focus&&opener)opener.focus();
+}
+function filter(){
+ const search=$('#find').value.trim().toLowerCase();
+ const list=$('#options');list.replaceChildren();
+ presets.forEach(([name],i)=>{
+  if(!name.toLowerCase().includes(search))return;
+  const option=document.createElement('button');option.setAttribute('aria-pressed',String(i===current.i));
+  option.innerHTML='<span class="dots">'+dots(theme(i)[night?'dark':'light'])+'</span>';
+  option.append(name);option.onclick=()=>{commit(theme(i));$('#find').value='';filter();$('#find').focus()};
+  list.append(option);
+ });
+ const n=list.children.length;
+ $('#count').value=n===0?'No matching themes':n+' theme'+(n===1?'':'s');
+}
+$('#themes').onclick=$('#choose').onclick=e=>{
+ if(!picker.hidden){closePicker();return}
+ opener=e.currentTarget;picker.hidden=false;$('#themes').setAttribute('aria-expanded','true');
+ $('#find').value='';filter();$('#find').focus();
+};
+$('#find').oninput=filter;
+picker.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();closePicker()}
+ const list=[$('#find'),...$$('#options button')],i=list.indexOf(e.target);
+ if(e.key==='Enter'&&i===0){e.preventDefault();if(list[1])list[1].click();closePicker()}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){
+  e.preventDefault();const d=e.key==='ArrowUp'||e.shiftKey?-1:1;
+  list[(i+d+list.length)%list.length].focus();
+ }
+};
+document.addEventListener('pointerdown',e=>{if(!picker.hidden&&!picker.contains(e.target)&&!opener.contains(e.target))closePicker(false)});
+function dismiss(){if(reveal)reveal.remove();reveal=null}
+function copy(){
+ const node=root.cloneNode(true);
+ node.querySelectorAll('[id]').forEach(el=>{el.dataset.copy=el.id;el.removeAttribute('id')});
+ node.querySelectorAll('.scroll').forEach((el,i)=>el.dataset.pos=root.querySelectorAll('.scroll')[i].scrollTop);
+ return node;
+}
+$('#switch').onclick=e=>{
+ dismiss();
+ const box=e.currentTarget.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+ const before=quiet.matches?null:copy();
+ night=!night;render();
+ if(!before)return;
+ const after=copy(),wrap=document.createElement('div');
+ wrap.className='reveal';wrap.setAttribute('aria-hidden','true');wrap.inert=true;
+ wrap.append(before,after);document.body.append(wrap);reveal=wrap;
+ wrap.querySelectorAll('.scroll').forEach(el=>el.scrollTop=+el.dataset.pos);
+ const knob=after.querySelector('[data-copy="switch"] span');
+ knob.animate([{transform:'translateX('+(night?0:20)+'px)'},{transform:'translateX('+(night?20:0)+'px)'}],{duration:245,easing:'ease-out'});
+ const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ const at='px at '+x+'px '+y+'px)';
+ const motion=after.animate([{clipPath:'circle(0'+at,opacity:.65},{clipPath:'circle('+radius+at,opacity:1}],{duration:565,easing:'cubic-bezier(.35,.12,.42,.95)',fill:'both'});
+ motion.onfinish=()=>{if(reveal===wrap)dismiss()};
+};
+addEventListener('resize',dismiss);
+quiet.onchange=dismiss;
+render();
+</script>
+</body>
+</html>
+```

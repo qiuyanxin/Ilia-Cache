@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt box</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(380px,100vw - 48px);background:var(--face);border-radius:24px;padding:10px 10px 10px 18px}
+section{display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;min-width:0;font-size:15px;line-height:22px;resize:none;height:22px;max-height:88px;margin:5px 0;border-radius:6px;scrollbar-width:thin}
+textarea::placeholder{color:var(--mute)}
+button{position:relative;width:32px;height:32px;flex:none;border-radius:50%;background:var(--rev);color:var(--on)}
+button:disabled{background:var(--f14);color:var(--mute)}
+button b{height:10px;width:10px;border-radius:2px;background:currentColor;position:absolute;scale:0}
+div{height:0;overflow:hidden;display:flex;align-items:center;gap:8px;font-size:13px}
+i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.ready i{background:var(--ok)}
+.thinking i{animation:pulse 1s ease-in-out infinite alternate}
+.thinking span{background:linear-gradient(105deg,var(--mute) 30%,var(--ink),var(--mute) 70%) 200% 0/200% 100%;background-clip:text;color:transparent;animation:glint 1.4s linear infinite}
+@keyframes pulse{50%{opacity:.28;scale:.75}}
+@keyframes glint{to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+textarea:focus-visible{outline:0}
+main:has(textarea:focus-visible){outline:1px solid var(--mute);outline-offset:2px}
+</style>
+</head>
+<body>
+<main><div role="status"><i></i><span></span></div><section><textarea rows="1" placeholder="Describe your draft" aria-label="Prompt"></textarea><button aria-label="Send"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M12 20V4 M5 11 12 4 19 11"/></svg><b></b></button></section></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const field=$('textarea'),btn=$('button'),statusRow=$('div'),label=$('span')
+let busy=false,timers=[],demoTimers=[]
+const height=spring(22,420,34,p=>field.style.height=p+'px')
+const opening=spring(0,380,30,p=>statusRow.style.height=30*p+'px')
+const swap=spring(0,520,30,p=>{$('svg').style.transform='rotate('+90*p+'deg) scale('+(1-p)+')';$('b').style.scale=p})
+function sync(){
+ const old=field.style.height
+ field.style.height='0px';const target=clamp(field.scrollHeight,22,88);field.style.height=old;height(target)
+ btn.disabled=!busy&&!field.value.trim()
+}
+function take(){demoTimers.forEach(clearTimeout)}
+function state(s){
+ busy=s==='Thinking';label.textContent=s;statusRow.className=busy?'thinking':s==='Draft ready'?'ready':''
+ opening(s?1:0);swap(+busy);btn.setAttribute('aria-label',busy?'Stop':'Send');sync()
+}
+function finish(text){
+ timers.forEach(clearTimeout);state(text)
+ timers=[delay(()=>state(''),1600)]
+}
+function send(){
+ if(busy||!field.value.trim())return
+ timers.forEach(clearTimeout);state('Thinking')
+ const current=field.value
+ timers=[delay(()=>{if(field.value===current){field.value='';sync()}},300),delay(()=>finish('Draft ready'),2300)]
+}
+btn.onclick=()=>{take();if(busy)finish('Stopped');else send()}
+field.onfocus=take;field.oninput=()=>{take();sync()}
+field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();take();send()}}
+sync()
+if(!reduced){
+ const s='Sketch a small reading nook'
+ demoTimers=Array.from(s,(ch,i)=>delay(()=>{field.value+=ch;sync()},600+i*35))
+ demoTimers.push(delay(send,600+(s.length-1)*35+700))
+}
+</script>
+</body>
+</html>

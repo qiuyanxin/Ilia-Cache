@@ -1,0 +1,147 @@
+Add a responsive line waves background to the current page. Fine white threads weave a rippling diagonal sheet in the dark. Move to stretch the line spacing or click to start a traveling ripple.
+
+Reveal a fine sheet of white parallel filaments from the left. Set the direction close to −33 degrees. Keep one broad bright crest below the center on the left and let it rise to the right edge. Vary the spacing and brightness smoothly with a slow bend. Sweep a bright patch under the pointer and propagate a ring of distorted threads on press.
+
+Use the self-contained Ilia canvas renderer below. Keep its drawing logic, palette, timing, input mapping and layer order. It needs no dependencies. For a standalone demo, return one complete offline HTML file with a viewport meta tag and zero body margin. Fill the viewport with a single canvas on #0b0b0c. In an existing page, keep the rest of the page intact and fill a clipped, relatively positioned section, 598 CSS pixels tall on desktop and 538 CSS pixels tall on phones unless the host has its own height. Give the canvas display:block, width and height 100%, touch-action:none, tabindex=0, a short accessible name and an inset focus ring. Call mountBackground(canvas) once after attaching it. Run the returned cleanup function on unmount. Add no controls, text overlays, network requests, storage, imports or external media.
+
+Check the full effect at 772 × 598, 356 × 538, 600 × 375 and 340 × 213. Verify the first two seconds, pointer movement, touch, keyboard arrows and reduced motion. The reduced-motion view skips the entrance and rests until input or a resize.
+
+```js
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+const waves=[];
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function burst(x,y){
+ if(waves.length>6)waves.shift();
+ waves.push({x,y,t:t-(quiet.matches?.33:0)});
+ 
+}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ while(waves.length&&t-waves[0].t>4)waves.shift();
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(1);
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ if(typeof setup==='function')setup();
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;p.sx=p.tx;p.sy=p.ty;
+ burst(p.tx,p.ty);
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+const target=document.createElement('canvas'),ctx=target.getContext('2d');
+let U,V,pixels,data;
+function resolution(cap=500,density=1){
+ const scale=min(density,cap/max(W,H));
+ U=target.width=max(1,Math.round(W*scale));V=target.height=max(1,Math.round(H*scale));
+ pixels=ctx.createImageData(U,V);data=pixels.data;
+ for(let i=3;i<data.length;i+=4)data[i]=255;
+}
+function show(){ctx.putImageData(pixels,0,0);g.drawImage(target,0,0,W,H)}
+function setup(){resolution(774,1.116)}
+function draw(){
+ const time=.3*t;
+ const launch=quiet.matches?1:smooth((t+.02)/.858);
+ const taps=waves.map(w=>[w.x*U/V,w.y,(t-w.t)*.594,.061*exp(-1.51*(t-w.t))]);
+ for(let x=0;x<U;x++){
+  const u=x/U,X=(x-.5*U)/V;
+  const spread=sin(2.68*X+time*1.5),tanhOsc=Math.tanh(sin(time*2-1.69)*2)*X;
+  const bend=.084*cos(2.749*X+.06*time)-.031*sin(3.65*X+time*1.74);
+  const reach=quiet.matches?1:smooth((launch*1.64-u)*1.97);
+  for(let y=0,i=x*4;y<V;y++,i+=U*4){
+   const Y=y/V-.5;
+   const ax=(u-p.x)*U/V,ay=Y+.5-p.y;
+   const lift=exp(-18*(ax*ax+ay*ay))*p.w;
+   let warp=Y+.381*X-bend+.023*cos(3.82*Y+.8*X+time)+.058*lift;
+   let ring=0;
+   for(const w of taps){
+    const dx=x/V-w[0],dy=y/V-w[1];
+    const d=sqrt(dx*dx+dy*dy)-w[2];
+    const f=w[3]*exp(-76*d*d);
+    warp+=f*(sin(d*17)*.78+.124*sin(52*Y+49*X));
+    ring+=f*9;
+   }
+   const d=warp+.049*sin(1.13*X+time*2)-.093+.113*max(0,tanhOsc);
+   const light=exp(-128*d*d);
+   const edge=exp(-38*(warp-.814)**2);
+   const veil=exp(-12*(warp+.042)**2);
+   const lines=.5+.5*cos(TAU*58.49*(warp+.04*sin(Y*3.12+.64*X)+.01*spread));
+   const filament=pow(lines,.743);
+   const gain=clamp(filament*1.27,0,1.21);
+   const silk=1.6+5*veil+48*light;
+   const white=17+264*light+79*edge+101*lift+157*ring;
+   const lum=reach*(silk+white*gain);
+   data[i]=11+lum;data[i+1]=11+lum;data[i+2]=12+lum;
+  }
+ }
+ show();
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+```

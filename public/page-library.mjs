@@ -1,3 +1,4 @@
+import { showImplementation, implementationFor, searchableRecords } from './studio/workbench.mjs';
 import { renderComponentProvenance } from './component-detail-chrome.mjs';
 import { verifiedPagePreview, renderPageHandoff } from './page-handoff.mjs';
 import { mountPageSourcePanels } from './page-source-panel.mjs';
@@ -60,9 +61,11 @@ export function installPageLibrary(h) {
   let embedRequest;
 
   const rows = () => h.getState().resources.filter(isPage);
-  const filtered = () => filterPageReferences(rows(), { category, source, query, favoritesFirst: true });
+  const filtered = () => filterPageReferences(searchableRecords(rows(), query), { category, source, query, favoritesFirst: true });
 
-  function preview(item) {
+  function preview(item, original = false) {
+    const example = implementationFor(item.id);
+    if (!original && example) return `<img src="/studio/thumbs/${example.key}.jpg" alt="${esc(example.title)}" loading="lazy">`;
     const dashboard = dashboardPreviews[item.id];
     if (dashboard?.image) return `<img src="${esc(mediaUrl(item))}" alt="${esc(localizedRecord(item, currentLocale()).name)}" loading="lazy">`;
     if (dashboard) return `<span class="page-preview-unavailable">${t('演示需要登录，暂无后台截图')}</span>`;
@@ -136,10 +139,11 @@ export function installPageLibrary(h) {
     renderResults();
   }
 
-  function openPage(id) {
+  function openPage(id, original = false) {
     const item = h.getState().resources.find((entry) => entry.id === id);
     if (!item) return;
     embedRequest?.abort();
+    if (!original && showImplementation(dialog, id, h.copy, () => openPage(id, true))) return;
     const sourceUrl = webUrl(item.primarySourceUrl) || webUrl(item.url);
     const inlineDemo = verifiedPagePreview(item);
     const demoUrl = inlineDemo || webUrl(dashboardPreviews[id]?.demo ?? item.livePreview);
@@ -154,7 +158,7 @@ export function installPageLibrary(h) {
     dialog.innerHTML = `<div class="dialog-heading"><h2>${esc(localizedRecord(item,currentLocale()).name)}</h2><button type="button" data-close aria-label="${t('关闭')}">${t('关闭')}</button></div>
       <div class="component-detail-actions">${link(sourceUrl, sourceLabel)}${originalUrl !== sourceUrl ? link(originalUrl, t(demoUrl ? '打开演示站' : '打开原站')) : ''}<button id="page-project" type="button">${t('加入项目')}</button></div>
       ${demoUrl && !inlineDemo ? `<div class="page-preview-controls"><button id="page-demo" class="outline" type="button" aria-pressed="false" aria-describedby="page-demo-hint">${t('在线演示')}</button><span id="page-demo-hint" role="status"></span></div>` : ''}
-      <div class="page-detail-media">${inlineDemo ? `<iframe class="component-live" title="${esc(item.originalName || item.name)}" src="${esc(inlineDemo)}" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>` : `<div data-page-poster>${preview(item)}</div>`}</div>
+      <div class="page-detail-media">${inlineDemo ? `<iframe class="component-live" title="${esc(item.originalName || item.name)}" src="${esc(inlineDemo)}" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>` : `<div data-page-poster>${preview(item, true)}</div>`}</div>
       ${sourceAsset(archive?.url) ? `<details class="page-local-source"><summary>${t('本机源码')}</summary>
         <a href="${esc(archive.url)}" download="${esc(archive.name)}">${t('下载完整源码 ZIP')}</a>
         <span>${esc(item.license)} · ${esc(t('{count} 个文件', { count: archive.fileCount }))}</span>

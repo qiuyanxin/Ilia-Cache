@@ -1,0 +1,188 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Soft Relief Toggle</title><style>body{margin:0}.neumorphism-toggle {
+  position: relative;
+  transition: transform 0.3s;
+  transform: scale(var(--scale, 1)) translateZ(0);
+}
+.neumorphism-toggle:active {
+  --scale: .96;
+}
+.neumorphism-toggle input {
+  display: none;
+}
+.neumorphism-toggle input + label {
+  background: #fff;
+  border-radius: 9px;
+  padding: 16px 0 16px 20px;
+  min-width: 208px;
+  display: block;
+  cursor: pointer;
+  position: relative;
+  box-shadow: -12px -12px 24px var(--light-shadow, transparent), 12px 12px 24px var(--shadow, transparent);
+  transition: box-shadow 0.4s;
+}
+.neumorphism-toggle input + label:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #F1F4FF, #F9FAFF);
+  opacity: var(--gradient, 0);
+  transition: opacity 0.4s;
+}
+.neumorphism-toggle input + label .switch {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+  vertical-align: top;
+  height: 22px;
+  width: 40px;
+  border-radius: 11px;
+  background: #ECEFFC;
+}
+.neumorphism-toggle input + label .switch:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4F97FF, #275EFE);
+  opacity: var(--gradient, 0);
+  transition: opacity 0.4s;
+}
+.neumorphism-toggle input + label .switch .dot {
+  background: #D1D6EE;
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  left: -1px;
+  top: -1px;
+  transform: translateX(var(--offset, 0));
+  transition: transform 0.4s, box-shadow 0.4s;
+  box-shadow: -4px -4px 8px var(--light-shadow-2, transparent), 4px 4px 8px var(--shadow, transparent);
+}
+.neumorphism-toggle input + label .switch .dot:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #F1F4FF, #F9FAFF);
+  opacity: var(--gradient, 0);
+  transition: opacity 0.4s;
+}
+.neumorphism-toggle input + label span {
+  line-height: 22px;
+  font-size: 16px;
+  color: var(--text, #646B8C);
+  font-weight: 500;
+  display: inline-block;
+  vertical-align: top;
+  z-index: 1;
+  position: relative;
+  margin-left: 12px;
+  transition: color 0.4s;
+}
+.neumorphism-toggle input + label + span {
+  text-align: center;
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  opacity: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #A6ACCD;
+  transform: translateY(4px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.neumorphism-toggle input:not(:checked) + label {
+  pointer-events: none;
+}
+.neumorphism-toggle input:not(:checked) + label + span {
+  opacity: 1;
+  transform: translateY(12px);
+}
+.neumorphism-toggle input:checked + label {
+  --offset: 18px;
+  --text: #404660;
+  --gradient: 1;
+  --shadow: rgba(0, 6, 39, .1);
+  --light-shadow: rgba(255, 255, 255, .8);
+  --light-shadow-2: rgba(255, 255, 255, .1);
+}
+
+html {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: inherit;
+}
+*:before, *:after {
+  box-sizing: inherit;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Inter", "Inter UI", Arial;
+  background: #F6F8FF;
+}
+body .twitter {
+  position: fixed;
+  display: block;
+  right: 16px;
+  bottom: 16px;
+}
+body .twitter svg {
+  width: 32px;
+  height: 32px;
+  fill: #1da1f2;
+}</style><body><div class="neumorphism-toggle">
+    <input type="checkbox" id="neumorphism" checked>
+    <label for="neumorphism">
+        <div class="switch">
+            <div class="dot"></div>
+        </div>
+        <span>Neumorphism</span>
+    </label>
+    <span>... not allowed to toggle again :(</span>
+</div>
+
+<!-- twitter -->
+<script></script><!-- https://codepen.io/aaroniker/pen/qBdZEjQ
+Source transport: https://raw.githubusercontent.com/tysev44/kentrosneep/4e72d2d2f2f69f0ffa480da3c01f113b936430cc/Untouched/neumorphism-toggle/
+The MIT License (MIT)
+
+Copyright (c) 2024 Aaron Iker (https://codepen.io/aaroniker/pen/qBdZEjQ)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ --></body><!-- Ilia adapts the licensed Neumorphism Toggle demonstration by Aaron Iker. Changes: local stage, input support and motion preferences. Source: https://codepen.io/aaroniker/pen/qBdZEjQ. Notices retained below. --><style>html,body{margin:0;min-height:100svh;color-scheme:light}body{background-color:white}body :focus-visible{outline:2px solid #6256e6;outline-offset:4px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}.neumorphism-toggle input:not(:checked)+label{pointer-events:auto!important}.neumorphism-toggle label+span{display:none!important}body{background-color:#f6f8ff}</style><script>(()=>{const node=document.querySelector('input'),label=node.nextElementSibling;node.tabIndex=-1;label.tabIndex=0;label.setAttribute('role','switch');function sync(){label.setAttribute('aria-checked',String(node.checked))}node.addEventListener('change',sync);sync();label.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)node.click()}});})();</script></html>

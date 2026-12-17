@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goo thinking</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:min(320px,100vw - 48px)}
+button{border-radius:20px;position:relative;background:var(--f9);height:40px;width:64px;overflow:hidden;white-space:normal;text-align:left}
+i{display:flex;gap:4px;filter:url(#dots)}
+b{display:block;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+span{position:absolute;width:min(288px,100vw - 80px);font-size:15px;line-height:22px;opacity:0;font-weight:400}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="dots" x="-100%" y="-200%" width="300%" height="500%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.2"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -12.8"/></filter></defs></svg><button aria-label="Thinking"><i><b></b><b></b><b></b></i><span></span></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const btn=$('button'),msg=$('span'),dots=all('b')
+const replies=['Start with a quick pencil sketch. Leave space for the title and see how it reads from across the room.','Try two different crops of the same photo. A little breathing room can change the entire composition.','Pick one clear action for this screen. Then remove a detail and see whether that action gets easier to find.']
+let index=0,phase='think',timers=[]
+const bounce=dots.map(el=>spring(0,420,14,p=>el.style.translate='0 '+p+'px'))
+const join=spring(0,300,22,p=>dots.forEach((el,i)=>el.style.transform='translateX('+(1-i)*13*p+'px)'))
+const size=spring(1,300,24,p=>{$('i').style.scale=p;const cutoff=12.8-Math.max(0,Math.min(1,(p-1)/.45))*4.7;$('feColorMatrix').setAttribute('values','1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 '+(-cutoff))})
+const width=spring(64,240,24,p=>btn.style.width=p+'px'),height=spring(40,240,24,p=>btn.style.height=p+'px')
+const reveal=spring(0,260,28,p=>{msg.style.opacity=p;msg.style.translate='0 '+8*(1-p)+'px'})
+function later(fn,t){timers.push(delay(fn,reduced?0:t))}
+function clear(){timers.forEach(clearTimeout);timers=[]}
+function waves(){
+ if(reduced)return
+ for(let wave=300;wave<2500;wave+=780)bounce.forEach((b,i)=>later(()=>b(0,-95),wave+i*160))
+ later(merge,2600)
+}
+function open(){width(main.clientWidth);height(msg.offsetHeight+22)}
+function merge(){
+ if(phase!=='think')return
+ clear();phase='joining';join(1);size(1.45,0,300,24)
+ later(()=>size(0,0,300,26),450)
+ later(()=>{
+  msg.textContent=replies[index++%replies.length];open()
+  later(()=>{phase='answer';reveal(1);btn.setAttribute('aria-label',msg.textContent)},120)
+ },600)
+ if(!reduced)later(reset,4400)
+}
+function reset(){
+ clear();phase='closing';reveal(0);btn.setAttribute('aria-label','Thinking')
+ later(()=>{width(64);height(40);join(0);size(1);phase='think';waves()},250)
+}
+btn.onclick=()=>{if(phase==='think')merge();else if(phase==='answer')reset()}
+addEventListener('resize',()=>{if(phase==='answer')open()})
+waves()
+</script>
+</body>
+</html>

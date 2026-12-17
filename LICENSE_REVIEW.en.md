@@ -9,7 +9,7 @@ Component details list the original author, source, and recorded license. Follow
 - Registered source packages in `public/component-packages/` contain the component files, notices, and source records. MIT entries from Motion Prompt, Uiverse Galaxy, Kokonut UI, and SmoothUI include their respective notices. [Component packages](./public/component-packages/)
 - Original Ilia animations include the author's grant and source information in each package. Libraries.dev entries retain upstream and dependency licenses. MetalFx includes the Paper Shaders Apache-2.0 notice.
 - Bundled examples under `scripts/preview-fixtures/` include upstream source and dependency information. The Bencho Image Compare and Kokonut UI Stack Panel records identify the licenses for their respective revisions. [Bencho source](./scripts/preview-fixtures/bencho-image-compare/UPSTREAM.md) · [Kokonut UI source](./scripts/preview-fixtures/kokonut-stack-panel/UPSTREAM.md)
-- DesignBookmark's Command Button includes the author's MIT notice. Other Copy code examples retain their individual sources, available notices, and font licenses. A license field of `unknown` means the license remains unconfirmed. [Command Button files](./scripts/preview-fixtures/designbookmark-command-button/) · [Example and font sources](./scripts/preview-fixtures/designbookmark-html/manifest.json)
+- DesignBookmark’s [Command Button](./scripts/preview-fixtures/designbookmark-command-button/) includes the author’s MIT notice. The other 55 HTML entries link to their sources and use previews made independently by Ilia. The distribution excludes the upstream HTML, scripts, images and fonts for those entries. An `unknown` license means the upstream terms remain unconfirmed.
 
 ## Obtain components from their source
 

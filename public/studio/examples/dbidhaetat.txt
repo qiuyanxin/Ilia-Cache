@@ -1,0 +1,146 @@
+Implement “Focus mode” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Center a 300 × 256 stack limited to width minus 32 and scale uniformly for short screens. Keep up to three 56-high notification rows 8 apart, radius 18, 32 gradient avatars, 13 bold topic, muted preview and 12 age. At y200 use a 56-high Focus pill with moon in a 40px disc, 15 semibold text, 24 count chip and a 52 × 32 switch. Its white 26px knob travels 20 at 280/22 with speed-dependent width and turns the track green.
+
+Start with three original local notifications aged now, 2m and 4m. Add one every 2.1s. Every six arrivals, automatically enable 900ms after the fourth and disable 900ms after the sixth. Manual toggles pause auto toggling for 8s while arrivals continue. On activation reduce each lower row scale by 5% and stack with 7px offsets. At 240ms tuck to y200, scale .92, reveal count 200ms later then quiet text at 700ms. New arrivals during focus show just above the bar for 600ms then tuck and increase the count.
+
+On exit restore three recent items from below, fan out after 260ms, hide count at 300ms and clear at 700ms. Cancel stale timers if switching rapidly. Use 260/24 movement, 420/32 insertion and 520/16 count pop. Test stack, count increase while on, switch off and verify restored order. Reduced motion shows three static rows with manual toggle.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus mode</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+body{grid-template-rows:minmax(0,1fr)}
+main{width:min(300px,100vw - 32px);height:256px}
+article,button{width:100%;display:flex;align-items:center;gap:10px;background:var(--face);position:absolute}
+article{height:56px;border-radius:18px;font-size:13px;font-weight:600;padding:0 14px}
+article i{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,hsl(var(--h) 82% 75%),hsl(calc(var(--h) + 60) 78% 44%))}
+small,time{color:var(--mute);font-size:12px;font-weight:400}
+small{display:block;margin-top:2px}
+time{margin-left:auto}
+button{top:200px;height:56px;border-radius:28px;padding:8px 12px 8px 8px;font-size:15px;font-weight:600;justify-content:flex-start;z-index:8}
+button i{width:40px;height:40px;display:grid;place-items:center;background:var(--f9);border-radius:50%}
+button span{width:52px;height:32px;border-radius:16px;background:color-mix(in srgb,var(--ok) var(--p,0%),var(--f14));margin-left:auto;padding:3px}
+u{display:block;border-radius:20px;background:white;width:26px;height:26px}
+b{min-width:24px;height:24px;line-height:24px;background:var(--f14);font-size:12px;border-radius:14px}
+output{position:absolute;top:78px;width:100%;text-align:center;opacity:0;color:var(--mute);transition:opacity .24s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main><div></div><output>Notifications paused</output><button role="switch" aria-checked="false" aria-label="Focus"><i><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M20 15A9 9 0 0 1 9 3 9.5 9.5 0 1 0 20 15Z"/></svg></i>Focus<b hidden>0</b><span><u></u></span></button></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function fit(mx=12,my=6){
+ function resize(){
+  const ratio=Math.min(1,(innerWidth-2*mx)/main.offsetWidth,(innerHeight-2*my)/main.offsetHeight)
+  main.style.transform='scale('+Math.max(.05,ratio)+')'
+ }
+ resize();addEventListener('resize',resize);new ResizeObserver(resize).observe(main)
+}
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+let resumeAt=0
+function pause(ms=7000){resumeAt=performance.now()+ms}
+function idle(){return !reduced && !document.hidden && performance.now()>=resumeAt}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const btn=$('button'),count=$('b'),knob=$('u'),quiet=$('output')
+const messages=[['Morning club','Meet at the park'],['Field notes','Two pages added'],['Workshop','Your sketch is ready'],['Weekend plan','A new trail to explore'],['Shared shelf','Fresh reading picks'],['Garden team','The bulbs have arrived']]
+let list=[],n=0,on=false,total=0,events=[],epoch=0
+const travel=spring(0,280,22,(p,v)=>{
+ const stretch=Math.min(7,Math.abs(v)*.65)
+ knob.style.width=26+stretch+'px';knob.style.translate=20*p-stretch*.5+'px 0'
+ btn.style.setProperty('--p',100*clamp(p)+'%')
+})
+const pop=spring(1,520,16,p=>count.style.scale=p)
+function show(n){total=n;count.textContent=n;count.hidden=!n;pop.reset(.7);pop(1,5)}
+function layout(mode){
+ list.forEach((item,i)=>{
+  item.el.style.zIndex=3-i
+  item.move(mode==='tuck'?200:mode==='stack'?128+i*7:64*i,undefined,260,24)
+  item.size(mode==='tuck'?.92:mode==='stack'?1-.05*i:1)
+ })
+}
+function toggle(){
+ on=!on;epoch++;events.forEach(clearTimeout);events=[]
+ btn.setAttribute('aria-checked',on);travel(+on);quiet.style.opacity=0
+ layout('stack')
+ if(on)events=[
+  delay(()=>layout('tuck'),reduced?0:240),
+  delay(()=>show(list.length),reduced?0:440),
+  delay(()=>quiet.style.opacity=1,reduced?0:700)]
+ else events=[
+  delay(()=>layout('visible'),reduced?0:260),
+  delay(()=>count.hidden=true,reduced?0:300),
+  delay(()=>show(0),reduced?0:700)]
+}
+function arrive(){
+ const el=document.createElement('article'),[title,preview]=messages[n++%messages.length]
+ el.innerHTML='<i style="--h:'+n*78+'"></i><span>'+title+'<small>'+preview+'</small></span><time>now</time>'
+ $('div').prepend(el)
+ const move=spring(0,420,32,p=>el.style.translate='0 '+p+'px')
+ const size=spring(1,260,24,p=>el.style.scale=p)
+ list.unshift({el,move,size});if(list.length>3)list.pop().el.remove()
+ list.forEach((item,i)=>item.el.querySelector('time').textContent=i?i*2+'m':'now')
+ if(on){
+  const tag=epoch
+  move.reset(188);move(136);el.style.zIndex=4
+  delay(()=>{if(on&&epoch===tag){move(200);size(.92);show(total+1)}},600)
+ }else{
+  move.reset(-40);layout('visible');move(0,undefined,420,32)
+ }
+ if(!reduced&&(n%6===4||n%6===0)){
+  const should=n%6===4
+  delay(()=>{if(idle()&&on!==should)toggle()},900)
+ }
+}
+btn.onclick=()=>{pause(8000);toggle()}
+fit(6,5);arrive();arrive();arrive()
+if(!reduced)setInterval(arrive,2100)
+</script>
+</body>
+</html>
+```

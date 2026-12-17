@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperspeed · Ilia</title>
+<style>
+  html, body {height:100%; margin:0; background:#0b0b0c; overflow:hidden}
+  canvas {display:block;width:100%;height:100%;touch-action:none}
+  canvas:focus-visible {outline:2px solid #fff;outline-offset:-4px}
+</style>
+<canvas tabindex="0" role="group" aria-label="Hyperspeed. Steer with the pointer and hold anywhere to accelerate."></canvas>
+<script>
+function mountBackground(c){
+'use strict';
+const g=c.getContext('2d',{alpha:false});
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI,sqrt,abs,exp,min,max,pow,hypot,floor,atan2}=Math,TAU=PI*2;
+const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,f)=>a+(b-a)*f;
+const frac=n=>n-floor(n),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=37294;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+let opening=1,elapsed=0,disposed=false;
+let W=0,H=0,S=0,R=1,t=0,dt=0,frame=0,last=0,shown=true;
+const p={x:.5,y:.5,tx:.5,ty:.5,w:0,down:false,in:false,id:null,sx:0,sy:0};
+
+function clear(color='#0b0b0c'){g.fillStyle=color;g.fillRect(0,0,W,H)}
+function paint(stamp){
+ frame=0;
+ if(disposed||!shown||document.hidden)return;
+ dt=quiet.matches?0:clamp((stamp-last)/1000,0,.06);last=stamp;t+=dt;
+ const follow=quiet.matches?1:1-exp(-max(dt,.005)*10);
+ p.w=lerp(p.w,Number(p.in||p.down),follow);
+ p.x=lerp(p.x,p.tx,follow);p.y=lerp(p.y,p.ty,follow);
+ 
+ elapsed+=dt;
+ opening=quiet.matches?1:clamp(1);
+ g.save();draw();g.restore();
+ if(opening<1){g.globalAlpha=1-opening;clear();g.globalAlpha=1}
+ 
+ if(shown&&!quiet.matches&&!document.hidden)schedule();
+}
+function schedule(){if(!frame&&shown&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
+function fit(){
+ const w=c.clientWidth||600,h=c.clientHeight||375;
+ if(w===W&&h===H)return;
+ W=w;H=h;S=min(W,H);R=min(devicePixelRatio||1,1.6,1280/max(W,H));
+ c.width=Math.round(W*R);c.height=Math.round(H*R);g.setTransform(R,0,0,R,0,0);
+ 
+ schedule();
+}
+function locate(e){
+ const r=c.getBoundingClientRect();
+ p.tx=clamp((e.clientX-r.left)/r.width);p.ty=clamp((e.clientY-r.top)/r.height);p.in=true;schedule();
+}
+function begin(){
+ p.down=true;
+ 
+ schedule();
+}
+function end(cancel){
+ 
+ 
+ p.down=false;p.id=null;schedule();
+}
+c.onpointermove=c.onpointerenter=e=>{if(e.isPrimary)locate(e)};
+c.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||p.down)return;
+ locate(e);p.id=e.pointerId;c.setPointerCapture(p.id);begin();
+};
+c.onpointerup=e=>{if(e.pointerId===p.id){locate(e);end(false);p.in=e.pointerType==='mouse'&&e.clientX>=0&&e.clientX<=W&&e.clientY>=0&&e.clientY<=H}};
+c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===p.id){p.in=false;end(true)}};
+c.onpointerleave=()=>{if(!p.down){p.in=false;schedule()}};
+c.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();p.in=true;
+  p.tx=clamp(p.tx+(e.key==='ArrowLeft'?-.07:e.key==='ArrowRight'?.07:0));
+  p.ty=clamp(p.ty+(e.key==='ArrowUp'?-.07:e.key==='ArrowDown'?.07:0));
+  schedule();
+ }else if([' ','Enter'].includes(e.key)){
+  e.preventDefault();if(!p.down){p.in=true;begin()}
+ }else if(e.key==='Escape'){p.in=false;end(true);c.blur()}
+};
+c.onkeyup=e=>{if([' ','Enter'].includes(e.key)&&p.id===null)end(false)};
+c.onblur=()=>{p.in=false;end(true)};
+ window.addEventListener("blur",c.onblur);
+
+const dust=Array.from({length:100},()=>[random()*TAU,random(),random()]);
+const traffic=Array.from({length:80},(_,i)=>({side:i%2?1:-1,lane:floor(random()*3),phase:random(),pace:.123+.114*random(),length:.19+.35*random()}));
+let speed=1,distance=0;
+function draw(){
+ clear();
+ speed=lerp(speed,p.down?3:1,quiet.matches?1:1-exp(-dt*3.58));distance+=speed*dt;
+ const fov=90+20*(speed-1),zoom=1/Math.tan(fov*PI/360);
+ const steer=(p.x-.5)*.35*p.w*zoom;
+ const horizon=.5+(.047-.154*cos(distance*1.92-.509))*zoom;
+ const scale=Math.max(.94,.81*W/H);
+ function project(q,lane,up=0){
+  const near=q**2,depth=zoom*near/(1-near+zoom*near),fold=(1-near)**4;
+  const bend=zoom*(.067*sin(1.94*distance+5*fold)+.103*cos(distance*1.7+4.6*depth))*(1-depth)**1.43;
+  const y=horizon+.647*depth+(.052*sin(8*fold+.9*distance)+.026*cos(5*fold+distance*1.83))*fold*zoom-up*depth;
+  return [W*.5+H*scale*(bend+steer*(1-depth)+lane*.14*depth),H*y];
+ }
+ function strip(lane,a,b){
+  g.beginPath();
+  const n=24;
+  for(let j=0;j<=n;j++)g.lineTo(...project(lerp(a,b,j/n),lane));
+ }
+ for(let side of [-1,1]){
+  strip(side*.53,0,1);
+  for(let j=24;j>=0;j--)g.lineTo(...project(j/24,5*side));
+  g.closePath();g.fillStyle='#08080a1a';g.fill();
+  for(let i=0;i<=3;i++){
+   strip((.53+i*1.49)*side,0,1);g.strokeStyle='#25252d38';g.lineWidth=.71;g.stroke();
+  }
+ }
+ const far=project(.084,0);
+ g.globalCompositeOperation='lighter';
+ for(const [angle,start,twinkle] of dust){
+  const d=frac(start+distance*.31),s=(speed-1)*.5,r=d**3*hypot(W,H)*.72;
+  const length=(.037+s*.29)*r*twinkle;
+  const point=a=>[far[0]+cos(angle)*a,far[1]+sin(angle)*a*.51];
+  g.strokeStyle='#f3f9ff';g.globalAlpha=(.24+s*.41)*(.42+twinkle*.58);
+  g.beginPath();g.moveTo(...point(r));g.lineTo(...point(r+length+1));g.lineWidth=.76;g.stroke();
+ }
+ const crest=.092+.908*(1-smooth((horizon-.508)*5.3));
+ for(const car of traffic){
+  const q=frac(car.phase+distance*car.pace);
+  const color=(car.side===1?['#417dca','#1375de','#10bce3']:['#ff6aba','#963fe2','#db46aa'])[car.lane];
+  for(const offset of [-.28,.28]){
+   const lane=(.53+(car.lane+.5)*1.49+offset+.27*sin(671*car.phase))*car.side;
+   strip(lane,max(.029,q-car.length*(.77+.3*speed)),max(.03,q));
+   const brightness=clamp(q*1.81)*(.17+.33*car.phase+.105*(speed-1));
+   const fade=crest+(1-crest)*exp(-q*q*3.1);
+   g.strokeStyle=color;g.lineWidth=.26+2.7*q*q;
+   g.globalAlpha=brightness*fade*(.037+.94*q**2.2);g.stroke();
+   g.lineWidth*=3.8;g.globalAlpha*=.116;g.stroke();
+  }
+ }
+ for(let i=0;i<20;i++){
+  const q=frac((i>>1)/10+distance*.37);
+  const lane=i%2?5.32:-5.32;
+  const top=project(q,lane,.086);
+  g.globalAlpha=.19+q*.81;g.strokeStyle=g.shadowColor='#34ddff';g.shadowBlur=9;
+  g.lineWidth=max(.72,3.26*q*q);g.beginPath();g.moveTo(...project(q,lane,.047));g.lineTo(...top);g.stroke();
+  g.shadowBlur=0;
+ }
+ g.filter='blur(8px)';g.globalAlpha=.62;g.globalCompositeOperation='screen';g.drawImage(c,0,0,W,H);
+}
+const resize=new ResizeObserver(fit);
+ const visible=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;if(shown){last=performance.now();schedule()}});
+ const resume=()=>{last=performance.now();schedule()};
+ visible.observe(c);resize.observe(c);document.addEventListener("visibilitychange",resume);
+ quiet.addEventListener("change",schedule);
+ fit();
+ return ()=>{
+   disposed=true;resize.disconnect();visible.disconnect();cancelAnimationFrame(frame);
+   document.removeEventListener("visibilitychange",resume);
+   quiet.removeEventListener("change",schedule);window.removeEventListener("blur",c.onblur);
+   c.onblur=c.onpointerdown=c.onpointerup=c.onpointermove=c.onpointerenter=c.onpointercancel=c.onlostpointercapture=c.onpointerleave=c.onkeydown=c.onkeyup=null;
+ };
+}
+mountBackground(document.querySelector('canvas'));
+</script>
+</html>

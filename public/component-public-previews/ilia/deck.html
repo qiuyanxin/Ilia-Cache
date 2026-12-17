@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="ilia-implementation" content="deck-v1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field editions · Swipe deck</title>
+<style>
+  :root {
+    --deck-drag:900 50;
+    --deck-return:280 16;
+    --deck-threshold:110;
+    --surface: #171717;
+    --paper: #262626;
+    --ink: #fff;
+    --secondary: #9a9a9a;
+    --label: #d5d5d5;
+    --wash: rgb(255 255 255 / 9%);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"], :root.light {
+    --surface: #f7f7f6;
+    --paper: #fff;
+    --ink: #171717;
+    --secondary: #656565;
+    --label: #3c3c3c;
+    --wash: rgb(0 0 0 / 6%);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow: hidden; background: var(--surface); }
+  .deck {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    font: 400 12px/14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    outline: none;
+  }
+  .edition {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 256px;
+    height: 296px;
+    padding: 12px;
+    margin: -148px 0 0 -128px;
+    border-radius: 28px;
+    color: var(--ink);
+    background: var(--paper);
+    pointer-events: none;
+    touch-action: none;
+    transform-origin: center;
+  }
+  .edition.current { pointer-events: auto; cursor: grab; }
+  .deck.holding, .deck.holding .current { cursor: grabbing; }
+  .deck:focus-visible:not(.pointer-mode) .current { outline: 2px solid var(--ink); outline-offset: 5px; }
+  .edition canvas { width: 232px; height: 172px; display: block; border-radius: 18px; }
+  .copy { margin: 14px 6px 0; }
+  .line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h2, .price { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .price { font-size: 14px; line-height: 18px; letter-spacing: -.01em; }
+  .meta { margin: 3px 0 12px; color: var(--secondary); }
+  .tags { display: flex; gap: 6px; }
+  .tags span { line-height: 16px; padding: 5px 9px; border-radius: 20px; background: var(--wash); color: var(--label); font-weight: 500; }
+  .stamp {
+    position: absolute;
+    top: 22px;
+    padding: 6px 12px;
+    border-radius: 24px;
+    color: #000;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: .06em;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .save { left: 22px; transform: rotate(-10deg); background: #34d17a; }
+  .skip { right: 22px; transform: rotate(10deg); background: #fff; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="deck" tabindex="0" aria-label="Field editions" aria-describedby="help" aria-keyshortcuts="ArrowLeft ArrowRight">
+  <p id="help" class="sr">Swipe or press the right arrow to save, or the left arrow to skip. Each action advances to the next edition. The deck loops.</p>
+  <p class="sr" role="status" aria-atomic="true"></p>
+</main>
+<template id="edition">
+  <article class="edition">
+    <canvas role="img"></canvas>
+    <div class="copy">
+      <div class="line"><h2></h2><span class="price"></span></div>
+      <p class="meta"></p>
+      <div class="tags"></div>
+    </div>
+    <span class="stamp save" aria-hidden="true">SAVE</span>
+    <span class="stamp skip" aria-hidden="true">SKIP</span>
+  </article>
+</template>
+<script>
+'use strict';
+const editions = [
+  { id: 'cloud-studies', title: 'Cloud Studies', price: 24, kind: 'Field guide', pages: 48, tags: ['Nature', 'Weather'], alt: 'Sunlit cumulus over rolling green hills' },
+  { id: 'tuscan-hills', title: 'Tuscan Hills', price: 18, kind: 'Travel journal', pages: 64, tags: ['Italy', 'Slow travel'], alt: 'A red-roofed farmhouse between cypresses and grassy folds' },
+  { id: 'last-light', title: 'Last Light', price: 32, kind: 'Photo essay', pages: 36, tags: ['Lakes', 'Photography'], alt: 'A peach sunset reflected in a pine-framed lake' },
+  { id: 'snowline', title: 'Snowline', price: 21, kind: 'Trail guide', pages: 28, tags: ['Alpine', 'Hiking'], alt: 'Sunshine on blue and white peaks above a snowy fir forest' },
+  { id: 'cabin-hours', title: 'Cabin Hours', price: 16, kind: 'Field notes', pages: 40, tags: ['Stargazing'], alt: 'Warm cabin lights under stars and a full golden moon' }
+];
+
+/* Five postcards. Coordinates below are in the 232 × 172 print area. */
+function drawPrint(canvas,index) {
+  const W=464,H=344,S=2;
+  canvas.width=W;
+  canvas.height=H;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.scale(S,S);
+  let seed=6198+index*97;
+  function random() {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  const noiseGrid=Float32Array.from({length:65536},random);
+  const sat=x=>Math.max(0,Math.min(1,x));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  function noise(x,y) {
+    const i=Math.floor(x),j=Math.floor(y);
+    const x0=i&255,x1=(i+1)&255,y0=(j&255)*256,y1=((j+1)&255)*256;
+    const u=smooth(x-i),v=smooth(y-j);
+    return mix(mix(noiseGrid[x0+y0],noiseGrid[x1+y0],u),mix(noiseGrid[x0+y1],noiseGrid[x1+y1],u),v)-.5;
+  }
+  function fbm(x,y) {
+    return noise(x,y)+.5*noise(2.1*x+3,2.1*y)+.25*noise(4.3*x,4.3*y+11)+.125*noise(8.8*x+19,8.8*y);
+  }
+  const rgb=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  function ramp(...colors) {
+    const stops=colors.map(rgb);
+    return Array.from({length:256},(_,i)=>{
+      const p=i/255*(stops.length-1),j=Math.min(Math.floor(p),stops.length-2);
+      return stops[j].map((c,k)=>mix(c,stops[j+1][k],p-j));
+    });
+  }
+  const plane=ctx.createImageData(W,H),data=plane.data;
+  function shade(i,palette,t,grain=0) {
+    const col=palette[Math.round(sat(t)*255)];
+    data[i]=col[0]+grain;
+    data[i+1]=col[1]+grain;
+    data[i+2]=col[2]+grain;
+    data[i+3]=255;
+  }
+  function overlay(i,col,t) {
+    for(let c=0;c<3;c++) data[i+c]=mix(data[i+c],col[c],sat(t));
+  }
+  function field(fn) {
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)fn(x/S,y/S,4*(x+y*W));
+  }
+  function sky(h,colors,streak=0) {
+    const pal=ramp(...colors);
+    field((x,y,i)=>{
+      const v=fbm(x*.012,y*.026);
+      shade(i,pal,y/h+x*.00055+v*.05);
+      if(streak)overlay(i,[255,250,237],streak*sat(fbm(x*.019+18,(y+x*.14)*.21)+v*.6-.19));
+    });
+  }
+  function sun(x,y,r,color,halo) {
+    field((u,v,i)=>{
+      const d=Math.hypot(u-x,v-y);
+      overlay(i,halo,.68*Math.exp(-d/(3*r)));
+      overlay(i,color,r+.55-d);
+    });
+  }
+  function cumulus() {
+    const heights=new Float32Array(W*H).fill(-120);
+    function puff(cx,cy,cz,r,ry,level) {
+      const ix=Math.max(0,Math.floor(S*(cx-r))),jx=Math.min(W,Math.ceil(S*(cx+r)));
+      const iy=Math.max(0,Math.floor(S*(cy-ry))),jy=Math.min(H,Math.ceil(S*(cy+ry)));
+      for(let y=iy;y<jy;y++)for(let x=ix;x<jx;x++) {
+        const m=1-((x/S-cx)/r)**2-((y/S-cy)/ry)**2;
+        if(m<=0)continue;
+        const i=x+y*W,p=heights[i],q=cz+Math.sqrt(m)*r*.88;
+        heights[i]=Math.max(p,q)+Math.max(0,3-Math.abs(p-q))**2/12;
+      }
+      if(level===0)return;
+      const n=level===2?9:5;
+      for(let j=0;j<n;j++) {
+        const theta=2*Math.PI*(j+random())/n;
+        const f=.72+random()*.28,a=r*(.2+random()*.27);
+        puff(cx+f*r*Math.cos(theta),cy+f*ry*Math.sin(theta),cz+r*(.19+random()*.28),a,a*(.68+random()*.52),level-1);
+      }
+    }
+    const lobes=[
+      [-4,115,0,27,12],[29,113,0,18,11],[232,115,0,24,11],[200,109,0,18,10],
+      [154,82,1,27,24],[135,67,2,23,24],[119,54,4,24,25],[103,76,4,18,19],
+      [76,84,3,21,17],[56,99,8,18,14],[113,103,6,56,21],[166,101,7,31,19],
+      [141,84,21,21,24],[118,88,24,23,22],[101,94,30,14,14],
+      [85,105,29,29,17],[146,107,32,35,17],[121,109,34,27,18],[179,111,31,21,13]
+    ];
+    for(const p of lobes)puff(...p,2);
+    const Z=new Float32Array(W*H).fill(-120);
+    for(let y=20;y<146*S;y++)for(let x=0;x<W;x++) {
+      const a=x/S,b=y/S;
+      const dx=fbm(a*.08,b*.08)*4.2+fbm(a*.45,b*.45)*.85;
+      const dy=fbm(a*.08+47,b*.08)*4.2+fbm(a*.45,b*.45+11)*.85;
+      const u=Math.max(0,Math.min(W-1,Math.round(x+S*dx)));
+      const depth=heights[u+W*Math.round(y+S*dy)];
+      if(depth>-100)Z[x+y*W]=depth+fbm(a*.13,b*.13)*1.9+fbm(a*.62+7,b*.62)*.5;
+    }
+    const pal=ramp('537acd','98b9ee','d3e3ff','fffdf7','fffef5');
+    const smoothed=Z.slice();
+    for(let pass=1;pass<=2;pass++){
+      for(let i=W*12;i<W*H-W*12;i++) {
+        if(Z[i]<-100)continue;
+        let sum=0,w=0;
+        for(let j=-3;j<=3;j++) {
+          const val=Z[i+j*(pass===1?1:W)];
+          if(val>-100){sum+=val;w++}
+        }
+        smoothed[i]=sum/w;
+      }
+      Z.set(smoothed);
+    }
+    for(let y=20;y<146*S;y++)for(let x=0;x<W;x++) {
+      const i=x+y*W,z=Z[i];
+      if(z<-100)continue;
+      const a=(Z[i+2]-Z[i-2])*.5,b=(Z[i+W*2]-Z[i-W*2])*.5;
+      const diffuse=sat((.49*a+.76*b+.44)/Math.sqrt(1+a*a+b*b));
+      let shadow=0;
+      for(let t=2;t<138;t+=1+Math.floor(.32*t)) {
+        const u=x-Math.round(.65*t),v=y-t;
+        if(u<0||v<0)break;
+        const block=Z[u+v*W]-z-t*.25;
+        shadow=Math.max(shadow,sat(block/(t*.26+1.25)));
+      }
+      const light=.36+.46*diffuse-.29*shadow+(91-y/S)*.0025+noise(x*.01,y*.01)*.09;
+      const density=sat((137-y/S)/21);
+      overlay(i*4,pal[Math.round(sat(light)*255)],density);
+    }
+  }
+  function ridge(profile,colors,rough,light,texture=.07) {
+    const pal=ramp(...colors);
+    for(let a=0;a<W;a++) {
+      const x=a/S;
+      const edge=profile(x)+rough*fbm(x*.14+3,index*3)+rough*.45*noise(x*.8,7);
+      for(let b=Math.max(0,Math.ceil(S*edge));b<H;b++) {
+        const y=b/S,d=y-edge;
+        const t=light(x,y,d)+texture*(fbm(x*.067,y*.21)+noise(x*.4,y*.84));
+        shade((a+b*W)*4,pal,t);
+      }
+    }
+  }
+  const sin=Math.sin,cos=Math.cos;
+  function cloudStudy() {
+    sky(138,['1250c2','1479ea','4ea5fa','afdeff'],.17);
+    cumulus();
+    ridge(x=>125+4*sin(.056*x)+3*cos(x*.1),['7199be','a6c6da'],2,(x,y,d)=>.8-d*.045);
+    ridge(x=>123+x*.093+3*sin(x*.088),['38778e','71979d'],1.8,(x,y,d)=>.4+.28*cos(x*.12)+d*.012);
+    ridge(x=>142-.073*x+4*sin(.049*x),['164663','176567','82ab6a'],1,(x,y,d)=>.6+.24*sin(.09*x-.2*d)-d*.02);
+    ridge(x=>126+.31*x+1.9*sin(x*.071),['0b343f','175944','84ad37','e6df55'],.8,
+      (x,y,d)=>.52+.39*cos(.044*x-.078*y)-d*.006+.14*sin(.164*x-.4*y));
+    ridge(x=>165-.16*x+4*sin(.044*x),['0a2835','185741','86b43e','f2dd60'],.6,
+      (x,y,d)=>.43+.41*sin(x*.046-.04*d)-d*.011+.09*cos(.22*x+.27*y));
+    ctx.putImageData(plane,0,0);
+  }
+  function polygon(fill,...points) {
+    ctx.fillStyle=fill;
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x,y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function conifer(x,y,h,col) {
+    ctx.fillStyle=col;
+    ctx.fillRect(x-h*.025,y-h,h*.05,h);
+    for(let j=0;j<12;j++) {
+      const f=(j+1)/13,r=h*(.03+.145*f);
+      polygon(col,[x,y-h+h*f-h*.19],[x-r*(.7+random()*.5),y-h+h*f],[x,y-h+h*(f-.045)],[x+r*(.65+random()*.5),y-h+h*f]);
+    }
+  }
+  function dwelling(x,y,s,night) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(s,s);
+    polygon(night?'#13223b':'#aa6c35',[0,0],[0,-6],[4,-10],[8,-6],[8,0]);
+    ctx.fillStyle=night?'#192948':'#ffebbe';
+    ctx.fillRect(8,-6,14,6);
+    ctx.fillStyle=night?'#10243c':'#885338';
+    ctx.fillRect(14,-11,1.3,4);
+    polygon(night?'#0d1733':'#9a3820',[-1,-5],[3.8,-10.6],[18,-10.6],[23,-5.8],[8,-5.8],[4,-9.4]);
+    ctx.fillStyle=night?'#ffc060':'#5b3d32';
+    ctx.fillRect(3,-4,1.8,4);
+    for(const v of [10,14,18])ctx.fillRect(v,-4.3,1.5,2.1);
+    ctx.restore();
+  }
+  function pasture() {
+    sky(60,['98c2bb','efe4aa','ffde8a'],.17);
+    ridge(x=>25+9*cos(x*.042)+2*sin(.12*x),['97aa84','d8d699'],1.5,
+      (x,y,d)=>.6-.35*sin(.096*x)-.026*d);
+    ridge(x=>47-.055*x+8*cos(.036*x-1),['447765','88a251','d6c954'],1.4,
+      (x,y,d)=>.54+.36*cos(.078*x-.15*d)-.014*d);
+    ridge(x=>59+10*cos(.04*x+1.1)+x*.023,['174d42','338052','bed144','fed753'],.8,
+      (x,y,d)=>.6+.28*sin(.058*x+.082*y)-d*.013+.11*cos(.12*x+.19*y));
+    ridge(x=>88+.04*x-15*cos(x*.026),['123c35','417636','a5bf27','f8db4b'],.49,
+      (x,y,d)=>.54+.33*cos(.061*x+.051*y-5)-.017*d+.09*sin(x*.11+d*.19));
+    function home(x){return 100-18*cos((x-145)*.023)-.043*(x-145)}
+    ridge(home,['173a29','3c7334','94b322','efdb39'],.42,
+      (x,y,d)=>.68+.29*cos(.044*x-.051*y-1.4)-.009*d+.09*sin(.17*x+.12*y));
+    ridge(x=>133-.18*(x-112)+7*cos(.034*x),['16342d','246334','81ab27','f2dd43'],.38,
+      (x,y,d)=>.48+.45*sin(.037*x+.061*y)-.011*d+.06*cos(.009*x+.34*y));
+    ridge(x=>153+.16*(x-120)-8*cos(.038*x),['082b30','15552d','81ac28','f3dd4a'],.4,
+      (x,y,d)=>.43+.4*sin(.048*x-.027*y)-.01*d+.18*cos(.011*x+.16*y));
+    ctx.putImageData(plane,0,0);
+    for(let j=0;j<44;j++){
+      const x=96+random()*93,y=home(x)+1;
+      const r=random()*2+1;
+      ctx.fillStyle=random()<.6?'#1f5726':'#5c8121';
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fill();
+    }
+    for(const x of [124,129,132.8,163,168,177,194]) {
+      const y=home(x)+1,h=6+random()*11;
+      polygon('#37572188',[x,y-1],[x-h*1.8,y+3],[x+3,y+1]);
+      ctx.fillStyle='#244321';
+      ctx.beginPath();
+      ctx.ellipse(x,y-h/2,h*.12,h/2,0,0,Math.PI*2);
+      ctx.fill();
+    }
+    polygon('#345d25',[133,82],[114,86.7],[139,86.5],[154,85]);
+    dwelling(136,84,1,false);
+  }
+  function evening() {
+    sky(100,['6f58ae','e77e9c','ffb56e','ffe3aa'],.48);
+    sun(145,60,15,[255,255,221],[255,194,80]);
+    ridge(x=>85+7*sin(x*.054)+2*sin(.132*x),['ba6a8d','fca582'],1.6,
+      (x,y,d)=>.78-.017*d+.1*cos(x*.07));
+    ridge(x=>95-.28*Math.abs(x-133)+7*cos(.078*x),['744276','de7f81'],1.5,
+      (x,y,d)=>.7+.16*cos(x*.094)-.015*d+.08*sin(.11*x+.27*y));
+    ridge(x=>110-.35*Math.abs(x-124)+7*cos(.068*x),['593266','9f577b'],1.2,
+      (x,y,d)=>.66+.24*sin(.064*x)-d*.016);
+    const sea=ramp('f69586','935f93','383c78');
+    field((x,y,i)=>{
+      if(y<98)return;
+      const wave=fbm(.059*x,2.22*y),d=y-98;
+      shade(i,sea,d*.015+wave*.19+.07);
+      const ray=Math.exp(-(((x-145+wave*(33+d*.41))/(8+d*.31))**2));
+      overlay(i,[255,180,87],.8*ray);
+      overlay(i,[255,245,171],ray*(1.2+noise(.025*x,1.9*y)*2.1));
+    });
+    ridge(x=>85+.85*x+6*cos(.089*x),['492851','8d475f','e57946'],1.8,
+      (x,y,d)=>.56+.24*cos(x*.13-y*.13)-d*.032);
+    ridge(x=>71+1.11*(232-x)+7*cos(.11*x),['211f4b','583057','aa5458'],1.6,
+      (x,y,d)=>.45+.21*cos(x*.13+y*.11)-d*.017);
+    ctx.putImageData(plane,0,0);
+    for(let i=0;i<17;i++){
+      const x=i*4;
+      conifer(x,90+.85*x+6*cos(.089*x),8+random()*18,'#47224a');
+    }
+    for(let i=0;i<22;i++){
+      const x=232-i*3.2;
+      conifer(x,77+1.11*(232-x)+7*cos(.11*x),8+random()*21,'#2e1f4b');
+    }
+    for(const [x,y,s] of [[73,43,1.1],[62,48,.7],[83,51,.75],[82,38,.55]]) {
+      polygon('#513362',[x-s*4,y-s*1.5],[x-s,y-s],[x,y],[x+s*1.9,y-s*1.2],[x+s*4,y-s],[x+s*1.5,y-s*.56],[x,y+s*.8],[x-s*1.3,y-s*.5]);
+    }
+  }
+  function winter() {
+    sky(114,['2580a6','6bbccc','fffad7'],.34);
+    sun(54,40,12,[255,253,213],[255,234,158]);
+    ridge(x=>60+15*sin(x*.051-.24)+6*cos(x*.134),['598abc','c6e2ed','fff6d9'],3.2,
+      (x,y,d)=>.78+.24*cos(x*.18-y*.06)+.15*fbm(x*.31-y*.17,y*.031)-d*.009);
+    const crag=x=>Math.min(83+.72*Math.abs(x-11),33+.98*Math.abs(x-150),58+.89*Math.abs(x-108),70+.48*Math.abs(x-188))+4*sin(x*.21)+2*cos(x*.33);
+    ridge(crag,['234575','5889bb','b6d9ef','fff9e6'],2.6,(x,y,d)=>{
+      const slope=crag(x+8-d*.16)-crag(x-8-d*.16);
+      const light=.56-.28*Math.tanh(slope/11)+.18*fbm(.27*x-.14*y,y*.033);
+      return light+.2*cos(x*.28+y*.12+.52*sin(x*.03+y*.09))-.0028*d;
+    });
+    const treeLine=x=>107+17*sin(x*.022)+7*sin(.04*x);
+    ridge(treeLine,['28477c','5276a6'],1.7,(x,y,d)=>.48+.35*cos(x*.23)-d*.02);
+    ctx.putImageData(plane,0,0);
+    for(let i=0;i<137;i++) {
+      const x=random()*232;
+      conifer(x,treeLine(x)+4,5+random()*12,'#335785');
+    }
+    data.set(ctx.getImageData(0,0,W,H).data);
+    ridge(x=>136+10*cos(x*.026)-x*.028,['8aafe0','dbeaff','fff9e8'],.42,
+      (x,y,d)=>.73+.26*sin(x*.064+y*.041)-d*.013,.025);
+    ridge(x=>135+.17*x+3*sin(x*.07),['5795cb','a8d5f4','fff9e4'],.4,
+      (x,y,d)=>.84-.13*sin(x*.064+y*.041)-d*.037,.025);
+    ctx.putImageData(plane,0,0);
+    for(const x of [6,15,28,34,40,57,65,70,177,186,203,215,220,226]) {
+      const y=Math.min(137+.17*x+3*sin(x*.07),142+10*cos(x*.026)-x*.028),h=random()*32+(x>160?15:10);
+      polygon('#618bc199',[x,y-1],[x+h*.98,y+5],[x+h*.94,y+7],[x,y+1]);
+      conifer(x,y,h,'#133d67');
+    }
+  }
+  function midnight(){
+    sky(131,['0c1340','32328d','b85094','ffa46e']);
+    field((x,y,i)=>{
+      const fog=fbm(x*.032,y*.048);
+      const r=.26*Math.exp(-(((x+y*.86-94)/(19+fog*14))**2));
+      overlay(i,[147,132,255],r*(fog+.45));
+    });
+    for(let i=0;i<380;i++){
+      const x=Math.floor(random()*W),y=Math.floor(random()*216);
+      overlay(4*(x+y*W),[255,250,217],.3+random()*.7);
+      if(random()<.12)for(const j of [-W,-1,1,W])overlay(4*(x+y*W+j),[192,216,255],.47);
+    }
+    sun(161,45,14,[255,245,197],[255,195,116]);
+    ridge(x=>99+9*sin(x*.062)+5*cos(.1*x),['49347d','8c5298'],1.6,
+      (x,y,d)=>.78-.017*d+.12*cos(x*.07));
+    ridge(x=>117-.29*Math.abs(x-146)+6*cos(.055*x),['282861','56327c'],1.5,
+      (x,y,d)=>.74+.16*cos(x*.094)-.015*d);
+    const front=x=>118+.236*x-15*cos(.042*x-2.3);
+    ridge(front,['080e2e','161e49','57365d'],.56,
+      (x,y,d)=>.42+.53*Math.exp(-(((x-66)/39)**2))-d*.045);
+    ctx.putImageData(plane,0,0);
+    for(let i=0;i<80;i++) {
+      const x=random()*232;
+      if(x<53||x>83)conifer(x,front(x)+5,7+random()*26,'#0d163d');
+    }
+    dwelling(56,front(63)+2,1.18,true);
+    const glow=ctx.createRadialGradient(71,front(63)-2,0,71,front(63)-2,20);
+    glow.addColorStop(0,'#ff80276b');
+    glow.addColorStop(.36,'#ff6f223f');
+    glow.addColorStop(1,'#f83a1100');
+    ctx.fillStyle=glow;
+    ctx.fillRect(42,82,49,64);
+    for(const x of [11,25,106,173,179,201,218,229])conifer(x,front(x)+11,27+random()*36,'#090e2a');
+  }
+  [cloudStudy,pasture,evening,winter,midnight][index]();
+  const final=ctx.getImageData(0,0,W,H);
+  for(let i=0;i<final.data.length;i+=4) {
+    const grit=(random()+random()+random()-1.5)*16;
+    for(let j=0;j<3;j++) final.data[i+j]+=grit;
+  }
+  ctx.putImageData(final,0,0);
+}
+
+const deck = document.querySelector('.deck');
+const statusLine = deck.querySelector('[role=status]');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const axis = (p = 0) => ({ p, v: 0 });
+const rise = [260, 22], away = [70, 17];
+let drag, reset, threshold;
+function readSettings() {
+  const style = getComputedStyle(deck);
+  const pair = (name, defaults) => {
+    const terms = style.getPropertyValue(name).trim().split(/\s+/).map(Number);
+    return terms.length === 2 && terms.every(n => Number.isFinite(n) && n > 0) ? terms : defaults;
+  };
+  drag = pair('--deck-drag', [900, 50]);
+  reset = pair('--deck-return', [280, 16]);
+  const distance = parseFloat(style.getPropertyValue('--deck-threshold'));
+  threshold = Number.isFinite(distance) && distance > 0 ? distance : 110;
+}
+readSettings();
+
+const pile = editions.map((item, index) => {
+  const el = document.getElementById('edition').content.firstElementChild.cloneNode(true);
+  el.dataset.id = item.id;
+  el.querySelector('h2').textContent = item.title;
+  el.querySelector('.price').textContent = '$' + item.price;
+  el.querySelector('.meta').textContent = item.kind + ' · ' + item.pages + ' pages';
+  for (const tag of item.tags) {
+    const span = document.createElement('span');
+    span.textContent = tag;
+    el.querySelector('.tags').append(span);
+  }
+  const canvas = el.querySelector('canvas');
+  canvas.setAttribute('aria-label', item.alt);
+  deck.append(el);
+  return { item, index, el, canvas, save: el.querySelector('.save'), skip: el.querySelector('.skip'),
+    depth: axis(index), x: axis(), y: axis(), tilt: 1, flight: null, painted: false };
+});
+function paint(card) {
+  if (!card.painted) {
+    drawPrint(card.canvas, card.index);
+    card.painted = true;
+  }
+}
+function announce(prefix = '') {
+  const {item, index} = pile[0];
+  statusLine.textContent = prefix + item.title + ', $' + item.price + '. ' + (index + 1) + ' of ' + pile.length + '.';
+  for (const card of pile) {
+    const current = card === pile[0];
+    card.el.classList.toggle('current', current);
+    card.el.setAttribute('aria-hidden', String(!current));
+  }
+}
+
+let hand = null, frame = 0, last = 0, serial = 0;
+const lift = () => hand ? Math.min(1, Math.abs(pile[0].x.p) / (threshold * 1.6)) : 0;
+
+// Exact unit-mass damped spring. The three cases cover user-supplied damping too.
+function advance(a, goal, [k, c], dt) {
+  const x = a.p - goal, v = a.v;
+  if (reduce.matches || (Math.abs(x) < .001 && Math.abs(v) < .01)) {
+    a.p = goal;
+    a.v = 0;
+    return false;
+  }
+  const h = c / 2, s = k - h*h, w = Math.sqrt(Math.abs(s));
+  const decay = Math.exp(-h * dt);
+  let A, B;
+  if (w < 1e-5) {
+    A = decay;
+    B = dt * decay;
+  } else if (s > 0) {
+    A = decay * Math.cos(w * dt);
+    B = decay * Math.sin(w * dt) / w;
+  } else {
+    const slow = Math.exp((-h + w) * dt), fast = Math.exp((-h - w) * dt);
+    A = (slow + fast) / 2;
+    B = (slow - fast) / (2 * w);
+  }
+  a.p = goal + A*x + B*(v + h*x);
+  a.v = A*v - B*(h*v + k*x);
+  return true;
+}
+function display() {
+  const scale = Math.min(1, deck.clientWidth / 300, deck.clientHeight / 340);
+  const raised = lift();
+  pile.forEach((card, i) => {
+    const { el, x, y, depth, flight } = card;
+    const layer = Math.max(0, depth.p - (i && !flight ? raised : 0));
+    const d = Math.min(flight ? 4 : 3, layer);
+    const alpha = flight || layer <= 2 ? 1 : layer <= 3 ? 1 - .4*(layer - 2) : Math.max(0, .6*(4 - layer));
+    el.style.visibility = alpha > .001 ? 'visible' : 'hidden';
+    el.style.opacity = alpha;
+    el.style.zIndex = flight ? flight.z : 5 - i;
+    el.style.filter = !flight && d ? 'brightness(' + (1 - d*.22) + ')' : 'none';
+    const yOffset = y.p + scale*(16*d - 9);
+    const angle = reduce.matches ? 0 : x.p*.065*card.tilt;
+    el.style.transform = 'translate3d(' + x.p + 'px,' + yOffset + 'px,0) rotate(' + angle + 'deg) scale(' + scale*(1 - .055*d) + ')';
+    card.save.style.opacity = clamp(x.p/threshold, 0, 1);
+    card.skip.style.opacity = clamp(-x.p/threshold, 0, 1);
+  });
+}
+function recycle(card, i) {
+  card.flight = null;
+  card.x = axis();
+  card.y = axis();
+  card.depth = axis(i);
+  card.tilt = 1;
+}
+function animate(time) {
+  frame = 0;
+  const dt = clamp((time - last)/1000, 0, .12);
+  last = time;
+  let moving = false;
+  pile.forEach((card, i) => {
+    if (card.flight) {
+      // A rotating card fits inside a 196px radius at full size.
+      const edge = deck.clientWidth / 2;
+      const dir = Math.sign(card.flight.x);
+      card.flight.x = dir * Math.max(Math.abs(card.flight.x), edge + 360);
+      const clear = dir * card.x.p > edge + 196;
+      if (reduce.matches || (time >= card.flight.end && clear)) recycle(card, i);
+    }
+    const { x, y, flight, depth } = card;
+    const gesture = i === 0 && hand;
+    const target = flight || gesture;
+    const spring = flight ? away : gesture ? drag : reset;
+    moving = advance(x, target ? target.x : 0, spring, dt) || moving;
+    moving = advance(y, target ? target.y : 0, spring, dt) || moving;
+    moving = advance(depth, flight ? 4 : i, rise, dt) || moving;
+    if (flight) moving = true;
+  });
+  display();
+  if (moving) frame = requestAnimationFrame(animate);
+}
+function wake() {
+  if (frame) return;
+  last = performance.now();
+  frame = requestAnimationFrame(animate);
+}
+
+function fling(dir, vx = 0, vy = 0, distance = 0) {
+  if (hand || (dir !== 1 && dir !== -1)) return;
+  const card = pile.shift();
+  pile.push(card);
+  // A complete lap can occur before the oldest throw finishes.
+  if (pile[0].flight) recycle(pile[0], 0);
+  paint(pile[0]);
+  if (reduce.matches) {
+    pile.forEach(recycle);
+  } else {
+    const far = Math.max(deck.clientWidth/2 + 360, Math.abs(card.x.p) + 420, Math.abs(distance) + 420);
+    card.flight = {
+      x: dir*far, y: card.y.p + clamp(vy*.2, -120, 120),
+      end: performance.now() + 420, z: 10 + (++serial)
+    };
+    card.x.v = dir*Math.max(1500, dir*vx);
+    card.y.v = clamp(vy*.6, -600, 600);
+  }
+  announce((dir > 0 ? 'Saved ' : 'Skipped ') + card.item.title + '. ');
+  display();
+  wake();
+  if (parent !== window) {
+    parent.postMessage({type: 'ilia:swipe', id: card.item.id, nextId: pile[0].item.id, dir}, '*');
+  }
+}
+
+deck.addEventListener('pointerdown', event => {
+  const top = pile[0];
+  if (hand || event.button !== 0 || !event.isPrimary || !top.el.contains(event.target)) return;
+  event.preventDefault();
+  readSettings();
+  deck.classList.add('pointer-mode');
+  deck.focus({preventScroll:true});
+  const rect = top.el.getBoundingClientRect();
+  top.tilt = event.clientY < rect.top + rect.height/2 ? 1 : -1;
+  hand = {
+    id: event.pointerId, startX: event.clientX, startY: event.clientY,
+    prevX: event.clientX, prevY: event.clientY, time: performance.now(),
+    x: 0, y: 0, vx: 0, vy: 0
+  };
+  deck.classList.add('holding');
+  if (event.isTrusted) deck.setPointerCapture(event.pointerId);
+  wake();
+});
+function track(event) {
+  const h = hand;
+  if (!h || event.pointerId !== h.id) return;
+  const now = performance.now();
+  const dt = (now - h.time) / 1000;
+  if (dt > 0) {
+    h.vx = (h.vx + (event.clientX - h.prevX)/dt) * .5;
+    h.vy = (h.vy + (event.clientY - h.prevY)/dt) * .5;
+  }
+  h.time = now;
+  h.prevX = event.clientX;
+  h.prevY = event.clientY;
+  h.x = event.clientX - h.startX;
+  h.y = .6*(event.clientY - h.startY);
+  wake();
+}
+function finish(event, cancelled) {
+  if (!hand || (event && event.pointerId !== hand.id)) return;
+  const h = hand;
+  if (!cancelled && (event.clientX !== h.prevX || event.clientY !== h.prevY)) track(event);
+  if (!cancelled && performance.now() - h.time > 90) h.vx = h.vy = 0;
+  // Bake in the visible lift before switching from the pointer to spring motion.
+  const raised = lift();
+  for (const card of pile.slice(1)) {
+    if (!card.flight) card.depth.p = Math.max(0, card.depth.p - raised);
+  }
+  hand = null;
+  deck.classList.remove('holding');
+  if (deck.hasPointerCapture(h.id)) deck.releasePointerCapture(h.id);
+  const flick = Math.abs(h.vx) > 700 && h.x*h.vx > 0;
+  if (!cancelled && (Math.abs(h.x) > threshold || flick)) fling(Math.sign(h.x), h.vx, h.vy, h.x);
+  else wake();
+}
+window.addEventListener('pointermove', track);
+window.addEventListener('pointerup', event => finish(event, false));
+window.addEventListener('pointercancel', event => finish(event, true));
+deck.addEventListener('lostpointercapture', event => finish(event, true));
+window.addEventListener('blur', () => finish(null, true));
+deck.addEventListener('blur', () => deck.classList.remove('pointer-mode'));
+window.addEventListener('keydown', event => {
+  if (event.key === 'Tab') deck.classList.remove('pointer-mode');
+  if (event.key === 'Escape') finish(null, true);
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || hand) return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    fling(event.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+window.addEventListener('message', event => {
+  if (window === parent || event.source !== parent || !event.data) return;
+  const {type, dir, theme} = event.data;
+  if (type === 'ilia:fling') fling(dir);
+  if (type === 'motion:theme' && (theme === 'dark' || theme === 'light')) {
+    document.documentElement.dataset.theme = theme;
+  }
+});
+window.addEventListener('resize', display);
+reduce.addEventListener('change', wake);
+
+// Only paint each scene once. Keep the initial render independent of the other four.
+paint(pile[0]);
+announce();
+display();
+const remaining = pile.slice(1);
+function paintNext() {
+  const next = remaining.shift();
+  if (next) paint(next);
+  if (remaining.length) deferPaint();
+}
+function deferPaint() {
+  if ('requestIdleCallback' in window) requestIdleCallback(paintNext, {timeout: 450});
+  else setTimeout(paintNext, 60);
+}
+deferPaint();
+</script>
+</body>
+</html>
+<!-- Ilia Cache · An original set of five hand-coded landscapes. Interaction reference: DesignBookmark Swipe Deck. No upstream code, logos or images included. -->

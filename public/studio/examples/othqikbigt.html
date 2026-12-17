@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Mode</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;font:13px/1.3 system-ui,sans-serif;background:#fff;color:#15151d}
+button{font:inherit;cursor:pointer;background:none;color:inherit;touch-action:manipulation;border:0;padding:0}
+button:focus-visible{outline:2px solid #536cd8;outline-offset:3px}
+
+button{position:relative;isolation:isolate;display:grid;place-items:center;user-select:none;-webkit-tap-highlight-color:transparent}
+button *{pointer-events:none}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:2px solid currentColor;outline-offset:7px}
+
+body{background:#f2ead6;color:#191815}
+button{background:#315ce2;border:4px solid #191815;display:flex;justify-content:space-between;padding:0 14px;height:62px;width:144px;box-shadow:5px 5px #191815;color:#fff8cc;transition:background .22s steps(4)}
+button:before{content:'';position:absolute;inset:3px;box-shadow:inset 0 4px #ffffff28,inset 0 -5px #060c3140;z-index:-1}
+button:focus-visible{outline-color:#191815}
+span{position:absolute;top:4px;left:4px;width:56px;height:46px;background:#fff5d6;border:3px solid #181715;box-shadow:inset 0 -5px #cdbb96,2px 3px #151514;transition:transform .27s steps(6,end)}
+svg{position:relative;z-index:1;width:30px;height:30px;stroke-width:2.1;stroke-linecap:square;transition:color .22s steps(3)}
+[aria-checked=false] svg:first-child,[aria-checked=true] svg:last-of-type{color:#181715}
+.enabled button{background:#171830}
+.enabled span{transform:translateX(72px)}
+button.pressed{translate:3px 3px;box-shadow:2px 2px #191815}
+
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+</style>
+<button role="switch" aria-label="Night sky" aria-checked="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2M4.2 19.8l2-2M17.8 6.2l2-2"/></svg><svg viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z"/></svg><span></span></button>
+<script>
+const toggle=document.querySelector('button');
+function set(next){
+ toggle.setAttribute('aria-checked',String(next));
+ document.body.classList.toggle('enabled',next);
+ toggle.dispatchEvent(new CustomEvent('modechange',{bubbles:true,detail:{active:next}}));
+}
+toggle.addEventListener('click',()=>set(toggle.getAttribute('aria-checked')!=='true'));
+toggle.onpointerdown=e=>{toggle.setPointerCapture(e.pointerId);toggle.classList.add('pressed')};
+toggle.onlostpointercapture=toggle.onblur=()=>toggle.classList.remove('pressed');
+
+</script></html>

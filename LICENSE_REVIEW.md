@@ -9,7 +9,7 @@
 - `public/component-packages/` 保存已登记的源码包。读取包中的原文件、版权声明、LICENSE、NOTICE 和来源记录。Motion Prompt、Uiverse Galaxy、Kokonut UI 和 SmoothUI 的 MIT 条目随包提供各自的声明。[组件包](./public/component-packages/)
 - Ilia 原创动效的授权与来源说明随各自的包提供。Libraries.dev 的条目保留上游和依赖许可，MetalFx 另附 Paper Shaders 的 Apache-2.0 声明。
 - 在 `scripts/preview-fixtures/` 可核对随附示例的源码、版本和依赖。Bencho Image Compare 与 Kokonut UI Stack Panel 的来源文件分别记录其上游许可证。[Bencho 来源](./scripts/preview-fixtures/bencho-image-compare/UPSTREAM.md) · [Kokonut UI 来源](./scripts/preview-fixtures/kokonut-stack-panel/UPSTREAM.md)
-- DesignBookmark 的 Command Button 随附作者的 MIT 声明。其他 Copy code 示例按条目保留来源、已有声明和字体许可。许可字段为 `unknown` 表示尚未确认其许可。[Command Button 原件](./scripts/preview-fixtures/designbookmark-command-button/) · [示例与字体来源](./scripts/preview-fixtures/designbookmark-html/manifest.json)
+- DesignBookmark 的 [Command Button](./scripts/preview-fixtures/designbookmark-command-button/) 随附作者的 MIT 声明。其余 55 个 HTML 条目使用 Ilia 独立制作的预览，保留来源链接。发行包不含这些条目的上游 HTML、脚本、图片或字体。许可字段为 `unknown` 表示尚未确认上游许可。
 
 ## 从原站获取组件
 

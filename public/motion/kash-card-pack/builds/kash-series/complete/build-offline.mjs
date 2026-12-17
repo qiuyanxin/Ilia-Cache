@@ -2,12 +2,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { extname, resolve } from 'node:path';
 import { build } from 'esbuild';
+import { englishPreview } from './english-preview.mjs';
 import { kashPortrait } from '../assets/art.js';
 
 const directory = new URL('./', import.meta.url);
 const workspace = new URL('../../../../../../', directory);
 const output = new URL('data/builds/kash-series/交付/', workspace);
-const mime = { '.png': 'image/png', '.ttf': 'font/ttf', '.webp': 'image/webp' };
+const mime = { '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const embedded = new Map();
 
 async function inlineAsset(url) {
@@ -46,13 +47,16 @@ async function bundlePage(relative, destination, { preview = false } = {}) {
     return '<style>\n' + inlined + '\n</style>';
   });
   html = await replaceAsync(html, /<script type="module" src="([^"]+)"><\/script>/g, async ([, href]) => {
-    const { outputFiles } = await build({ entryPoints: [fileURLToPath(new URL(href, pageUrl))], bundle: true, format: 'iife', write: false });
+    // Keep the offline bundle identical inside a TypeScript site and a standalone checkout.
+    const { outputFiles } = await build({ tsconfigRaw: { compilerOptions: { alwaysStrict: true } }, entryPoints: [fileURLToPath(new URL(href, pageUrl))], absWorkingDir: fileURLToPath(workspace), charset: 'utf8', bundle: true, format: 'iife', write: false });
     const portrait = await inlineAsset(new URL(kashPortrait, pageUrl));
     const js = outputFiles[0].text.replaceAll(kashPortrait, portrait);
     return '<script defer>\naddEventListener("DOMContentLoaded", () => {\n' + js.replaceAll('</script', '<\\/script') + '\n});\n</script>';
   });
   if (preview) {
     html = html.replace(/^\s*<a class="creation-link"[^\n]*\n/m, '\n');
+    html = englishPreview(html);
+    if (/[一-龥]/u.test(html)) throw Error('Missing Kash preview translation');
   } else if (relative === '../r09/index.html') {
     html = html.replace('<h1>卡什的镭射收藏</h1>', '<h1>卡什的镭射收藏</h1>\n    <p><a href="./打开卡包.html">返回拆卡包</a></p>');
   } else {

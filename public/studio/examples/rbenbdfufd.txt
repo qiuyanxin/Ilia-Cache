@@ -1,0 +1,120 @@
+Build an interactive magnifying dock in the current project. Place eight square dark app tiles near the bottom edge. Use a mail count of 3, a message badge, running indicators and a thin divider before the trash.
+
+For a blank page, return one offline HTML file. Use the complete Ilia starter below, including its local artwork and behavior. It must work in a sandbox with only scripts enabled. Keep the example self-contained. No imports, network, storage, permission prompts, navigation or live submissions.
+
+In an existing page, mount this example once per instance inside a borderless, titled iframe with sandbox="allow-scripts" and srcdoc set to the supplied HTML. Make it full width and 458px tall. Keep the page outside the frame intact. For native integration, scope styles, selectors and input handling to the component, measure the host, adapt text and colors to the project, expose local state through callbacks and dispose of listeners, observers, timers and animation frames when removed.
+
+Check mouse, touch, keyboard and reduced motion. Move from Home through Mail to Trash. Verify 50px resting and 70px peak tile sizes with 200px falloff. Click for a bounce. Right-click Mail or use Shift + F10, then Escape. A touch tap clears a badge without opening a menu.
+
+Ilia authored starter
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnifying Dock · Ilia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#0b0b0c;color:#f4f4f5;font:14px/1.5 system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid #97cfff;outline-offset:2px}
+[hidden]{display:none!important}
+.dock{position:fixed;bottom:12px;display:flex;align-items:flex-end;gap:10px;border-radius:23px;padding:0 8px 9px;height:68px;transform-origin:50% 100%;transform:scale(var(--fit));background:#26232eaa;box-shadow:inset 0 0 0 1px #ffffff1c,0 9px 24px #0005}
+.dock button{width:50px;height:50px;position:relative;display:grid;place-items:center;border-radius:26%;background:linear-gradient(#383541,#282531);box-shadow:inset 0 1px 1px #ffffff29,inset 0 0 0 1px #ffffff13,0 3px 9px #0003}
+button svg{width:45%;height:45%}
+.dock button:last-child{margin-left:13px}
+.dock button:last-child:before{content:'';width:1px;height:64%;position:absolute;left:-12px;background:#fff2}
+.dock button[aria-expanded=true],.dim{filter:brightness(.7)}
+span{position:absolute;left:50%;bottom:calc(100% + 11px);padding:4px 9px;background:#27262f;border-radius:8px;font-size:13px;opacity:0;translate:-50% 5px;transition:opacity .14s,translate .16s;pointer-events:none}
+.dock button:is(.over,:focus-visible) span{opacity:1;translate:-50% 0}
+.dock button[aria-expanded=true] span{opacity:0}
+b,i{position:absolute;border-radius:50%}
+i{width:4px;height:4px;bottom:-7px;background:#d9d9dc}
+b{background:#ff453a;right:-4px;top:-4px;min-width:18px;line-height:18px;font-size:11px;box-shadow:0 0 0 1.5px #28282d}
+b:empty{min-width:11px;height:11px;right:-1px;top:-1px}
+#actions{position:fixed;bottom:86px;width:174px;padding:5px 7px;border-radius:12px;background:#24232cee;box-shadow:inset 0 0 0 1px #ffffff21;max-height:calc(100dvh - 92px);overflow:auto;scrollbar-width:none}
+#actions button{width:100%;text-align:left;padding:3px 4px 3px 24px;border-radius:6px;font-size:13px}
+#actions button:is(:hover,:focus-visible){background:#0a84ff}
+#actions button:is(:first-child,:nth-last-child(4),:nth-last-child(5)){margin-bottom:6px;box-shadow:0 1px #fff1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<body>
+<div class="dock" role="toolbar"><button aria-label="Home" aria-haspopup="menu" tabindex="0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3 21 11V19Q21 21 18 21H6Q3 21 3 19Z"/></svg><span>Home</span><i></i></button><button aria-label="Search" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 16 22 21M18 10A8 8 0 1 1 2 10 8 8 0 1 1 18 10"/></svg><span>Search</span></button><button aria-label="Mail" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9Q2 4 7 4H17Q22 4 22 9V15Q22 20 17 20H7Q2 20 2 15ZM3 7 12 12 21 7"/></svg><span>Mail</span><i></i><b>3</b></button><button aria-label="Messages" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16Q-1 3 12 3Q22 3 22 12Q22 21 11 21L7 20 3 22ZM8 10H12M8 14H16"/></svg><span>Messages</span><b></b></button><button aria-label="Music" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18A3 3 0 1 1 6 15H9V6L20 3V16A3 3 0 1 1 17 13H20M9 10 20 7"/></svg><span>Music</span><i></i></button><button aria-label="Photos" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7Q3 3 8 3H16Q21 3 21 7V17Q21 21 16 21H8Q3 21 3 17ZM5 20Q10 7 21 13M10 8A2 2 0 1 1 6 8A2 2 0 1 1 10 8"/></svg><span>Photos</span></button><button aria-label="Settings" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2H14L15 5L19 6L21 9L19 12L21 15L19 18L15 19L14 22H10L9 19L5 18L3 15L5 12L3 9L5 6L9 5ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg><span>Settings</span></button><button aria-label="Trash" aria-haspopup="menu" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21M9 5L10 3H14L15 5M5 6L6 20Q12 22 18 20L19 6M10 10V17M14 10V17"/></svg><span>Trash</span></button></div><div id="actions" role="menu" hidden></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const quiet=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const dock=$('.dock'),tools=$$('.dock button'),sizes=tools.map(()=>50);
+let cursor=null,frame=0,fit=1,timer;
+
+const menu=$('#actions');let current;
+function close(){
+ menu.hidden=true;current?.setAttribute('aria-expanded','false')
+}
+function options(button){
+ close();current=button;
+ const name=button.getAttribute('aria-label'),r=button.getBoundingClientRect();
+ menu.style.left=clamp(r.x+r.width/2-87,4,innerWidth-178)+'px';
+ const list=name==='Mail'?['✓ Inbox','Get new mail','New message']:['✓ '+name];
+ menu.replaceChildren();menu.setAttribute('aria-label',name);
+ for(let title of [...list,'Options         ›','Show all windows',button.classList.contains('dim')?'Show':'Hide','Quit']){
+  const el=document.createElement('button');el.textContent=title;el.setAttribute('role','menuitem');
+  el.onclick=()=>{
+   if(title.startsWith('Options')){title=el.textContent='Keep in dock';return}
+   if(title==='Hide'||title==='Show')button.classList.toggle('dim');
+   if(title==='Quit')button.querySelector('i')?.remove();
+   else if(!button.querySelector('i'))button.append(document.createElement('i'));
+   close();button.focus()
+  };
+  menu.append(el)
+ }
+ menu.hidden=false;button.setAttribute('aria-expanded','true')
+}
+document.onpointerdown=e=>{if(!e.target.closest('#actions'))close()};
+document.onkeydown=e=>{
+ if(menu.hidden)return;
+ if(e.key==='Escape'){close();return}
+ if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();const l=$$('#actions button'),n=l.indexOf(document.activeElement);
+ l[(n+l.length+(e.key==='ArrowUp'?-1:1))%l.length].focus()
+};
+function fitDock(){
+ fit=Math.min(1,(innerWidth-36)/499);dock.style.setProperty('--fit',fit);close()
+}
+function animate(){
+ let active=false;
+ const boxes=tools.map(b=>b.getBoundingClientRect());
+ tools.forEach((button,i)=>{
+  const r=boxes[i];
+  const distance=cursor?Math.abs(cursor.x-r.x-r.width/2)/fit:Infinity;
+  const target=50+20*(.5+.5*Math.cos(Math.PI*clamp(distance/200)));
+  sizes[i]+=(target-sizes[i])*(quiet.matches?1:.26);
+  if(Math.abs(target-sizes[i])>.1)active=true;
+  button.style.width=button.style.height=sizes[i]+'px';
+ });
+ frame=active?requestAnimationFrame(animate):0;
+}
+function setCursor(pos){cursor=pos;if(!frame)frame=requestAnimationFrame(animate)}
+document.onpointermove=e=>{if(e.pointerType==='mouse'&&menu.hidden)setCursor(e.clientY>innerHeight-113?{x:e.clientX}:null)};
+document.documentElement.onpointerleave=()=>setCursor(null);
+
+tools.forEach((el,i)=>{
+ el.oncontextmenu=e=>{e.preventDefault();options(el)};
+ el.onpointerenter=e=>{if(e.pointerType==='mouse')el.classList.add('over')};
+ el.onpointerleave=()=>el.classList.remove('over');
+ el.onfocus=()=>{if(el.matches(':focus-visible')){const r=el.getBoundingClientRect();setCursor({x:r.left+r.width*.5})}};
+ el.onblur=()=>setCursor(null);
+ el.onclick=()=>{
+  close();el.querySelector('b')?.remove();
+  if(!el.querySelector('i'))el.append(document.createElement('i'));
+  if(!quiet.matches)el.animate([{translate:'0 0'},{translate:'0 -16px'},{translate:'0 0'},{translate:'0 -3px'},{translate:'0 0'}],{duration:465,easing:'ease-out'})
+ };
+ el.onkeydown=e=>{
+  if(e.key==='F10'&&e.shiftKey){e.preventDefault();options(el);menu.firstChild.focus();return}
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  const next=tools[(i+(e.key==='ArrowLeft'?7:1))%8];el.tabIndex=-1;next.tabIndex=0;next.focus()
+ }
+});
+window.onresize=fitDock;fitDock();
+</script>
+</body></html>
+```

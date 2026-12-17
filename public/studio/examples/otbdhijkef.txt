@@ -1,0 +1,38 @@
+Implement Soft Relief Toggle inside my existing page as a reusable, self-contained interaction. Use semantic HTML, local CSS, and plain JavaScript. Return complete runnable code including every shape and event handler. Build it without external requests, external images, libraries, or copied assets. Preserve existing page layout outside the component. Start from this visible goal: A tiny moon moves across a recessed track as the label changes depth.
+
+Start with the raised 208×54 control on a barely blue page. Keep a 40×22 switch and a 24px sliding disk, with a 16px label. The raised state is on. Toggle the relief of the whole panel as well as the thumb, then allow a second click to return.
+
+Center the example in a 600 by 375 area and a 340 by 213 phone preview. Fit inside the given container with no clipping or horizontal scroll. Scope styles locally. Keep all visible text in English, and omit titles, captions and extra chrome. For any interactive controls, use native elements or equivalent ARIA state, a visible focus treatment, real pointer, touch and keyboard inputs. Expose decorative loaders as a single named status. Honor reduced motion with a static representative frame or instant state change. Remove event listeners and stop animation work when the component is removed.
+
+Verify this by testing both sizes: Tap the label or focus it and press Space. Confirm it still works inside an already styled page. Keep any examples of state local, with no external navigation or real system settings changed.
+
+The self-contained Ilia starter is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft Relief Toggle</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:#f6f8ff;font:16px system-ui}
+button{font:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #4786f4;outline-offset:4px}
+button{width:208px;height:54px;display:flex;align-items:center;padding:0 20px;gap:16px;border-radius:9px;color:#646b8c;background:white;position:relative;isolation:isolate;font:500 16px/22px Arial;transition:box-shadow .4s,transform .3s}
+button:before{content:'';position:absolute;inset:0;opacity:0;z-index:-1;border-radius:inherit;background:linear-gradient(160deg,#f1f4ff,#f9faff);transition:opacity .4s}
+button:active{transform:scale(.96)}
+i{width:40px;height:22px;flex:none;border-radius:20px;background:#eceffc;transition:background-color .35s}
+i:after{content:'';display:block;width:24px;aspect-ratio:1;border-radius:50%;transform:translate(-1px,-1px);background:#d1d6ee;transition:transform .35s,background .35s,box-shadow .35s}
+[aria-checked=true]{box-shadow:-12px -12px 24px #fff,12px 12px 24px #152e7d26}
+[aria-checked=true]:before{opacity:1}
+[aria-checked=true] i{background:linear-gradient(90deg,#4f97ff,#275efe)}
+[aria-checked=true] i:after{box-shadow:4px 4px 8px #1a34651f,-4px -4px 8px #fff8;background:#f5f8ff;transform:translate(17px,-1px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<body>
+<button type="button" role="switch" aria-checked="true"><i></i>Neumorphism</button>
+<script>
+const toggle=document.querySelector('button');toggle.onclick=()=>toggle.setAttribute('aria-checked',toggle.getAttribute('aria-checked')!=='true');
+</script>
+</body></html>
+```

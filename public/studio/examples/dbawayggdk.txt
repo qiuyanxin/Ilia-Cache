@@ -1,0 +1,148 @@
+Implement “Goo menu” as a self-contained, reusable interaction in the existing page. Scope styles and listeners to the component, with cleanup on removal. Use native HTML, CSS and JavaScript, original inline vector artwork and local fonts only. No external assets, requests or account actions. In a standalone preview center it in 600 × 375 and 800 × 500 stages. Keep controls reachable at 340 × 213, fitting only when space runs out. All dimensions below are CSS pixels.
+
+Create a 64px disc centered on stage, #2c2c2c dark or #e6e5e2 light. A crisp 22px plus breathes by ±1.5% at 2.2rad/s. Keep closed with no autoplay. Open on button press, rotating the plus 135° at 320/20. Position 48px action discs for Camera, Photo, Voice, Location at radius 112 and angles −160°, −117°, −63°, −20°. Use (112cosθ,112sinθ) times spring progress p at 230/15 after 45i milliseconds. On a short stage lower the open center by up to 58px. Reverse closing at 520/34 with reverse 30ms delays. Scale discs from half size and stretch along travel up to 32%. Blur a separate background shape layer by 10px and apply steep alpha threshold, leaving 20px icons crisp.
+
+Hover shows the 12 medium label and enlarges to 1.14. Press scales to .92 and captures the pointer. Once distance r exceeds 4, treat as drag at 1.08. Apply displacement vector times 70tanh(r/70)/r at 900/50, then return at 300/12. Drag release must never select. A tap or keyboard activation closes after 80ms. At 320ms morph the core into a toast measuring label width plus 44 at 260/17, hold 2.6s then return at 320/22. Escape or outside press dismisses.
+
+Verify drag Camera by (+44,+45), release to spring home, then tap to confirm and wait for reset. Reopen, dismiss and test keyboard focus.
+
+Hide floating labels during dragging to keep the center and neighboring actions visible. Keep an accessible name on every action.
+
+In the temporary toast, show the chosen icon next to its action name followed by “ready”. Include both parts and the 8px gap when sizing the pill.
+
+Use Inter if installed, then system sans-serif. Default to a #171717 stage, #262626 surface, white ink, #9a9a9a muted text, translucent white fills at 5%, 9% or 14%, white inverse with nearly black ink and #34d17a success with #04140a ink. Follow prefers-color-scheme. For light mode use #f7f7f6, white, #17181a, #6f6e68, translucent black fills and #0e0f11 inverse with #f4f3f1 ink. Keep success text legible with #3ce085 on dark or #15803d on light. Preserve transparent corners. Omit surrounding labels, borders and shadows unless specified above.
+
+Use semantic, named controls and visible focus. Support touch and keyboard alongside mouse. Respect reduced motion by skipping decorative motion and autoplay, showing meaningful state changes immediately while preserving input deadlines and feedback.
+Spring numbers are stiffness/damping with mass 1. Use elapsed seconds and small integration steps (h ≤ 1/240), updating velocity by ((target − value) × stiffness − damping × velocity) × h and then adding velocity × h to value. Keep current velocity on retarget unless an impulse is specified.
+
+Ilia’s original example is included below. For an offline preview, keep the complete document, including styles, artwork and behavior. To integrate it, scope all document-level styles and listeners to your component, adapt examples to local inputs and dispose of any work when it is removed. Preserve attribution and license notices. Check layout, keyboard and touch on desktop and phone. Do not load remote assets.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goo menu</title>
+<script>const prefersLight=matchMedia('(prefers-color-scheme:light)');function palette(){document.documentElement.dataset.theme=prefersLight.matches?'light':'dark'}palette();prefersLight.addEventListener('change',palette)</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--stage:#171717;--face:#262626;--ink:#fff;--soft:#ffffffc7;--mute:#9a9a9a;--f5:#ffffff0d;--f9:#ffffff17;--f14:#ffffff24;--rev:#fff;--on:#090909;--ok:#34d17a;--done:#3ce085;--deep:#04140a}
+:root[data-theme=light]{color-scheme:light;--stage:#f7f7f6;--face:white;--ink:#17181a;--soft:#333437;--mute:#6f6e68;--f5:#1919180d;--f9:#19191817;--f14:#19191824;--rev:#0e0f11;--on:#f4f3f1;--done:#15803d}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:var(--stage);color:var(--ink);font:500 14px/1.28 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{background:none;border:0;margin:0;padding:0;color:inherit;font:inherit}
+button{display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #539dff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+main{position:relative}
+[hidden]{display:none!important}
+main{width:100%;height:100%;--disc:#2c2c2c}
+[data-theme=light] main{--disc:#e6e5e2}
+div{position:absolute;inset:0;filter:url(#pool);pointer-events:none}
+button,i,b,output{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;display:grid;place-items:center;border-radius:50%;touch-action:none}
+i,b{background:var(--disc)}
+.action,#center{background:var(--disc)}
+#center,i,output{width:64px;height:64px;margin:-32px;border-radius:32px}
+#center{z-index:3}
+.action{z-index:2}
+.action span{position:absolute;bottom:100%;padding-bottom:5px;font-size:12px;opacity:0;transition:opacity .16s;pointer-events:none}
+.action:is(:hover,:focus-visible) span{opacity:1}
+output{white-space:nowrap;pointer-events:none;z-index:3;min-width:max-content;opacity:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.action:active span{opacity:0}.action:focus-visible{outline-color:var(--mute)}
+output{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;transition:opacity .25s}
+</style>
+</head>
+<body>
+<main><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="pool" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 38 -15"/></filter></svg><div aria-hidden="true"><b></b><b></b><b></b><b></b><i></i></div><button id="center" aria-label="Actions" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M5 12H19M12 5V19"/></svg></button><button class="action" aria-label="Camera" inert><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M3 7H7L9 4H15L17 7H21V20H3Z M16 13A4 4 0 1 1 8 13 4 4 0 0 1 16 13"/></svg><span>Camera</span></button><button class="action" aria-label="Photo" inert><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M3 4H21V20H3Z M3 17L9 11L15 17L18 14L21 17 M16 9H17"/></svg><span>Photo</span></button><button class="action" aria-label="Voice" inert><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M9 5A3 3 0 0 1 15 5V12A3 3 0 0 1 9 12Z M5 11V12A7 7 0 0 0 19 12V11 M12 19V22"/></svg><span>Voice</span></button><button class="action" aria-label="Location" inert><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" ><path  d="M12 22Q4 14 4 10A8 8 0 1 1 20 10Q20 14 12 22 M15 10A3 3 0 1 1 9 10 3 3 0 0 1 15 10"/></svg><span>Location</span></button><output></output></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const main=$('main'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Integrate a unit-mass spring in steps of at most 1/240 s.
+function spring(start,k,c,paint){
+ let x=start,v=0,target=x,t=0,frame=0
+ function tick(now){
+  let dt=Math.min(.06,Math.max(0,(now-t)/1000)); t=now
+  while(dt>0){const h=Math.min(1/240,dt);v+=((target-x)*k-c*v)*h;x+=v*h;dt-=h}
+  if(Math.abs(x-target)<.0006&&Math.abs(v)<.006){x=target;v=0;frame=0}
+  else frame=requestAnimationFrame(tick)
+  paint(x,v)
+ }
+ function to(value,velocity=v,stiff=k,damp=c){
+  target=value;v=velocity;k=stiff;c=damp
+  if(reduced){x=target;v=0;paint(x,0);return}
+  if(!frame){t=performance.now();frame=requestAnimationFrame(tick)}
+ }
+ to.get=()=>x
+ to.reset=value=>{cancelAnimationFrame(frame);frame=0;x=target=value;v=0;paint(x,0)}
+ return to
+}
+const delay=(fn,t)=>setTimeout(fn,t)
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v))
+const center=$('#center'),core=$('i'),actions=all('.action'),dots=all('b'),out=$('output')
+let opened=false,busy=false,owner=null
+const compact=()=>Math.max(0,Math.min(58,164-innerHeight/2))
+const shift=spring(0,260,22,y=>{main.style.translate='0 '+y+'px'})
+const turn=spring(0,320,20,p=>center.firstChild.style.rotate=135*p+'deg')
+const toast=spring(64,260,17,p=>{core.style.width=p+'px';core.style.marginLeft=-p/2+'px'})
+const controls=actions.map((el,i)=>{
+ const angle=[-160,-117,-63,-20][i]*Math.PI/180
+ let p=0,x=0,y=0,size=1,stretch=0,timer,drag=null,ignore=false
+ function draw(){
+  const dx=112*Math.cos(angle)*p+x,dy=112*Math.sin(angle)*p+y
+  const base='translate('+dx+'px,'+dy+'px) scale('+(.5+.5*p)*size+')'
+  el.style.transform=base;el.style.opacity=clamp(p*2)
+  dots[i].style.transform=base+' rotate('+angle+'rad) scaleX('+(1+stretch)+')'
+ }
+ const move=spring(0,230,15,(q,v)=>{p=q;stretch=Math.min(.32,Math.abs(v)*.035);draw()})
+ const scale=spring(1,420,22,q=>{size=q;draw()})
+ const dx=spring(0,900,50,q=>{x=q;draw()}),dy=spring(0,900,50,q=>{y=q;draw()})
+ el.onpointerenter=e=>{if(!drag&&e.pointerType==='mouse')scale(1.14)}
+ el.onpointerleave=()=>{if(!drag)scale(1)}
+ el.onpointerdown=e=>{
+  if(owner||e.button||!opened)return
+  el.setPointerCapture(e.pointerId);owner=el;drag={id:e.pointerId,x:e.clientX,y:e.clientY};ignore=false;scale(.92)
+ }
+ el.onpointermove=e=>{
+  if(e.pointerId!==drag?.id)return
+  const a=e.clientX-drag.x,b=e.clientY-drag.y,r=Math.hypot(a,b)
+  if(r<=4&&!ignore)return
+  ignore=true;scale(1.08)
+  const f=70*Math.tanh(r/70)/Math.max(.01,r)
+  dx(a*f,undefined,900,50);dy(b*f,undefined,900,50)
+ }
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+  if(e.pointerId!==drag?.id)return
+  owner=null;drag=null;dx(0,0,300,12);dy(0,0,300,12);scale(1)
+ }
+ el.onclick=e=>{if(opened&&!busy&&(!ignore||!e.detail))confirmAction(el.getAttribute('aria-label'))}
+ draw()
+ return on=>{
+  el.inert=!on;clearTimeout(timer)
+  timer=delay(()=>move(+on,undefined,on?230:520,on?15:34),reduced?0:on?45*i:30*(3-i))
+ }
+})
+function set(on){
+ opened=on;center.setAttribute('aria-expanded',on)
+ turn(+on);shift(on?compact():0);controls.forEach(fn=>fn(on))
+}
+function confirmAction(name){
+ busy=true
+ delay(()=>set(false),80)
+ delay(()=>{
+  center.style.opacity=0;out.textContent=name+' ready';out.prepend(actions.find(a=>a.getAttribute('aria-label')===name).firstChild.cloneNode(true));out.style.width='max-content';out.style.marginLeft=-out.offsetWidth/2+'px'
+  out.style.opacity=1;toast(out.offsetWidth+44,0,260,17)
+  delay(()=>{out.style.opacity=0;out.textContent='';toast(64,0,320,22);center.style.opacity=1;busy=false;center.focus({preventScroll:true})},2600)
+ },320)
+}
+center.onclick=()=>{if(!busy)set(!opened)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&opened&&!busy)set(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!busy){set(false);center.focus()}})
+function breathe(t){center.firstChild.style.scale=1+.015*Math.sin(.0022*t);requestAnimationFrame(breathe)}
+if(!reduced)requestAnimationFrame(breathe)
+</script>
+</body>
+</html>
+```
